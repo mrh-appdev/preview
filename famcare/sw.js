@@ -1,5 +1,5 @@
-/* FamCare Service Worker v2.0.0-a8.1 — showOnboarding TDZ hotfix */
-const CACHE = 'famcare-v2.0.0-a8.1';
+/* FamCare Service Worker v2.0.0 — stable release */
+const CACHE = 'famcare-v2.0.0';
 const LOCAL_CORE = [
   './',
   './index.html',

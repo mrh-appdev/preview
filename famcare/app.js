@@ -1,8 +1,8 @@
 const { useState, useEffect, useMemo, Component, useRef } = React;
-const APP_VERSION = "v2.0.0-alpha.8.1"; // hotfix: showOnboarding TDZ
+const APP_VERSION = "v2.0.0"; // stable release (includes alpha.8.1 TDZ fix)
 const BUG_REPORT_FORM_URL = "https://forms.gle/F6GQaBneSXsLqEKs8";
 const APP_RELEASE_DATE = "2026-12-15";
-const APP_BUILD_ID = "bld-20261215-v200a81";
+const APP_BUILD_ID = "bld-20261215-v200";
 function hasValidTemp(val) {
   return val !== null && val !== void 0 && val !== "" && !isNaN(Number(val));
 }
@@ -764,10 +764,10 @@ async function migrateLocalStorageToIDB() {
   await idbSet("_migrated_from_ls", true);
   if (any) console.log("FamCare: migrated localStorage \u2192 IndexedDB");
 }
-const SW_VERSION = "famcare-v2.0.0-a8.1";
+const SW_VERSION = "famcare-v2.0.0";
 function registerFamCareServiceWorker() {
   if (!("serviceWorker" in navigator)) return;
-  navigator.serviceWorker.register("./sw.js?v=2.0.0-a8.1", { scope: "./" }).then((reg) => {
+  navigator.serviceWorker.register("./sw.js?v=2.0.0", { scope: "./" }).then((reg) => {
     console.log("FamCare SW registered", reg.scope);
     try { reg.update(); } catch (_) {}
   }).catch((err) => {

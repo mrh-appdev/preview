@@ -12,7 +12,7 @@
 Offline-first **personal** family care **record-keeping** PWA
 (illness cases, medicines schedule logs, childcare notes, vitals).
 
-**Current version: 6.7.10** (build `bld-20261213-v6710`)
+**Current version: 2.0.0** (build `bld-20261215-v200`)
 
 ### Recent changes (6.7.5 → 6.7.10)
 - Childcare **Insights**: today progress card (optional goals), month **heatmap** calendar, bar chart alternate
