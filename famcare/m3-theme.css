@@ -813,6 +813,15 @@ html[data-ui-mode="elder"] .m3-nav-fab {
 }
 
 
+
+.fc-upcoming-list summary {
+  list-style: none;
+}
+.fc-upcoming-list summary::-webkit-details-marker { display: none; }
+.fc-upcoming-list[open] summary {
+  color: #2C241E;
+}
+
 /* System dark: keep warm surfaces slightly deeper, not pure black (night-friendly) */
 @media (prefers-color-scheme: dark) {
   :root {

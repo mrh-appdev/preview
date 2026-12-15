@@ -1,5 +1,5 @@
-/* FamCare Service Worker v2.0.0 — stable release */
-const CACHE = 'famcare-v2.0.0';
+/* FamCare Service Worker v2.0.0-p1 — Today polish */
+const CACHE = 'famcare-v2.0.0-p1';
 const LOCAL_CORE = [
   './',
   './index.html',

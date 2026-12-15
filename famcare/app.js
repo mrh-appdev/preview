@@ -1,8 +1,8 @@
 const { useState, useEffect, useMemo, Component, useRef } = React;
-const APP_VERSION = "v2.0.0"; // stable release (includes alpha.8.1 TDZ fix)
+const APP_VERSION = "v2.0.0-polish.1"; // Today screen: one decision, less noise
 const BUG_REPORT_FORM_URL = "https://forms.gle/F6GQaBneSXsLqEKs8";
-const APP_RELEASE_DATE = "2026-12-15";
-const APP_BUILD_ID = "bld-20261215-v200";
+const APP_RELEASE_DATE = "2026-12-16";
+const APP_BUILD_ID = "bld-20261216-p1";
 function hasValidTemp(val) {
   return val !== null && val !== void 0 && val !== "" && !isNaN(Number(val));
 }
@@ -764,10 +764,10 @@ async function migrateLocalStorageToIDB() {
   await idbSet("_migrated_from_ls", true);
   if (any) console.log("FamCare: migrated localStorage \u2192 IndexedDB");
 }
-const SW_VERSION = "famcare-v2.0.0";
+const SW_VERSION = "famcare-v2.0.0-p1";
 function registerFamCareServiceWorker() {
   if (!("serviceWorker" in navigator)) return;
-  navigator.serviceWorker.register("./sw.js?v=2.0.0", { scope: "./" }).then((reg) => {
+  navigator.serviceWorker.register("./sw.js?v=2.0.0-p1", { scope: "./" }).then((reg) => {
     console.log("FamCare SW registered", reg.scope);
     try { reg.update(); } catch (_) {}
   }).catch((err) => {
@@ -3938,59 +3938,112 @@ toastMessage && /* @__PURE__ */ React.createElement(
       onDeleteMood: handleDeleteMood
     }
   ), 
-  !showBabyCare && activeTab === "dashboard" && !dashboardFocus && React.createElement("div", { className: "mb-3" },
-    React.createElement("button", {
-      type: "button",
-      className: "fc-baby-action w-full bg-white border border-[#EADBC6] text-[#2C241E]",
-      onClick: () => openBabyQuickLog()
-    }, lang === "zh" ? "嬰兒快速記錄（餵奶／尿片／睡眠）" : "Baby quick log (feed / diaper / sleep)")
-  ),
-
   !showBabyCare && activeTab === "dashboard" && !dashboardFocus && window.FamCareDosePriority && (() => {
     const pri = window.FamCareDosePriority.pickPriorityCard(medicines, family, { lang });
     const prog = window.FamCareDosePriority.dayProgress(medicines);
     const topMed = pri ? medicines.find((m) => m.id === pri.medicationId) : null;
     const adh = topMed ? window.FamCareDosePriority.sevenDayAdherence(topMed) : null;
-    const adhText = adh ? window.FamCareDosePriority.adherenceSentence(adh, lang) : "";
+    const adhText = adh && adh.total > 0 ? window.FamCareDosePriority.adherenceSentence(adh, lang) : (lang === "zh" ? "未有記錄" : "No records yet");
+    const dosageLabel = topMed && topMed.dosage ? String(topMed.dosage) : "";
+    // Other pending slots today (exclude the priority doseKey) for collapsible UpcomingList
+    const todayStrLocal = getLocalDateString();
+    const upcoming = [];
+    (medicines || []).forEach((m) => {
+      if (!m || m.archived || isMedInactive(m, todayStrLocal)) return;
+      const slots = getTodayDoseSlots(m, todayStrLocal) || [];
+      slots.forEach((s) => {
+        if (s.status !== "pending") return;
+        if (pri && m.id === pri.medicationId && s.doseKey === pri.doseKey) return;
+        const parentCase = (cases || []).find((c) => c.id === m.caseId);
+        const mem = (family || []).find((f) => f.id === (parentCase ? parentCase.memberId : m.memberId));
+        upcoming.push({
+          medicationId: m.id,
+          doseKey: s.doseKey,
+          time: s.time || "",
+          medName: m.name || "—",
+          dosage: m.dosage || "",
+          memberName: (mem && mem.name) || "—",
+          isLate: !!s.isLate
+        });
+      });
+    });
+    upcoming.sort((a, b) => (parseDoseMins(a.time) || 0) - (parseDoseMins(b.time) || 0));
+    const hasBaby = (family || []).some((m) => {
+      if (!m) return false;
+      const age = typeof m.age === "number" ? m.age : parseInt(m.age, 10);
+      if (!isNaN(age) && age <= 5) return true;
+      const rel = String(m.relation || "").toLowerCase();
+      return rel.indexOf("son") >= 0 || rel.indexOf("daughter") >= 0 || rel.indexOf("子") >= 0 || rel.indexOf("女") >= 0 || rel.indexOf("嬰兒") >= 0 || rel === "baby";
+    });
     return React.createElement("div", { className: "space-y-3 mb-4", "aria-live": "polite" },
-      prog.total > 0 ? React.createElement("div", { className: "fc-day-progress" },
-        React.createElement("div", { className: "fc-day-progress-track" },
-          React.createElement("div", { className: "fc-day-progress-fill", style: { width: (Math.round(100 * prog.completed / Math.max(1, prog.total))) + "%" } })
-        ),
-        React.createElement("span", null, lang === "zh" ? (prog.completed + " / " + prog.total + " 已完成") : (prog.completed + " of " + prog.total + " done"))
-      ) : null,
+      // 1) Single PriorityCard
       pri ? React.createElement("div", {
         className: "fc-priority-card " + (pri.displayStatus === "overdue" ? "is-overdue" : pri.displayStatus === "due_now" ? "is-due-now" : ""),
         role: "group",
-        "aria-label": [pri.memberName, pri.medName, pri.meta && pri.meta.label].filter(Boolean).join(" ")
+        "aria-label": [pri.memberName, pri.medName, dosageLabel, pri.time, pri.meta && pri.meta.label].filter(Boolean).join(" ")
       },
         React.createElement("div", { className: "flex items-start justify-between gap-2" },
           React.createElement("div", { className: "min-w-0" },
             React.createElement("p", { className: "text-xs font-bold text-slate-500 uppercase tracking-wide" }, lang === "zh" ? "而家最緊要" : "Top priority"),
-            React.createElement("p", { className: "text-base font-extrabold text-[#2C241E] mt-0.5" }, pri.memberName),
-            React.createElement("p", { className: "text-sm text-slate-700 mt-0.5" }, pri.medName + (pri.time ? " · " + pri.time : ""))
+            React.createElement("p", { className: "text-base font-extrabold text-[#2C241E] mt-0.5" }, pri.memberName || "—"),
+            React.createElement("p", { className: "text-sm text-slate-700 mt-0.5" },
+              (pri.medName || "—") + (dosageLabel ? " · " + dosageLabel : "") + (pri.time ? " · " + pri.time : "")
+            )
           ),
           React.createElement("span", { className: "fc-status-badge " + ((pri.meta && pri.meta.badgeClass) || "") },
             React.createElement(Icon, { name: (pri.meta && pri.meta.icon) || "Clock", className: "w-3.5 h-3.5" }),
-            React.createElement("span", null, pri.meta && pri.meta.label)
+            React.createElement("span", null, (pri.meta && pri.meta.label) || "")
           )
         ),
-        pri.refillDue ? React.createElement("p", { className: "mt-2 text-xs font-semibold text-[#B86E00] flex items-center gap-1" },
-          React.createElement(Icon, { name: "AlertTriangle", className: "w-3.5 h-3.5" }),
-          lang === "zh" ? ("藥量將盡" + (pri.stockRemaining != null ? "（剩 " + pri.stockRemaining + "）" : "")) : ("Refill due" + (pri.stockRemaining != null ? " (" + pri.stockRemaining + " left)" : ""))
-        ) : null,
-        adhText ? React.createElement("p", { className: "mt-2 text-xs text-slate-500 leading-relaxed" }, adhText) : null,
+        pri.refillDue ? React.createElement("p", { className: "text-xs text-amber-800 mt-2" }, lang === "zh" ? "庫存偏低，記得補貨" : "Stock is low — plan a refill") : null,
+        adhText ? React.createElement("p", { className: "text-[11px] text-slate-500 mt-1" }, adhText) : null,
         React.createElement("div", { className: "mt-3 flex flex-wrap gap-2" },
-          React.createElement("button", { type: "button", className: "fc-large-action bg-[#C89B6E] text-white", onClick: () => handleDoseAction(pri.medicationId, pri.doseKey, "taken") }, lang === "zh" ? "標記已服" : "Mark taken"),
-          React.createElement("button", { type: "button", className: "fc-large-action bg-white border border-slate-200 text-slate-700", onClick: () => handleDoseAction(pri.medicationId, pri.doseKey, "snooze", { minutes: 15 }) }, lang === "zh" ? "延後 15 分鐘" : "Snooze 15 min"),
+          React.createElement("button", { type: "button", className: "fc-large-action bg-[#C89B6E] text-white", onClick: () => handleDoseAction(pri.medicationId, pri.doseKey, "taken") }, lang === "zh" ? "已服" : "Taken"),
+          React.createElement("button", { type: "button", className: "fc-large-action bg-white border border-slate-200 text-slate-700", onClick: () => handleDoseAction(pri.medicationId, pri.doseKey, "snooze", { minutes: 15 }) }, lang === "zh" ? "延後 15 分" : "Snooze 15"),
           React.createElement("button", { type: "button", className: "fc-large-action bg-white border border-slate-200 text-slate-600", onClick: () => handleDoseAction(pri.medicationId, pri.doseKey, "skipped") }, lang === "zh" ? "略過" : "Skip")
         )
       ) : React.createElement("div", { className: "fc-priority-card is-done" },
         React.createElement("div", { className: "flex items-center gap-2" },
           React.createElement(Icon, { name: "CheckCircle2", className: "w-5 h-5 text-[#4A8B5C]" }),
-          React.createElement("p", { className: "text-sm font-bold text-[#2C241E]" }, lang === "zh" ? "今日暫無待服藥物" : "No doses waiting right now")
+          React.createElement("p", { className: "text-sm font-bold text-[#2C241E]" }, lang === "zh" ? "未有記錄" : "No records yet")
         )
-      )
+      ),
+      // 2) DayProgress
+      React.createElement("div", { className: "fc-day-progress" },
+        React.createElement("div", { className: "fc-day-progress-track" },
+          React.createElement("div", { className: "fc-day-progress-fill", style: { width: (prog.total ? Math.round(100 * prog.completed / prog.total) : 0) + "%" } })
+        ),
+        React.createElement("span", null,
+          prog.total > 0
+            ? (lang === "zh" ? ("今日 " + prog.completed + " / " + prog.total + " 已完成") : ("Today " + prog.completed + " / " + prog.total + " done"))
+            : (lang === "zh" ? "今日未有排程" : "Nothing scheduled today")
+        )
+      ),
+      // 3) Collapsible UpcomingList (other pending doses — no big action buttons)
+      upcoming.length > 0 ? React.createElement("details", { className: "fc-upcoming-list rounded-2xl border border-[#EADBC6] bg-white" },
+        React.createElement("summary", { className: "px-3 py-2.5 text-xs font-bold text-[#6B5E55] cursor-pointer select-none" },
+          lang === "zh" ? ("其餘今日項目（" + upcoming.length + "）") : ("More today (" + upcoming.length + ")")
+        ),
+        React.createElement("ul", { className: "px-3 pb-3 space-y-1.5" },
+          upcoming.map((u) => React.createElement("li", {
+            key: u.medicationId + "_" + u.doseKey,
+            className: "flex items-center justify-between gap-2 text-xs text-[#2C241E] py-1 border-t border-[#F3ECE0]"
+          },
+            React.createElement("span", { className: "min-w-0 truncate" },
+              (u.memberName || "—") + " · " + (u.medName || "—") + (u.dosage ? " · " + u.dosage : "")
+            ),
+            React.createElement("span", { className: "shrink-0 font-mono text-[11px] text-slate-500" },
+              (u.time || (lang === "zh" ? "全日" : "Day")) + (u.isLate ? (lang === "zh" ? " · 遲" : " · late") : "")
+            )
+          ))
+        )
+      ) : null,
+      // 4) Small baby quick-log shortcut (not a competing card)
+      hasBaby ? React.createElement("button", {
+        type: "button",
+        className: "w-full text-left text-xs font-semibold text-[#C89B6E] px-1 py-2 underline-offset-2 hover:underline",
+        onClick: () => openBabyQuickLog()
+      }, lang === "zh" ? "嬰兒快速記錄" : "Baby quick log") : null
     );
   })(),
   !showBabyCare && activeTab === "dashboard" && !dashboardFocus && /* @__PURE__ */ React.createElement(
@@ -4005,6 +4058,7 @@ toastMessage && /* @__PURE__ */ React.createElement(
       moods,
       lastDataModified,
       homeFocus,
+      todayMinimal: true,
       onHomeFocusChange: updateHomeFocus,
       onOpenMember: (id) => {
         setSelectedMemberId(id);

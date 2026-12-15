@@ -485,7 +485,8 @@
     onDoseAction,
     formatTemp,
     t,
-    lang = "en"
+    lang = "en",
+    todayMinimal = false
   }) {
     const Icon = global.Icon || (() => null);
     const todayStr = global.getLocalDateString ? global.getLocalDateString() : new Date().toISOString().slice(0, 10);
@@ -637,21 +638,22 @@
     const nextDose = stats.nextDose;
 
     return h("div", { className: "space-y-5" },
-      // 1. Greeting Hero
+      // 1. Greeting — subtle page header only (ADR today-minimal: do not sit above PriorityCard as a hero)
       h("div", { className: "min-w-0" },
-        h("h2", { className: "m3-display-title" },
-          greetingText(lang), ", ",
-          h("strong", null, lang === "zh" ? "家人健康管家" : "Family Care")
+        h("p", { className: todayMinimal ? "text-[11px] font-semibold text-[#6B5E55]" : "m3-display-title text-base" },
+          greetingText(lang),
+          todayMinimal ? (lang === "zh" ? " · FamCare" : " · FamCare") : null,
+          !todayMinimal ? h("span", null, ", ", h("strong", null, lang === "zh" ? "家人健康管家" : "Family Care")) : null
         ),
-        h("p", { className: "text-xs text-[#6B5E55] mt-1" },
+        !todayMinimal && h("p", { className: "text-xs text-[#6B5E55] mt-1" },
           lang === "zh"
             ? `目前有 ${stats.activeCasesCount} 個進行中個案 · 今日待服 ${stats.dueCount} 劑`
             : `${stats.activeCasesCount} active case(s) · ${stats.dueCount} dose(s) due today`
         )
       ),
 
-      // 2. Search Bar + Material 3 Filter Chips (with M3 Scroll Field)
-      h("div", { className: "flex flex-col sm:flex-row sm:items-center gap-2.5" },
+      // 2. Search + filter chips — hidden on Today minimal (moved conceptually to Family)
+      !todayMinimal && h("div", { className: "flex flex-col sm:flex-row sm:items-center gap-2.5" },
         h("div", { className: "m3-search-bar flex-1" },
           h(Icon, { name: "Search", className: "w-4 h-4 text-[#6B5E55] shrink-0" }),
           h("input", {
@@ -677,8 +679,8 @@
         )
       ),
 
-      // 3. Top Bento Row: Daily Check-in + "Next Up" Priority Card
-      h("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-4" },
+      // 3. Mood + Next Up — hidden on Today minimal (PriorityCard owns the decision)
+      !todayMinimal && h("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-4" },
         // Daily Mood & Quick Reflection Card
         h("div", { className: "m3-card p-4 sm:p-5 bg-gradient-to-br from-[#F8F2E7] to-[#FFFDF8] space-y-3" },
           h("div", { className: "flex items-center justify-between gap-2" },
@@ -789,8 +791,8 @@
             )
       ),
 
-      // 4. 4 Color-Coded Bento KPIs (with M3 Circular Progress & Fever Member List)
-      h("div", { className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" },
+      // 4. KPI bento — hidden on Today minimal
+      !todayMinimal && h("div", { className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" },
         // KPI 1: Doses Due + M3 Circular Progress
         h("button", {
           type: "button",
@@ -892,8 +894,8 @@
         )
       ),
 
-      // 4b. Mobile & Tablet Portrait (< 1024px): Date Bar + Expandable Calendar + Today's Schedule above Family Members
-      h("div", { className: "lg:hidden" },
+      // 4b. Calendar / today's schedule — hidden on Today minimal (UpcomingList + PriorityCard cover doses)
+      !todayMinimal && h("div", { className: "lg:hidden" },
         h(M3CalendarRail, {
           family,
           cases,
