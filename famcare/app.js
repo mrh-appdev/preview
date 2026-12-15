@@ -1,8 +1,8 @@
 const { useState, useEffect, useMemo, Component, useRef } = React;
-const APP_VERSION = "v2.0.0"; // stable release
+const APP_VERSION = "v2.0.0-alpha.8.1"; // hotfix: showOnboarding TDZ
 const BUG_REPORT_FORM_URL = "https://forms.gle/F6GQaBneSXsLqEKs8";
 const APP_RELEASE_DATE = "2026-12-15";
-const APP_BUILD_ID = "bld-20261215-v200";
+const APP_BUILD_ID = "bld-20261215-v200a81";
 function hasValidTemp(val) {
   return val !== null && val !== void 0 && val !== "" && !isNaN(Number(val));
 }
@@ -764,10 +764,10 @@ async function migrateLocalStorageToIDB() {
   await idbSet("_migrated_from_ls", true);
   if (any) console.log("FamCare: migrated localStorage \u2192 IndexedDB");
 }
-const SW_VERSION = "famcare-v2.0.0";
+const SW_VERSION = "famcare-v2.0.0-a8.1";
 function registerFamCareServiceWorker() {
   if (!("serviceWorker" in navigator)) return;
-  navigator.serviceWorker.register("./sw.js?v=2.0.0", { scope: "./" }).then((reg) => {
+  navigator.serviceWorker.register("./sw.js?v=2.0.0-a8.1", { scope: "./" }).then((reg) => {
     console.log("FamCare SW registered", reg.scope);
     try { reg.update(); } catch (_) {}
   }).catch((err) => {
@@ -1616,9 +1616,25 @@ function App() {
   const [installStatus, setInstallStatus] = useState("idle");
   const [showInstallGuide, setShowInstallGuide] = useState(false);
   const [showInstallBanner, setShowInstallBanner] = useState(false);
+  // Onboarding state must be declared before any effect/dep that reads showOnboarding (avoid TDZ)
+  const [showOnboarding, setShowOnboarding] = useState(false);
+  const [onboardStep, setOnboardStep] = useState(() => {
+    try {
+      const d = localStorage.getItem("fam_onboard_draft_step");
+      if (d && ["welcome","wizard_member","track_choice","guided_add","wizard_complete","returning","limits"].includes(d)) return d;
+    } catch (_) {}
+    return "welcome";
+  });
+  useEffect(() => {
+    if (!showOnboarding) return;
+    try { localStorage.setItem("fam_onboard_draft_step", onboardStep); } catch (_) {}
+  }, [onboardStep, showOnboarding]);
   const [showEmergency, setShowEmergency] = useState(false);
   const [showBabyQuickLog, setShowBabyQuickLog] = useState(false);
   const [babyQuickMemberId, setBabyQuickMemberId] = useState(null);
+  const [firstSuccessfulLog, setFirstSuccessfulLog] = useState(() => {
+    try { return localStorage.getItem("fam_first_successful_log") === "1"; } catch (_) { return false; }
+  });
   const canShowInstallPrompt = () => {
     if (!firstSuccessfulLog && !(appSettings && appSettings.firstSuccessfulLogAt)) return false;
     try {
@@ -1658,9 +1674,6 @@ function App() {
 
   const [isOnline, setIsOnline] = useState(typeof navigator !== "undefined" ? navigator.onLine !== false : true);
   const [pendingLocalChanges, setPendingLocalChanges] = useState(0);
-  const [firstSuccessfulLog, setFirstSuccessfulLog] = useState(() => {
-    try { return localStorage.getItem("fam_first_successful_log") === "1"; } catch (_) { return false; }
-  });
   useEffect(() => {
     try {
       const n = parseInt(localStorage.getItem("fam_pending_local_changes") || "0", 10);
@@ -1850,18 +1863,6 @@ function App() {
   const [passphraseModal, setPassphraseModal] = useState(null);
   const [idleLockMinutes] = useState(15);
   const [dialogConfig, setDialogConfig] = useState(null);
-  const [showOnboarding, setShowOnboarding] = useState(false);
-  const [onboardStep, setOnboardStep] = useState(() => {
-    try {
-      const d = localStorage.getItem("fam_onboard_draft_step");
-      if (d && ["welcome","wizard_member","track_choice","guided_add","wizard_complete","returning","limits"].includes(d)) return d;
-    } catch (_) {}
-    return "welcome";
-  });
-  useEffect(() => {
-    if (!showOnboarding) return;
-    try { localStorage.setItem("fam_onboard_draft_step", onboardStep); } catch (_) {}
-  }, [onboardStep, showOnboarding]);
   const [showAppTutorial, setShowAppTutorial] = useState(false);
   const [showBabyTutorial, setShowBabyTutorial] = useState(false);
   const [showDashboardTip, setShowDashboardTip] = useState(() => {
