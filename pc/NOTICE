@@ -1,0 +1,46 @@
+PocketCards — Third-party and platform notice
+==============================================
+
+Copyright (c) 2026 Mr H
+Licensed under the MIT License (see LICENSE).
+
+Intended use
+------------
+Personal and educational use. Local-first: application data stays on the
+user's device unless the user exports or backs it up.
+
+Runtime — original application code
+-----------------------------------
+• index.html, sw.js, manifest.webmanifest, icons/: original work by Mr H,
+  MIT License.
+
+Runtime — third-party (MIT, free for commercial and non-commercial use)
+----------------------------------------------------------------------
+• Tiptap (@tiptap/core, starter-kit, and MIT-licensed extensions)
+  Copyright (c) Tiptap GmbH and contributors — MIT License
+  https://github.com/ueberdosis/tiptap
+  Shipped as vendor/tiptap-note-editor.js (bundled build).
+  No Tiptap commercial / Cloud / Pro products are used.
+
+• ProseMirror (dependency of Tiptap)
+  Copyright (c) 2015–present Marijn Haverbeke et al. — MIT License
+  https://github.com/ProseMirror
+
+Platform APIs (not part of this package)
+----------------------------------------
+IndexedDB, Web Crypto, Service Worker, Cache Storage, Notifications,
+Canvas/SVG, File/Blob, Clipboard, and related browser/OS APIs.
+
+Development / build tooling (not required at runtime for end users)
+-------------------------------------------------------------------
+• Vite — MIT (builds the Tiptap vendor bundle from src/tiptap-note-editor.js)
+• Optional @playwright/test — MIT (Microsoft), if present under tests/
+
+Redistributors must retain LICENSE and this NOTICE, and preserve MIT
+attribution for Tiptap and ProseMirror.
+
+Additional MIT Tiptap extensions (v6.3.6+)
+---------------------------------------
+CharacterCount, Typography, TextAlign, Subscript, Superscript,
+Image, Focus, Youtube, Table (+ Row/Header/Cell), and related
+@tiptap/* packages under MIT. See vendor/tiptap-note-editor.js build.

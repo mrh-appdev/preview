@@ -1,0 +1,55 @@
+MIT License
+
+Copyright (c) 2026 Mr H
+
+PocketCards (formerly PocketScope) is a personal, local-first utility intended
+for personal and educational use. Data remains on the user's device. It is
+provided as-is with no support or warranty.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+---------------------------------------------------------------------------
+Third-party components (runtime)
+---------------------------------------------------------------------------
+
+Notes rich-text editor
+  • Tiptap editor framework and extensions — MIT License
+    Copyright (c) Tiptap GmbH and contributors
+    https://github.com/ueberdosis/tiptap
+    Bundled under vendor/tiptap-note-editor.js from MIT-licensed
+    @tiptap/* packages only. No Tiptap Cloud, Pro, or commercial
+    features are included or required.
+
+  • ProseMirror (transitive, via Tiptap) — MIT License
+    Copyright (c) 2015–present by Marijn Haverbeke and others
+    https://github.com/ProseMirror
+
+Runtime platform (not redistributed as source in this package)
+  • Standard web platform APIs supplied by the user's browser / OS
+    (IndexedDB, Web Crypto, Service Worker, Cache Storage, Notifications,
+    Canvas / SVG, File / Blob, Clipboard, etc.).
+
+Development-only (not shipped to end users; optional for maintainers)
+  • Vite — MIT License (used to build vendor/tiptap-note-editor.js)
+  • @playwright/test — MIT License (Microsoft), if present under tests/
+
+If you redistribute this Software, retain this copyright notice, the MIT
+permission notice above, and attribution for Tiptap / ProseMirror as required
+by their MIT licenses.
