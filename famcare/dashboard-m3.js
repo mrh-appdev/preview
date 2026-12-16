@@ -911,8 +911,8 @@
         })
       ),
 
-      // 5. Material 3 Hero Carousel for Family Members (Big Avatar Cover + Background Color)
-      h("div", { className: "space-y-2.5" },
+      // 5. Family member carousel — hidden on Today minimal (Family tab owns roster)
+      !todayMinimal && h("div", { className: "space-y-2.5" },
         h("div", { className: "flex items-center justify-between gap-2" },
           h("div", { className: "flex items-center gap-2 min-w-0" },
             h("h3", { className: "text-xs font-bold uppercase tracking-wider text-[#6B5E55]" },
@@ -1094,6 +1094,7 @@
     const [tab, setTab] = useState("temp");
     const [memId, setMemId] = useState(() => selectedMemberId || (family[0] && family[0].id) || "");
     const [tempVal, setTempVal] = useState("");
+    const [linkedCaseId, setLinkedCaseId] = useState("");
     const [notes, setNotes] = useState("");
     const [moodId, setMoodId] = useState("happy");
     const todayStr = global.getLocalDateString ? global.getLocalDateString() : new Date().toISOString().slice(0, 10);
@@ -1153,7 +1154,7 @@
       if (isOlderCare) {
         acts.push(
           { id: "meal", icon: "🍽️", zh: "餐食", en: "Meal", run: () => saveCareEvent({ type: "feed", feedKind: "solid", amountMl: null, notes: lang === "zh" ? "正餐" : "Meal" }) },
-          { id: "water250", icon: "💧", zh: "喝水 250ml", en: "Water 250ml", run: () => saveCareEvent({ type: "feed", feedKind: "water", amountMl: 250 }) },
+          { id: "water", icon: "💧", zh: "喝水", en: "Water", run: () => saveCareEvent({ type: "feed", feedKind: "water", amountMl: 250 }) },
           { id: "water500", icon: "💧", zh: "喝水 500ml", en: "Water 500ml", run: () => saveCareEvent({ type: "feed", feedKind: "water", amountMl: 500 }) },
           { id: "toilet", icon: "🚽", zh: "排泄", en: "Toilet", run: () => saveCareEvent({ type: "nappy", wet: true, dirty: true, statusTags: [] }) },
           { id: "sleep", icon: "😴", zh: "小睡 30分", en: "Nap 30m", run: () => {
@@ -1180,7 +1181,7 @@
         acts.push(
           { id: "meal", icon: "🍽️", zh: "飲食", en: "Meal", run: () => saveCareEvent({ type: "feed", feedKind: "solid", amountMl: null }) },
           { id: "milk", icon: "🍼", zh: "奶 150ml", en: "Milk 150ml", run: () => saveCareEvent({ type: "feed", feedKind: "formula", amountMl: 150 }) },
-          { id: "water250", icon: "💧", zh: "喝水 250ml", en: "Water 250ml", run: () => saveCareEvent({ type: "feed", feedKind: "water", amountMl: 250 }) },
+          { id: "water", icon: "💧", zh: "喝水", en: "Water", run: () => saveCareEvent({ type: "feed", feedKind: "water", amountMl: 250 }) },
           { id: "nappy", icon: "🧷", zh: "尿片 / 排泄", en: "Nappy / Toilet", run: () => saveCareEvent({ type: "nappy", wet: true, dirty: false, statusTags: [] }) },
           { id: "sleep", icon: "😴", zh: "小睡 30分", en: "Nap 30m", run: () => {
             const end = new Date();
@@ -1200,9 +1201,14 @@
         if (onOpenCreateCase) onOpenCreateCase(memId);
         return;
       }
+      // Optional case link — never silently force the first active case without user choice
+      const chosenCaseId = linkedCaseId && memberActiveCases.some((c) => c.id === linkedCaseId)
+        ? linkedCaseId
+        : "";
       if (onQuickSaveLog) {
         onQuickSaveLog({
-          caseId: memberActiveCases[0].id,
+          caseId: chosenCaseId || null,
+          memberId: memId,
           tempC: tempVal ? Number(tempVal) : null,
           notes: notes.trim(),
           symptoms: []
@@ -1252,7 +1258,7 @@
     );
 
     return h("div", {
-      className: "fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[90] flex items-end sm:items-center justify-center p-0 sm:p-4 modal-backdrop",
+      className: "fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[90] fc-sheet-root flex items-end sm:items-center justify-center p-0 sm:p-4 modal-backdrop",
       onClick: onClose
     },
       h("div", {
@@ -1373,6 +1379,19 @@
           !memId
             ? h("p", { className: "text-xs text-[#6B5E55] text-center py-4" }, lang === "zh" ? "請先選擇家庭成員" : "Select a family member first")
             : h(React.Fragment, null,
+                h("div", { className: "space-y-1.5" },
+                  h("label", { className: "m3-field-label" }, lang === "zh" ? "關聯個案（可選）" : "Link case (optional)"),
+                  h("select", {
+                    className: "m3-input w-full text-sm",
+                    value: linkedCaseId,
+                    onChange: (e) => setLinkedCaseId(e.target.value),
+                    "aria-label": lang === "zh" ? "關聯個案" : "Linked case"
+                  },
+                    h("option", { value: "" }, lang === "zh" ? "不關聯個案" : "No linked case"),
+                    memberActiveCases.map((c) => h("option", { key: c.id, value: c.id }, c.title || c.id))
+                  ),
+                  h("p", { className: "text-[11px] text-[#6B5E55]" }, lang === "zh" ? "預設不自動綁定個案，避免誤記到其他病症。" : "Default is no link so temperature is not tied to another case by mistake.")
+                ),
                 h("p", { className: "text-xs text-[#6B5E55]" },
                   lang === "zh"
                     ? `為 ${selectedMember ? selectedMember.name : ""} 快速記錄（依年齡顯示適用項目）`

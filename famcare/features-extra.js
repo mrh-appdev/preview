@@ -632,11 +632,16 @@
     }
   }
 
-  function permissionStatusLabel(perm, lang) {
+  function permissionStatusLabel(perm, lang, opts) {
     const zh = lang === "zh";
+    const standalone = opts && opts.standalone;
+    const ios = opts && opts.ios;
+    if (ios && !standalone && perm !== "granted") {
+      return zh ? "請先安裝到主畫面後再啟用通知" : "Install to Home Screen to enable notifications";
+    }
     if (perm === "granted") return zh ? "已開啟" : "On";
-    if (perm === "denied") return zh ? "已關閉，請喺系統設定開啟" : "Off — enable in system settings";
-    if (perm === "unsupported") return zh ? "此瀏覽器不支援" : "Not supported in this browser";
+    if (perm === "denied") return zh ? "已拒絕（請到系統設定更改）" : "Denied (change in system settings)";
+    if (perm === "default" || perm === "prompt") return zh ? "未授權" : "Not authorised";
     return zh ? "未設定" : "Not set";
   }
 
@@ -700,7 +705,7 @@
             (perm === "granted" ? "bg-emerald-50 text-emerald-800 border-emerald-200" :
               perm === "denied" ? "bg-slate-100 text-slate-600 border-slate-200" :
               "bg-[#F6EFE2] text-[#2C241E] border-[#EADBC6]")
-        }, (zh ? "狀態：" : "Status: ") + permissionStatusLabel(perm, lang)),
+        }, (zh ? "狀態：" : "Status: ") + permissionStatusLabel(perm, lang, { standalone: isStandaloneDisplay(), ios: isLikelyIOS() })),
         perm === "denied" && React.createElement("p", { className: "text-[11px] text-slate-500 w-full leading-relaxed" },
           zh
             ? "請到系統「設定 → 通知」或瀏覽器網站設定，允許 FamCare 通知。"

@@ -77,6 +77,17 @@
     (family || []).forEach((f) => {
       if (f && f.id) members[f.id] = f;
     });
+    // Meds often only store caseId — map case → member for display names
+    const caseMember = {};
+    ((opts && opts.cases) || []).forEach((c) => {
+      if (c && c.id && c.memberId) caseMember[c.id] = c.memberId;
+    });
+    function resolveMember(med) {
+      if (!med) return null;
+      if (med.memberId && members[med.memberId]) return members[med.memberId];
+      const mid = med.caseId ? caseMember[med.caseId] : null;
+      return mid && members[mid] ? members[mid] : null;
+    }
 
     const candidates = [];
     (medicines || []).forEach((med) => {
@@ -85,6 +96,7 @@
       slots.forEach((slot) => {
         if (slot.status === "taken" || slot.status === "skipped") return;
         const ds = displayStatus(slot, nowMins);
+        // overdue first, then due_now, then upcoming; within rank, earlier time first
         const rank = ds === "overdue" ? 0 : ds === "due_now" ? 1 : 2;
         const tmin = parseMins(slot.time);
         candidates.push({
@@ -93,7 +105,7 @@
           med,
           slot,
           displayStatus: ds,
-          member: members[med.memberId] || null
+          member: resolveMember(med)
         });
       });
     });
@@ -106,12 +118,15 @@
         ? global.FamCareMigration.isRefillDue(top.med)
         : top.med.stockRemaining != null &&
           top.med.stockRemaining <= (top.med.refillThreshold != null ? top.med.refillThreshold : 5);
+    const mem = top.member;
+    const memberId = (mem && mem.id) || top.med.memberId || (top.med.caseId && caseMember[top.med.caseId]) || null;
 
     return {
       medicationId: top.med.id,
-      memberId: top.med.memberId || null,
-      memberName: (top.member && top.member.name) || (opts && opts.unknownMember) || "—",
+      memberId: memberId,
+      memberName: (mem && mem.name) || (opts && opts.unknownMember) || "—",
       medName: top.med.name || "—",
+      dosage: top.med.dosage || "",
       time: top.slot.time || "",
       doseKey: top.slot.doseKey,
       displayStatus: top.displayStatus,
@@ -149,17 +164,15 @@
   function adherenceSentence(adherence, lang) {
     const zh = lang === "zh";
     if (!adherence || !adherence.total) {
-      return zh ? "過去 7 日未有排程劑量。" : "No scheduled doses in the last 7 days.";
+      return zh ? "近 7 日暫未見服藥紀錄" : "No dose records in the last 7 days";
+    }
+    if (!adherence.taken) {
+      return zh ? "近 7 日暫未見服藥紀錄" : "No dose records in the last 7 days";
     }
     if (zh) {
-      return "過去 7 日 " + adherence.total + " 次劑量，記錄咗 " + adherence.taken + " 次。";
+      return "近 7 日已記錄 " + adherence.taken + " / " + adherence.total + " 次劑量";
     }
-    return (
-      adherence.taken +
-      " of " +
-      adherence.total +
-      " doses logged in the last 7 days."
-    );
+    return adherence.taken + " of " + adherence.total + " doses logged in the last 7 days";
   }
 
   function dayProgress(medicines, opts) {

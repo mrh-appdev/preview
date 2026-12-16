@@ -855,3 +855,33 @@ html[data-ui-mode="elder"] .m3-nav-fab {
   font-size: 18px;
   font-weight: 700;
 }
+
+
+/* Primary CTA: deeper honey for ≥4.5:1 on white text */
+.fc-btn-primary {
+  background: #8B6914 !important;
+  color: #FFFFFF !important;
+  border: none;
+}
+.fc-btn-primary:hover, .fc-btn-primary:focus-visible {
+  background: #6F5410 !important;
+  color: #FFFFFF !important;
+}
+html[data-ui-mode="elder"] .fc-btn-primary,
+html[data-font="elder"] .fc-btn-primary {
+  min-height: 60px;
+  min-width: 60px;
+  font-size: 18px;
+}
+
+/* Bottom sheets: safe area + scroll */
+.fc-sheet, .m3-sheet, [data-fc-sheet="true"] {
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  max-height: min(90vh, 100%);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.fc-sheet-close, .m3-sheet-close {
+  min-width: 44px;
+  min-height: 44px;
+}
