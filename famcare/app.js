@@ -1,8 +1,8 @@
 const { useState, useEffect, useMemo, Component, useRef } = React;
-const APP_VERSION = "v2.0.0-polish.14"; // adult care insights page
+const APP_VERSION = "v2.0.0-polish.18"; // audit fixes: quicklog memberId, temp without case, display names
 const BUG_REPORT_FORM_URL = "https://forms.gle/F6GQaBneSXsLqEKs8";
 const APP_RELEASE_DATE = "2026-12-16";
-const APP_BUILD_ID = "bld-20261216-p14";
+const APP_BUILD_ID = "bld-20261217-p18";
 function hasValidTemp(val) {
   return val !== null && val !== void 0 && val !== "" && !isNaN(Number(val));
 }
@@ -867,7 +867,7 @@ async function migrateLocalStorageToIDB() {
   await idbSet("_migrated_from_ls", true);
   if (any) console.log("FamCare: migrated localStorage \u2192 IndexedDB");
 }
-const SW_VERSION = "famcare-v2.0.0-p5";
+const SW_VERSION = "famcare-v2.0.0-p18";
 function registerFamCareServiceWorker() {
   if (!("serviceWorker" in navigator)) return;
   navigator.serviceWorker.register("./sw.js?v=2.0.0-p5", { scope: "./" }).then((reg) => {
@@ -4107,7 +4107,10 @@ toastMessage && /* @__PURE__ */ React.createElement(
         const g = lang === "zh"
           ? (hr < 12 ? "早晨" : hr < 18 ? "午安" : "晚安")
           : (hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening");
-        const first = (family && family[0] && formatMemberDisplay(family[0])) || (lang === "zh" ? "家人" : "family");
+        const greetMem = (family || []).find((m) => m && (m.id === selectedMemberId || m.id === dashboardFocus))
+          || (family || [])[0]
+          || null;
+        const first = (greetMem && formatMemberDisplay(greetMem)) || (lang === "zh" ? "家人" : "family");
         return lang === "zh" ? (g + "，" + first) : (g + ", " + first);
       })()
     ),
@@ -4146,19 +4149,13 @@ toastMessage && /* @__PURE__ */ React.createElement(
           time: s.time || "",
           medName: m.name || "—",
           dosage: m.dosage || "",
-          memberName: (mem && mem.name) || "—",
+          memberName: (mem && formatMemberDisplay(mem)) || "—",
           isLate: !!s.isLate
         });
       });
     });
     upcoming.sort((a, b) => (parseDoseMins(a.time) || 0) - (parseDoseMins(b.time) || 0));
-    const hasBaby = (family || []).some((m) => {
-      if (!m) return false;
-      const age = typeof m.age === "number" ? m.age : parseInt(m.age, 10);
-      if (!isNaN(age) && age <= 5) return true;
-      const rel = String(m.relation || "").toLowerCase();
-      return rel.indexOf("son") >= 0 || rel.indexOf("daughter") >= 0 || rel.indexOf("子") >= 0 || rel.indexOf("女") >= 0 || rel.indexOf("嬰兒") >= 0 || rel === "baby";
-    });
+    const hasBaby = (family || []).some((m) => isChildcareMember(m));
     return React.createElement("div", { className: "space-y-3 mb-4", "aria-live": "polite" },
       // 1) Single PriorityCard
       pri ? React.createElement("div", {
@@ -4186,10 +4183,39 @@ toastMessage && /* @__PURE__ */ React.createElement(
           React.createElement("button", { type: "button", className: "fc-large-action bg-white border border-slate-200 text-slate-700", onClick: () => handleDoseAction(pri.medicationId, pri.doseKey, "snooze", { minutes: 15 }) }, lang === "zh" ? "延後 15 分" : "Snooze 15"),
           React.createElement("button", { type: "button", className: "fc-large-action bg-white border border-slate-200 text-slate-600", onClick: () => handleDoseAction(pri.medicationId, pri.doseKey, "skipped") }, lang === "zh" ? "略過" : "Skip")
         )
-      ) : React.createElement("div", { className: "fc-priority-card is-done" },
-        React.createElement("div", { className: "flex items-center gap-2" },
-          React.createElement(Icon, { name: "CheckCircle2", className: "w-5 h-5 text-[#4A8B5C]" }),
-          React.createElement("p", { className: "text-sm font-bold text-[#2C241E]" }, lang === "zh" ? "今日暫無待服藥物，休息一下" : "Nothing due today — take a breath")
+      ) : React.createElement("div", {
+        className: "fc-priority-card is-done fc-priority-empty",
+        role: "status",
+        "aria-label": lang === "zh" ? "今日暫無待服藥物" : "Nothing due today"
+      },
+        React.createElement("div", { className: "flex items-start gap-3" },
+          React.createElement("div", {
+            className: "w-12 h-12 rounded-2xl bg-gradient-to-br from-[#E7F2EC] to-[#D8EDE0] text-[#2F6B45] flex items-center justify-center shrink-0 shadow-sm"
+          },
+            React.createElement(Icon, { name: "CheckCircle2", className: "w-6 h-6" })
+          ),
+          React.createElement("div", { className: "min-w-0 flex-1" },
+            React.createElement("p", { className: "text-[11px] font-bold uppercase tracking-wide text-[#4A8B5C]" },
+              lang === "zh" ? "今日藥物" : "Today’s medicines"),
+            React.createElement("p", { className: "text-base font-extrabold text-[#2C241E] mt-0.5 leading-snug" },
+              lang === "zh" ? "暫無待服藥物" : "Nothing due right now"),
+            React.createElement("p", { className: "text-[12px] text-[#5E6B63] mt-1 leading-relaxed" },
+              lang === "zh"
+                ? "你可以休息一下。若稍後有劑量，會顯示在這裡。"
+                : "You’re clear for now. When a dose is due, it will show here.")
+          )
+        ),
+        React.createElement("div", { className: "mt-3 flex flex-wrap gap-2" },
+          React.createElement("button", {
+            type: "button",
+            className: "fc-large-action bg-white border border-[#C5D9CC] text-[#2F6B45] font-bold",
+            onClick: () => setIsQuickLogOpen(true)
+          }, lang === "zh" ? "快速記錄" : "Quick log"),
+          React.createElement("button", {
+            type: "button",
+            className: "fc-large-action bg-white border border-slate-200 text-slate-600",
+            onClick: () => { setActiveTab("reminders"); }
+          }, lang === "zh" ? "查看全部藥物" : "All medicines")
         )
       ),
       // 1b) polish.9 soft adult vital alert — never outranks PriorityCard
@@ -4353,11 +4379,16 @@ toastMessage && /* @__PURE__ */ React.createElement(
         };
         return React.createElement("div", { className: "rounded-2xl border border-[#C3DDD1] bg-gradient-to-br from-[#F7FBF8] to-white p-3 space-y-2.5" },
           React.createElement("div", { className: "flex items-center justify-between gap-2" },
-            React.createElement("p", { className: "text-xs font-extrabold text-[#2C241E]" }, lang === "zh" ? "快速照護" : "Quick Care"),
+            React.createElement("div", { className: "min-w-0" },
+              React.createElement("p", { className: "text-xs font-extrabold text-[#2C241E]" }, lang === "zh" ? "快速照護" : "Quick Care"),
+              focusMem ? React.createElement("p", { className: "text-[10px] text-[#6B5E55] truncate" },
+                (lang === "zh" ? "對象：" : "For: ") + formatMemberDisplay(focusMem)
+              ) : null
+            ),
             (isAdult || isChildcare) && React.createElement("button", {
               type: "button",
               onClick: openCare,
-              className: "text-[11px] font-bold text-[#5C8A76] hover:underline inline-flex items-center gap-0.5"
+              className: "text-[11px] font-bold text-[#5C8A76] hover:underline inline-flex items-center gap-0.5 min-h-[44px] shrink-0"
             }, lang === "zh" ? "照護中心 →" : "Care Center →")
           ),
           React.createElement("div", { className: "grid grid-cols-4 gap-2" },
@@ -4724,10 +4755,11 @@ toastMessage && /* @__PURE__ */ React.createElement(
     selectedMemberId: dashboardFocus || selectedMemberId,
     onClose: () => setIsQuickLogOpen(false),
     onDoseAction: handleDoseAction,
-    onQuickSaveLog: ({ caseId, tempC, notes, symptoms }) => {
+    onQuickSaveLog: ({ caseId, memberId, tempC, notes, symptoms }) => {
       const savedLog = {
         id: "log_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        caseId,
+        caseId: caseId || null,
+        memberId: memberId || null,
         timestamp: new Date().toISOString(),
         tempC,
         symptoms: symptoms || [],
@@ -4735,7 +4767,14 @@ toastMessage && /* @__PURE__ */ React.createElement(
       };
       const updatedLogs = [savedLog, ...logs];
       setLogs(updatedLogs);
+      if (!isOnline) setPendingLocalChanges((n) => n + 1);
       showToast(lang === "zh" ? "已記錄，謝謝你嘅細心。" : "Saved — thank you for taking care.");
+      try {
+        if (localStorage.getItem("fam_first_successful_log") !== "1") {
+          localStorage.setItem("fam_first_successful_log", "1");
+          setFirstSuccessfulLog(true);
+        }
+      } catch (_) {}
       triggerAutoFileBackup(null, updatedLogs, null);
     },
     onQuickSaveMood: handleSaveMood,
@@ -6346,12 +6385,14 @@ function BabyCareView({
     t
   }),
   isAdultCare && /* @__PURE__ */ React.createElement(React.Fragment, null,
-    /* Adult tabs: 記錄 | 洞察 */
+    /* Adult tabs: 記錄 | 洞察 | 工具 */
     /* @__PURE__ */ React.createElement("div", { className: "m3-seg", role: "tablist", "aria-label": lang === "zh" ? "成人照護檢視" : "Adult care views", "data-adult-vitals": "1" },
       /* @__PURE__ */ React.createElement("button", { type: "button", role: "tab", "aria-selected": viewMode === "day", onClick: () => setViewMode("day"), className: viewMode === "day" ? "is-active" : "" },
         lang === "zh" ? "記錄" : "Log"),
       /* @__PURE__ */ React.createElement("button", { type: "button", role: "tab", "aria-selected": viewMode === "history", onClick: () => setViewMode("history"), className: viewMode === "history" ? "is-active" : "" },
-        lang === "zh" ? "洞察" : "Insights")
+        lang === "zh" ? "洞察" : "Insights"),
+      /* @__PURE__ */ React.createElement("button", { type: "button", role: "tab", "aria-selected": viewMode === "tools", onClick: () => setViewMode("tools"), className: viewMode === "tools" ? "is-active" : "" },
+        lang === "zh" ? "工具" : "Tools")
     ),
     viewMode === "day" ? /* @__PURE__ */ React.createElement("div", { className: "space-y-3" },
       /* Latest reading strip */
@@ -6485,7 +6526,7 @@ function BabyCareView({
             || (lang === "zh" ? "僅供記錄與參考，唔代替醫療診斷。如有不適請諮詢醫生。" : "For personal logging only — not a medical diagnosis.")
         )
       )
-    ) : /* Insights page */
+    ) : viewMode === "history" ? /* Insights page */
     /* @__PURE__ */ React.createElement("div", { className: "space-y-3", "data-adult-insights": "1" },
       (() => {
         const VI = window.FamCareVitalInsights;
@@ -6503,13 +6544,17 @@ function BabyCareView({
         const mkey = metrics.some((m) => m.key === adultInsightMetric) ? adultInsightMetric : "bp";
         const ins = pack && pack[mkey] ? pack[mkey] : null;
         const c = ins && ins.classification ? ins.classification : { key: "na", labelZh: "—", labelEn: "—", icon: "Activity", cls: "text-slate-500 bg-slate-50 border-slate-200" };
-        // Build series for selected metric (up to 14 points, oldest→newest for bar heights)
+        // Build series (up to 14 points, oldest→newest). BP keeps sys + dia for dual lines.
         const series = logs.map((l) => {
           let v = null;
+          let sys = null;
+          let dia = null;
           let label = "";
           if (mkey === "bp" && (l.bpSys != null || l.bpDia != null)) {
-            v = l.bpSys != null ? Number(l.bpSys) : Number(l.bpDia);
-            label = (l.bpSys != null ? l.bpSys : "—") + "/" + (l.bpDia != null ? l.bpDia : "—");
+            sys = l.bpSys != null && !isNaN(Number(l.bpSys)) ? Number(l.bpSys) : null;
+            dia = l.bpDia != null && !isNaN(Number(l.bpDia)) ? Number(l.bpDia) : null;
+            v = sys != null ? sys : dia;
+            label = (sys != null ? sys : "—") + "/" + (dia != null ? dia : "—");
           } else if (mkey === "hr" && l.heartRate != null) {
             v = Number(l.heartRate); label = String(l.heartRate);
           } else if (mkey === "glucose" && l.glucose != null) {
@@ -6519,10 +6564,20 @@ function BabyCareView({
           } else if (mkey === "spo2" && l.spo2 != null) {
             v = Number(l.spo2); label = String(l.spo2);
           }
-          return { at: l.timestamp, v, label, log: l };
-        }).filter((p) => p.v != null && !isNaN(p.v)).slice(0, 14).reverse();
-        const maxV = series.length ? Math.max.apply(null, series.map((p) => p.v)) : 1;
-        const minV = series.length ? Math.min.apply(null, series.map((p) => p.v)) : 0;
+          return { at: l.timestamp, v, sys, dia, label, log: l };
+        }).filter((p) => {
+          if (mkey === "bp") return p.sys != null || p.dia != null;
+          return p.v != null && !isNaN(p.v);
+        }).slice(0, 14).reverse();
+        const rangeVals = [];
+        series.forEach((p) => {
+          if (mkey === "bp") {
+            if (p.sys != null) rangeVals.push(p.sys);
+            if (p.dia != null) rangeVals.push(p.dia);
+          } else if (p.v != null) rangeVals.push(p.v);
+        });
+        const maxV = rangeVals.length ? Math.max.apply(null, rangeVals) : 1;
+        const minV = rangeVals.length ? Math.min.apply(null, rangeVals) : 0;
         const span = Math.max(maxV - minV, 1);
         const fmtWhen = (iso) => {
           try {
@@ -6550,13 +6605,20 @@ function BabyCareView({
               /* @__PURE__ */ React.createElement("div", { className: "w-9 h-9 rounded-xl " + (summary && summary.hasAbnormal ? "bg-amber-50 text-amber-800" : "bg-[#E7F2EC] text-[#3B3146]") + " flex items-center justify-center" },
                 /* @__PURE__ */ React.createElement(Icon, { name: summary && summary.hasAbnormal ? "AlertTriangle" : "CheckCircle2", className: "w-5 h-5" })),
               /* @__PURE__ */ React.createElement("div", { className: "min-w-0" },
-                /* @__PURE__ */ React.createElement("p", { className: "text-sm font-extrabold text-[#2C241E]" }, lang === "zh" ? "整體概況" : "Overview"),
-                /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-[#6B5E55] leading-snug" },
-                  !logs.length
-                    ? (lang === "zh" ? "尚未有生命徵象記錄。先到「記錄」新增一筆。" : "No vital logs yet. Add one under Log.")
-                    : (lang === "zh"
-                        ? ("共 " + logs.length + " 筆生命徵象記錄")
-                        : (logs.length + " vital log(s)"))
+                /* @__PURE__ */ React.createElement("div", { className: "min-w-0 flex-1" },
+                  /* @__PURE__ */ React.createElement("p", { className: "text-sm font-extrabold text-[#2C241E]" }, lang === "zh" ? "整體概況" : "Overview"),
+                  /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-[#6B5E55] leading-snug" },
+                    !logs.length
+                      ? (lang === "zh" ? "尚未有生命徵象記錄" : "No vital logs yet")
+                      : (lang === "zh"
+                          ? ("共 " + logs.length + " 筆生命徵象記錄")
+                          : (logs.length + " vital log(s)"))
+                  ),
+                  !logs.length ? /* @__PURE__ */ React.createElement("button", {
+                    type: "button",
+                    onClick: () => setViewMode("day"),
+                    className: "mt-2 inline-flex items-center justify-center gap-1 min-h-[44px] px-3.5 rounded-full bg-[#C89B6E] text-white text-[11px] font-bold shadow-sm"
+                  }, lang === "zh" ? "前往記錄" : "Go to Log") : null
                 )
               )
             ),
@@ -6579,7 +6641,7 @@ function BabyCareView({
               key: m.key,
               type: "button",
               onClick: () => setAdultInsightMetric(m.key),
-              className: "px-3 py-1.5 rounded-full text-[11px] font-bold border transition " + (mkey === m.key ? "bg-[#C89B6E] text-white border-[#C89B6E] shadow-sm" : "bg-white text-[#2C241E] border-[#EADBC6] hover:border-[#C89B6E]/50")
+              className: "min-h-[44px] px-3.5 py-2 rounded-full text-[11px] font-bold border transition " + (mkey === m.key ? "bg-[#C89B6E] text-white border-[#C89B6E] shadow-sm" : "bg-white text-[#2C241E] border-[#EADBC6] hover:border-[#C89B6E]/50")
             }, lang === "zh" ? m.zh : m.en))
           ),
           /* Selected metric — data only (no coaching / next-step copy) */
@@ -6603,42 +6665,55 @@ function BabyCareView({
               /* @__PURE__ */ React.createElement("p", { className: "text-[10px] text-slate-500" }, lang === "zh" ? (series.length + " 筆") : (series.length + " pts"))
             ),
             (() => {
-              const W = 320, H = 120, padL = 28, padR = 10, padT = 12, padB = 22;
+              const W = 320, H = 128, padL = 28, padR = 10, padT = 14, padB = 24;
               const plotW = W - padL - padR, plotH = H - padT - padB;
               const n = series.length;
-              const pts = series.map((p, i) => {
-                const x = padL + (n === 1 ? plotW / 2 : (i / (n - 1)) * plotW);
-                const y = padT + (1 - ((p.v - minV) / span)) * plotH;
-                return { x, y, p };
-              });
-              const poly = pts.map((pt) => pt.x.toFixed(1) + "," + pt.y.toFixed(1)).join(" ");
-              const area = pts.length
-                ? (padL + "," + (padT + plotH) + " " + poly + " " + pts[pts.length - 1].x.toFixed(1) + "," + (padT + plotH))
-                : "";
+              const xAt = (i) => padL + (n === 1 ? plotW / 2 : (i / (n - 1)) * plotW);
+              const yAt = (val) => padT + (1 - ((val - minV) / span)) * plotH;
               const yTicks = [minV, (minV + maxV) / 2, maxV].map((v) => Math.round(v * 10) / 10);
-              return /* @__PURE__ */ React.createElement("svg", { viewBox: "0 0 " + W + " " + H, className: "w-full h-auto", role: "img", "aria-label": lang === "zh" ? "趨勢折線圖" : "Trend line chart" },
-                /* grid */
-                [0, 0.5, 1].map((t, i) => {
-                  const y = padT + t * plotH;
-                  return /* @__PURE__ */ React.createElement("line", { key: "g" + i, x1: padL, y1: y, x2: padL + plotW, y2: y, stroke: "#EADBC6", strokeWidth: 1, strokeDasharray: t === 1 || t === 0 ? "0" : "3 3" });
-                }),
-                /* y labels */
-                yTicks.map((v, i) => {
-                  const y = padT + (1 - ((v - minV) / span)) * plotH;
-                  return /* @__PURE__ */ React.createElement("text", { key: "yl" + i, x: padL - 4, y: y + 3, textAnchor: "end", fontSize: 9, fill: "#6B5E55" }, String(v));
-                }),
-                /* area under line */
-                area ? /* @__PURE__ */ React.createElement("polygon", { points: area, fill: "rgba(200,155,110,0.15)", stroke: "none" }) : null,
-                /* line */
-                pts.length > 1 ? /* @__PURE__ */ React.createElement("polyline", { points: poly, fill: "none", stroke: "#C89B6E", strokeWidth: 2.5, strokeLinejoin: "round", strokeLinecap: "round" }) : null,
-                /* dots + values */
-                pts.map((pt, i) => /* @__PURE__ */ React.createElement(React.Fragment, { key: "d" + i },
-                  /* @__PURE__ */ React.createElement("circle", { cx: pt.x, cy: pt.y, r: 3.5, fill: "#fff", stroke: "#C89B6E", strokeWidth: 2 }),
-                  i === pts.length - 1 ? /* @__PURE__ */ React.createElement("text", { x: pt.x, y: pt.y - 8, textAnchor: "middle", fontSize: 9, fontWeight: 700, fill: "#2C241E" }, pt.p.label) : null
-                )),
-                /* x end labels */
-                pts.length ? /* @__PURE__ */ React.createElement("text", { x: pts[0].x, y: H - 6, textAnchor: pts.length === 1 ? "middle" : "start", fontSize: 9, fill: "#6B5E55" }, fmtWhen(pts[0].p.at).split(" ")[0] || "") : null,
-                pts.length > 1 ? /* @__PURE__ */ React.createElement("text", { x: pts[pts.length - 1].x, y: H - 6, textAnchor: "end", fontSize: 9, fill: "#6B5E55" }, fmtWhen(pts[pts.length - 1].p.at).split(" ")[0] || "") : null
+              const isBp = mkey === "bp";
+              const sysPts = isBp ? series.map((p, i) => p.sys != null ? { x: xAt(i), y: yAt(p.sys), p } : null).filter(Boolean) : [];
+              const diaPts = isBp ? series.map((p, i) => p.dia != null ? { x: xAt(i), y: yAt(p.dia), p } : null).filter(Boolean) : [];
+              const singlePts = !isBp ? series.map((p, i) => ({ x: xAt(i), y: yAt(p.v), p })) : [];
+              const polyOf = (pts) => pts.map((pt) => pt.x.toFixed(1) + "," + pt.y.toFixed(1)).join(" ");
+              const colSys = "#C89B6E";
+              const colDia = "#7E6896";
+              const colSingle = "#C89B6E";
+              return /* @__PURE__ */ React.createElement(React.Fragment, null,
+                isBp ? /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 text-[10px] font-bold" },
+                  /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-center gap-1.5" },
+                    /* @__PURE__ */ React.createElement("span", { className: "w-3 h-1 rounded-full", style: { background: colSys } }),
+                    lang === "zh" ? "上壓（收縮）" : "Systolic"),
+                  /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-center gap-1.5" },
+                    /* @__PURE__ */ React.createElement("span", { className: "w-3 h-1 rounded-full", style: { background: colDia } }),
+                    lang === "zh" ? "下壓（舒張）" : "Diastolic")
+                ) : null,
+                /* @__PURE__ */ React.createElement("svg", { viewBox: "0 0 " + W + " " + H, className: "w-full h-auto", role: "img", "aria-label": lang === "zh" ? "趨勢折線圖" : "Trend line chart" },
+                  [0, 0.5, 1].map((t, i) => {
+                    const y = padT + t * plotH;
+                    return /* @__PURE__ */ React.createElement("line", { key: "g" + i, x1: padL, y1: y, x2: padL + plotW, y2: y, stroke: "#EADBC6", strokeWidth: 1, strokeDasharray: t === 1 || t === 0 ? "0" : "3 3" });
+                  }),
+                  yTicks.map((v, i) => {
+                    const y = yAt(v);
+                    return /* @__PURE__ */ React.createElement("text", { key: "yl" + i, x: padL - 4, y: y + 3, textAnchor: "end", fontSize: 9, fill: "#6B5E55" }, String(v));
+                  }),
+                  isBp ? /* @__PURE__ */ React.createElement(React.Fragment, null,
+                    sysPts.length > 1 ? /* @__PURE__ */ React.createElement("polyline", { points: polyOf(sysPts), fill: "none", stroke: colSys, strokeWidth: 2.5, strokeLinejoin: "round", strokeLinecap: "round" }) : null,
+                    diaPts.length > 1 ? /* @__PURE__ */ React.createElement("polyline", { points: polyOf(diaPts), fill: "none", stroke: colDia, strokeWidth: 2.5, strokeLinejoin: "round", strokeLinecap: "round" }) : null,
+                    sysPts.map((pt, i) => /* @__PURE__ */ React.createElement("circle", { key: "s" + i, cx: pt.x, cy: pt.y, r: 3.2, fill: "#fff", stroke: colSys, strokeWidth: 2 })),
+                    diaPts.map((pt, i) => /* @__PURE__ */ React.createElement("circle", { key: "d" + i, cx: pt.x, cy: pt.y, r: 3.2, fill: "#fff", stroke: colDia, strokeWidth: 2 })),
+                    sysPts.length ? /* @__PURE__ */ React.createElement("text", { x: sysPts[sysPts.length - 1].x, y: sysPts[sysPts.length - 1].y - 8, textAnchor: "middle", fontSize: 9, fontWeight: 700, fill: colSys }, series[series.length - 1].sys != null ? String(series[series.length - 1].sys) : "") : null,
+                    diaPts.length ? /* @__PURE__ */ React.createElement("text", { x: diaPts[diaPts.length - 1].x, y: diaPts[diaPts.length - 1].y + 14, textAnchor: "middle", fontSize: 9, fontWeight: 700, fill: colDia }, series[series.length - 1].dia != null ? String(series[series.length - 1].dia) : "") : null
+                  ) : /* @__PURE__ */ React.createElement(React.Fragment, null,
+                    singlePts.length > 1 ? /* @__PURE__ */ React.createElement("polyline", { points: polyOf(singlePts), fill: "none", stroke: colSingle, strokeWidth: 2.5, strokeLinejoin: "round", strokeLinecap: "round" }) : null,
+                    singlePts.map((pt, i) => /* @__PURE__ */ React.createElement(React.Fragment, { key: "p" + i },
+                      /* @__PURE__ */ React.createElement("circle", { cx: pt.x, cy: pt.y, r: 3.5, fill: "#fff", stroke: colSingle, strokeWidth: 2 }),
+                      i === singlePts.length - 1 ? /* @__PURE__ */ React.createElement("text", { x: pt.x, y: pt.y - 8, textAnchor: "middle", fontSize: 9, fontWeight: 700, fill: "#2C241E" }, pt.p.label) : null
+                    ))
+                  ),
+                  series.length ? /* @__PURE__ */ React.createElement("text", { x: xAt(0), y: H - 6, textAnchor: series.length === 1 ? "middle" : "start", fontSize: 9, fill: "#6B5E55" }, fmtWhen(series[0].at).split(" ")[0] || "") : null,
+                  series.length > 1 ? /* @__PURE__ */ React.createElement("text", { x: xAt(series.length - 1), y: H - 6, textAnchor: "end", fontSize: 9, fill: "#6B5E55" }, fmtWhen(series[series.length - 1].at).split(" ")[0] || "") : null
+                )
               );
             })(),
             /* @__PURE__ */ React.createElement("p", { className: "text-[10px] text-slate-500" }, lang === "zh" ? "左舊右新" : "Oldest → newest")
@@ -6647,7 +6722,10 @@ function BabyCareView({
           /* @__PURE__ */ React.createElement("div", { className: "neo-card p-3.5 border border-[#EADBC6] space-y-2" },
             /* @__PURE__ */ React.createElement("p", { className: "text-[11px] font-extrabold text-[#2C241E]" }, lang === "zh" ? "記錄歷史" : "History"),
             !logs.length
-              ? /* @__PURE__ */ React.createElement("p", { className: "text-[12px] text-[#6B5E55] py-3 text-center" }, lang === "zh" ? "暫無記錄" : "No logs yet")
+              ? /* @__PURE__ */ React.createElement("div", { className: "py-4 text-center space-y-2" },
+                  /* @__PURE__ */ React.createElement("p", { className: "text-[12px] text-[#6B5E55]" }, lang === "zh" ? "暫無記錄" : "No logs yet"),
+                  /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setViewMode("day"), className: "inline-flex min-h-[44px] items-center px-3.5 rounded-full bg-[#C89B6E] text-white text-[11px] font-bold" }, lang === "zh" ? "前往記錄" : "Go to Log")
+                )
               : /* @__PURE__ */ React.createElement("div", { className: "space-y-2 max-h-64 overflow-y-auto m3-scroll" },
                   logs.slice(0, 20).map((l) => {
                     const bits = [];
@@ -6669,6 +6747,15 @@ function BabyCareView({
           )
         );
       })()
+    ) : /* Adult advanced tools */
+    /* @__PURE__ */ React.createElement("div", { className: "space-y-3", "data-adult-tools": "1" },
+      /* @__PURE__ */ React.createElement("p", { className: "m3-section-title" }, lang === "zh" ? "進階照護工具" : "Care tools"),
+      /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-[#5E526A] -mt-1 mb-1 px-0.5" },
+        lang === "zh" ? "心情與疫苗記錄集中於此，保持「記錄／洞察」簡潔。" : "Mood and vaccine logs live here so Log / Insights stay focused."),
+      window.FamCareExtra ? /* @__PURE__ */ React.createElement(React.Fragment, null,
+        /* @__PURE__ */ React.createElement(window.FamCareExtra.MoodQuickLog, { member, moods, onSave: onSaveMood, onDelete: onDeleteMood, lang }),
+        /* @__PURE__ */ React.createElement(window.FamCareExtra.VaccinationLog, { member, vaccines, onSave: onSaveVaccine, onDelete: onDeleteVaccine, lang })
+      ) : /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-400" }, lang === "zh" ? "工具模組未載入" : "Tools module not loaded")
     )
   ),
   isChildCare && /* @__PURE__ */ React.createElement(React.Fragment, null, /* Material 3 segmented control */
@@ -8029,7 +8116,7 @@ function FamilyOverview({ family, cases, medicines, logs, babyEvents, lastDataMo
         className: `text-left rounded-3xl border p-5 transition relative overflow-hidden h-full flex flex-col gap-3 cursor-pointer ${dueMeds.length > 0 ? "bg-gradient-to-br from-sakura-50 via-white to-sakura-50/80 border-sakura-300 shadow-md ring-2 ring-sakura-200/80 hover:ring-sakura-300" : "bg-white border-sakura-100 shadow-sm hover:border-sakura-300 hover:shadow-md"}`
       },
       dueMeds.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "absolute top-3 right-3 text-[10px] font-bold uppercase tracking-wide bg-sakura-600 text-white px-2 py-0.5 rounded-full shadow-sm" }, lang === "zh" ? "\u5F85\u670D\u85E5" : "Med due"),
-      /* @__PURE__ */ React.createElement("div", { className: `flex items-start gap-3 shrink-0 ${dueMeds.length > 0 ? "pr-14" : ""}` }, /* @__PURE__ */ React.createElement("div", { className: `w-14 h-14 rounded-2xl ${mem.avatarBg || "bg-sakura-500"} flex items-center justify-center text-3xl shadow-sm shrink-0` }, mem.avatarEmoji || "\u{1F9D1}"), /* @__PURE__ */ React.createElement("div", { className: "min-w-0 flex-1" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold text-slate-800 leading-snug break-words" }, mem.name), /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-slate-500" }, mem.relation, getMemberAge(mem) != null ? ` \xB7 ${getMemberAge(mem)}` : ""), /* @__PURE__ */ React.createElement("span", { className: `inline-block mt-1 text-[10px] font-semibold px-2 py-0.5 rounded-full ${active.length ? "bg-[#E7F2EC] text-[#3B3146]" : "bg-emerald-50 text-emerald-700"}` }, active.length ? lang === "zh" ? `${active.length} \u500B\u6D3B\u8E8D\u500B\u6848` : `${active.length} active case(s)` : lang === "zh" ? "\u5065\u5EB7" : "Healthy"))),
+      /* @__PURE__ */ React.createElement("div", { className: `flex items-start gap-3 shrink-0 ${dueMeds.length > 0 ? "pr-14" : ""}` }, /* @__PURE__ */ React.createElement("div", { className: `w-14 h-14 rounded-2xl ${mem.avatarBg || "bg-sakura-500"} flex items-center justify-center text-3xl shadow-sm shrink-0` }, mem.avatarEmoji || "\u{1F9D1}"), /* @__PURE__ */ React.createElement("div", { className: "min-w-0 flex-1" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold text-slate-800 leading-snug break-words" }, formatMemberDisplay(mem)), /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-slate-500" }, getMemberAge(mem) != null ? (getMemberAge(mem) + (lang === "zh" ? " 歲" : " yrs")) : (mem.relation || "")), /* @__PURE__ */ React.createElement("span", { className: `inline-block mt-1 text-[10px] font-semibold px-2 py-0.5 rounded-full ${active.length ? "bg-[#E7F2EC] text-[#3B3146]" : "bg-emerald-50 text-emerald-700"}` }, active.length ? lang === "zh" ? `${active.length} \u500B\u6D3B\u8E8D\u500B\u6848` : `${active.length} active case(s)` : lang === "zh" ? "\u5065\u5EB7" : "Healthy"))),
       /* Clinical snapshot: allergies + known medical history */
       /* @__PURE__ */ React.createElement("div", { className: "rounded-2xl border border-sakura-100/90 bg-washi-50/80 px-3 py-2 space-y-1" },
         /* @__PURE__ */ React.createElement("div", { className: "flex items-start gap-1.5 min-w-0" },

@@ -982,3 +982,30 @@ html[data-ui-mode="elder"] .m3-icon-btn.is-tonal {
   min-width: 60px !important;
   min-height: 60px !important;
 }
+
+
+/* polish.17 adult care touch */
+html[data-ui-mode="elder"] [data-adult-vitals] .m3-seg button,
+html[data-ui-mode="elder"] [data-adult-insights] button {
+  min-height: 48px;
+}
+html[data-ui-mode="elder"] [data-adult-tools] .m3-section-title {
+  font-size: 1.05rem;
+}
+[data-adult-insights] .neo-card {
+  border-radius: 1rem;
+}
+
+
+/* polish.18 PriorityCard empty state */
+.fc-priority-card.fc-priority-empty {
+  background: linear-gradient(135deg, #F3FBF6 0%, #F7FAF8 55%, #FBF8F2 100%);
+  border: 1px solid #D5E8DB;
+  box-shadow: 0 1px 0 rgba(47, 107, 69, 0.06);
+}
+.fc-priority-card.fc-priority-empty .fc-large-action {
+  min-height: 44px;
+}
+html[data-ui-mode="elder"] .fc-priority-card.fc-priority-empty .fc-large-action {
+  min-height: 52px;
+}

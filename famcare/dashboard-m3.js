@@ -150,7 +150,7 @@
       const findMember = (id) => (family || []).find((f) => f.id === id) || null;
       const memberName = (id) => {
         const m = findMember(id);
-        return m ? m.name : "";
+        return m ? (global.formatMemberDisplay ? global.formatMemberDisplay(m) : (m.name || "")) : "";
       };
 
       // Scheduled medicines for selectedDay
@@ -160,7 +160,7 @@
         const cs = (cases || []).find((c) => c.id === med.caseId);
         if (cs && cs.status !== "Active") return;
         const mem = findMember(cs ? cs.memberId : med.memberId);
-        const memName = mem ? mem.name : "";
+        const memName = mem ? (global.formatMemberDisplay ? global.formatMemberDisplay(mem) : (mem.name || "")) : "";
         if (global.getTodayDoseSlots) {
           global.getTodayDoseSlots(med, selectedDay).forEach((slot) => {
             items.push({
@@ -387,7 +387,7 @@
                             h("span", {
                               className: `w-5 h-5 rounded-full flex items-center justify-center text-[11px] shrink-0 ${item.member.avatarBg || "bg-[#EFE7F5]"}`
                             }, item.member.avatarEmoji || "🧑"),
-                            h("span", { className: "text-[11px] font-bold text-[#2C241E] truncate" }, item.member.name || item.memberName || "")
+                            h("span", { className: "text-[11px] font-bold text-[#2C241E] truncate" }, (item.member && global.formatMemberDisplay ? global.formatMemberDisplay(item.member) : null) || item.memberName || (item.member && item.member.name) || "")
                           )
                         : null,
                       item.sub && h("p", { className: "text-[11px] text-[#6B5E55] truncate mt-0.5" }, item.sub)
@@ -609,6 +609,7 @@
       if (!q) return true;
       const hay = [
         item.mem.name,
+        global.formatMemberDisplay ? global.formatMemberDisplay(item.mem) : "",
         item.mem.relation,
         ...item.active.map((c) => c.title),
         ...item.dueMeds.map((d) => d.med.name)
@@ -696,7 +697,7 @@
               onChange: (e) => setMoodTargetId(e.target.value),
               className: "!w-auto !py-1 !px-3 !text-xs !rounded-full",
               "aria-label": lang === "zh" ? "選擇成員" : "Select member"
-            }, family.map((m) => h("option", { key: m.id, value: m.id }, m.name)))
+            }, family.map((m) => h("option", { key: m.id, value: m.id }, global.formatMemberDisplay ? global.formatMemberDisplay(m) : m.name)))
           ),
           h("div", { className: "m3-mood-strip" },
             MOOD_QUICK.map((m) => h("button", {
@@ -745,7 +746,7 @@
                         h("span", {
                           className: `w-6 h-6 rounded-full flex items-center justify-center text-sm shrink-0 ${nextDose.member.avatarBg || "bg-[#EFE7F5]"}`
                         }, nextDose.member.avatarEmoji || "🧑"),
-                        h("span", { className: "text-xs font-bold text-[#2C241E] truncate" }, nextDose.member.name),
+                        h("span", { className: "text-xs font-bold text-[#2C241E] truncate" }, global.formatMemberDisplay ? global.formatMemberDisplay(nextDose.member) : nextDose.member.name),
                         nextDose.caseTitle
                           ? h("span", { className: "text-[10px] font-semibold text-[#6B5E55] truncate" }, "· " + nextDose.caseTitle)
                           : null
@@ -869,7 +870,7 @@
                     h("span", { className: `w-6 h-6 rounded-full ${fx.member.avatarBg || "bg-[#EFE7F5]"} flex items-center justify-center text-xs shrink-0` },
                       fx.member.avatarEmoji || "🧑"
                     ),
-                    h("span", { className: "text-[11px] font-bold text-[#2C241E] truncate" }, fx.member.name)
+                    h("span", { className: "text-[11px] font-bold text-[#2C241E] truncate" }, global.formatMemberDisplay ? global.formatMemberDisplay(fx.member) : fx.member.name)
                   ),
                   h("span", { className: "text-[11px] font-extrabold text-[#BA1A1A] shrink-0" },
                     formatTemp ? formatTemp(fx.tempC) : `${fx.tempC}°C`
@@ -883,7 +884,7 @@
                     h("span", { className: `w-5 h-5 rounded-full ${stats.latestAnyTemp.member.avatarBg || "bg-white/80"} flex items-center justify-center text-[11px]` },
                       stats.latestAnyTemp.member.avatarEmoji || "🧑"
                     ),
-                    h("span", { className: "text-[11px] font-semibold truncate" }, stats.latestAnyTemp.member.name)
+                    h("span", { className: "text-[11px] font-semibold truncate" }, global.formatMemberDisplay ? global.formatMemberDisplay(stats.latestAnyTemp.member) : stats.latestAnyTemp.member.name)
                   )
                 )
               : h("div", { className: "mt-1.5" },
@@ -963,7 +964,7 @@
                   // Card Body
                   h("div", { className: "p-3.5 flex-1 flex flex-col justify-between gap-2" },
                     h("div", null,
-                      h("h4", { className: "font-extrabold text-sm text-[#2C241E] truncate" }, mem.name),
+                      h("h4", { className: "font-extrabold text-sm text-[#2C241E] truncate" }, global.formatMemberDisplay ? global.formatMemberDisplay(mem) : mem.name),
                       h("p", { className: "text-[11px] text-[#6B5E55] truncate" },
                         [mem.relation, global.formatMemberAgeLabel ? global.formatMemberAgeLabel(mem, lang) : ""].filter(Boolean).join(" · ")
                       )
@@ -999,7 +1000,7 @@
               inspectedItem.mem.avatarEmoji || "🧑"
             ),
             h("div", { className: "min-w-0" },
-              h("h3", { className: "text-base font-extrabold text-[#2C241E]" }, inspectedItem.mem.name),
+              h("h3", { className: "text-base font-extrabold text-[#2C241E]" }, global.formatMemberDisplay ? global.formatMemberDisplay(inspectedItem.mem) : inspectedItem.mem.name),
               h("p", { className: "text-xs text-[#6B5E55]" },
                 [inspectedItem.mem.relation, global.formatMemberAgeLabel ? global.formatMemberAgeLabel(inspectedItem.mem, lang) : ""].filter(Boolean).join(" · ")
               )
@@ -1211,15 +1212,11 @@
     const submitTemp = (e) => {
       e.preventDefault();
       if (!memId) return;
-      if (memberActiveCases.length === 0) {
-        onClose();
-        if (onOpenCreateCase) onOpenCreateCase(memId);
-        return;
-      }
-      // Optional case link — never silently force the first active case without user choice
+      // Case is optional — adults often log vitals without an illness case
       const chosenCaseId = linkedCaseId && memberActiveCases.some((c) => c.id === linkedCaseId)
         ? linkedCaseId
         : "";
+      if (!tempVal && !notes.trim()) return;
       if (onQuickSaveLog) {
         onQuickSaveLog({
           caseId: chosenCaseId || null,
@@ -1308,44 +1305,46 @@
         memberChipRow,
 
         tab === "temp" && h("form", { onSubmit: submitTemp, className: "space-y-3" },
-          memberActiveCases.length === 0
-            ? h("div", { className: "rounded-2xl bg-[#FEF3D6] p-3.5 text-xs text-[#3D2D1C] space-y-2" },
-                h("p", null, lang === "zh" ? "此成員目前沒有進行中的個案。請先建立一個個案以記錄體溫與症狀。" : "No active case for this member yet. Create a case to log temperature & symptoms."),
-                h("button", { type: "submit", className: "m3-btn-filled px-4 py-2 text-xs" },
-                  lang === "zh" ? "建立個案" : "Create Case"
-                )
+          memberActiveCases.length > 0
+            ? h("div", { className: "space-y-1.5" },
+                h("label", { className: "m3-field-label" }, lang === "zh" ? "關聯個案（可選）" : "Link case (optional)"),
+                h("select", {
+                  className: "m3-input w-full text-sm",
+                  value: linkedCaseId,
+                  onChange: (e) => setLinkedCaseId(e.target.value)
+                },
+                  h("option", { value: "" }, lang === "zh" ? "不關聯個案" : "No linked case"),
+                  memberActiveCases.map((c) => h("option", { key: c.id, value: c.id }, c.title || c.id))
+                ),
+                h("p", { className: "text-[11px] text-[#6B5E55]" }, lang === "zh" ? "預設不自動綁定個案，避免誤記到其他病症。" : "Cases are optional so readings are not tied to the wrong illness.")
               )
-            : h(React.Fragment, null,
-                h("p", { className: "text-xs text-[#6B5E55]" },
-                  (lang === "zh" ? "記錄至個案: " : "Logging to: ") + memberActiveCases[0].title
-                ),
-                h("div", null,
-                  h("label", { className: "m3-field-label" }, lang === "zh" ? "體溫 (°C)" : "Temperature (°C)"),
-                  h("input", {
-                    type: "number",
-                    step: "0.1",
-                    min: "34",
-                    max: "43",
-                    className: "w-full",
-                    value: tempVal,
-                    onChange: (e) => setTempVal(e.target.value),
-                    placeholder: "37.2"
-                  })
-                ),
-                h("div", null,
-                  h("label", { className: "m3-field-label" }, lang === "zh" ? "備註" : "Notes"),
-                  h("input", {
-                    type: "text",
-                    className: "w-full",
-                    value: notes,
-                    onChange: (e) => setNotes(e.target.value),
-                    placeholder: lang === "zh" ? "精神、症狀或觀察…" : "Mood, symptoms or notes…"
-                  })
-                ),
-                h("button", { type: "submit", className: "w-full m3-btn-filled py-3 text-xs" },
-                  lang === "zh" ? "儲存記錄" : "Save Entry"
-                )
-              )
+            : h("p", { className: "text-[11px] text-[#6B5E55]" }, lang === "zh" ? "可直接記錄體溫；無需先建立個案。" : "You can log temperature without creating a case first."),
+          h("div", null,
+            h("label", { className: "m3-field-label" }, lang === "zh" ? "體溫 (°C)" : "Temperature (°C)"),
+            h("input", {
+              type: "number",
+              step: "0.1",
+              min: "34",
+              max: "43",
+              className: "w-full",
+              value: tempVal,
+              onChange: (e) => setTempVal(e.target.value),
+              placeholder: "37.2"
+            })
+          ),
+          h("div", null,
+            h("label", { className: "m3-field-label" }, lang === "zh" ? "備註" : "Notes"),
+            h("input", {
+              type: "text",
+              className: "w-full",
+              value: notes,
+              onChange: (e) => setNotes(e.target.value),
+              placeholder: lang === "zh" ? "精神、症狀或觀察…" : "Mood, symptoms or notes…"
+            })
+          ),
+          h("button", { type: "submit", className: "w-full m3-btn-filled py-3 text-xs" },
+            lang === "zh" ? "儲存記錄" : "Save Entry"
+          )
         ),
 
         tab === "dose" && h("div", { className: "space-y-2 max-h-64 overflow-y-auto m3-scroll" },
@@ -1367,7 +1366,7 @@
                     h("p", { className: "text-xs font-bold text-[#2C241E] truncate" }, d.med.name),
                     h("p", { className: "text-[11px] text-[#6B5E55]" },
                       [
-                        d.member ? d.member.name + (d.member.relation ? ` (${d.member.relation})` : "") : "",
+                        d.member ? (global.formatMemberDisplay ? global.formatMemberDisplay(d.member) : d.member.name) : "",
                         d.slot.time || "",
                         d.med.dosage || ""
                       ].filter(Boolean).join(" · ")

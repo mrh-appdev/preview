@@ -124,7 +124,7 @@
     return {
       medicationId: top.med.id,
       memberId: memberId,
-      memberName: (mem && mem.name) || (opts && opts.unknownMember) || "—",
+      memberName: (mem && (global.formatMemberDisplay ? global.formatMemberDisplay(mem) : mem.name)) || (opts && opts.unknownMember) || "—",
       medName: top.med.name || "—",
       dosage: top.med.dosage || "",
       time: top.slot.time || "",
