@@ -793,12 +793,12 @@ body.kb-open .sl-detail{bottom:0!important}
   .fn-btn{padding:0 6px;font-size:11.5px}
 }
 @media(max-width:760px){
-  .sl-side{position:fixed;top:calc(var(--topbar-h) + env(safe-area-inset-top,0px));bottom:calc(var(--bnav-h) + env(safe-area-inset-bottom,0px));left:0;width:min(300px,86vw);z-index:65;transform:translateX(-105%);border-radius:0 24px 24px 0;box-shadow:var(--md-elev-3);align-items:stretch;padding:12px 12px max(84px, calc(24px + env(safe-area-inset-bottom,0px)));transition:transform .22s var(--ease);-webkit-overflow-scrolling:touch}
+  .sl-side{position:absolute;top:0;bottom:0;left:0;width:min(300px,86vw);z-index:65;transform:translateX(-105%);border-radius:0 24px 24px 0;box-shadow:var(--md-elev-3);align-items:stretch;padding:12px 12px max(24px, env(safe-area-inset-bottom,0px));transition:transform .22s var(--ease);-webkit-overflow-scrolling:touch}
   .sl-side.open{transform:translateX(0)}
   #sl-side-close{display:inline-flex!important}
-  .sl-side-backdrop.show{display:block;position:fixed;top:calc(var(--topbar-h) + env(safe-area-inset-top,0px));bottom:calc(var(--bnav-h) + env(safe-area-inset-bottom,0px));left:0;right:0;background:rgba(19,28,28,.36);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:64}
+  .sl-side-backdrop.show{display:block;position:absolute;top:0;bottom:0;left:0;right:0;background:rgba(19,28,28,.36);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:64}
   .sl-resizer{display:none}
-  .sl-detail{position:fixed;top:calc(var(--topbar-h) + env(safe-area-inset-top,0px));bottom:calc(var(--bnav-h) + env(safe-area-inset-bottom,0px));left:0;right:0;width:100%!important;max-width:100%!important;z-index:45;background:var(--surface)}
+  .sl-detail{position:absolute;top:0;bottom:0;left:0;right:0;width:100%!important;max-width:100%!important;z-index:45;background:var(--surface)}
   .sl-detail.empty{display:none}
   .sl-det-back{display:inline-flex;flex-shrink:0}
   .sl-list-pane{padding-bottom:0}
@@ -1053,7 +1053,7 @@ body.kb-open .sl-detail{bottom:0!important}
 
 .side-sheet-bd{position:fixed;inset:calc(56px + env(safe-area-inset-top,0px)) 0 0 0;background:rgba(19,28,28,.22);z-index:68;backdrop-filter:blur(1px)}.side-sheet-bd[hidden]{display:none!important}
 @media(max-width:760px){
-  .fl-side.open{position:fixed;top:calc(52px + env(safe-area-inset-top,0px));right:0;bottom:calc(var(--bnav-h) + env(safe-area-inset-bottom,0px));width:100%;z-index:100;border-radius:24px 24px 0 0;box-shadow:var(--md-elev-3)}
+  .fl-side.open{position:absolute;top:0;right:0;bottom:0;width:100%;z-index:100;border-radius:24px 24px 0 0;box-shadow:var(--md-elev-3)}
   /* Layers / Snapshots / Share bar — always pinned to top of whiteboard */
   .fl-tl{top:8px;left:8px;right:8px;max-width:none;border-radius:12px;z-index:30}
   .fl-tl select{max-width:125px}
