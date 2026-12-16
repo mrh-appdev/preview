@@ -1,15 +1,16 @@
 'use strict';
 
-const CACHE_NAME = 'pocketcards-pwa-v6.4.12';
+const CACHE_NAME = 'pocketcards-pwa-v6.4.14';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './favicon.ico',
   './styles/tokens.css',
   './styles/components.css',
   './src/ui-components.js',
   './vendor/tiptap-note-editor.js',
-  './icons/icon.svg',
+  './icons/icon-source.png',
   './icons/icon-20.png',
   './icons/icon-29.png',
   './icons/icon-32.png',
