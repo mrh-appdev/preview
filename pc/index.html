@@ -801,7 +801,8 @@ body.kb-open .sl-detail{bottom:0!important}
   .sl-detail{position:fixed;top:calc(var(--topbar-h) + env(safe-area-inset-top,0px));bottom:calc(var(--bnav-h) + env(safe-area-inset-bottom,0px));left:0;right:0;width:100%!important;max-width:100%!important;z-index:45;background:var(--surface)}
   .sl-detail.empty{display:none}
   .sl-det-back{display:inline-flex;flex-shrink:0}
-  .sl-list-pane{padding-bottom:calc(var(--bnav-h) + env(safe-area-inset-bottom,0px) + 16px)}
+  .sl-list-pane{padding-bottom:0}
+  .sl-list-body{padding-bottom:calc(var(--bnav-h) + env(safe-area-inset-bottom,0px) + 12px)}
   .sl-list-tools>div:first-child{flex:1 1 100%!important}
   .dash-side{display:none}
   .dash-main{padding:14px 14px calc(var(--bnav-h) + env(safe-area-inset-bottom,0px) + 16px)}
@@ -862,6 +863,16 @@ body.kb-open .sl-detail{bottom:0!important}
   body:has(#sl-detail:not(.empty)) .rem-bar{display:none!important}
   .sl-shell:has(#sl-detail:not(.empty)) .sl-list-pane,
   .sl-shell:has(#sl-detail:not(.empty)) .sl-list-head{display:none!important}
+  .sl-list-pane{overflow-y:auto;overflow-x:hidden;height:100%;padding-bottom:0;scroll-padding-top:112px;-webkit-overflow-scrolling:touch}
+  .sl-list-head{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+  .sl-list-body{flex:0 0 auto;overflow:visible;padding:12px 12px calc(var(--bnav-h) + env(safe-area-inset-bottom,0px) + 12px)}
+  .sl-list-tools{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+  .sl-list-tools::-webkit-scrollbar{display:none}
+  .sl-list-tools .sel{flex:0 0 auto;width:auto;min-width:max-content;white-space:nowrap}
+  .sl-row-meta{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;max-width:100%}
+  .sl-row-meta::-webkit-scrollbar{display:none}
+  .sl-row-meta>*{flex-shrink:0}
+  .sl-row-note-ind{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;color:var(--text3);opacity:.75}
   .sl-det-top{min-height:40px;padding:4px 10px}
   .sl-det-top .fn-group,
   .sl-det-title-row #dt-del{display:none!important}
@@ -1860,7 +1871,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:4,minor:14,build:'20261216.1230'};
+const APP_VER={significant:6,major:4,minor:15,build:'20261216.1240'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -3451,8 +3462,8 @@ function renderHubRowHtml(t,depth){
       </div>
     </div>
     <div class="sl-row-right">
-      ${done?'':`<button type="button" class="sl-adv" data-adv-status="${t.id}" title="Advance status (Todo → In progress → Review → Done)" aria-label="Advance status">${ico('checkSq',14)}</button>`}
-      ${miniTlHtml}${t.coverImage?ico('image',13):''}${hasRich?ico('note',13):''}
+      ${done?'':`<button type="button" class="pc-btn pc-btn--secondary pc-btn--sm pc-icon-btn sl-adv" data-adv-status="${t.id}" title="Advance status (Todo → In progress → Review → Done)" aria-label="Advance status">${ico('checkSq',14)}</button>`}
+      ${miniTlHtml}${t.coverImage?`<span class="sl-row-note-ind" title="Has cover image">${ico('image',13)}</span>`:''}${hasRich?`<span class="sl-row-note-ind" title="Has rich note">${ico('note',13)}</span>`:''}
     </div>
   </div>`;
 }
