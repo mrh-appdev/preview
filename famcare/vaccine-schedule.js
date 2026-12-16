@@ -155,7 +155,7 @@
             row.status !== "done"
               ? h("button", {
                   type: "button",
-                  className: "fc-large-action shrink-0 bg-[#C89B6E] text-white text-xs min-h-[44px] px-3",
+                  className: "fc-large-action shrink-0 bg-[#C86D4A] text-white text-xs min-h-[44px] px-3",
                   onClick: () => onMarkDone && onMarkDone(row)
                 }, zh ? "標記完成" : "Mark done")
               : h("button", {
