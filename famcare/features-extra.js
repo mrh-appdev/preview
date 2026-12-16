@@ -487,7 +487,7 @@
           React.createElement("button", {
             type: "button",
             onClick: () => onDelete && onDelete(m.id),
-            className: "text-slate-300 hover:text-[#C86D4A] text-xs shrink-0"
+            className: "text-slate-300 hover:text-sakura-500 text-xs shrink-0"
           }, "✕")
         ))
       )
@@ -607,7 +607,7 @@
             React.createElement("button", {
               type: "button",
               onClick: () => onDelete && onDelete(v.id),
-              className: "text-slate-300 hover:text-[#C86D4A] text-xs shrink-0"
+              className: "text-slate-300 hover:text-sakura-500 text-xs shrink-0"
             }, "✕")
           ))
         )
@@ -713,7 +713,7 @@
         ),
         perm !== "granted" && perm !== "unsupported" && perm !== "denied" && React.createElement("button", {
           type: "button", onClick: openExplainSheet,
-          className: "fc-large-action text-xs font-bold px-3 py-2 rounded-xl bg-[#C86D4A] text-white"
+          className: "fc-large-action text-xs font-bold px-3 py-2 rounded-xl bg-[#C89B6E] text-white"
         }, zh ? "設定提醒" : "Set up reminders"),
         perm === "granted" && React.createElement("button", {
           type: "button",
@@ -755,7 +755,7 @@
           React.createElement("div", { className: "flex flex-wrap gap-2 pt-1" },
             React.createElement("button", {
               type: "button",
-              className: "fc-large-action bg-[#C86D4A] text-white flex-1",
+              className: "fc-large-action bg-[#C89B6E] text-white flex-1",
               onClick: confirmEnable
             }, needsInstallForIOS ? (zh ? "安裝" : "Install") : (zh ? "開啟通知" : "Enable notifications")),
             React.createElement("button", {

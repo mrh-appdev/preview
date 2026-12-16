@@ -1,5 +1,5 @@
-/* FamCare Service Worker v2.0.0-u2 — unify.2 */
-const CACHE = 'famcare-v2.0.0-u2';
+/* FamCare Service Worker v2.0.0-p9 — polish.9 */
+const CACHE = 'famcare-v2.0.0-p9';
 const LOCAL_CORE = [
   './',
   './index.html',

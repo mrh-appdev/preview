@@ -7,76 +7,66 @@
    ========================================================================== */
 
 :root {
-  /* FamCare 2026 Warm Glass Minimalism — single accent + semantic status */
-  --fc-accent: #C86D4A;
-  --fc-accent-hover: #B35D3D;
-  --fc-success: #4F8A6B;
-  --fc-warning: #C98A2E;
-  --fc-danger: #D9534F;
-  --fc-info: #5B7FA3;
-  --fc-radius-card: 22px;
-  --fc-radius-input: 16px;
-  --fc-radius-pill: 999px;
-  --fc-shadow: 0 8px 24px rgba(44, 36, 30, 0.06);
-  --fc-glass: rgba(255, 255, 255, 0.78);
-  --fc-glass-border: rgba(44, 36, 30, 0.06);
+  /* FamCare UI/UX Redesign v6.8 — Konpeito Sugar Candy (role-based) */
+  /* Primary = Honey Oak; Secondary = Matcha Milk Mint; Surface = Vanilla Cream */
 
-  --md-sys-color-primary: #C86D4A;
+  --md-sys-color-primary: #C89B6E;
   --md-sys-color-on-primary: #FFFFFF;
-  --md-sys-color-primary-container: #F7E8E1;
+  --md-sys-color-primary-container: #F6EFE2;
   --md-sys-color-on-primary-container: #2C241E;
 
   --md-sys-color-secondary: #8FB8A8;
   --md-sys-color-on-secondary: #FFFFFF;
-  --md-sys-color-secondary-container: #F1EBE3;
+  --md-sys-color-secondary-container: #E7F2EC;
   --md-sys-color-on-secondary-container: #14211B;
 
-  --md-sys-color-tertiary: #C98A2E;
+  --md-sys-color-tertiary: #B86E00;
   --md-sys-color-on-tertiary: #FFFFFF;
   --md-sys-color-tertiary-container: #FEF3D6;
   --md-sys-color-on-tertiary-container: #3D2D1C;
 
-  --md-sys-color-info: #5B7FA3;
-  --md-sys-color-info-container: #E8F0F6;
+  --md-sys-color-info: #3B6FD4;
+  --md-sys-color-info-container: #E8F0FE;
   --md-sys-color-on-info-container: #102A42;
 
   --md-sys-color-error: #D9534F;
   --md-sys-color-error-container: #FDECEA;
   --md-sys-color-on-error-container: #410E0B;
 
-  /* Surface Hierarchy — warm paper */
-  --md-sys-color-background: #FAF7F2;
-  --md-sys-color-surface: #FAF7F2;
+  /* Surface Hierarchy — Vanilla Cream */
+  --md-sys-color-background: #FDF8F2;
+  --md-sys-color-surface: #FDF8F2;
   --md-sys-color-surface-container-lowest: #FFFFFF;
-  --md-sys-color-surface-container-low: #F6F1EA;
-  --md-sys-color-surface-container: #F1EBE3;
-  --md-sys-color-surface-container-high: #EBE3D8;
-  --md-sys-color-surface-container-highest: #E4DACD;
+  --md-sys-color-surface-container-low: #F8F2E7;
+  --md-sys-color-surface-container: #F3EDF7;
+  --md-sys-color-surface-container-high: #EDE4D6;
+  --md-sys-color-surface-container-highest: #E6DEC9;
   --md-sys-color-on-surface: #2C241E;
   --md-sys-color-on-surface-variant: #6B5E55;
-  --md-sys-color-outline: rgba(44, 36, 30, 0.16);
-  --md-sys-color-outline-variant: rgba(44, 36, 30, 0.06);
+  --md-sys-color-outline: rgba(44, 36, 30, 0.22);
+  --md-sys-color-outline-variant: rgba(44, 36, 30, 0.11);
 
   /* Status tokens (always pair with icon + label) */
   --fc-overdue-bg: #FDECEA;
   --fc-overdue-border: #D9534F;
-  --fc-due-now-bg: #E8F0F6;
-  --fc-due-now-border: #5B7FA3;
-  --fc-done-bg: #EAF3EE;
-  --fc-done-border: #4F8A6B;
+  --fc-due-now-bg: #E8F0FE;
+  --fc-due-now-border: #3B6FD4;
+  --fc-done-bg: #EAF5EA;
+  --fc-done-border: #4A8B5C;
+  --fc-warning: #B86E00;
 
   /* Harmonized Navigation Drawer (Desktop) */
-  --m3-drawer-bg: #F1EBE3;
-  --m3-drawer-surface: rgba(255, 255, 255, 0.9);
+  --m3-drawer-bg: #F3EDF7;
+  --m3-drawer-surface: #FFFFFF;
   --m3-drawer-text: #2C241E;
   --m3-drawer-muted: #6B5E55;
-  --m3-drawer-active-bg: #F7E8E1;
-  --m3-drawer-active-text: #2C241E;
+  --m3-drawer-active-bg: #E7F2EC;
+  --m3-drawer-active-text: #14211B;
 
   /* Elevation & Motion */
-  --m3-elev-1: 0 4px 12px rgba(44, 36, 30, 0.05);
-  --m3-elev-2: 0 8px 24px rgba(44, 36, 30, 0.06);
-  --m3-elev-3: 0 12px 32px rgba(44, 36, 30, 0.08);
+  --m3-elev-1: 0 1px 3px rgba(59, 49, 70, 0.08), 0 1px 2px rgba(59, 49, 70, 0.05);
+  --m3-elev-2: 0 2px 6px rgba(59, 49, 70, 0.10), 0 1px 3px rgba(59, 49, 70, 0.06);
+  --m3-elev-3: 0 6px 20px rgba(59, 49, 70, 0.14), 0 2px 6px rgba(59, 49, 70, 0.08);
   --m3-motion: cubic-bezier(0.2, 0, 0, 1);
 
   /* Layout Dimensions */
@@ -150,19 +140,19 @@
   position: relative;
 }
 .m3-nav-item.is-active {
-  color: #8A4A32;
+  color: #5E462C;
   font-weight: 700;
 }
 .m3-nav-item.is-active .m3-nav-pill {
-  background: rgba(200, 109, 74, 0.16);
-  box-shadow: inset 0 0 0 1px rgba(200, 109, 74, 0.28);
+  background: #EADBC6;
+  box-shadow: inset 0 0 0 1px rgba(168, 130, 80, 0.35);
 }
-/* Soft focus-visible only — no persistent black ring */
+/* polish.8: no persistent black focus ring; soft warm focus-visible only */
 .m3-bottom-nav .m3-nav-item:focus {
   outline: none;
 }
 .m3-bottom-nav .m3-nav-item:focus-visible {
-  outline: 2px solid rgba(200, 109, 74, 0.55);
+  outline: 2px solid rgba(200, 155, 110, 0.65);
   outline-offset: 2px;
   border-radius: 1.15rem;
 }
@@ -541,7 +531,7 @@ body.modal-open .m3-bottom-nav {
   left: 50%;
   transform: translateX(-50%);
   background: #31283B;
-  color: #FAF7F2;
+  color: #FAF5EB;
   font-size: 0.6875rem;
   font-weight: 600;
   padding: 0.28rem 0.6rem;
@@ -712,7 +702,7 @@ body.modal-open .m3-bottom-nav {
 }
 .fc-status-badge.is-offline {
   background: #F6EFE2;
-  border-color: #C86D4A;
+  border-color: #C89B6E;
   color: #5E462C;
 }
 
@@ -847,30 +837,26 @@ html[data-ui-mode="elder"] .m3-nav-fab {
 
 /* polish.6: day/night — manual data-theme overrides prefers-color-scheme */
 html[data-theme="dark"] {
-  --fc-accent: #E08A6A;
-  --fc-accent-hover: #C86D4A;
-  --fc-glass: rgba(36, 32, 26, 0.86);
-  --fc-glass-border: rgba(245, 239, 230, 0.08);
-  --md-sys-color-background: #161412;
-  --md-sys-color-surface: #1C1814;
-  --md-sys-color-surface-container-lowest: #24201A;
+  --md-sys-color-background: #1C1814;
+  --md-sys-color-surface: #241F1A;
+  --md-sys-color-surface-container-lowest: #2C261F;
   --md-sys-color-on-surface: #F5EFE6;
-  --md-sys-color-on-surface-variant: #C9BEB2;
-  --md-sys-color-primary: #E08A6A;
+  --md-sys-color-on-surface-variant: #C9BDB0;
+  --md-sys-color-primary: #D4B08A;
   --md-sys-color-outline: rgba(245, 239, 230, 0.2);
-  --md-sys-color-outline-variant: rgba(245, 239, 230, 0.1);
+  --md-sys-color-outline-variant: rgba(245, 239, 230, 0.12);
 }
 html[data-theme="dark"] .fc-offline-strip {
-  background: #2A241E;
+  background: #3A2F22;
   color: #F5EFE6;
-  border-bottom-color: rgba(245, 239, 230, 0.12);
+  border-bottom-color: rgba(245, 239, 230, 0.15);
 }
 html[data-theme="dark"] .fc-priority-card,
 html[data-theme="dark"] .neo-card,
 html[data-theme="dark"] .m3-card,
 html[data-theme="dark"] .modal-sheet {
-  background: var(--fc-glass);
-  border-color: var(--fc-glass-border);
+  background: #2C261F;
+  border-color: rgba(245, 239, 230, 0.12);
   color: #F5EFE6;
 }
 html[data-theme="dark"] .m3-shell {
@@ -878,21 +864,18 @@ html[data-theme="dark"] .m3-shell {
   color: var(--md-sys-color-on-surface);
 }
 html[data-theme="dark"] .m3-bottom-nav-inner {
-  background: rgba(22, 20, 18, 0.9) !important;
-  border-color: var(--fc-glass-border);
+  background: rgba(36, 31, 26, 0.94);
+  border-color: rgba(245, 239, 230, 0.12);
 }
 html[data-theme="dark"] .app-header {
-  background: rgba(22, 20, 18, 0.86) !important;
+  background: rgba(28, 24, 20, 0.92);
   color: #F5EFE6;
 }
 html[data-theme="dark"] .m3-nav-item {
-  color: #C9BEB2;
+  color: #C9BDB0;
 }
 html[data-theme="dark"] .m3-nav-item.is-active {
   color: #F5EFE6;
-}
-html[data-theme="dark"] .m3-nav-item.is-active .m3-nav-pill {
-  background: rgba(224, 138, 106, 0.22);
 }
 html[data-theme="light"] {
   /* explicit light keeps system dark from forcing night when user chose day */
@@ -929,34 +912,18 @@ html[data-ui-mode="elder"] .m3-theme-toggle {
 }
 
 
-/* Primary CTA — warm terracotta accent, pill */
-.fc-btn-primary,
-.m3-btn-filled,
-button.fc-btn-primary {
-  background: var(--fc-accent, #C86D4A) !important;
+/* Primary CTA: deeper honey for ≥4.5:1 on white text */
+.fc-btn-primary {
+  background: #8B6914 !important;
   color: #FFFFFF !important;
-  border: none !important;
-  border-radius: var(--fc-radius-pill, 999px) !important;
-  min-height: 52px;
-  font-weight: 700;
-  box-shadow: var(--fc-shadow);
+  border: none;
 }
-.fc-btn-primary:hover, .fc-btn-primary:focus-visible,
-.m3-btn-filled:hover, .m3-btn-filled:focus-visible {
-  background: var(--fc-accent-hover, #B35D3D) !important;
+.fc-btn-primary:hover, .fc-btn-primary:focus-visible {
+  background: #6F5410 !important;
   color: #FFFFFF !important;
-}
-.fc-btn-secondary {
-  background: rgba(44, 36, 30, 0.06) !important;
-  color: var(--md-sys-color-on-surface) !important;
-  border: 1px solid var(--fc-glass-border) !important;
-  border-radius: var(--fc-radius-pill, 999px) !important;
-  min-height: 48px;
-  font-weight: 600;
 }
 html[data-ui-mode="elder"] .fc-btn-primary,
-html[data-font="elder"] .fc-btn-primary,
-html[data-ui-mode="elder"] .m3-btn-filled {
+html[data-font="elder"] .fc-btn-primary {
   min-height: 60px;
   min-width: 60px;
   font-size: 18px;
@@ -1001,32 +968,15 @@ html[data-ui-mode="elder"] .fc-large-action {
   font-size: 18px;
 }
 
-/* unify.1 — Warm Glass cards + glass chrome */
+/* polish.5 — softer cards + bottom nav without settings */
 .fc-priority-card, .neo-card, .m3-card {
-  border-radius: var(--fc-radius-card, 22px);
-  box-shadow: var(--fc-shadow);
-  border: 1px solid var(--fc-glass-border);
-  background: var(--fc-glass);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-.fc-priority-card { padding: 16px; }
-.app-header {
-  background: rgba(250, 247, 242, 0.82) !important;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--fc-glass-border);
+  border-radius: 20px;
+  box-shadow: 0 4px 18px rgba(60, 40, 20, 0.06);
 }
 .m3-bottom-nav-inner {
   justify-content: space-around;
   max-width: 420px;
   margin: 0 auto;
-  background: rgba(250, 247, 242, 0.88) !important;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--fc-glass-border);
-  border-radius: 24px;
-  box-shadow: var(--fc-shadow);
 }
 html[data-ui-mode="elder"] .m3-icon-btn.is-tonal {
   min-width: 60px !important;

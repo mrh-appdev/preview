@@ -38,7 +38,7 @@
   }
 
   /* M3 Circular Progress Indicator (SVG) */
-  function M3CircularProgress({ value = 0, size = 44, stroke = 4, trackColor = "rgba(200,155,110,0.22)", fillColor = "#C86D4A", label }) {
+  function M3CircularProgress({ value = 0, size = 44, stroke = 4, trackColor = "rgba(200,155,110,0.22)", fillColor = "#C89B6E", label }) {
     const r = (size - stroke) / 2;
     const circ = 2 * Math.PI * r;
     const pct = Math.max(0, Math.min(100, Number(value) || 0));
@@ -363,9 +363,9 @@
           : h("div", { className: "space-y-2.5" },
               dayTimeline.slice(0, 12).map((item) => {
                 const tint =
-                  item.kind === "med" ? "bg-[#EFE7F5] border-[#E4DACD]" :
-                  item.kind === "visit" ? "bg-[#FEF3D6] border-[#E8D9C8]" :
-                  item.kind === "care" ? "bg-[#F1EBE3] border-[#D4C8B8]" :
+                  item.kind === "med" ? "bg-[#EFE7F5] border-[#D5C6E0]" :
+                  item.kind === "visit" ? "bg-[#FEF3D6] border-[#EADBC6]" :
+                  item.kind === "care" ? "bg-[#E7F2EC] border-[#C3DDD1]" :
                   "bg-[#E6F1FA] border-[#C6DDF0]";
                 const isEditingTime = editingTimeItemId === item.id;
                 return h("div", {
@@ -378,7 +378,7 @@
                         h("span", { className: "text-[10px] font-mono font-bold text-[#2C241E] bg-white/85 px-2 py-0.5 rounded-full" }, item.time),
                         h("p", { className: "text-xs font-bold text-[#2C241E] truncate" }, item.title),
                         item.kind === "med" && item.status !== "pending" && h("span", {
-                          className: `text-[10px] font-bold px-2 py-0.5 rounded-full ${item.status === "taken" ? "bg-[#F1EBE3] text-[#14211B]" : "bg-white/70 text-[#6B5E55]"}`
+                          className: `text-[10px] font-bold px-2 py-0.5 rounded-full ${item.status === "taken" ? "bg-[#E7F2EC] text-[#14211B]" : "bg-white/70 text-[#6B5E55]"}`
                         }, item.status === "taken" ? (lang === "zh" ? "✓ 已服" : "✓ Taken") : (lang === "zh" ? "已略過" : "Skipped"))
                       ),
                       /* Member clip on medicine reminders */
@@ -951,7 +951,7 @@
                   h("div", { className: `m3-carousel-cover ${mem.avatarBg || "bg-[#EFE7F5]"}` },
                     h("span", { className: "drop-shadow-sm select-none" }, mem.avatarEmoji || "🧑"),
                     h("span", {
-                      className: `absolute top-2.5 right-2.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-sm ${dueMeds.length > 0 ? "bg-[#C86D4A] text-white" : active.length > 0 ? "bg-[#FEF3D6] text-[#3D2D1C]" : "bg-white/90 text-[#14211B]"}`
+                      className: `absolute top-2.5 right-2.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-sm ${dueMeds.length > 0 ? "bg-[#C89B6E] text-white" : active.length > 0 ? "bg-[#FEF3D6] text-[#3D2D1C]" : "bg-white/90 text-[#14211B]"}`
                     },
                       dueMeds.length > 0
                         ? (lang === "zh" ? `待服 ${dueMeds.length}` : `${dueMeds.length} due`)
@@ -968,7 +968,7 @@
                         [mem.relation, global.formatMemberAgeLabel ? global.formatMemberAgeLabel(mem, lang) : ""].filter(Boolean).join(" · ")
                       )
                     ),
-                    h("div", { className: "text-[11px] text-[#2C241E] bg-[#FAF7F2] rounded-xl px-2.5 py-1.5 truncate" },
+                    h("div", { className: "text-[11px] text-[#2C241E] bg-[#FDF8F2] rounded-xl px-2.5 py-1.5 truncate" },
                       nextMed
                         ? `💊 ${nextMed.med.name}${nextMed.time ? " · " + nextMed.time : ""}`
                         : (careSum ? `${careSum.isOlder ? "🍽" : "🍼"} ${careSum.text}` : (latestLog && formatTemp ? `🌡 ${formatTemp(latestLog.tempC)}` : (lang === "zh" ? "今日無待服藥物" : "No doses due")))
@@ -977,7 +977,7 @@
                       h("button", {
                         type: "button",
                         onClick: (e) => { e.stopPropagation(); onOpenMember && onOpenMember(mem.id); },
-                        className: "text-[11px] font-bold text-[#C86D4A] hover:underline"
+                        className: "text-[11px] font-bold text-[#C89B6E] hover:underline"
                       }, lang === "zh" ? "開啟儀表板 →" : "Open →"),
                       onOpenBabyCare && h("button", {
                         type: "button",
@@ -1026,7 +1026,7 @@
 
         h("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-3" },
           // Clinical snapshot
-          h("div", { className: "rounded-2xl bg-[#FAF7F2] p-3.5 space-y-1.5 text-xs" },
+          h("div", { className: "rounded-2xl bg-[#FDF8F2] p-3.5 space-y-1.5 text-xs" },
             h("p", { className: "text-[10px] font-bold uppercase tracking-wider text-[#6B5E55] mb-1" },
               lang === "zh" ? "臨床摘要" : "Clinical Snapshot"
             ),
@@ -1041,7 +1041,7 @@
           ),
 
           // Active Cases
-          h("div", { className: "rounded-2xl bg-[#FAF7F2] p-3.5 space-y-2" },
+          h("div", { className: "rounded-2xl bg-[#FDF8F2] p-3.5 space-y-2" },
             h("div", { className: "flex items-center justify-between" },
               h("p", { className: "text-[10px] font-bold uppercase tracking-wider text-[#6B5E55]" },
                 lang === "zh" ? "進行中個案" : "Active Cases"
@@ -1049,7 +1049,7 @@
               onOpenCreateCase && h("button", {
                 type: "button",
                 onClick: () => onOpenCreateCase(inspectedItem.mem.id),
-                className: "text-[11px] font-bold text-[#C86D4A] hover:underline"
+                className: "text-[11px] font-bold text-[#C89B6E] hover:underline"
               }, "+ " + (t.logNewIllness || (lang === "zh" ? "新增個案" : "New case")))
             ),
             inspectedItem.active.length === 0
@@ -1230,7 +1230,7 @@
             key: m.id,
             type: "button",
             onClick: () => setMemId(m.id),
-            className: `inline-flex items-center gap-1.5 pl-0.5 pr-2.5 py-1 rounded-full border text-xs font-bold transition ${sel ? "bg-[#C86D4A] text-white border-[#C86D4A] shadow-sm" : "bg-white text-[#2C241E] border-[#E4D8EE] hover:border-[#C86D4A]/50"}`
+            className: `inline-flex items-center gap-1.5 pl-0.5 pr-2.5 py-1 rounded-full border text-xs font-bold transition ${sel ? "bg-[#C89B6E] text-white border-[#C89B6E] shadow-sm" : "bg-white text-[#2C241E] border-[#E4D8EE] hover:border-[#C89B6E]/50"}`
           },
             h("span", {
               className: `w-7 h-7 rounded-full flex items-center justify-center text-sm shrink-0 ${m.avatarBg || "bg-[#EFE7F5]"} ${sel ? "ring-2 ring-white/80" : ""}`
@@ -1330,7 +1330,7 @@
               )
             : memberPendingDoses.map((d) => h("div", {
                 key: `${d.med.id}-${d.slot.doseKey}`,
-                className: "rounded-2xl bg-[#EFE7F5] border border-[#E4DACD] p-3 flex items-center justify-between gap-2"
+                className: "rounded-2xl bg-[#EFE7F5] border border-[#D5C6E0] p-3 flex items-center justify-between gap-2"
               },
                 h("div", { className: "min-w-0 flex items-start gap-2" },
                   h("span", {
@@ -1389,7 +1389,7 @@
                     key: a.id,
                     type: "button",
                     onClick: () => { a.run(); },
-                    className: "rounded-2xl border border-[#E4D8EE] bg-[#FFFbf5] p-3 text-left hover:border-[#C86D4A]/40 transition active:scale-[0.99]"
+                    className: "rounded-2xl border border-[#E4D8EE] bg-[#FFFbf5] p-3 text-left hover:border-[#C89B6E]/40 transition active:scale-[0.99]"
                   },
                     h("span", { className: "text-lg leading-none" }, a.icon),
                     h("p", { className: "text-xs font-bold text-[#2C241E] mt-1.5" }, lang === "zh" ? a.zh : a.en)

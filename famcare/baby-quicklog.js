@@ -240,7 +240,7 @@
                     type: "button",
                     className:
                       "min-h-[44px] px-3 rounded-full border text-xs font-bold " +
-                      (feedKind === k ? "bg-[#C86D4A] text-white border-[#C86D4A]" : "bg-white border-slate-200"),
+                      (feedKind === k ? "bg-[#C89B6E] text-white border-[#C89B6E]" : "bg-white border-slate-200"),
                     onClick: () => setFeedKind(k)
                   },
                   lab
@@ -258,7 +258,7 @@
               "button",
               {
                 type: "button",
-                className: "fc-baby-action w-full bg-[#C86D4A] text-white border-0",
+                className: "fc-baby-action w-full bg-[#C89B6E] text-white border-0",
                 onClick: () => oneTapFeed(amountMl, feedKind)
               },
               zh ? "儲存餵奶" : "Save feed"
@@ -287,7 +287,7 @@
                   {
                     key: k,
                     type: "button",
-                    className: gridBtn + (diaperType === k ? " ring-2 ring-[#C86D4A]" : ""),
+                    className: gridBtn + (diaperType === k ? " ring-2 ring-[#C89B6E]" : ""),
                     onClick: () => oneTapDiaper(k)
                   },
                   lab
@@ -323,7 +323,7 @@
               "button",
               {
                 type: "button",
-                className: "fc-baby-action w-full bg-[#C86D4A] text-white border-0",
+                className: "fc-baby-action w-full bg-[#C89B6E] text-white border-0",
                 onClick: () =>
                   saveEvent({
                     id: "be_" + Date.now(),
@@ -441,7 +441,7 @@
         h("h3", { className: "text-sm font-extrabold text-[#2C241E]" }, zh ? "嬰兒護理記錄" : "Baby care history"),
         onQuickLog && h("button", {
           type: "button",
-          className: "min-h-[44px] px-3 rounded-xl bg-[#C86D4A] text-white text-xs font-bold",
+          className: "min-h-[44px] px-3 rounded-xl bg-[#C89B6E] text-white text-xs font-bold",
           onClick: () => onQuickLog(member.id)
         }, zh ? "快速記錄" : "Quick log")
       ),
@@ -451,7 +451,7 @@
             key: id,
             type: "button",
             onClick: () => setFilter(id),
-            className: "min-h-[36px] px-2.5 rounded-full text-[11px] font-bold border " + (filter === id ? "bg-[#C86D4A] text-white border-[#C86D4A]" : "bg-white text-slate-600 border-slate-200")
+            className: "min-h-[36px] px-2.5 rounded-full text-[11px] font-bold border " + (filter === id ? "bg-[#C89B6E] text-white border-[#C89B6E]" : "bg-white text-slate-600 border-slate-200")
           }, lab)
         )
       ),

@@ -49,7 +49,7 @@
     const zh = lang === "zh";
     switch (status) {
       case "taken":
-        return { status, label: zh ? "已服" : "Done", icon: "CheckCircle2", badgeClass: "is-done" };
+        return { status, label: zh ? "已服" : "Taken", icon: "CheckCircle2", badgeClass: "is-done" };
       case "skipped":
         return { status, label: zh ? "已略過" : "Skipped", icon: "X", badgeClass: "is-offline" };
       case "overdue":
