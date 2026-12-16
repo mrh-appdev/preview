@@ -912,3 +912,18 @@ html[data-ui-mode="elder"] .fc-large-action {
   min-height: 60px;
   font-size: 18px;
 }
+
+/* polish.5 — softer cards + bottom nav without settings */
+.fc-priority-card, .neo-card, .m3-card {
+  border-radius: 20px;
+  box-shadow: 0 4px 18px rgba(60, 40, 20, 0.06);
+}
+.m3-bottom-nav-inner {
+  justify-content: space-around;
+  max-width: 420px;
+  margin: 0 auto;
+}
+html[data-ui-mode="elder"] .m3-icon-btn.is-tonal {
+  min-width: 60px !important;
+  min-height: 60px !important;
+}

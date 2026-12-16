@@ -7,6 +7,61 @@ and this project aims to adhere to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.0.0-polish.5] - 2026-12-16
+
+### Changed
+- Warm SVG brand mark (home + heart); tagline「一家人嘅健康小助手」
+- Bottom nav: Today / Family / FAB only; Settings via top-bar gear (≥44px, elder label)
+- Today: greeting + date context, PriorityCard empty state warmth, dose progress wording, care capsules, compact overview
+- Softer card radii/shadows; hide unexplained Family badge count
+
+## [2.0.0-polish.4] - 2026-12-16
+
+### Fixed
+- Settings「清空所有資料」requires typing「清空」/ CLEAR plus Confirm; Cancel leaves data untouched
+- UI copy unified to「記錄」(not「紀錄」) in app modules
+- List dates via formatListDate; 發病日期 fullwidth colon where applicable
+- MemberMedSummary replaces remaining inline next-med summary
+
+## [2.0.0-polish.3] - 2026-12-16
+
+### Fixed / Completed
+- Bottom sheets: unified safe-area padding, scroll, close ≥44px
+- Care age split: infant (feed/bottle/nappy/sleep/growth) vs child (meal/water 250·500/toilet/nap)
+- Family case pin: SVG Icon instead of emoji
+- MemberMedSummary component extracted
+- formatMemberDisplay for「稱謂（名稱）」
+- Tutorial copy points at Today PriorityCard / Family / Quick Log
+- Local Network Sync labelled as advanced (collapsible summary)
+- Elder mode audit checklist documented
+
+## [2.0.0-polish.2] - 2026-12-16
+
+### Fixed
+- PriorityCard member name via caseId→member map (was showing "—")
+- Adherence empty copy:「近 7 日暫未見服藥紀錄」(no「0 次」)
+- Settings footer legacy v6.7.11 removed; APP_VERSION + BUILD_ID
+- Primary CTA contrast deepened (`#8B6914` on white ≥4.5:1); elder ≥60px retained
+- Quick log temperature: optional case link, default not bound to first active case
+- Nav Family badge aria-label/title (待服 vs 進行中個案)
+
+### Changed
+- Today minimal also hides family member carousel (Family tab owns roster)
+- Notification status labels: iOS not installed / not authorised / denied / on
+- SW cache `famcare-v2.0.0-p2`
+
+## [2.0.0-polish.1] - 2026-12-16
+
+### Changed
+- Today first screen: single PriorityCard → DayProgress → collapsible UpcomingList; small baby shortcut only
+- M3FamilyOverview `todayMinimal`: hide search, filter chips, mood check-in, KPI bento, duplicate Next-Up med card, calendar rail on Today
+- Greeting demoted to subtle page header (not above PriorityCard as hero)
+- Empty dose state copy uses「未有記錄」instead of zero-count phrasing
+- PriorityCard shows member name, medicine, dosage, time, status icon+label; primary CTA「已服」
+
+### Fixed
+- Removed duplicate medication task cards competing with PriorityCard on Today
+
 ## [2.0.0] - 2026-12-15
 
 ### Added
@@ -32,11 +87,17 @@ and this project aims to adhere to [Semantic Versioning](https://semver.org/).
 - PIN as headline feature (moved to Settings → 家庭鎖)
 - JSON backup UI wording
 - Standalone Records tab
-- AI chat from primary navigation (if present)
 
 ### Fixed
-- Member-focused view now shows BB care history without opening full baby care module
+- Boot crash: "Cannot access 'showOnboarding' before initialization" (TDZ; alpha.8.1)
+- Member-focused view shows BB care history without opening full baby care module
 - QA items closed across α.1–α.8 as recorded in the acceptance matrix
+
+## [2.0.0-alpha.8.1] - 2026-12-15
+
+### Fixed
+- Boot crash: "Cannot access 'showOnboarding' before initialization" (TDZ — declare onboarding state before install-banner effect deps)
+
 
 ## [2.0.0-alpha.8] - 2026-12-15
 

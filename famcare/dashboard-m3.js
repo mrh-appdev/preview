@@ -638,14 +638,13 @@
     const nextDose = stats.nextDose;
 
     return h("div", { className: "space-y-5" },
-      // 1. Greeting — subtle page header only (ADR today-minimal: do not sit above PriorityCard as a hero)
-      h("div", { className: "min-w-0" },
-        h("p", { className: todayMinimal ? "text-[11px] font-semibold text-[#6B5E55]" : "m3-display-title text-base" },
+      // 1. Greeting — Family overview only; Today owns its single top greeting (no duplicate "早安 · FamCare")
+      !todayMinimal && h("div", { className: "min-w-0" },
+        h("p", { className: "m3-display-title text-base" },
           greetingText(lang),
-          todayMinimal ? (lang === "zh" ? " · FamCare" : " · FamCare") : null,
-          !todayMinimal ? h("span", null, ", ", h("strong", null, lang === "zh" ? "家人健康管家" : "Family Care")) : null
+          h("span", null, ", ", h("strong", null, lang === "zh" ? "家人健康管家" : "Family Care"))
         ),
-        !todayMinimal && h("p", { className: "text-xs text-[#6B5E55] mt-1" },
+        h("p", { className: "text-xs text-[#6B5E55] mt-1" },
           lang === "zh"
             ? `目前有 ${stats.activeCasesCount} 個進行中個案 · 今日待服 ${stats.dueCount} 劑`
             : `${stats.activeCasesCount} active case(s) · ${stats.dueCount} dose(s) due today`

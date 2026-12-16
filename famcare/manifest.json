@@ -1,5 +1,5 @@
 {
-  "name": "FamCare - Family Health Tracker",
+  "name": "FamCare — 一家人嘅健康小助手",
   "short_name": "FamCare",
   "description": "Personal offline family care notes. Warm, calm health tracking for families. Not a medical device.",
   "start_url": "./index.html",
@@ -66,5 +66,5 @@
       "purpose": "any"
     }
   ],
-  "version": "2.0.0-polish.4"
+  "version": "2.0.0-polish.5"
 }
