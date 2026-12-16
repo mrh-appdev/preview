@@ -1133,8 +1133,14 @@
     const memberAge = global.getMemberAge
       ? global.getMemberAge(selectedMember)
       : (selectedMember && selectedMember.age != null ? Number(selectedMember.age) : null);
-    // polish.3: infant (≤3) vs child (4+) care shortcuts
-    const isInfantCare = memberAge == null || memberAge <= 3;
+    // T2 fail-closed: only infant when age known ≤3 or explicit baby/infant role (never null→infant)
+    const memberRole = selectedMember && typeof selectedMember.role === "string"
+      ? selectedMember.role.trim().toLowerCase()
+      : "";
+    const isChildcareSel = global.isChildcareMember
+      ? global.isChildcareMember(selectedMember)
+      : false;
+    const isInfantCare = isChildcareSel && (memberAge != null ? memberAge <= 3 : (memberRole === "baby" || memberRole === "infant"));
 
     const saveCareEvent = (partial) => {
       if (!memId || !onQuickSaveCare) return;

@@ -1,8 +1,8 @@
 const { useState, useEffect, useMemo, Component, useRef } = React;
-const APP_VERSION = "v2.0.0-polish.9"; // adult vital insights engine
+const APP_VERSION = "v2.0.0-polish.10"; // T2 identical fail-open gating fixes
 const BUG_REPORT_FORM_URL = "https://forms.gle/F6GQaBneSXsLqEKs8";
 const APP_RELEASE_DATE = "2026-12-16";
-const APP_BUILD_ID = "bld-20261216-p9";
+const APP_BUILD_ID = "bld-20261216-p10";
 function hasValidTemp(val) {
   return val !== null && val !== void 0 && val !== "" && !isNaN(Number(val));
 }
@@ -7677,7 +7677,8 @@ function FamilyOverview({ family, cases, medicines, logs, babyEvents, lastDataMo
     const active = mCases.filter((cs) => cs.status === "Active");
     const caseIds = mCases.map((cs) => cs.id);
     const hasDueMed = (medicines || []).some((m) => caseIds.includes(m.caseId) && !m.archived && !isMedInactive(m, todayStr));
-    const childcare = typeof isChildcareMember === "function" ? isChildcareMember(mem, babyEvents) : true;
+    // T2 fail-closed: missing helper must not treat everyone as childcare
+    const childcare = typeof isChildcareMember === "function" ? isChildcareMember(mem) : false;
     return { active: active.length, hasDueMed, childcare };
   };
   let displayFamily = [...(family || [])];

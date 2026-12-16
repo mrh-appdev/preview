@@ -350,9 +350,15 @@
 
 
   function isInfantMember(member) {
-    if (!member) return true;
-    const age = typeof member.age === "number" ? member.age : parseInt(member.age, 10);
-    if (!isNaN(age)) return age <= 3;
+    // T2 fail-closed: unknown / missing member is not infant care
+    if (!member) return false;
+    const age = typeof global.getMemberAge === "function"
+      ? global.getMemberAge(member)
+      : (typeof member.age === "number" ? member.age : parseInt(member.age, 10));
+    if (age != null && !isNaN(age) && age >= 0 && age <= 130) return age <= 3;
+    const role = typeof member.role === "string" ? member.role.trim().toLowerCase() : "";
+    if (role === "baby" || role === "infant") return true;
+    if (role === "child" || role === "adult" || role === "elder") return false;
     const rel = String(member.relation || "").toLowerCase();
     return rel.indexOf("嬰兒") >= 0 || rel === "baby" || rel.indexOf("infant") >= 0;
   }
