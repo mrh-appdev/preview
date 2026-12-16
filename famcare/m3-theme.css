@@ -885,3 +885,30 @@ html[data-font="elder"] .fc-btn-primary {
   min-width: 44px;
   min-height: 44px;
 }
+
+
+/* polish.3 — unified bottom sheets */
+.modal-sheet, .fc-sheet, [data-fc-sheet="true"] {
+  padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  max-height: min(90vh, 100%);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.modal-sheet .m3-icon-btn,
+.fc-sheet-close,
+button[aria-label="Close"],
+button[aria-label="關閉"] {
+  min-width: 44px;
+  min-height: 44px;
+}
+/* Elder full-page floor */
+html[data-ui-mode="elder"] .m3-center-pane,
+html[data-ui-mode="elder"] .modal-sheet {
+  font-size: 18px;
+}
+html[data-ui-mode="elder"] .m3-btn-filled,
+html[data-ui-mode="elder"] .fc-btn-primary,
+html[data-ui-mode="elder"] .fc-large-action {
+  min-height: 60px;
+  font-size: 18px;
+}

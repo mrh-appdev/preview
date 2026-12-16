@@ -1,8 +1,8 @@
 const { useState, useEffect, useMemo, Component, useRef } = React;
-const APP_VERSION = "v2.0.0-polish.2"; // P0/P1 polish: names, contrast, a11y, settings
+const APP_VERSION = "v2.0.0-polish.3"; // sheets, care split, settings, a11y backlog
 const BUG_REPORT_FORM_URL = "https://forms.gle/F6GQaBneSXsLqEKs8";
 const APP_RELEASE_DATE = "2026-12-16";
-const APP_BUILD_ID = "bld-20261216-p2";
+const APP_BUILD_ID = "bld-20261216-p3";
 function hasValidTemp(val) {
   return val !== null && val !== void 0 && val !== "" && !isNaN(Number(val));
 }
@@ -417,6 +417,19 @@ function calcAgeFromDob(dobStr, onDate) {
   if (age < 0 || age > 130) return null;
   return age;
 }
+
+function formatMemberDisplay(member) {
+  if (!member) return "—";
+  const name = member.name || "—";
+  const rel = member.relation ? String(member.relation).trim() : "";
+  // Prefer「稱謂（名稱）」when relation looks like a role and name is latin / different
+  if (rel && name && rel !== name) {
+    const zhRole = /父|母|爸|媽|子|女|爺|奶|公|婆|兒/.test(rel);
+    if (zhRole) return rel + "（" + name + "）";
+    return name + (rel ? " (" + rel + ")" : "");
+  }
+  return name;
+}
 function getMemberAge(mem) {
   if (!mem) return null;
   const fromDob = calcAgeFromDob(mem.dob);
@@ -764,10 +777,10 @@ async function migrateLocalStorageToIDB() {
   await idbSet("_migrated_from_ls", true);
   if (any) console.log("FamCare: migrated localStorage \u2192 IndexedDB");
 }
-const SW_VERSION = "famcare-v2.0.0-p2";
+const SW_VERSION = "famcare-v2.0.0-p3";
 function registerFamCareServiceWorker() {
   if (!("serviceWorker" in navigator)) return;
-  navigator.serviceWorker.register("./sw.js?v=2.0.0-p2", { scope: "./" }).then((reg) => {
+  navigator.serviceWorker.register("./sw.js?v=2.0.0-p3", { scope: "./" }).then((reg) => {
     console.log("FamCare SW registered", reg.scope);
     try { reg.update(); } catch (_) {}
   }).catch((err) => {
@@ -1140,7 +1153,7 @@ const TRANSLATIONS = {
     tutorialReplayBaby: "Replay baby care guide",
     tutorialReplayHint: "You can open these guides again any time.",
     tut1Title: "Welcome",
-    tut1Body: "This short guide covers the home dashboard, members, illness cases, medicines, childcare, Settings, and Local Network Sync. Reopen anytime from Settings → User manual.",
+    tut1Body: "This guide covers Today (PriorityCard), Family (cases & members), Quick Log tabs, and Settings. Reopen anytime from Settings → User manual.",
     tut2Title: "Family dashboard",
     tut2Body: "Home shows every family member. Cards highlight active illness, age-aware childcare summaries, and the next medicine still due. Tap a card to open care page.",
     tut3Title: "Member care page",
@@ -1457,7 +1470,7 @@ const TRANSLATIONS = {
     tutorialReplayBaby: "\u91CD\u64AD\u5B30\u5152\u7167\u9867\u5C0E\u89BD",
     tutorialReplayHint: "\u4E4B\u5F8C\u53EF\u5728\u8A2D\u5B9A \u2192 \u4F7F\u7528\u8AAA\u660E\u518D\u6B21\u958B\u555F\u3002",
     tut1Title: "\u6B61\u8FCE",
-    tut1Body: "本導覽涵蓋主頁、成員、病情個案、藥物、兒童照護、設定，以及本機網絡同步。可隨時在「設定 → 使用說明」重看。",
+    tut1Body: "本導覽涵蓋 Today（優先用藥卡）、Family（個案與成員）、快速紀錄四頁籤，以及設定。可隨時在「設定 → 使用說明」重看。",
     tut2Title: "\u5BB6\u5EAD\u7E3D\u89BD",
     tut2Body: "\u4E3B\u9801\u986F\u793A\u6BCF\u4F4D\u6210\u54E1\u3002\u9EDE\u5361\u7247\u9032\u5165\u500B\u4EBA\u7167\u9867\u9801\u3002\u5361\u7247\u6703\u63D0\u793A\u6D3B\u8E8D\u75C5\u60C5\uFF0C\u4EE5\u53CA\u4ECA\u65E5\u5C1A\u672A\u670D\u7528\u7684\u4E0B\u4E00\u5291\u85E5\u7269\u3002",
     tut3Title: "\u500B\u4EBA\u7167\u9867\u9801",
@@ -7601,6 +7614,24 @@ function MemberPageHeader({
   ) : null));
 }
 
+
+/** polish.3 — extract medication summary strip (no data key changes) */
+function MemberMedSummary({ dueMeds, nextMed, lang }) {
+  const list = dueMeds || [];
+  return /* @__PURE__ */ React.createElement("div", { className: `shrink-0 rounded-2xl p-3 space-y-1.5 border ${list.length ? "bg-sakura-100/80 border-sakura-300" : "bg-sakura-50/60 border-sakura-100"}` },
+    /* @__PURE__ */ React.createElement("p", { className: "text-[10px] font-bold uppercase tracking-wide text-sakura-700" }, lang === "zh" ? "下一劑用藥" : "Next medicine"),
+    nextMed
+      ? /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700 font-medium" },
+          nextMed.name,
+          nextMed.dosage ? /* @__PURE__ */ React.createElement("span", { className: "text-slate-500" }, " · ", nextMed.dosage) : null,
+          nextMed.time ? /* @__PURE__ */ React.createElement("span", { className: "text-sakura-700 font-mono ml-1" }, nextMed.time) : null,
+          nextMed.isLate ? /* @__PURE__ */ React.createElement("span", { className: "ml-1 text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-amber-600 text-white" }, lang === "zh" ? "遲到" : "Late") : null,
+          list.length > 1 ? /* @__PURE__ */ React.createElement("span", { className: "block text-[10px] text-slate-500 mt-0.5" }, lang === "zh" ? `今日尚餘 ${list.length} 劑` : `${list.length} doses left today`) : null
+        )
+      : /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-500 italic" }, lang === "zh" ? "今日無需服藥" : "No medicine due today")
+  );
+}
+
 function CasesListView({ member, cases, logs, family, onSelectMember, onSelectCase, onOpenCreateCase, onTogglePinCase, onOpenAddMember, formatTemp, t, lang }) {
   const [filterStatus, setFilterStatus] = useState("Active");
   const [searchQuery, setSearchQuery] = useState("");
@@ -7715,7 +7746,7 @@ function CasesListView({ member, cases, logs, family, onSelectMember, onSelectCa
         onKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelectCase(c.id); } },
         className: `text-left neo-tile p-5 transition space-y-3 relative overflow-hidden flex flex-col justify-between cursor-pointer ${isActive ? "ring-2 ring-sakura-300/60" : ""}`
       },
-      /* @__PURE__ */ React.createElement("span", { className: `absolute top-3 right-3 text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full shadow-sm ${isActive ? "bg-sakura-600 text-white" : "bg-emerald-600 text-white"}` }, isActive ? lang === "zh" ? "\u9032\u884C\u4E2D" : "Active" : lang === "zh" ? "\u5DF2\u5EB7\u5FA9" : "Recovered"), /* @__PURE__ */ React.createElement("button", { type: "button", title: c.pinned ? (lang === "zh" ? "取消釘選" : "Unpin") : (lang === "zh" ? "釘選" : "Pin"), onClick: (e) => { e.stopPropagation(); if (typeof onTogglePinCase === "function") onTogglePinCase(c.id); }, className: `absolute top-3 left-3 text-[11px] font-bold px-2 py-0.5 rounded-full border shadow-sm ${c.pinned ? "bg-amber-100 text-amber-800 border-amber-200" : "bg-white/90 text-slate-500 border-slate-200"}` }, c.pinned ? "📌" : "📍"),
+      /* @__PURE__ */ React.createElement("span", { className: `absolute top-3 right-3 text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full shadow-sm ${isActive ? "bg-sakura-600 text-white" : "bg-emerald-600 text-white"}` }, isActive ? lang === "zh" ? "\u9032\u884C\u4E2D" : "Active" : lang === "zh" ? "\u5DF2\u5EB7\u5FA9" : "Recovered"), /* @__PURE__ */ React.createElement("button", { type: "button", title: c.pinned ? (lang === "zh" ? "取消釘選" : "Unpin") : (lang === "zh" ? "釘選" : "Pin"), onClick: (e) => { e.stopPropagation(); if (typeof onTogglePinCase === "function") onTogglePinCase(c.id); }, className: `absolute top-3 left-3 text-[11px] font-bold px-2 py-0.5 rounded-full border shadow-sm ${c.pinned ? "bg-amber-100 text-amber-800 border-amber-200" : "bg-white/90 text-slate-500 border-slate-200"}` }, /* @__PURE__ */ React.createElement(Icon, { name: c.pinned ? "Pin" : "Bookmark", className: "w-3.5 h-3.5" })),
       /* @__PURE__ */ React.createElement("div", { className: "space-y-3 w-full" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-start gap-3 pr-16" }, /* @__PURE__ */ React.createElement("div", { className: `w-12 h-12 rounded-2xl flex items-center justify-center shadow-sm shrink-0 ${isActive ? "bg-sakura-100 text-sakura-600" : "bg-emerald-50 text-emerald-600"}` }, /* @__PURE__ */ React.createElement(Icon, { name: isActive ? "Activity" : "CheckCircle2", className: "w-6 h-6" })), /* @__PURE__ */ React.createElement("div", { className: "min-w-0 flex-1" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold text-slate-800 text-sm leading-snug break-words" }, c.title), /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-slate-500 mt-0.5" }, t.onset, ": ", c.startDate), /* @__PURE__ */ React.createElement("span", { className: `inline-block mt-1 text-[10px] font-semibold px-2 py-0.5 rounded-full ${isActive ? "bg-[#E7F2EC] text-[#3B3146]" : "bg-slate-100 text-slate-600"}` }, lang === "zh" ? `${caseLogs.length} \u7B46\u7D00\u9304${visitCount ? ` \xB7 ${visitCount} \u6B21\u8A3A\u75C7` : ""}` : `${caseLogs.length} log(s)${visitCount ? ` \xB7 ${visitCount} visit(s)` : ""}`))), /* @__PURE__ */ React.createElement("div", { className: `rounded-2xl p-3 space-y-1 border ${isActive ? "bg-sakura-100/70 border-sakura-200" : "bg-sakura-50/60 border-sakura-100"}` }, /* @__PURE__ */ React.createElement("p", { className: "text-[10px] font-bold uppercase tracking-wide text-sakura-600" }, latestTempLog ? t.latestTempLabel || (lang === "zh" ? "\u6700\u65B0\u9AD4\u6EAB" : "Latest temp") : latestAnyLog ? lang === "zh" ? "\u6700\u65B0\u7D00\u9304" : "Latest log" : t.diagnosis || (lang === "zh" ? "\u8A3A\u65B7" : "Diagnosis")), latestTempLog ? /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700 font-medium flex items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("span", { className: `font-bold ${getTempTextClass(latestTempLog.tempC)}` }, formatTemp(latestTempLog.tempC)), /* @__PURE__ */ React.createElement("span", { className: "text-[10px] text-slate-400 shrink-0" }, new Date(latestTempLog.timestamp).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }))) : latestAnyLog ? /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700 font-medium break-words" }, [(latestAnyLog.symptoms || []).slice(0, 2).join(lang === "zh" ? "\u3001" : ", "), latestAnyLog.notes].filter(Boolean).join(" \xB7 ") || (lang === "zh" ? "\u89C0\u5BDF\u7D00\u9304" : "Symptom check-in")) : c.diagnosis ? /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700 font-medium break-words" }, c.diagnosis) : /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-400 italic" }, lang === "zh" ? "\u5C1A\u672A\u6709\u75C7\u72C0\u6216\u9AD4\u6EAB\u7D00\u9304" : "No logs recorded yet"))),
       /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 w-full pt-0.5" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1 min-w-0" }, c.symptoms && c.symptoms.length > 0 ? c.symptoms.slice(0, 3).map((s, idx) => /* @__PURE__ */ React.createElement("span", { key: idx, className: "text-[10px] bg-[#E7F2EC] text-[#3B3146] border border-[#C89B6E] px-2 py-0.5 rounded-full break-words" }, s)) : /* @__PURE__ */ React.createElement("span", { className: "text-[10px] text-slate-400 break-words" }, c.doctorName || (lang === "zh" ? "\u9EDE\u64CA\u67E5\u770B\u6B77\u7A0B" : "Tap to open"))), /* @__PURE__ */ React.createElement(Icon, { name: "ChevronRight", className: "w-4 h-4 text-sakura-400 shrink-0" }))
     );
@@ -8374,7 +8405,7 @@ function ConfigView({
     /* @__PURE__ */ React.createElement("div", { className: "flex items-center space-x-3 min-w-0" },
       /* @__PURE__ */ React.createElement("div", { className: "p-2.5 rounded-xl bg-white/80 text-sakura-600 shadow-xs shrink-0" }, /* @__PURE__ */ React.createElement(Icon, { name: "Share2", className: "w-5 h-5" })),
       /* @__PURE__ */ React.createElement("div", { className: "min-w-0" },
-        /* @__PURE__ */ React.createElement("h3", { className: "font-bold text-sm text-slate-900 leading-snug" }, lang === "zh" ? "本機網絡同步" : "Local Network Sync"),
+        /* @__PURE__ */ React.createElement("details", { className: "group" }, /* @__PURE__ */ React.createElement("summary", { className: "font-bold text-sm text-slate-900 leading-snug cursor-pointer list-none flex items-center justify-between" }, lang === "zh" ? "本機網絡同步（進階）" : "Local Network Sync (advanced)", /* @__PURE__ */ React.createElement("span", { className: "text-[10px] font-semibold text-slate-500" }, lang === "zh" ? "展開" : "Expand"))),
         /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-500" }, lang === "zh" ? "同一 Wi-Fi 下與另一部裝置同步資料" : "Sync with another device on the same Wi-Fi")
       )
     )

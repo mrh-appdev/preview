@@ -1134,8 +1134,8 @@
     const memberAge = global.getMemberAge
       ? global.getMemberAge(selectedMember)
       : (selectedMember && selectedMember.age != null ? Number(selectedMember.age) : null);
-    const isOlderCare = memberAge != null && memberAge >= 4;
-    const isInfantCare = memberAge == null || memberAge < 1;
+    // polish.3: infant (≤3) vs child (4+) care shortcuts
+    const isInfantCare = memberAge == null || memberAge <= 3;
 
     const saveCareEvent = (partial) => {
       if (!memId || !onQuickSaveCare) return;
@@ -1151,39 +1151,27 @@
 
     const careActions = (() => {
       const acts = [];
-      if (isOlderCare) {
+      if (isInfantCare) {
+        // 餵奶 / 奶瓶 / 尿片 / 睡眠 / 成長
         acts.push(
-          { id: "meal", icon: "🍽️", zh: "餐食", en: "Meal", run: () => saveCareEvent({ type: "feed", feedKind: "solid", amountMl: null, notes: lang === "zh" ? "正餐" : "Meal" }) },
-          { id: "water", icon: "💧", zh: "喝水", en: "Water", run: () => saveCareEvent({ type: "feed", feedKind: "water", amountMl: 250 }) },
-          { id: "water500", icon: "💧", zh: "喝水 500ml", en: "Water 500ml", run: () => saveCareEvent({ type: "feed", feedKind: "water", amountMl: 500 }) },
-          { id: "toilet", icon: "🚽", zh: "排泄", en: "Toilet", run: () => saveCareEvent({ type: "nappy", wet: true, dirty: true, statusTags: [] }) },
-          { id: "sleep", icon: "😴", zh: "小睡 30分", en: "Nap 30m", run: () => {
+          { id: "feed", icon: "🍼", zh: "餵奶", en: "Feed", run: () => saveCareEvent({ type: "feed", feedKind: "formula", amountMl: 120 }) },
+          { id: "bottle", icon: "🧴", zh: "奶瓶", en: "Bottle", run: () => saveCareEvent({ type: "feed", feedKind: "formula", amountMl: 150 }) },
+          { id: "nappy", icon: "🧷", zh: "尿片", en: "Nappy", run: () => saveCareEvent({ type: "nappy", wet: true, dirty: false, statusTags: [] }) },
+          { id: "sleep", icon: "😴", zh: "睡眠", en: "Sleep", run: () => {
             const end = new Date();
             const start = new Date(end.getTime() - 30 * 60000);
             saveCareEvent({ type: "sleep", sleepStart: start.toISOString(), sleepEnd: end.toISOString(), durationMin: 30 });
-          } }
-        );
-      } else if (isInfantCare) {
-        acts.push(
-          { id: "milk120", icon: "🍼", zh: "配方奶 120ml", en: "Formula 120ml", run: () => saveCareEvent({ type: "feed", feedKind: "formula", amountMl: 120 }) },
-          { id: "milk150", icon: "🍼", zh: "配方奶 150ml", en: "Formula 150ml", run: () => saveCareEvent({ type: "feed", feedKind: "formula", amountMl: 150 }) },
-          { id: "breast", icon: "🤱", zh: "母乳", en: "Breastfeed", run: () => saveCareEvent({ type: "feed", feedKind: "breast", amountMl: null }) },
-          { id: "nappy-wet", icon: "🧷", zh: "濕尿片", en: "Wet nappy", run: () => saveCareEvent({ type: "nappy", wet: true, dirty: false, statusTags: [] }) },
-          { id: "nappy-dirty", icon: "🧷", zh: "便尿片", en: "Dirty nappy", run: () => saveCareEvent({ type: "nappy", wet: false, dirty: true, statusTags: [] }) },
-          { id: "sleep", icon: "😴", zh: "小睡 30分", en: "Nap 30m", run: () => {
-            const end = new Date();
-            const start = new Date(end.getTime() - 30 * 60000);
-            saveCareEvent({ type: "sleep", sleepStart: start.toISOString(), sleepEnd: end.toISOString(), durationMin: 30 });
-          } }
+          } },
+          { id: "growth", icon: "📏", zh: "成長", en: "Growth", run: () => saveCareEvent({ type: "growth", weightKg: null, heightCm: null }) }
         );
       } else {
-        // toddler ~1–3
+        // 餐食 / 喝水 chips 250·500 / 排泄 / 小睡
         acts.push(
-          { id: "meal", icon: "🍽️", zh: "飲食", en: "Meal", run: () => saveCareEvent({ type: "feed", feedKind: "solid", amountMl: null }) },
-          { id: "milk", icon: "🍼", zh: "奶 150ml", en: "Milk 150ml", run: () => saveCareEvent({ type: "feed", feedKind: "formula", amountMl: 150 }) },
-          { id: "water", icon: "💧", zh: "喝水", en: "Water", run: () => saveCareEvent({ type: "feed", feedKind: "water", amountMl: 250 }) },
-          { id: "nappy", icon: "🧷", zh: "尿片 / 排泄", en: "Nappy / Toilet", run: () => saveCareEvent({ type: "nappy", wet: true, dirty: false, statusTags: [] }) },
-          { id: "sleep", icon: "😴", zh: "小睡 30分", en: "Nap 30m", run: () => {
+          { id: "meal", icon: "🍽", zh: "餐食", en: "Meal", run: () => saveCareEvent({ type: "feed", feedKind: "solid", amountMl: null, notes: lang === "zh" ? "正餐" : "Meal" }) },
+          { id: "water250", icon: "💧", zh: "喝水 · 250ml", en: "Water · 250ml", run: () => saveCareEvent({ type: "feed", feedKind: "water", amountMl: 250 }) },
+          { id: "water500", icon: "💧", zh: "喝水 · 500ml", en: "Water · 500ml", run: () => saveCareEvent({ type: "feed", feedKind: "water", amountMl: 500 }) },
+          { id: "toilet", icon: "🚻", zh: "排泄", en: "Toilet", run: () => saveCareEvent({ type: "nappy", wet: true, dirty: true, statusTags: [] }) },
+          { id: "nap", icon: "😴", zh: "小睡", en: "Nap", run: () => {
             const end = new Date();
             const start = new Date(end.getTime() - 30 * 60000);
             saveCareEvent({ type: "sleep", sleepStart: start.toISOString(), sleepEnd: end.toISOString(), durationMin: 30 });
@@ -1265,14 +1253,14 @@
         role: "dialog",
         "aria-modal": "true",
         "aria-label": lang === "zh" ? "快速紀錄" : "Quick Log",
-        className: "modal-sheet w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto m3-scroll",
+        className: "modal-sheet w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto m3-scroll", "data-fc-sheet": "true",
         onClick: (e) => e.stopPropagation()
       },
         h("div", { className: "flex items-center justify-between" },
           h("h3", { className: "text-base font-extrabold text-[#2C241E]" },
             lang === "zh" ? "快速紀錄" : "Quick Log"
           ),
-          h("button", { type: "button", onClick: onClose, className: "m3-icon-btn", "aria-label": "Close" },
+          h("button", { type: "button", onClick: onClose, className: "m3-icon-btn fc-sheet-close", "aria-label": "Close" },
             h(Icon, { name: "X", className: "w-4 h-4" })
           )
         ),

@@ -125,7 +125,7 @@
       h(
         "div",
         {
-          className: "w-full max-w-lg rounded-t-3xl bg-[#FDF8F2] shadow-xl border border-[#EADBC6] p-4 pb-8 space-y-3",
+          className: "w-full max-w-lg rounded-t-3xl bg-[#FDF8F2] shadow-xl border border-[#EADBC6] p-4 space-y-3 modal-sheet", "data-fc-sheet": "true",
           onClick: (e) => e.stopPropagation()
         },
         h(
@@ -153,10 +153,18 @@
             "div",
             { className: "grid grid-cols-2 gap-3" },
             [
-              ["feed", zh ? "餵奶" : "Feed", "🍼"],
-              ["diaper", zh ? "尿片" : "Diaper", "🧷"],
-              ["sleep", zh ? "睡眠" : "Sleep", "😴"],
-              ["growth", zh ? "生長" : "Growth", "📏"]
+              ...(isInfantMember(member)
+                ? [
+                    ["feed", zh ? "餵奶" : "Feed", "🍼"],
+                    ["diaper", zh ? "尿片" : "Diaper", "🧷"],
+                    ["sleep", zh ? "睡眠" : "Sleep", "😴"],
+                    ["growth", zh ? "成長" : "Growth", "📏"]
+                  ]
+                : [
+                    ["feed", zh ? "餐食" : "Meal", "🍽"],
+                    ["diaper", zh ? "排泄" : "Toilet", "🚻"],
+                    ["sleep", zh ? "小睡" : "Nap", "😴"]
+                  ])
             ].map(([id, label, emoji]) =>
               h(
                 "button",
@@ -341,6 +349,13 @@
   }
 
 
+  function isInfantMember(member) {
+    if (!member) return true;
+    const age = typeof member.age === "number" ? member.age : parseInt(member.age, 10);
+    if (!isNaN(age)) return age <= 3;
+    const rel = String(member.relation || "").toLowerCase();
+    return rel.indexOf("嬰兒") >= 0 || rel === "baby" || rel.indexOf("infant") >= 0;
+  }
   function relativeTime(iso, lang, now) {
     if (!iso) return lang === "zh" ? "—" : "—";
     const t = new Date(iso).getTime();
