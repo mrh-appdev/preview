@@ -1,6 +1,7 @@
 'use strict';
 
-const CACHE_NAME = 'pocketcards-pwa-v6.4.14';
+const CACHE_NAME = 'pocketcards-pwa-v6.4.18';
+/* Runtime precache only — no design source (icon-source) or oversized 1024px asset */
 const APP_SHELL = [
   './',
   './index.html',
@@ -10,24 +11,13 @@ const APP_SHELL = [
   './styles/components.css',
   './src/ui-components.js',
   './vendor/tiptap-note-editor.js',
-  './icons/icon-source.png',
-  './icons/icon-20.png',
-  './icons/icon-29.png',
   './icons/icon-32.png',
-  './icons/icon-40.png',
-  './icons/icon-58.png',
-  './icons/icon-60.png',
-  './icons/icon-76.png',
-  './icons/icon-80.png',
-  './icons/icon-87.png',
   './icons/icon-120.png',
   './icons/icon-152.png',
   './icons/icon-167.png',
   './icons/icon-180.png',
   './icons/icon-192.png',
-  './icons/icon-256.png',
   './icons/icon-512.png',
-  './icons/icon-1024.png',
   './icons/apple-touch-icon.png'
 ];
 

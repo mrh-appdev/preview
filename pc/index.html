@@ -319,6 +319,11 @@ html[data-theme="dark"] .dash-metric .m-ico,html[data-theme="dark"] .dash-metric
 .bnav button.on span{color:var(--brand)}
 .modal-card{border:1px solid var(--line)}
 .rem-bar{max-width:min(560px,94vw)}
+.rem-badge{position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--red,#D94F45);color:#fff;font-size:10px;font-weight:700;line-height:16px;text-align:center;pointer-events:none}
+#nav-reminders{position:relative}
+.rem-hub-row:focus-within,.rem-hub-row:hover{background:var(--card2)}
+@media(prefers-reduced-motion:reduce){.global-side-sheet{transition:none}}
+
 .fl-tr-restore{box-shadow:var(--md-elev-2)}
 .fl-dock-zoom{background:color-mix(in srgb,var(--card2) 90%, transparent)}
 
@@ -1669,9 +1674,62 @@ function bindAdaptiveLayout(){
 const parseOwners=s=>String(s||'').split(/[;,]+/).map(x=>x.trim()).filter(Boolean);
 
 const DEFAULT_NOTE_STATUSES=['01. Todo','02. In progress','03. Review','04. Blocked','05. Done'];
+/* Unified status model — single source for label, sort weight, chip colour, filters, export.
+   Canonical keys keep numbered workflow + waiting/delegated. Legacy free-text maps via regex. */
+const Status={
+  EXTRA:[{v:'waiting',l:'Waiting',w:45,c:'pill-o'},{v:'delegated',l:'Delegated',w:46,c:'pill-o'}],
+  _weightBase(i,total){return (i+1)*10},
+  normalize(raw){
+    const s=String(raw||'').trim();
+    if(!s)return '01. Todo';
+    const low=s.toLowerCase();
+    if(low==='waiting'||/\bwaiting\b/i.test(s))return 'waiting';
+    if(low==='delegated'||/\bdelegat/i.test(s))return 'delegated';
+    if(/\b(done|completed|closed)\b/i.test(s)||s==='05. Done')return this.doneKey();
+    const list=this.workflowKeys();
+    const hit=list.find(v=>v===s||v.toLowerCase()===low);
+    return hit||s;
+  },
+  workflowKeys(){
+    const list=S?.settings?.noteStatuses?.length?S.settings.noteStatuses:DEFAULT_NOTE_STATUSES;
+    return list.slice();
+  },
+  doneKey(){
+    const list=this.workflowKeys();
+    return list[list.length-1]||'05. Done';
+  },
+  allOptions(){
+    const wf=this.workflowKeys();
+    const extra=this.EXTRA.map(x=>x.v);
+    return [...wf,...extra.filter(v=>!wf.includes(v))];
+  },
+  meta(raw){
+    const key=this.normalize(raw);
+    const wf=this.workflowKeys();
+    const wi=wf.indexOf(key);
+    if(wi>=0){
+      const isLast=wi===wf.length-1||/\b(done|complete|completed|closed)\b/i.test(key);
+      const c=isLast?'pill-g':(/\b(block|hold|fail)\b/i.test(key)?'pill-r':(/\b(progress|doing|active)\b/i.test(key)?'pill-o':(/\b(review|check)\b/i.test(key)?'pill-b':'pill-n')));
+      return{v:key,l:key,w:this._weightBase(wi,wf.length),c,done:isLast,waiting:false,delegated:false};
+    }
+    const ex=this.EXTRA.find(x=>x.v===key);
+    if(ex)return{v:ex.v,l:ex.l,w:ex.w,c:ex.c,done:false,waiting:ex.v==='waiting',delegated:ex.v==='delegated'};
+    /* unknown legacy string */
+    const done=/\b(done|completed|closed)\b/i.test(key);
+    return{v:key,l:key,w:done?90:50,c:done?'pill-g':'pill-n',done,waiting:false,delegated:false};
+  },
+  label(raw){return this.meta(raw).l},
+  sortWeight(raw){return this.meta(raw).w},
+  chipClass(raw){return this.meta(raw).c},
+  isDone(raw){return this.meta(raw).done},
+  isWaiting(raw){return this.meta(raw).waiting||this.meta(raw).delegated},
+  isOpen(raw){return !this.isDone(raw)}
+};
 function getNoteStatuses(){
-  const list=S?.settings?.noteStatuses?.length?S.settings.noteStatuses:DEFAULT_NOTE_STATUSES;
-  return list.map((v,i)=>({v,c:(i===list.length-1||/\b(done|complete|completed|closed)\b/i.test(v))?'pill-g':(/\b(block|hold|fail)\b/i.test(v)?'pill-r':(/\b(progress|doing|active)\b/i.test(v)?'pill-o':(/\b(review|check)\b/i.test(v)?'pill-b':'pill-n')))}));
+  return Status.allOptions().map(v=>{
+    const m=Status.meta(v);
+    return{v:m.v,c:m.c,l:m.l,w:m.w};
+  });
 }
 const PRIO=[{v:'',l:'No priority',cls:''},{v:'high',l:'High',cls:'prio-high'},{v:'med',l:'Medium',cls:'prio-med'},{v:'low',l:'Low',cls:'prio-low'}];
 const AVATARS=[{id:'a1',bg:'#2E8B8B'},{id:'a2',bg:'#7CC4A4'},{id:'a3',bg:'#EE8249'},{id:'a4',bg:'#7C6AA6'},{id:'a5',bg:'#D94F45'},{id:'a6',bg:'#4A7C9B'}];
@@ -1715,7 +1773,7 @@ let _db=null;
 function openDB(){
   if(_db) return Promise.resolve(_db);
   return new Promise((res,rej)=>{
-    const req=indexedDB.open(DBN,5);
+    const req=indexedDB.open(DBN,6);
     req.onupgradeneeded=e=>{
       const d=e.target.result;
       const tx=e.target.transaction;
@@ -1731,6 +1789,15 @@ function openDB(){
         if(['nodes','edges','layers','snapshots'].includes(n)) add('diagramId','diagramId');
         if(n==='attachments') add('noteId','noteId');
         if(n==='bin') add('deletedAt','deletedAt');
+        /* v6: safe reminder / focus indexes (nested fields.* + top-level) — never delete data */
+        if(n==='tasks'){
+          add('fields.dueDate','fields.dueDate');
+          add('fields.status','fields.status');
+          add('nextRemindAt','nextRemindAt');
+          add('followUpAt','followUpAt');
+          add('focus','focus');
+          add('snoozeUntil','snoozeUntil');
+        }
       });
     };
     req.onsuccess=()=>{
@@ -1785,11 +1852,17 @@ async function dbAll(store){
 async function dbBy(store,idx,val){
   if(val==null) return [];
   const db=await openDB();
+  const pathGet=(obj,path)=>{
+    if(!obj)return undefined;
+    if(!path.includes('.'))return obj[path];
+    return path.split('.').reduce((o,k)=>o==null?undefined:o[k],obj);
+  };
   return new Promise((res,rej)=>{
     const os=db.transaction(store,'readonly').objectStore(store);
+    /* Idempotent: if index missing (old backup / partial upgrade), full-scan fallback */
     if(!os.indexNames.contains(idx)){
       const r=os.getAll();
-      r.onsuccess=()=>res((r.result||[]).filter(x=>x&&x[idx]===val));
+      r.onsuccess=()=>res((r.result||[]).filter(x=>pathGet(x,idx)===val));
       r.onerror=()=>rej(r.error);
       return;
     }
@@ -1883,7 +1956,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:4,minor:14,build:'20261216.1308'};
+const APP_VER={significant:6,major:4,minor:18,build:'20261217.0146'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -2004,10 +2077,10 @@ function getTagColor(name){const n=String(name||'').replace(/^#/,'').trim().toLo
 async function ensureTag(name){await loadTags();const n=name.replace(/^#/,'').trim().toLowerCase().replace(/\s+/g,'_');if(!n)return null;if(!(S.tags||[]).some(t=>t.name===n)){const colors=['#2E8B8B','#7CC4A4','#EE8249','#D94F45','#7C6AA6'];S.tags.push({id:uid('tag'),name:n,color:colors[S.tags.length%colors.length]});await saveTags()}return S.tags.find(t=>t.name===n)}
 
 function taskSource(t){if(t.walkthroughNodeId||t.walkthroughTodoId)return'flows';if(t.isNote||t.fields?.category==='Note')return'notes';return'manual'}
-function isTaskDone(t){const st=t.fields?.status||'';const list=getNoteStatuses();const last=list[list.length-1]?.v;return st==='05. Done'||st===last||/\b(done|completed|closed)\b/i.test(st)}
+function isTaskDone(t){return Status.isDone(t?.fields?.status)}
 function isTaskOverdue(t){if(isTaskDone(t))return false;const d=(t.fields?.dueDate||'').slice(0,10);return d&&d<now().slice(0,10)}
 function isTaskTodayOrOver(t){if(isTaskDone(t))return false;const d=(t.fields?.dueDate||'').slice(0,10);return d&&d<=now().slice(0,10)}
-function statusPill(v){const list=getNoteStatuses();const p=list.find(s=>s.v===v);return`<span class="pill ${p?p.c:'pill-n'}">${esc(v||list[0]?.v||'01. Todo')}</span>`}
+function statusPill(v){const m=Status.meta(v);return`<span class="pill ${m.c}">${esc(m.l)}</span>`}
 
 /* One-time migration: merge legacy 'notes' store into unified 'tasks' store */
 async function migrateNotesToUnifiedTasks(){
@@ -2058,80 +2131,592 @@ async function syncTaskToWalkTodos(task){
   }
   if(changed&&S.module==='flows')try{drawFlow()}catch(e){}
 }
-function nextRecurDate(baseDate,rec){
-  const d=new Date((baseDate||now().slice(0,10)).slice(0,10)+'T12:00:00');
-  if(rec==='daily')d.setDate(d.getDate()+1);
-  else if(rec==='weekly')d.setDate(d.getDate()+7);
-  else if(rec==='monthly')d.setMonth(d.getMonth()+1);
-  return d.toISOString().slice(0,10);
+/* nextRecurDate strategy (documented):
+   - Construct with local noon (T12:00:00) to avoid DST midnight shifts.
+   - monthly: if day overflows (e.g. Jan 31 → Feb), JS Date clamps; we re-clamp to last day of target month.
+   - weekdays: advance 1 day then skip Sat/Sun.
+   - Returns local YYYY-MM-DD (not UTC-shifted). */
+function nextRecurDate(baseDate,rec,dueTime){
+  const base=(baseDate||now().slice(0,10)).slice(0,10);
+  const parts=base.split('-').map(Number);
+  if(parts.length<3||parts.some(n=>!Number.isFinite(n)))return null;
+  const [y,m,day]=parts;
+  const d=new Date(y,m-1,day,12,0,0,0);
+  const r=String(rec||'').toLowerCase();
+  if(r==='daily'){d.setDate(d.getDate()+1)}
+  else if(r==='weekly'){d.setDate(d.getDate()+7)}
+  else if(r==='monthly'){
+    const targetMonth=d.getMonth()+1;
+    d.setMonth(targetMonth);
+    /* month-end clamp: if day overflowed, set to last day of target month */
+    if(d.getMonth()!==((targetMonth)%12)){
+      d.setDate(0); /* last day of previous (= target) month */
+    }
+  }else if(r==='weekdays'){
+    d.setDate(d.getDate()+1);
+    while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()+1);
+  }else return null;
+  const yy=d.getFullYear(),mm=String(d.getMonth()+1).padStart(2,'0'),dd=String(d.getDate()).padStart(2,'0');
+  return `${yy}-${mm}-${dd}`;
 }
+function taskDueISO(t){
+  const d=(t.fields?.dueDate||'').slice(0,10);
+  if(!d)return null;
+  const tm=(t.fields?.dueTime||t.dueTime||'').slice(0,5);
+  const time=tm&&/^\d{2}:\d{2}$/.test(tm)?tm:'09:00';
+  /* local wall-clock ISO without Z — RemHub compares with now() which is local-offset aware via Date */
+  const [y,m,day]=d.split('-').map(Number);
+  const [hh,mm]=time.split(':').map(Number);
+  const local=new Date(y,m-1,day,hh,mm,0,0);
+  if(Number.isNaN(local.getTime()))return d+'T'+time+':00';
+  const pad=n=>String(n).padStart(2,'0');
+  return `${local.getFullYear()}-${pad(local.getMonth()+1)}-${pad(local.getDate())}T${pad(local.getHours())}:${pad(local.getMinutes())}:00`;
+}
+function taskNextRemindISO(t){
+  if(t.snoozeUntil)return t.snoozeUntil;
+  if(t.nextRemindAt)return t.nextRemindAt;
+  return taskDueISO(t);
+}
+function isWaitingOrDelegated(t){return Status.isWaiting(t?.fields?.status)}
+function ensureRemindFields(t){
+  if(!t)return t;
+  /* optional fields — never required; old records remain valid */
+  if(t.remindState==null)t.remindState='none';
+  if(t.focus==null)t.focus=!!(t.fields?.focus||t.fields?.priority==='high');
+  /* backfill nextRemindAt from dueDate/dueTime when missing and not done */
+  if(!t.nextRemindAt && !isTaskDone(t) && (t.fields?.dueDate||t.snoozeUntil)){
+    if(t.snoozeUntil)t.nextRemindAt=t.snoozeUntil;
+    else{
+      const iso=taskDueISO(t);
+      if(iso){t.nextRemindAt=iso;if(t.remindState==='none')t.remindState='scheduled'}
+    }
+  }
+  return t;
+}
+/* One-pass safe backfill for legacy tasks missing reminder fields. Writes only when changed. */
+async function backfillReminderFields(tasks){
+  const list=tasks||S.allTasks||[];
+  const toSave=[];
+  for(const t of list){
+    if(isTaskDone(t))continue;
+    const before=JSON.stringify({n:t.nextRemindAt,f:t.focus,s:t.remindState,fu:t.followUpAt});
+    ensureRemindFields(t);
+    const after=JSON.stringify({n:t.nextRemindAt,f:t.focus,s:t.remindState,fu:t.followUpAt});
+    if(before!==after)toSave.push(t);
+  }
+  if(!toSave.length)return 0;
+  /* chunk writes to avoid blocking */
+  for(let i=0;i<toSave.length;i+=20){
+    const chunk=toSave.slice(i,i+20);
+    await Promise.all(chunk.map(t=>dbPut('tasks',t)));
+  }
+  return toSave.length;
+}
+const _completeLocks=new Set();
 async function toggleTaskComplete(taskId,done){
-  const task=S.allTasks.find(t=>t.id===taskId)||await dbGet('tasks',taskId);if(!task)return;
-  task.fields={...task.fields,status:done?'05. Done':'01. Todo',modified:now().replace('T',' ').slice(0,16)};
-  await dbPut('tasks',task);await syncTaskToWalkTodos(task);
-  if(done&&task.fields?.recurrence){
-    const nextDue=nextRecurDate(task.fields?.dueDate,task.fields.recurrence);
-    const copy={...JSON.parse(JSON.stringify(task)),id:uid('task'),walkthroughNodeId:null,walkthroughTodoId:null,createdAt:now(),updatedAt:now()};
-    copy.fields={...copy.fields,status:'01. Todo',dueDate:nextDue,modified:now().replace('T',' ').slice(0,16)};
-    await dbPut('tasks',copy);
-    toast('Next occurrence scheduled: '+nextDue);
+  if(!taskId)return null;
+  if(_completeLocks.has(taskId))return null; /* double-click / multi-tab guard */
+  _completeLocks.add(taskId);
+  try{
+    const task=S.allTasks.find(t=>t.id===taskId)||await dbGet('tasks',taskId);if(!task)return null;
+    ensureRemindFields(task);
+    const prevSnapshot=JSON.parse(JSON.stringify(task));
+    if(done){
+      task.fields={...task.fields,status:Status.doneKey(),modified:now().replace('T',' ').slice(0,16)};
+      task.completedAt=now();
+      task.remindState='done';
+      task.snoozeUntil=null;
+      task.nextRemindAt=null; /* clear so completed task leaves Hub */
+    }else{
+      task.fields={...task.fields,status:Status.workflowKeys()[0]||'01. Todo',modified:now().replace('T',' ').slice(0,16)};
+      task.completedAt=null;
+      task.remindState='none';
+      const iso=taskDueISO(task);
+      if(iso){task.nextRemindAt=iso;task.remindState='scheduled'}
+    }
+    await dbPut('tasks',task);await syncTaskToWalkTodos(task);
+    if(done&&task.fields?.recurrence&&task.fields.recurrence!=='none'){
+      const parentKey=task.recurrenceParentId||task.id;
+      const nextDue=nextRecurDate(task.fields?.dueDate,task.fields.recurrence,task.fields?.dueTime);
+      if(nextDue){
+        const makeNext=async()=>{
+          /* Single-transaction dedupe by recurrenceParentId + dueDate (multi-tab safe within one DB) */
+          const db=await openDB();
+          return new Promise((res,rej)=>{
+            const tx=db.transaction('tasks','readwrite');
+            const store=tx.objectStore('tasks');
+            const req=store.getAll();
+            req.onsuccess=()=>{
+              const all=req.result||[];
+              const hit=all.some(x=>
+                (x.recurrenceParentId===parentKey||x.id===parentKey)&&
+                (x.fields?.dueDate||'').slice(0,10)===nextDue&&
+                !isTaskDone(x)&&x.id!==task.id
+              );
+              if(hit){res(false);return}
+              const copy={...JSON.parse(JSON.stringify(task)),id:uid('task'),walkthroughNodeId:null,walkthroughTodoId:null,createdAt:now(),updatedAt:now(),completedAt:null,recurrenceParentId:parentKey,remindState:'scheduled',snoozeUntil:null,nextRemindAt:null,focus:!!task.focus};
+              copy.fields={...copy.fields,status:Status.workflowKeys()[0]||'01. Todo',dueDate:nextDue,modified:now().replace('T',' ').slice(0,16)};
+              const dueISO=taskDueISO(copy);
+              if(dueISO)copy.nextRemindAt=dueISO;
+              store.put({...copy,updatedAt:now(),createdAt:copy.createdAt||now()});
+              res(true);
+            };
+            req.onerror=()=>rej(req.error);
+            tx.onerror=()=>rej(tx.error);
+          });
+        };
+        const lockName='pc-recur-'+parentKey+'-'+nextDue;
+        let created=false;
+        if(navigator.locks&&navigator.locks.request){
+          try{
+            created=await navigator.locks.request(lockName,{mode:'exclusive',ifAvailable:false},async()=>makeNext());
+          }catch{created=await makeNext()}
+        }else{
+          created=await makeNext();
+        }
+        if(created){
+          try{RemHub.bc?.postMessage({type:'remind-scan'})}catch{}
+          toast('Next occurrence scheduled: '+nextDue+(task.fields?.dueTime?' '+task.fields.dueTime:''));
+        }
+      }
+    }
+    await refreshWorkspaceData();
+    scheduleReminderScan(true);
+    return prevSnapshot;
+  }finally{
+    _completeLocks.delete(taskId);
   }
-  await refreshWorkspaceData();
 }
 
-/* Deep Navigation */
-async function jumpToFlowNode(projectId,diagramId,nodeId){
-  if(projectId)S.project=S.projects.find(p=>p.id===projectId)||S.project;
-  S.module='flows';await saveUI();await refreshFlow(diagramId);await refreshSnapshots();
-  const node=S.nodes.find(n=>n.id===nodeId);
-  if(node){
-    S.selected=node.id;S.selectedIds=new Set([node.id]);S.selectedEdge=null;
-    const svg=document.getElementById('fl-svg');const cw=svg?.clientWidth||900,ch=svg?.clientHeight||560;
-    flow.zoom=Math.max(0.8,Math.min(1.25,flow.zoom||1));
-    flow.panX=cw/2-(node.x+nw(node)/2)*flow.zoom;flow.panY=ch/2-(node.y+nh(node)/2)*flow.zoom;
+/* ── Unified Reminder Hub (single scheduler) ── */
+const RemHub={
+  timer:null,
+  lastScan:0,
+  unread:0,
+  notifiedIds:new Set(),
+  bc:null,
+  init(){
+    try{this.bc=new BroadcastChannel('pc-reminders')}catch{}
+    if(this.bc)this.bc.onmessage=ev=>{
+      if(ev?.data?.type==='remind-ack'&&ev.data.id)this.notifiedIds.add(ev.data.id);
+      if(ev?.data?.type==='remind-scan')this.scan({fromPeer:true});
+    };
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')this.scan({reason:'visible'})});
+    window.addEventListener('focus',()=>this.scan({reason:'focus'}));
+    this.scan({reason:'boot'});
+  },
+  clearTimer(){if(this.timer){clearTimeout(this.timer);this.timer=null}},
+  scheduleNext(ms){
+    this.clearTimer();
+    const delay=Math.max(1000,Math.min(ms||60000,60*60*1000));
+    this.timer=setTimeout(()=>this.scan({reason:'timer'}),delay);
+  },
+  async scan(opts={}){
+    const nowMs=Date.now();
+    /* throttle foreground scans to ≥60s unless forced */
+    if(!opts.force&&!opts.reason&&(nowMs-this.lastScan)<55000)return;
+    if(opts.reason==='timer'||opts.force||opts.reason==='boot'||opts.reason==='visible')this.lastScan=nowMs;
+    else if((nowMs-this.lastScan)<55000)return;
+    this.lastScan=nowMs;
+    try{
+      const tasks=await dbAll('tasks');
+      const nowISO=now();
+      const dueItems=[];
+      let nextAt=null;
+      for(const t of tasks){
+        if(isTaskDone(t))continue;
+        ensureRemindFields(t);
+        const snooze=t.snoozeUntil;
+        if(snooze&&snooze>nowISO){
+          if(!nextAt||snooze<nextAt)nextAt=snooze;
+          continue;
+        }
+        const follow=t.followUpAt;
+        if(follow&&follow<=nowISO&&isWaitingOrDelegated(t)){
+          dueItems.push({task:t,kind:'followup',at:follow});
+          continue;
+        }
+        if(follow&&follow>nowISO){if(!nextAt||follow<nextAt)nextAt=follow}
+        const dueISO=taskNextRemindISO(t);
+        if(!dueISO)continue;
+        if(dueISO<=nowISO){
+          dueItems.push({task:t,kind:snooze?'snooze':'due',at:dueISO});
+        }else{
+          if(!nextAt||dueISO<nextAt)nextAt=dueISO;
+        }
+      }
+      this.unread=dueItems.length;
+      this.updateBadge();
+      /* fire at most one system notification for newly due (dedupe multi-tab) */
+      if(dueItems.length&&S.settings.notificationsEnabled!==false&&typeof Notification!=='undefined'&&Notification.permission==='granted'){
+        const fresh=dueItems.filter(it=>!this.notifiedIds.has(it.task.id));
+        if(fresh.length&&!opts.fromPeer){
+          const top=fresh[0];
+          try{
+            new Notification('PocketCards',{body:(top.task.title||'Action')+(fresh.length>1?` · +${fresh.length-1} more`:'')+' due',tag:'pc-rem-hub'});
+            fresh.forEach(it=>this.notifiedIds.add(it.task.id));
+            try{this.bc?.postMessage({type:'remind-ack',id:top.task.id})}catch{}
+          }catch{}
+        }
+      }
+      if(nextAt){
+        const ms=Math.max(2000,new Date(nextAt).getTime()-Date.now());
+        this.scheduleNext(ms);
+      }else{
+        this.scheduleNext(60000);
+      }
+      /* keep summary bar in sync if open */
+      if(document.getElementById('rem-bar')?.classList.contains('show'))renderRemBarSummary();
+    }catch(err){console.warn('RemHub.scan',err);this.scheduleNext(60000)}
+  },
+  updateBadge(){
+    const btn=document.getElementById('nav-reminders');
+    if(!btn)return;
+    let badge=btn.querySelector('.rem-badge');
+    if(this.unread>0){
+      if(!badge){
+        badge=document.createElement('span');
+        badge.className='rem-badge';
+        badge.setAttribute('aria-hidden','true');
+        btn.appendChild(badge);
+      }
+      /* badge count = due/snooze-due/follow-up-due items from last scan (not future) */
+      const n=this.unread>99?'99+':String(this.unread);
+      badge.textContent=n;
+      btn.setAttribute('aria-label',`Reminders, ${this.unread} due or overdue`);
+      btn.title=`Reminders (${this.unread} due)`;
+    }else{
+      badge?.remove();
+      btn.setAttribute('aria-label','Reminders');
+      btn.title='Reminders';
+    }
   }
-  await render();if(node)openNodeDrawer(node);
-}
-async function jumpToAction(task){
-  if(!task)return;
-  S.module='workspace';S.wsView='all';S.wsStatus=isTaskDone(task)?'done':'open';S.wsProj='all';S.activeId=task.id;
-  await saveUI();await refreshWorkspaceData();await render();
-}
+};
+function scheduleReminderScan(force){RemHub.scan({force:!!force,reason:force?'force':'manual'})}
 
-/* Reminders & Backup */
 function tasksDueWithin(days,taskList){
   const nowD=new Date();nowD.setHours(0,0,0,0);const end=new Date(nowD);end.setDate(end.getDate()+days);const items=[];
   for(const t of(taskList||[])){const due=t.fields?.dueDate||'';if(!due)continue;const d=new Date(due.slice(0,10)+'T00:00:00');const done=isTaskDone(t);const overdue=d<nowD&&!done;const soon=d>=nowD&&d<=end;if(overdue||soon)items.push({task:t,due:due.slice(0,10),overdue,done})}
-  return items.sort((a,b)=>a.due.localeCompare(b.due));
+  return items.sort((a,b)=>a.due.localeCompare(b.due)||(a.task.title||'').localeCompare(b.task.title||''));
 }
-function needsBackupReminder(){const every=+(S.settings.backupEveryDays??7);if(every<=0)return false;const last=S.settings.lastBackup;if(!last)return true;return(Date.now()-new Date(last).getTime())/864e5>=every}
-async function showReminderPanel(force){
-  const bar=document.getElementById('rem-bar');if(!bar)return;
-  const allTasks=await dbAll('tasks');const items=tasksDueWithin(14,allTasks).filter(x=>!x.done);
-  const backupDue=needsBackupReminder()&&!S.settings.backupDismissed;
-  if(!items.length&&!backupDue&&!force){bar.classList.remove('show');return}
-  const byDate={};for(const it of items){(byDate[it.due]??=[]).push(it)}
-  const canNotify=(S.settings.notificationsEnabled!==false && typeof Notification!=='undefined' && Notification.permission!=='denied');
-  let h=`<div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><h4 style="margin:0;font-size:13px">Reminders · next 14 days</h4><div style="display:flex;align-items:center;gap:4px">${canNotify?`<button type="button" class="btn btn-g btn-sm" id="rem-notify" style="color:#fff;font-size:11px">${Notification.permission==='granted'?'🔔 Notify Now':'🔔 Enable Alerts'}</button>`:''}<button type="button" class="btn btn-g btn-sm" id="rem-close" style="color:#fff">✕</button></div></div>`;
-  if(backupDue)h+=`<div class="rem-item overdue"><span style="flex:1">Backup recommended — last: ${esc((S.settings.lastBackup||'never').slice(0,10))}</span><button type="button" class="btn btn-s btn-sm" id="rem-backup" style="color:var(--text)">Backup now</button><button type="button" class="btn btn-g btn-sm" id="rem-dismiss" style="color:#fff">Dismiss</button></div>`;
-  for(const[due,list]of Object.entries(byDate)){
-    h+=`<div style="font-size:11px;opacity:.7;margin-top:8px">${esc(due)}</div>`;
-    for(const it of list){h+=`<div class="rem-item ${it.overdue?'overdue':''}"><span style="flex:1;cursor:pointer;text-decoration:underline" data-rem-jump="${it.task.id}">${esc(it.task.title)}</span><button type="button" class="btn btn-s btn-sm" data-done="${it.task.id}" style="color:var(--text)">✓</button><button type="button" class="btn btn-g btn-sm" data-delay="${it.task.id}" style="color:#fff">+3d</button></div>`}
+
+async function collectHubGroups(taskList){
+  const tasks=(taskList||S.allTasks||[]).filter(t=>!isTaskDone(t));
+  const nowISO=now();
+  const today=nowISO.slice(0,10);
+  const in7=new Date();in7.setDate(in7.getDate()+7);const end7=in7.toISOString().slice(0,10);
+  const immediate=[],todayFocus=[],todayOther=[],waiting=[],upcoming=[];
+  for(const t of tasks){
+    ensureRemindFields(t);
+    const due=(t.fields?.dueDate||'').slice(0,10);
+    const snooze=t.snoozeUntil;
+    const follow=t.followUpAt;
+    const snoozeDue=snooze&&snooze<=nowISO;
+    const followDue=follow&&follow<=nowISO&&isWaitingOrDelegated(t);
+    const overdue=due&&due<today;
+    if(overdue||snoozeDue||followDue){
+      immediate.push({task:t,reason:overdue?'overdue':(snoozeDue?'snooze':'followup')});
+      continue;
+    }
+    if(isWaitingOrDelegated(t)&&follow&&follow>nowISO){
+      waiting.push({task:t,follow});
+      continue;
+    }
+    if(due===today||(t.focus&&(!due||due<=end7))){
+      if(t.focus)todayFocus.push({task:t});
+      else todayOther.push({task:t});
+      continue;
+    }
+    if(due&&due>today&&due<=end7){
+      upcoming.push({task:t,due});
+    }
   }
-  if(!items.length&&!backupDue)h+=`<div style="opacity:.7;font-size:12px;margin-top:8px">No upcoming due actions</div>`;
-  bar.innerHTML=h;bar.classList.add('show');
-  bar.querySelector('#rem-close')?.addEventListener('click',()=>bar.classList.remove('show'));
-  bar.querySelector('#rem-notify')?.addEventListener('click',async()=>{
-    if(typeof Notification==='undefined')return;
-    const perm=Notification.permission==='granted'?'granted':await Notification.requestPermission();
-    if(perm==='granted'){new Notification('PocketCards Reminders',{body:items.length?`${items.length} action(s) due or overdue`:'No upcoming due actions'});toast('Reminder alert sent')}
-    else toast('Notification permission denied');
+  const byDue=(a,b)=>{
+    const da=a.task.fields?.dueDate||'9999',db=b.task.fields?.dueDate||'9999';
+    if(da!==db)return da.localeCompare(db);
+    if(!!a.task.focus!==!!b.task.focus)return a.task.focus?-1:1;
+    return (a.task.title||'').localeCompare(b.task.title||'');
+  };
+  immediate.sort(byDue);todayFocus.sort(byDue);todayOther.sort(byDue);waiting.sort((a,b)=>(a.follow||'').localeCompare(b.follow||''));upcoming.sort((a,b)=>(a.due||'').localeCompare(b.due||''));
+  /* Today focus: top 3–5, rest fold into other */
+  const focusCap=5;
+  let focusTop=todayFocus;
+  let otherToday=todayOther;
+  if(todayFocus.length>focusCap){
+    focusTop=todayFocus.slice(0,focusCap);
+    otherToday=todayFocus.slice(focusCap).concat(todayOther);
+  }
+  return {immediate,todayFocus:focusTop,todayOther:otherToday,waiting,upcoming};
+}
+
+async function snoozeTask(taskId,untilISO){
+  const task=S.allTasks.find(t=>t.id===taskId)||await dbGet('tasks',taskId);if(!task)return null;
+  const snap=JSON.parse(JSON.stringify(task));
+  /* Snooze must NOT change dueDate — only snoozeUntil / nextRemindAt / remindState */
+  task.snoozeUntil=untilISO;
+  task.remindState='snoozed';
+  task.nextRemindAt=untilISO;
+  task.fields={...task.fields,modified:now().replace('T',' ').slice(0,16)};
+  await dbPut('tasks',task);
+  await refreshWorkspaceData();
+  scheduleReminderScan(true);
+  return snap;
+}
+function formatSnoozeLabel(iso){
+  if(!iso)return '';
+  try{
+    const d=new Date(iso);
+    if(Number.isNaN(d.getTime()))return String(iso).slice(0,16);
+    const pad=n=>String(n).padStart(2,'0');
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }catch{return String(iso).slice(0,16)}
+}
+function snoozePresets(){
+  const n=new Date();
+  const h1=new Date(n.getTime()+60*60*1000);
+  const tom=new Date(n);tom.setDate(tom.getDate()+1);tom.setHours(9,0,0,0);
+  const mon=new Date(n);const day=mon.getDay();const add=day===0?1:(day===1?7:(8-day));
+  mon.setDate(mon.getDate()+add);mon.setHours(9,0,0,0);
+  return [
+    {id:'1h',label:'1 hour',iso:h1.toISOString()},
+    {id:'tom',label:'Tomorrow 09:00',iso:tom.toISOString()},
+    {id:'mon',label:'Next Mon 09:00',iso:mon.toISOString()}
+  ];
+}
+
+async function batchCompleteOrSnooze(ids,action,untilISO){
+  if(!ids?.length)return;
+  const snaps=[];
+  const db=await openDB();
+  await new Promise((res,rej)=>{
+    const tx=db.transaction('tasks','readwrite');
+    const store=tx.objectStore('tasks');
+    let i=0;
+    const step=()=>{
+      if(i>=ids.length)return;
+      const id=ids[i++];
+      const req=store.get(id);
+      req.onsuccess=()=>{
+        const task=req.result;if(!task){step();return}
+        snaps.push(JSON.parse(JSON.stringify(task)));
+        if(action==='done'){
+          task.fields={...task.fields,status:'05. Done',modified:now().replace('T',' ').slice(0,16)};
+          task.completedAt=now();task.remindState='done';task.snoozeUntil=null;task.nextRemindAt=null;
+        }else if(action==='snooze'&&untilISO){
+          task.snoozeUntil=untilISO;task.remindState='snoozed';task.nextRemindAt=untilISO;
+          task.fields={...task.fields,modified:now().replace('T',' ').slice(0,16)};
+        }
+        store.put({...task,updatedAt:now()});
+        step();
+      };
+      req.onerror=()=>rej(req.error);
+    };
+    step();
+    tx.oncomplete=()=>res();
+    tx.onerror=()=>rej(tx.error);
   });
-  bar.querySelector('#rem-backup')?.addEventListener('click',()=>{bar.classList.remove('show');exportBackupNow()});
-  bar.querySelector('#rem-dismiss')?.addEventListener('click',async()=>{S.settings.backupDismissed=true;await saveSettings();bar.classList.remove('show')});
-  bar.querySelectorAll('[data-rem-jump]').forEach(el=>el.onclick=async()=>{const t=allTasks.find(x=>x.id===el.dataset.remJump);bar.classList.remove('show');if(t)await jumpToAction(t)});
-  bar.querySelectorAll('[data-done]').forEach(b=>b.onclick=async()=>{await toggleTaskComplete(b.dataset.done,true);await showReminderPanel(true);if(S.module==='workspace')renderWorkspace();toast('Completed')});
-  bar.querySelectorAll('[data-delay]').forEach(b=>b.onclick=async()=>{const t=allTasks.find(x=>x.id===b.dataset.delay);if(!t)return;const cur=t.fields?.dueDate||now().slice(0,10);const d=new Date(cur.slice(0,10)+'T12:00:00');d.setDate(d.getDate()+3);t.fields={...t.fields,dueDate:d.toISOString().slice(0,10),modified:now().replace('T',' ').slice(0,16)};await dbPut('tasks',t);await syncTaskToWalkTodos(t);await refreshWorkspaceData();await showReminderPanel(true);if(S.module==='workspace')renderWorkspace();toast('Delayed +3 days')});
+  await refreshWorkspaceData();
+  scheduleReminderScan(true);
+  const label=action==='done'?`Completed ${snaps.length}`:`Snoozed ${snaps.length}`;
+  window._remUndoSnaps=snaps;
+  toast(label+' · click bell to review (undo: Ctrl+Z soon)');
+  /* simple undo via stored snapshots for 30s */
+  setTimeout(()=>{if(window._remUndoSnaps===snaps)window._remUndoSnaps=null},30000);
+  return snaps;
+}
+async function undoLastRemBatch(){
+  const snaps=window._remUndoSnaps;if(!snaps?.length){toast('Nothing to undo');return}
+  window._remUndoSnaps=null;
+  const db2=await openDB();
+  await new Promise((res,rej)=>{
+    const tx=db2.transaction('tasks','readwrite');
+    snaps.forEach(s=>tx.objectStore('tasks').put(s));
+    tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);
+  });
+  await refreshWorkspaceData();scheduleReminderScan(true);toast('Undone');
+}
+
+function hubRowHtml(it,opts={}){
+  const t=it.task;
+  const due=(t.fields?.dueDate||'').slice(0,10);
+  const tm=(t.fields?.dueTime||'').slice(0,5);
+  const rec=t.fields?.recurrence;
+  const reason=it.reason||'';
+  const meta=[];
+  if(reason==='overdue')meta.push('<span class="pill pill-r">Overdue</span>');
+  if(reason==='snooze')meta.push(`<span class="pill pill-o">已延後至 ${esc(formatSnoozeLabel(t.snoozeUntil||t.nextRemindAt))}</span>`);
+  if(reason==='followup')meta.push('<span class="pill pill-b">Follow-up</span>');
+  if(t.snoozeUntil&&reason!=='snooze')meta.push(`<span class="pill pill-o">已延後至 ${esc(formatSnoozeLabel(t.snoozeUntil))}</span>`);
+  if(due)meta.push(`<span>${ico('cal',11)} ${esc(due)}${tm?' '+esc(tm):''}</span>`);
+  if(rec&&rec!=='none')meta.push(`<span class="pill pill-n">↻ ${esc(rec)}${tm?' '+esc(tm):''}</span>`);
+  if(t.focus)meta.push('<span class="pill pill-p">Focus</span>');
+  if(isWaitingOrDelegated(t)){
+    meta.push(statusPill(t.fields?.status));
+    if(t.followUpAt)meta.push(`<span>${ico('cal',11)} ${esc(String(t.followUpAt).slice(0,10))}</span>`);
+    if(t.fields?.owner)meta.push(`<span>${ico('user',10)} ${esc(t.fields.owner)}</span>`);
+  }
+  return `<div class="pc-list-row rem-hub-row" data-hub-id="${esc(t.id)}" style="display:flex;align-items:flex-start;gap:8px;padding:10px 8px;border-bottom:1px solid var(--line)">
+    <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" data-hub-done="${esc(t.id)}" title="Complete" aria-label="Complete ${esc(t.title||'task')}" style="min-width:44px;min-height:44px;flex-shrink:0">${ico('checkSq',16)}</button>
+    <div style="flex:1;min-width:0;cursor:pointer" data-hub-open="${esc(t.id)}">
+      <div style="font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.title||'Untitled')}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;font-size:11px;color:var(--text3)">${meta.join('')}</div>
+    </div>
+    <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" data-hub-snooze="${esc(t.id)}" title="Snooze" aria-label="Snooze ${esc(t.title||'task')}" style="min-width:44px;min-height:44px;flex-shrink:0">${ico('clock',16)}</button>
+  </div>`;
+}
+
+async function openReminderHub(){
+  const groups=await collectHubGroups(S.allTasks);
+  const total=groups.immediate.length+groups.todayFocus.length+groups.todayOther.length+groups.waiting.length+groups.upcoming.length;
+  const section=(title,items,foldable,startFolded)=>{
+    if(!items.length)return '';
+    const id='rh-'+title.replace(/\W+/g,'-').toLowerCase();
+    const body=items.map(it=>hubRowHtml(it)).join('');
+    if(foldable){
+      return `<div class="rem-hub-sec" style="margin-top:10px">
+        <button type="button" class="pc-btn pc-btn--ghost" data-rh-toggle="${id}" aria-expanded="${startFolded?'false':'true'}" style="width:100%;justify-content:space-between;min-height:44px;font-weight:700;position:sticky;top:0;background:var(--md-surface);z-index:1;scroll-margin-top:8px">
+          <span>${esc(title)} <span class="pill pill-n">${items.length}</span></span>
+          <span aria-hidden="true">${startFolded?'▸':'▾'}</span>
+        </button>
+        <div id="${id}" ${startFolded?'hidden':''}>${body}</div>
+      </div>`;
+    }
+    return `<div class="rem-hub-sec" style="margin-top:10px">
+      <div style="font-size:12px;font-weight:700;color:var(--text2);padding:8px 4px;position:sticky;top:0;background:var(--md-surface);z-index:1">${esc(title)} <span class="pill pill-n">${items.length}</span></div>
+      ${body}
+    </div>`;
+  };
+  let html=`<div class="rem-hub" style="display:flex;flex-direction:column;gap:0;padding-bottom:24px;scroll-padding-top:8px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+      <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="rh-copy" title="Copy list as text">Copy as text</button>
+      <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="rh-refresh" title="Refresh">Refresh</button>
+    </div>`;
+  html+=section('立即處理',groups.immediate,false,false);
+  html+=section('今日焦點',groups.todayFocus,false,false);
+  if(groups.todayOther.length)html+=section('其他今日',groups.todayOther,true,true);
+  html+=section('Waiting / Delegated',groups.waiting,false,false);
+  html+=section('未來 7 日',groups.upcoming,true,groups.upcoming.length>8);
+  if(total===0)html+=`<div class="pc-empty" style="padding:24px;text-align:center;color:var(--text3)">No pending reminders</div>`;
+  html+=`</div>`;
+  const body=openGlobalSideSheet(`${ico('bell',16)}<span>Reminder Hub</span><span class="pill pill-b" aria-label="${total} items">${total}</span>`,html);
+  if(!body)return;
+  /* a11y: dialog semantics, focus trap, escape, overflow stack, focus restore */
+  const sheet=document.getElementById('global-side-sheet');
+  const prevFocus=document.activeElement;
+  if(sheet){
+    sheet.setAttribute('role','dialog');
+    sheet.setAttribute('aria-modal','true');
+    sheet.setAttribute('aria-label','Reminder Hub');
+  }
+  /* overflow stack — don't clobber other modals */
+  window.__pcOverflowStack=window.__pcOverflowStack||[];
+  window.__pcOverflowStack.push(document.body.style.overflow||'');
+  document.body.style.overflow='hidden';
+  /* iOS: prevent background scroll while sheet open (touchmove on backdrop) */
+  const bd=document.getElementById('global-side-bd');
+  const blockBgTouch=(e)=>{if(e.target===bd)e.preventDefault()};
+  if(bd)bd.addEventListener('touchmove',blockBgTouch,{passive:false});
+  const focusables=()=>[...body.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(el=>!el.disabled&&el.offsetParent!==null);
+  const onKey=(e)=>{
+    if(e.key==='Escape'){
+      e.preventDefault();
+      closeGlobalSideSheet();
+      return;
+    }
+    if(e.key==='Tab'){
+      const list=focusables();
+      if(!list.length)return;
+      const first=list[0],last=list[list.length-1];
+      if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+      else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+    }
+  };
+  document.addEventListener('keydown',onKey);
+  window.__remHubFocusRestore=()=>{
+    const stack=window.__pcOverflowStack||[];
+    document.body.style.overflow=stack.length?stack.pop():'';
+    if(bd)bd.removeEventListener('touchmove',blockBgTouch);
+    document.removeEventListener('keydown',onKey);
+    try{prevFocus?.focus?.()}catch{}
+    window.__remHubFocusRestore=null;
+  };
+  setTimeout(()=>{
+    const list=focusables();
+    try{(list[0]||sheet)?.focus?.()}catch{}
+  },30);
+  body.querySelectorAll('[data-rh-toggle]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const el=document.getElementById(btn.dataset.rhToggle);if(!el)return;
+      const open=el.hidden;el.hidden=!open;
+      btn.setAttribute('aria-expanded',open?'true':'false');
+      btn.querySelector('[aria-hidden]')&&(btn.querySelector('[aria-hidden]').textContent=open?'▾':'▸');
+    });
+  });
+  const wire=()=>{
+    body.querySelectorAll('[data-hub-done]').forEach(b=>b.onclick=async e=>{e.stopPropagation();await toggleTaskComplete(b.dataset.hubDone,true);toast('Completed');openReminderHub();renderRemBarSummary();if(S.module==='workspace')renderWorkspace()});
+    body.querySelectorAll('[data-hub-open]').forEach(b=>b.onclick=async()=>{const t=S.allTasks.find(x=>x.id===b.dataset.hubOpen);closeGlobalSideSheet();if(t)await jumpToAction(t)});
+    body.querySelectorAll('[data-hub-snooze]').forEach(b=>b.onclick=async e=>{
+      e.stopPropagation();
+      const presets=snoozePresets();
+      const pop=document.getElementById('inapp-pop');if(!pop)return;
+      pop.innerHTML=`<div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:4px">Snooze</div>`+presets.map(p=>`<button type="button" class="user-menu-item" data-sz="${p.id}">${p.label}</button>`).join('');
+      const r=b.getBoundingClientRect();
+      pop.hidden=false;
+      pop.style.left=Math.min(window.innerWidth-180,Math.max(8,r.left-80))+'px';
+      pop.style.top=Math.min(window.innerHeight-160,r.bottom+4)+'px';
+      pop.querySelectorAll('[data-sz]').forEach(btn=>btn.onclick=async ev=>{
+        ev.stopPropagation();pop.hidden=true;
+        const p=presets.find(x=>x.id===btn.dataset.sz);if(!p)return;
+        await snoozeTask(b.dataset.hubSnooze,p.iso);
+        toast('已延後至 '+p.label);
+        openReminderHub();renderRemBarSummary();
+      });
+    });
+  };
+  wire();
+  body.querySelector('#rh-refresh')?.addEventListener('click',()=>openReminderHub());
+  body.querySelector('#rh-copy')?.addEventListener('click',async()=>{
+    const lines=[];
+    const push=(title,items)=>{if(!items.length)return;lines.push(title);items.forEach(it=>{const t=it.task;const d=(t.fields?.dueDate||'').slice(0,10);lines.push(`- ${t.title||'Untitled'}${d?' ('+d+')':''}`)});lines.push('')};
+    push('立即處理',groups.immediate);push('今日焦點',groups.todayFocus);push('其他今日',groups.todayOther);push('Waiting / Delegated',groups.waiting);push('未來 7 日',groups.upcoming);
+    const txt=lines.join('\n').trim()||'No pending reminders';
+    try{await navigator.clipboard.writeText(txt);toast('Copied')}catch{toast('Copy failed','err')}
+  });
+}
+
+async function renderRemBarSummary(){
+  const bar=document.getElementById('rem-bar');if(!bar)return;
+  const groups=await collectHubGroups(S.allTasks);
+  const top=groups.immediate[0]||groups.todayFocus[0]||null;
+  const count=groups.immediate.length+groups.todayFocus.length+groups.waiting.filter(x=>x.follow&&x.follow<=now()).length;
+  if(!top&&!count){bar.classList.remove('show');bar.innerHTML='';return}
+  const t=top?.task;
+  let h=`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <div style="flex:1;min-width:0">
+      <div style="font-size:11px;opacity:.75">Reminder${count>1?` · ${count}`:''}</div>
+      <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t?esc(t.title||'Untitled'):'Open Hub'}</div>
+    </div>
+    ${t?`<button type="button" class="btn btn-s btn-sm" id="rem-sum-done" style="color:var(--text);min-height:40px">Done</button>
+    <button type="button" class="btn btn-g btn-sm" id="rem-sum-snooze" style="color:#fff;min-height:40px">Snooze</button>`:''}
+    <button type="button" class="btn btn-g btn-sm" id="rem-sum-hub" style="color:#fff;min-height:40px">Hub</button>
+    <button type="button" class="btn btn-g btn-sm" id="rem-sum-close" style="color:#fff;min-height:40px" aria-label="Close">✕</button>
+  </div>`;
+  bar.innerHTML=h;bar.classList.add('show');
+  bar.querySelector('#rem-sum-close')?.addEventListener('click',()=>bar.classList.remove('show'));
+  bar.querySelector('#rem-sum-hub')?.addEventListener('click',()=>{bar.classList.remove('show');openReminderHub()});
+  if(t){
+    bar.querySelector('#rem-sum-done')?.addEventListener('click',async()=>{await toggleTaskComplete(t.id,true);toast('Completed');renderRemBarSummary();if(S.module==='workspace')renderWorkspace()});
+    bar.querySelector('#rem-sum-snooze')?.addEventListener('click',async()=>{
+      const p=snoozePresets()[0];
+      await snoozeTask(t.id,p.iso);toast('已延後至 1 hour');renderRemBarSummary();
+    });
+  }
+}
+
+async function showReminderPanel(force){
+  /* legacy entry → unified hub; keep force open for boot summary */
+  if(force){await openReminderHub();return}
+  await renderRemBarSummary();
 }
 
 /* Controlled app update banner — top-level (must not live inside showReminderPanel) */
@@ -2798,8 +3383,9 @@ function showShortcutsModal(){
 
 function closeGlobalSideSheet(){
   const s=document.getElementById('global-side-sheet'),bd=document.getElementById('global-side-bd');
-  if(s){s.classList.remove('open');document.getElementById('global-side-body').innerHTML=''}
+  if(s){s.classList.remove('open');s.removeAttribute('aria-modal');document.getElementById('global-side-body').innerHTML=''}
   if(bd)bd.hidden=true;
+  try{if(typeof window.__remHubFocusRestore==='function')window.__remHubFocusRestore()}catch{}
 }
 function openGlobalSideSheet(title,html){
   const s=document.getElementById('global-side-sheet'),b=document.getElementById('global-side-body'),t=document.getElementById('global-side-title'),bd=document.getElementById('global-side-bd');
@@ -3419,10 +4005,8 @@ function getGroupInfo(t,mode){
     return{key:'later',label:'Future — Next Year+',order:7,cls:''};
   }
   if(mode==='status'){
-    const list=getNoteStatuses();
-    const st=t.fields?.status||list[0]?.v||'01. Todo';
-    const idx=list.findIndex(x=>x.v===st);
-    return{key:st,label:st,order:idx<0?99:idx,cls:''};
+    const m=Status.meta(t.fields?.status);
+    return{key:m.v,label:m.l,order:m.w,cls:m.c};
   }
   if(mode==='priority'){
     const pr=PRIO.find(x=>x.v===(t.fields?.priority||''))||PRIO[0];
@@ -3464,7 +4048,7 @@ function renderHubRowHtml(t,depth){
         ${p?`<span class="pill pill-n">${ico('folder',11)} ${esc(p.title||p.code)}</span>`:''}
         ${t.parentTaskId?`<span class="pill pill-g" data-parent="${t.parentTaskId}" title="Jump to parent note" style="cursor:pointer">${ico('note',11)} Parent ↗</span>`:''}
         ${t.fields?.dueDate?`<span style="color:${od?'var(--orange)':'inherit'};font-weight:${od?'700':'400'}">${ico('cal',11)} ${esc(t.fields.dueDate)}</span>`:''}
-        ${t.fields?.recurrence?`<span class="pill pill-n" title="Repeats ${esc(t.fields.recurrence)}">↻ ${esc(t.fields.recurrence)}</span>`:''}
+        ${t.fields?.recurrence&&t.fields.recurrence!=='none'?`<span class="pill pill-n" title="Repeats ${esc(t.fields.recurrence)}">↻ ${esc(t.fields.recurrence)}${(t.fields?.dueTime||'')?' '+esc(t.fields.dueTime):''}</span>`:''}${t.focus?`<span class="pill pill-p" title="Focus">★</span>`:''}${isWaitingOrDelegated(t)?`<span class="pill pill-o">${esc(t.fields?.status||'')}</span>`:''}
         ${subs.length?(()=>{const dCnt=subs.filter(isTaskDone).length,pct=Math.round((dCnt/subs.length)*100);return`<span class="sub-prog-wrap" title="Sub-tasks: ${dCnt}/${subs.length}"><span class="sub-prog-bar"><span class="sub-prog-fill" style="width:${pct}%"></span></span><span>${dCnt}/${subs.length}</span></span>`})():''}
         ${owners.map(o=>`<span class="pill pill-b">${ico('user',10)} ${esc(o)}</span>`).join('')}
         ${src!=='manual'?`<span class="pill ${src==='flows'?'pill-p':'pill-g'}">${src==='flows'?ico('flow',11)+' Flow':ico('note',11)+' Note'}</span>`:''}
@@ -4929,7 +5513,10 @@ async function renderDetailPane(host){
         </div>
         <div class="dt-meta-panel" id="dt-meta-panel">
           <div class="sl-meta-group" id="dt-people-tags">
-            <label class="sl-chip" style="padding:2px 8px;min-height:24px;font-size:11px">● <select id="dt-status" style="font-size:11px">${getNoteStatuses().map(s=>`<option value="${esc(s.v)}" ${(task.fields?.status||'01. Todo')===s.v?'selected':''}>${esc(s.v)}</option>`).join('')}</select></label>
+            <label class="sl-chip" style="padding:2px 8px;min-height:24px;font-size:11px">● <select id="dt-status" style="font-size:11px">${Status.allOptions().map(v=>`<option value="${esc(v)}" ${Status.normalize(task.fields?.status||'01. Todo')===v?'selected':''}>${esc(Status.label(v))}</option>`).join('')}</select></label>
+            <button type="button" class="sl-chip ${task.focus?'on':''}" id="dt-focus-btn" title="Mark as Focus" aria-label="Toggle focus" aria-pressed="${task.focus?'true':'false'}" style="min-height:28px;padding:2px 10px;font-size:11px">★ Focus</button>
+            <label class="sl-chip" style="padding:2px 8px;min-height:24px;font-size:11px" title="Due time">◷ <input type="time" id="dt-due-time" value="${esc((task.fields?.dueTime||'').slice(0,5))}" style="font-size:11px;border:0;background:transparent;width:7.5em"/></label>
+            <label class="sl-chip" id="dt-follow-wrap" style="padding:2px 8px;min-height:24px;font-size:11px;${isWaitingOrDelegated(task)?'':'display:none'}" title="Follow-up date">Follow-up <input type="date" id="dt-follow-up" value="${esc((task.followUpAt||'').slice(0,10))}" style="font-size:11px;border:0;background:transparent"/></label>
             <span style="width:1px;height:16px;background:var(--line)"></span>
             ${owners.map((o,i)=>`<span class="owner-chip">${ico('user',10)} ${esc(o)}<button type="button" class="pc-inline-icon-btn pc-inline-icon-btn--danger" data-rm-own="${i}" title="Remove" aria-label="Remove owner">${ico('x',14)}</button></span>`).join('')}
             <input class="sl-chip" id="dt-own-in" placeholder="+ owner (A; B)" style="width:106px;min-height:24px;padding:2px 8px;font-size:11px;outline:none" title="Separate multiple owners with ;"/>
@@ -5179,8 +5766,22 @@ async function renderDetailPane(host){
       }
     }
     const plain=((task.noteMode==='md'?mdEd?.value:getEditorText())||'').trim();
-    task.fields={...task.fields,priority:task.fields?.priority||'',status:host.querySelector('#dt-status')?.value||task.fields?.status||'',recurrence:task.fields?.recurrence||'',notes:plain,modified:now().replace('T',' ').slice(0,16)};
+    const stVal=host.querySelector('#dt-status')?.value||task.fields?.status||'';
+    const dueTimeVal=(host.querySelector('#dt-due-time')?.value||'').slice(0,5)||null;
+    const followVal=host.querySelector('#dt-follow-up')?.value||'';
+    task.fields={...task.fields,priority:task.fields?.priority||'',status:stVal,recurrence:task.fields?.recurrence||'',dueTime:dueTimeVal,notes:plain,modified:now().replace('T',' ').slice(0,16)};
+    task.focus=!!task.focus;
+    if(followVal){task.followUpAt=followVal+'T09:00:00'}
+    else if(isWaitingOrDelegated(task)){/* keep existing */}
+    else{task.followUpAt=null}
+    /* keep nextRemindAt aligned with due when not snoozed */
+    if(task.remindState!=='snoozed'){
+      const iso=taskDueISO(task);
+      task.nextRemindAt=iso||null;
+      if(iso)task.remindState=task.remindState==='done'?'done':'scheduled';
+    }
     await dbPut('tasks',task);
+    scheduleReminderScan(true);
     // Keep in-memory list in sync without full workspace reload (major jank source while typing)
     if(Array.isArray(S.allTasks)){
       const ix=S.allTasks.findIndex(t=>t.id===task.id);
@@ -5746,12 +6347,24 @@ async function renderDetailPane(host){
     pop.querySelector('#nem-clr')?.addEventListener('click',ev=>{ev.stopPropagation();applyEm('')});
   };
   q('#dt-title').onchange=()=>saveTask(true);host.querySelector('#dt-proj').onchange=()=>saveTask(true);
-  host.querySelector('#dt-status').onchange=()=>saveTask(true);
+  host.querySelector('#dt-status').onchange=()=>{
+    saveTask(true);
+    const wrap=host.querySelector('#dt-follow-wrap');
+    if(wrap)wrap.style.display=isWaitingOrDelegated({fields:{status:host.querySelector('#dt-status').value}})?'':'none';
+  };
+  host.querySelector('#dt-due-time')?.addEventListener('change',()=>saveTask(true));
+  host.querySelector('#dt-follow-up')?.addEventListener('change',()=>saveTask(true));
+  host.querySelector('#dt-focus-btn')?.addEventListener('click',async()=>{
+    task.focus=!task.focus;
+    const b=host.querySelector('#dt-focus-btn');
+    if(b){b.classList.toggle('on',!!task.focus);b.setAttribute('aria-pressed',task.focus?'true':'false')}
+    await saveTask(true);toast(task.focus?'Marked focus':'Focus cleared');
+  });
   host.querySelector('#dt-rec-btn').onclick=e=>{
     e.stopPropagation();
     const pop=document.getElementById('inapp-pop');
     const cur=task.fields?.recurrence||'';
-    const opts=[['','No repeat'],['daily','Daily'],['weekly','Weekly'],['monthly','Monthly']];
+    const opts=[['','No repeat'],['daily','Daily'],['weekly','Weekly'],['monthly','Monthly'],['weekdays','Weekdays']];
     pop.innerHTML=`<div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:4px">Repeat</div><div style="display:grid;gap:3px;min-width:140px">${opts.map(([v,l])=>`<button type="button" class="user-menu-item ${v===cur?'on':''}" data-rec-v="${v}" style="${v===cur?'background:var(--md-secondary-container);color:var(--md-on-secondary-container)':''}">${v===cur?'✓ ':'  '}${l}</button>`).join('')}</div>`;
     const r=e.currentTarget.getBoundingClientRect();
     pop.hidden=false;
@@ -9795,7 +10408,7 @@ document.getElementById('nav-comments').onclick=async()=>{
   syncChrome();
   await renderCommentsHub();
 };
-document.getElementById('nav-reminders').onclick=()=>showReminderPanel(true);
+document.getElementById('nav-reminders').onclick=()=>openReminderHub();
 document.getElementById('btn-cmd').onclick=()=>openQuickJump();
 document.getElementById('btn-shortcuts').onclick=()=>showShortcutsModal();
 document.getElementById('top-profile').onclick=e=>{e.stopPropagation();toggleUserMenu()};
@@ -10315,10 +10928,12 @@ async function bootApp(){
     await saveUI();
     await refreshProjects();
     await refreshWorkspaceData();
+    try{await backfillReminderFields(S.allTasks)}catch(e){console.warn('backfill',e)}
     await refreshFlow();
     await refreshSnapshots();
     S._booted=true;S.unlocked=true;
     await render();
+    try{RemHub.init()}catch(e){console.warn('RemHub.init',e)}
     setTimeout(()=>showReminderPanel(false),600);
     setTimeout(async()=>{
       if(S.settings.applyUpdateOnNextStart && 'serviceWorker' in navigator){
@@ -10404,6 +11019,30 @@ if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname
 }
 
 main().catch(err=>{console.error(err);toast('Start failed: '+(err.message||err))});
+
+/* expose for tests & external hooks */
+window.RemHub=RemHub;
+window.openReminderHub=openReminderHub;
+window.showReminderPanel=showReminderPanel;
+window.scheduleReminderScan=scheduleReminderScan;
+window.toggleTaskComplete=toggleTaskComplete;
+window.snoozeTask=snoozeTask;
+window.collectHubGroups=collectHubGroups;
+window.undoLastRemBatch=undoLastRemBatch;
+window.closeGlobalSideSheet=closeGlobalSideSheet;
+window.dbAll=dbAll;
+window.dbGet=dbGet;
+window.dbPut=dbPut;
+window.taskDueISO=taskDueISO;
+window.Status=Status;
+window.refreshWorkspaceData=refreshWorkspaceData;
+window.isTaskDone=isTaskDone;
+window.backfillReminderFields=backfillReminderFields;
+window.nextRecurDate=nextRecurDate;
+window.S=S;
+window.render=render;
+window.renderFlows=renderFlows;
+window.saveUI=saveUI;
 })();
 </script>
 </body>
