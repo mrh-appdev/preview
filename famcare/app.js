@@ -1,8 +1,8 @@
 const { useState, useEffect, useMemo, Component, useRef } = React;
-const APP_VERSION = "v2.0.0-polish.10"; // T2 identical fail-open gating fixes
+const APP_VERSION = "v2.0.0-polish.12"; // T2 identical fail-open gating fixes
 const BUG_REPORT_FORM_URL = "https://forms.gle/F6GQaBneSXsLqEKs8";
 const APP_RELEASE_DATE = "2026-12-16";
-const APP_BUILD_ID = "bld-20261216-p10";
+const APP_BUILD_ID = "bld-20261216-p12";
 function hasValidTemp(val) {
   return val !== null && val !== void 0 && val !== "" && !isNaN(Number(val));
 }
@@ -539,6 +539,7 @@ try {
   window.getMemberCareMode = getMemberCareMode;
   window.isAdultMember = isAdultMember;
   window.isChildcareMember = isChildcareMember;
+  window.formatMemberDisplay = formatMemberDisplay;
 } catch (_) {}
 function getChildcareTodaySummary(member, allEvents, lang) {
   const today = getLocalDateString();
@@ -951,6 +952,8 @@ const Icon = ({ name, className = "w-5 h-5", onClick }) => {
     Moon: /* @__PURE__ */ React.createElement("path", { d: "M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" }),
     Sun: /* @__PURE__ */ React.createElement("path", { d: "M12 3v2 M12 19v2 M5.6 5.6l1.4 1.4 M17 17l1.4 1.4 M3 12h2 M19 12h2 M5.6 18.4l1.4-1.4 M17 7l1.4-1.4 M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" }),
     Utensils: /* @__PURE__ */ React.createElement("path", { d: "M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2 M7 2v20 M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" }),
+    Droplet: /* @__PURE__ */ React.createElement("path", { d: "M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7z", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" }),
+    Bath: /* @__PURE__ */ React.createElement("path", { d: "M9 6 6.5 3.5a1.5 1.5 0 0 0-1-.5C4.7 3 4 3.7 4 4.5V17a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5 M4 12h16 M10 5l2 2", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" }),
     Search: /* @__PURE__ */ React.createElement("path", { d: "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M21 21l-4.35-4.35", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" }),
     ArrowRight: /* @__PURE__ */ React.createElement("path", { d: "M5 12h14 M12 5l7 7-7 7", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" }),
     Home: /* @__PURE__ */ React.createElement("path", { d: "M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" }),
@@ -4306,7 +4309,11 @@ toastMessage && /* @__PURE__ */ React.createElement(
       ) : null,
       // 5) polish.8 formal Quick Care block — age-routed shortcuts
       (() => {
-        const focusMem = (family || [])[0] || null;
+        // Prefer focused / selected member; else first configured adult or childcare member
+        const focusMem = (family || []).find((m) => m && m.id && (m.id === dashboardFocus || m.id === selectedMemberId))
+          || (family || []).find((m) => isAdultMember(m) || isChildcareMember(m))
+          || (family || [])[0]
+          || null;
         const age = focusMem ? getMemberAge(focusMem) : null;
         const role = focusMem && typeof focusMem.role === "string" ? focusMem.role.trim().toLowerCase() : "";
         const isChildcare = isChildcareMember(focusMem);
@@ -4316,24 +4323,23 @@ toastMessage && /* @__PURE__ */ React.createElement(
         let actions = [];
         if (isInfant) {
           actions = [
-            { id: "feed", zh: "餵奶", en: "Feed", icon: "HeartPulse", bg: "bg-[#E7F2EC]" },
-            { id: "nappy", zh: "尿片", en: "Nappy", icon: "Activity", bg: "bg-[#EFE7F5]" },
+            { id: "feed", zh: "餵奶", en: "Feed", icon: "Baby", bg: "bg-[#E7F2EC]" },
+            { id: "nappy", zh: "尿片", en: "Nappy", icon: "Bath", bg: "bg-[#EFE7F5]" },
             { id: "sleep", zh: "睡眠", en: "Sleep", icon: "Moon", bg: "bg-[#F3ECE0]" },
-            { id: "temp", zh: "體溫", en: "Temp", icon: "Thermometer", bg: "bg-[#FDF2E9]" },
-            { id: "growth", zh: "成長", en: "Growth", icon: "Activity", bg: "bg-[#EAF3F5]" }
+            { id: "temp", zh: "體溫", en: "Temp", icon: "Thermometer", bg: "bg-[#FDF2E9]" }
           ];
         } else if (isChild) {
           actions = [
-            { id: "meal", zh: "餐食", en: "Meal", icon: "Activity", bg: "bg-[#E7F2EC]" },
-            { id: "water", zh: "喝水", en: "Water", icon: "Activity", bg: "bg-[#EAF3F5]" },
-            { id: "toilet", zh: "排泄", en: "Toilet", icon: "Activity", bg: "bg-[#EFE7F5]" },
+            { id: "meal", zh: "餐食", en: "Meal", icon: "Utensils", bg: "bg-[#E7F2EC]" },
+            { id: "water", zh: "喝水", en: "Water", icon: "Droplet", bg: "bg-[#EAF3F5]" },
+            { id: "toilet", zh: "排泄", en: "Toilet", icon: "Bath", bg: "bg-[#EFE7F5]" },
             { id: "temp", zh: "體溫", en: "Temp", icon: "Thermometer", bg: "bg-[#FDF2E9]" }
           ];
         } else if (isAdult) {
           actions = [
             { id: "bp", zh: "血壓", en: "BP", icon: "HeartPulse", bg: "bg-[#EFE7F5]" },
             { id: "hr", zh: "心跳", en: "Heart", icon: "Activity", bg: "bg-[#F3ECE0]" },
-            { id: "glucose", zh: "血糖", en: "Glucose", icon: "Activity", bg: "bg-[#E7F2EC]" },
+            { id: "glucose", zh: "血糖", en: "Glucose", icon: "Droplet", bg: "bg-[#E7F2EC]" },
             { id: "temp", zh: "體溫", en: "Temp", icon: "Thermometer", bg: "bg-[#FDF2E9]" }
           ];
         } else {
@@ -6325,132 +6331,6 @@ function BabyCareView({
     /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-[#2C241E]" }, lang === "zh" ? "未設定照護模式" : "Care mode not configured"),
     /* @__PURE__ */ React.createElement("p", { className: "text-xs text-[#6B5E55]" }, lang === "zh" ? "請先在成員資料設定出生日期／年齡或角色，系統先會開啟對應嘅兒童或成人照護模組。" : "Set date of birth, age, or role in member profile to enable child or adult care modules.")
   ),
-  isAdultCare && /* @__PURE__ */ React.createElement("div", { className: "neo-card p-4 space-y-3 border border-[#D5C6E0]", "data-adult-vitals": "1" },
-    /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" },
-      /* @__PURE__ */ React.createElement("div", { className: "w-9 h-9 rounded-xl bg-[#EFE7F5] text-[#7E6896] flex items-center justify-center" },
-        /* @__PURE__ */ React.createElement(Icon, { name: "HeartPulse", className: "w-5 h-5" })),
-      /* @__PURE__ */ React.createElement("div", null,
-        /* @__PURE__ */ React.createElement("p", { className: "text-sm font-extrabold text-[#2C241E]" }, lang === "zh" ? "成人生命徵象" : "Adult vitals"),
-        /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-[#6B5E55]" }, lang === "zh" ? "血壓／心跳／血糖／體溫（可選血氧）" : "BP · HR · Glucose · Temp (optional SpO₂)")
-      )
-    ),
-    /* @__PURE__ */ React.createElement("label", { className: "block text-[11px] font-semibold text-slate-600" }, lang === "zh" ? "時間" : "Time",
-      /* @__PURE__ */ React.createElement("input", { type: "datetime-local", value: vitalAt, onChange: (e) => setVitalAt(e.target.value), className: "mt-1 w-full rounded-xl border border-[#D5C6E0] px-3 py-2 text-sm" })),
-    /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-2" },
-      /* @__PURE__ */ React.createElement("label", { className: "block text-[11px] font-semibold text-slate-600" }, lang === "zh" ? "收縮壓 mmHg" : "Systolic mmHg",
-        /* @__PURE__ */ React.createElement("input", { type: "number", inputMode: "numeric", value: vitalBpSys, onChange: (e) => setVitalBpSys(e.target.value), placeholder: "120", className: "mt-1 w-full rounded-xl border border-[#D5C6E0] px-3 py-2.5 text-base font-bold" })),
-      /* @__PURE__ */ React.createElement("label", { className: "block text-[11px] font-semibold text-slate-600" }, lang === "zh" ? "舒張壓 mmHg" : "Diastolic mmHg",
-        /* @__PURE__ */ React.createElement("input", { type: "number", inputMode: "numeric", value: vitalBpDia, onChange: (e) => setVitalBpDia(e.target.value), placeholder: "80", className: "mt-1 w-full rounded-xl border border-[#D5C6E0] px-3 py-2.5 text-base font-bold" }))
-    ),
-    (vitalBpSys || vitalBpDia) ? /* @__PURE__ */ React.createElement("div", { className: "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-bold " + classifyBP(vitalBpSys, vitalBpDia).cls },
-      /* @__PURE__ */ React.createElement(Icon, { name: classifyBP(vitalBpSys, vitalBpDia).icon, className: "w-3.5 h-3.5" }),
-      lang === "zh" ? classifyBP(vitalBpSys, vitalBpDia).labelZh : classifyBP(vitalBpSys, vitalBpDia).labelEn) : null,
-    /* @__PURE__ */ React.createElement("label", { className: "block text-[11px] font-semibold text-slate-600" }, lang === "zh" ? "心跳 bpm" : "Heart rate bpm",
-      /* @__PURE__ */ React.createElement("input", { type: "number", inputMode: "numeric", value: vitalHr, onChange: (e) => setVitalHr(e.target.value), placeholder: "72", className: "mt-1 w-full rounded-xl border border-[#D5C6E0] px-3 py-2.5 text-base font-bold" })),
-    vitalHr ? /* @__PURE__ */ React.createElement("div", { className: "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-bold " + classifyHR(vitalHr).cls },
-      /* @__PURE__ */ React.createElement(Icon, { name: classifyHR(vitalHr).icon, className: "w-3.5 h-3.5" }),
-      lang === "zh" ? classifyHR(vitalHr).labelZh : classifyHR(vitalHr).labelEn) : null,
-    /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-2" },
-      /* @__PURE__ */ React.createElement("label", { className: "block text-[11px] font-semibold text-slate-600" }, lang === "zh" ? "血糖 mmol/L" : "Glucose mmol/L",
-        /* @__PURE__ */ React.createElement("input", { type: "number", inputMode: "decimal", step: "0.1", value: vitalGlucose, onChange: (e) => setVitalGlucose(e.target.value), placeholder: "5.5", className: "mt-1 w-full rounded-xl border border-[#D5C6E0] px-3 py-2.5 text-base font-bold" })),
-      /* @__PURE__ */ React.createElement("label", { className: "block text-[11px] font-semibold text-slate-600" }, lang === "zh" ? "情境" : "Context",
-        /* @__PURE__ */ React.createElement("select", { value: vitalGlucoseCtx, onChange: (e) => setVitalGlucoseCtx(e.target.value), className: "mt-1 w-full rounded-xl border border-[#D5C6E0] px-3 py-2.5 text-sm font-semibold" },
-          /* @__PURE__ */ React.createElement("option", { value: "unspecified" }, lang === "zh" ? "未指定" : "Unspecified"),
-          /* @__PURE__ */ React.createElement("option", { value: "fasting" }, lang === "zh" ? "空腹" : "Fasting"),
-          /* @__PURE__ */ React.createElement("option", { value: "postprandial" }, lang === "zh" ? "餐後" : "Post-meal")))
-    ),
-    vitalGlucose ? /* @__PURE__ */ React.createElement("div", { className: "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-bold " + classifyGlucose(vitalGlucose, vitalGlucoseCtx).cls },
-      /* @__PURE__ */ React.createElement(Icon, { name: classifyGlucose(vitalGlucose, vitalGlucoseCtx).icon, className: "w-3.5 h-3.5" }),
-      lang === "zh" ? classifyGlucose(vitalGlucose, vitalGlucoseCtx).labelZh : classifyGlucose(vitalGlucose, vitalGlucoseCtx).labelEn) : null,
-    /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-2" },
-      /* @__PURE__ */ React.createElement("label", { className: "block text-[11px] font-semibold text-slate-600" }, lang === "zh" ? "體溫 °C" : "Temp °C",
-        /* @__PURE__ */ React.createElement("input", { type: "number", inputMode: "decimal", step: "0.1", value: vitalTemp, onChange: (e) => setVitalTemp(e.target.value), placeholder: "36.5", className: "mt-1 w-full rounded-xl border border-[#D5C6E0] px-3 py-2.5 text-base font-bold" })),
-      /* @__PURE__ */ React.createElement("label", { className: "block text-[11px] font-semibold text-slate-600" }, lang === "zh" ? "血氧 %（可選）" : "SpO₂ % (opt.)",
-        /* @__PURE__ */ React.createElement("input", { type: "number", inputMode: "numeric", value: vitalSpo2, onChange: (e) => setVitalSpo2(e.target.value), placeholder: "98", className: "mt-1 w-full rounded-xl border border-[#D5C6E0] px-3 py-2.5 text-base font-bold" }))
-    ),
-    /* @__PURE__ */ React.createElement("button", {
-      type: "button",
-      onClick: () => {
-        if (!onSaveVital) return;
-        const bpSysN = vitalBpSys !== "" ? Number(vitalBpSys) : null;
-        const bpDiaN = vitalBpDia !== "" ? Number(vitalBpDia) : null;
-        const hrN = vitalHr !== "" ? Number(vitalHr) : null;
-        const gluN = vitalGlucose !== "" ? Number(vitalGlucose) : null;
-        const tempN = vitalTemp !== "" ? Number(vitalTemp) : null;
-        const spo2N = vitalSpo2 !== "" ? Number(vitalSpo2) : null;
-        if (bpSysN == null && bpDiaN == null && hrN == null && gluN == null && tempN == null && spo2N == null) return;
-        const saved = {
-          id: "log_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-          memberId: member.id,
-          caseId: null,
-          timestamp: vitalAt ? new Date(vitalAt).toISOString() : new Date().toISOString(),
-          tempC: tempN,
-          bpSys: bpSysN,
-          bpDia: bpDiaN,
-          heartRate: hrN,
-          glucose: gluN,
-          glucoseContext: gluN != null ? vitalGlucoseCtx : null,
-          spo2: spo2N,
-          symptoms: [],
-          notes: ""
-        };
-        onSaveVital(saved);
-        if (window.FamCareVitalInsights && window.FamCareVitalInsights.insightsForLog) {
-          setLastVitalInsight(window.FamCareVitalInsights.insightsForLog(saved, memberVitalLogs, lang));
-        }
-      },
-      className: "w-full fc-btn-primary fc-large-action rounded-2xl font-extrabold text-sm py-3"
-    }, lang === "zh" ? "儲存生命徵象" : "Save vitals"),
-    /* @__PURE__ */ React.createElement("p", { className: "text-[10px] text-slate-500 leading-relaxed" },
-      (window.FamCareVitalInsights && (lang === "zh" ? window.FamCareVitalInsights.DISCLAIMER_ZH : window.FamCareVitalInsights.DISCLAIMER_EN))
-        || (lang === "zh" ? "僅供記錄與參考，唔代替醫療診斷。" : "For personal logging only — not a medical diagnosis.")
-    ),
-    /* polish.9: latest metric cards + insights */
-    (() => {
-      const VI = window.FamCareVitalInsights;
-      const latest = memberVitalLogs[0] || null;
-      const pack = lastVitalInsight || (VI && latest ? VI.insightsForLog(latest, memberVitalLogs, lang) : null);
-      const kinds = [
-        { key: "bp", zh: "血壓", en: "Blood pressure", getVal: (l) => (l && (l.bpSys != null || l.bpDia != null) ? ((l.bpSys != null ? l.bpSys : "—") + "/" + (l.bpDia != null ? l.bpDia : "—") + " mmHg") : null) },
-        { key: "hr", zh: "心跳", en: "Heart rate", getVal: (l) => (l && l.heartRate != null ? (l.heartRate + " bpm") : null) },
-        { key: "glucose", zh: "血糖", en: "Glucose", getVal: (l) => (l && l.glucose != null ? (l.glucose + " mmol/L") : null) },
-        { key: "temp", zh: "體溫", en: "Temperature", getVal: (l) => (l && hasValidTemp(l.tempC) ? (formatTemp ? formatTemp(l.tempC) : (l.tempC + "°C")) : null) },
-        { key: "spo2", zh: "血氧", en: "SpO₂", getVal: (l) => (l && l.spo2 != null ? (l.spo2 + "%") : null) }
-      ];
-      return /* @__PURE__ */ React.createElement("div", { className: "space-y-2 pt-2 border-t border-[#EADBC6]" },
-        /* @__PURE__ */ React.createElement("p", { className: "text-[11px] font-extrabold text-[#2C241E]" }, lang === "zh" ? "近期趨勢／洞察" : "Recent trend / insights"),
-        kinds.map((k) => {
-          const ins = pack && pack[k.key];
-          const val = latest ? k.getVal(latest) : null;
-          const c = ins && ins.classification ? ins.classification : { key: "na", labelZh: "—", labelEn: "—", icon: "Activity", cls: "text-slate-500 bg-slate-50 border-slate-200" };
-          const empty = !val && (!ins || c.key === "na");
-          return /* @__PURE__ */ React.createElement("div", { key: k.key, className: "rounded-xl border border-[#EADBC6] bg-[#FDF8F2] p-2.5 space-y-1" },
-            /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2" },
-              /* @__PURE__ */ React.createElement("span", { className: "text-[11px] font-extrabold text-[#2C241E]" }, lang === "zh" ? k.zh : k.en),
-              /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-bold " + c.cls },
-                /* @__PURE__ */ React.createElement(Icon, { name: c.icon || "Activity", className: "w-3 h-3" }),
-                lang === "zh" ? c.labelZh : c.labelEn
-              )
-            ),
-            /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-[#2C241E]" }, val || (lang === "zh" ? "未記錄" : "Not logged")),
-            /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-[#5E526A] leading-snug" },
-              empty
-                ? (VI && VI.TIPS && VI.TIPS[k.key] ? (lang === "zh" ? VI.TIPS[k.key].zh : VI.TIPS[k.key].en) : (lang === "zh" ? "記錄一筆後可顯示解讀。" : "Log a reading to see interpretation."))
-                : (ins && ins.insight) || ""
-            ),
-            ins && ins.reference ? /* @__PURE__ */ React.createElement("p", { className: "text-[10px] text-slate-500 leading-snug" }, ins.reference) : null,
-            ins && ins.trendText ? /* @__PURE__ */ React.createElement("p", { className: "text-[10px] font-semibold text-[#6B5E55]" }, ins.trendText) : null,
-            ins && ins.nextStep ? /* @__PURE__ */ React.createElement("p", { className: "text-[10px] text-[#5E462C]" }, (lang === "zh" ? "下一步：" : "Next: ") + ins.nextStep) : null,
-            ins && ins.redFlag && ins.redFlagMessage ? /* @__PURE__ */ React.createElement("p", { className: "text-[11px] font-bold text-red-800 bg-red-50 border border-red-200 rounded-lg px-2 py-1.5" }, ins.redFlagMessage) : null
-          );
-        }),
-        /* @__PURE__ */ React.createElement("p", { className: "text-[10px] text-slate-500 leading-relaxed" },
-          (VI && (lang === "zh" ? VI.DISCLAIMER_ZH : VI.DISCLAIMER_EN))
-            || (lang === "zh" ? "僅供記錄與參考，唔代替醫療診斷。" : "For personal logging only — not a medical diagnosis.")
-        )
-      );
-    })()
-  ),
   /* @__PURE__ */ React.createElement(MemberPageHeader, {
     member,
     family: babyMembers.length ? babyMembers : family,
@@ -6463,7 +6343,188 @@ function BabyCareView({
     onBack,
     lang,
     t
-  }), isChildCare && /* @__PURE__ */ React.createElement(React.Fragment, null, /* Material 3 segmented control */
+  }),
+  isAdultCare && /* @__PURE__ */ React.createElement("div", { className: "space-y-3", "data-adult-vitals": "1" },
+    /* Latest reading strip */
+    (() => {
+      const latest = memberVitalLogs[0] || null;
+      if (!latest) return null;
+      const chips = [];
+      if (latest.bpSys != null || latest.bpDia != null) {
+        const c = classifyBP(latest.bpSys, latest.bpDia);
+        chips.push({ key: "bp", label: lang === "zh" ? "血壓" : "BP", val: (latest.bpSys != null ? latest.bpSys : "—") + "/" + (latest.bpDia != null ? latest.bpDia : "—"), cls: c.cls, icon: c.icon, status: lang === "zh" ? c.labelZh : c.labelEn });
+      }
+      if (latest.heartRate != null) {
+        const c = classifyHR(latest.heartRate);
+        chips.push({ key: "hr", label: lang === "zh" ? "心跳" : "HR", val: String(latest.heartRate), cls: c.cls, icon: c.icon, status: lang === "zh" ? c.labelZh : c.labelEn });
+      }
+      if (latest.glucose != null) {
+        const c = classifyGlucose(latest.glucose, latest.glucoseContext || "unspecified");
+        chips.push({ key: "glu", label: lang === "zh" ? "血糖" : "Glu", val: String(latest.glucose), cls: c.cls, icon: c.icon, status: lang === "zh" ? c.labelZh : c.labelEn });
+      }
+      if (hasValidTemp(latest.tempC)) {
+        chips.push({ key: "temp", label: lang === "zh" ? "體溫" : "Temp", val: formatTemp ? formatTemp(latest.tempC) : (latest.tempC + "°C"), cls: "text-slate-700 bg-slate-50 border-slate-200", icon: "Thermometer", status: "" });
+      }
+      if (latest.spo2 != null) {
+        const c = classifySpO2(latest.spo2);
+        chips.push({ key: "spo2", label: lang === "zh" ? "血氧" : "SpO₂", val: latest.spo2 + "%", cls: c.cls, icon: c.icon, status: lang === "zh" ? c.labelZh : c.labelEn });
+      }
+      if (!chips.length) return null;
+      let when = "";
+      try {
+        const d = new Date(latest.timestamp);
+        if (!isNaN(d.getTime())) {
+          when = lang === "zh"
+            ? (d.getMonth() + 1) + "月" + d.getDate() + "日 " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0")
+            : d.toLocaleString();
+        }
+      } catch (_) {}
+      return /* @__PURE__ */ React.createElement("div", { className: "neo-card p-3 space-y-2 border border-[#EADBC6]" },
+        /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2" },
+          /* @__PURE__ */ React.createElement("p", { className: "text-[11px] font-extrabold text-[#2C241E]" }, lang === "zh" ? "最近一次記錄" : "Latest reading"),
+          when ? /* @__PURE__ */ React.createElement("p", { className: "text-[10px] text-[#6B5E55]" }, when) : null
+        ),
+        /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1.5" },
+          chips.map((ch) => /* @__PURE__ */ React.createElement("div", { key: ch.key, className: "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] font-bold " + ch.cls },
+            /* @__PURE__ */ React.createElement("span", { className: "opacity-70" }, ch.label),
+            /* @__PURE__ */ React.createElement("span", null, ch.val),
+            ch.status ? /* @__PURE__ */ React.createElement("span", { className: "opacity-80 font-semibold" }, "· " + ch.status) : null
+          ))
+        )
+      );
+    })(),
+    /* Log form */
+    /* @__PURE__ */ React.createElement("div", { className: "neo-card p-4 space-y-3 border border-[#D5C6E0]" },
+      /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" },
+        /* @__PURE__ */ React.createElement("div", { className: "w-9 h-9 rounded-xl bg-[#EFE7F5] text-[#7E6896] flex items-center justify-center" },
+          /* @__PURE__ */ React.createElement(Icon, { name: "HeartPulse", className: "w-5 h-5" })),
+        /* @__PURE__ */ React.createElement("div", { className: "min-w-0" },
+          /* @__PURE__ */ React.createElement("p", { className: "text-sm font-extrabold text-[#2C241E]" }, lang === "zh" ? "記錄生命徵象" : "Log vitals"),
+          /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-[#6B5E55]" }, lang === "zh" ? "血壓 · 心跳 · 血糖 · 體溫 · 血氧（可選）" : "BP · HR · Glucose · Temp · SpO₂ (opt.)")
+        )
+      ),
+      /* @__PURE__ */ React.createElement("label", { className: "block text-[11px] font-semibold text-slate-600" }, lang === "zh" ? "時間" : "Time",
+        /* @__PURE__ */ React.createElement("input", { type: "datetime-local", value: vitalAt, onChange: (e) => setVitalAt(e.target.value), className: "mt-1 w-full rounded-xl border border-[#D5C6E0] px-3 py-2 text-sm" })),
+      /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-2" },
+        /* @__PURE__ */ React.createElement("label", { className: "block text-[11px] font-semibold text-slate-600" }, lang === "zh" ? "收縮壓 mmHg" : "Systolic mmHg",
+          /* @__PURE__ */ React.createElement("input", { type: "number", inputMode: "numeric", value: vitalBpSys, onChange: (e) => setVitalBpSys(e.target.value), placeholder: "120", className: "mt-1 w-full rounded-xl border border-[#D5C6E0] px-3 py-2.5 text-base font-bold" })),
+        /* @__PURE__ */ React.createElement("label", { className: "block text-[11px] font-semibold text-slate-600" }, lang === "zh" ? "舒張壓 mmHg" : "Diastolic mmHg",
+          /* @__PURE__ */ React.createElement("input", { type: "number", inputMode: "numeric", value: vitalBpDia, onChange: (e) => setVitalBpDia(e.target.value), placeholder: "80", className: "mt-1 w-full rounded-xl border border-[#D5C6E0] px-3 py-2.5 text-base font-bold" }))
+      ),
+      (vitalBpSys || vitalBpDia) ? /* @__PURE__ */ React.createElement("div", { className: "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-bold " + classifyBP(vitalBpSys, vitalBpDia).cls },
+        /* @__PURE__ */ React.createElement(Icon, { name: classifyBP(vitalBpSys, vitalBpDia).icon, className: "w-3.5 h-3.5" }),
+        lang === "zh" ? classifyBP(vitalBpSys, vitalBpDia).labelZh : classifyBP(vitalBpSys, vitalBpDia).labelEn) : null,
+      /* @__PURE__ */ React.createElement("label", { className: "block text-[11px] font-semibold text-slate-600" }, lang === "zh" ? "心跳 bpm" : "Heart rate bpm",
+        /* @__PURE__ */ React.createElement("input", { type: "number", inputMode: "numeric", value: vitalHr, onChange: (e) => setVitalHr(e.target.value), placeholder: "72", className: "mt-1 w-full rounded-xl border border-[#D5C6E0] px-3 py-2.5 text-base font-bold" })),
+      vitalHr ? /* @__PURE__ */ React.createElement("div", { className: "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-bold " + classifyHR(vitalHr).cls },
+        /* @__PURE__ */ React.createElement(Icon, { name: classifyHR(vitalHr).icon, className: "w-3.5 h-3.5" }),
+        lang === "zh" ? classifyHR(vitalHr).labelZh : classifyHR(vitalHr).labelEn) : null,
+      /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-2" },
+        /* @__PURE__ */ React.createElement("label", { className: "block text-[11px] font-semibold text-slate-600" }, lang === "zh" ? "血糖 mmol/L" : "Glucose mmol/L",
+          /* @__PURE__ */ React.createElement("input", { type: "number", inputMode: "decimal", step: "0.1", value: vitalGlucose, onChange: (e) => setVitalGlucose(e.target.value), placeholder: "5.5", className: "mt-1 w-full rounded-xl border border-[#D5C6E0] px-3 py-2.5 text-base font-bold" })),
+        /* @__PURE__ */ React.createElement("label", { className: "block text-[11px] font-semibold text-slate-600" }, lang === "zh" ? "情境" : "Context",
+          /* @__PURE__ */ React.createElement("select", { value: vitalGlucoseCtx, onChange: (e) => setVitalGlucoseCtx(e.target.value), className: "mt-1 w-full rounded-xl border border-[#D5C6E0] px-3 py-2.5 text-sm font-semibold" },
+            /* @__PURE__ */ React.createElement("option", { value: "unspecified" }, lang === "zh" ? "未指定" : "Unspecified"),
+            /* @__PURE__ */ React.createElement("option", { value: "fasting" }, lang === "zh" ? "空腹" : "Fasting"),
+            /* @__PURE__ */ React.createElement("option", { value: "postprandial" }, lang === "zh" ? "餐後" : "Post-meal")))
+      ),
+      vitalGlucose ? /* @__PURE__ */ React.createElement("div", { className: "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-bold " + classifyGlucose(vitalGlucose, vitalGlucoseCtx).cls },
+        /* @__PURE__ */ React.createElement(Icon, { name: classifyGlucose(vitalGlucose, vitalGlucoseCtx).icon, className: "w-3.5 h-3.5" }),
+        lang === "zh" ? classifyGlucose(vitalGlucose, vitalGlucoseCtx).labelZh : classifyGlucose(vitalGlucose, vitalGlucoseCtx).labelEn) : null,
+      /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-2" },
+        /* @__PURE__ */ React.createElement("label", { className: "block text-[11px] font-semibold text-slate-600" }, lang === "zh" ? "體溫 °C" : "Temp °C",
+          /* @__PURE__ */ React.createElement("input", { type: "number", inputMode: "decimal", step: "0.1", value: vitalTemp, onChange: (e) => setVitalTemp(e.target.value), placeholder: "36.5", className: "mt-1 w-full rounded-xl border border-[#D5C6E0] px-3 py-2.5 text-base font-bold" })),
+        /* @__PURE__ */ React.createElement("label", { className: "block text-[11px] font-semibold text-slate-600" }, lang === "zh" ? "血氧 %（可選）" : "SpO₂ % (opt.)",
+          /* @__PURE__ */ React.createElement("input", { type: "number", inputMode: "numeric", value: vitalSpo2, onChange: (e) => setVitalSpo2(e.target.value), placeholder: "98", className: "mt-1 w-full rounded-xl border border-[#D5C6E0] px-3 py-2.5 text-base font-bold" }))
+      ),
+      /* @__PURE__ */ React.createElement("button", {
+        type: "button",
+        onClick: () => {
+          if (!onSaveVital) return;
+          const bpSysN = vitalBpSys !== "" ? Number(vitalBpSys) : null;
+          const bpDiaN = vitalBpDia !== "" ? Number(vitalBpDia) : null;
+          const hrN = vitalHr !== "" ? Number(vitalHr) : null;
+          const gluN = vitalGlucose !== "" ? Number(vitalGlucose) : null;
+          const tempN = vitalTemp !== "" ? Number(vitalTemp) : null;
+          const spo2N = vitalSpo2 !== "" ? Number(vitalSpo2) : null;
+          if (bpSysN == null && bpDiaN == null && hrN == null && gluN == null && tempN == null && spo2N == null) return;
+          const saved = {
+            id: "log_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            memberId: member.id,
+            caseId: null,
+            timestamp: vitalAt ? new Date(vitalAt).toISOString() : new Date().toISOString(),
+            tempC: tempN,
+            bpSys: bpSysN,
+            bpDia: bpDiaN,
+            heartRate: hrN,
+            glucose: gluN,
+            glucoseContext: gluN != null ? vitalGlucoseCtx : null,
+            spo2: spo2N,
+            symptoms: [],
+            notes: ""
+          };
+          onSaveVital(saved);
+          if (window.FamCareVitalInsights && window.FamCareVitalInsights.insightsForLog) {
+            setLastVitalInsight(window.FamCareVitalInsights.insightsForLog(saved, memberVitalLogs, lang));
+          }
+          // clear form after save for cleaner UX
+          setVitalBpSys(""); setVitalBpDia(""); setVitalHr(""); setVitalGlucose(""); setVitalGlucoseCtx("unspecified"); setVitalTemp(""); setVitalSpo2("");
+        },
+        className: "w-full fc-btn-primary fc-large-action rounded-2xl font-extrabold text-sm py-3"
+      }, lang === "zh" ? "儲存生命徵象" : "Save vitals"),
+      /* @__PURE__ */ React.createElement("p", { className: "text-[10px] text-slate-500 leading-relaxed" },
+        (window.FamCareVitalInsights && (lang === "zh" ? window.FamCareVitalInsights.DISCLAIMER_ZH : window.FamCareVitalInsights.DISCLAIMER_EN))
+          || (lang === "zh" ? "僅供記錄與參考，唔代替醫療診斷。如有不適請諮詢醫生。" : "For personal logging only — not a medical diagnosis.")
+      )
+    ),
+    /* Insights: only metrics with data; single compact empty state otherwise */
+    (() => {
+      const VI = window.FamCareVitalInsights;
+      const latest = memberVitalLogs[0] || null;
+      const pack = lastVitalInsight || (VI && latest ? VI.insightsForLog(latest, memberVitalLogs, lang) : null);
+      const kinds = [
+        { key: "bp", zh: "血壓", en: "Blood pressure", getVal: (l) => (l && (l.bpSys != null || l.bpDia != null) ? ((l.bpSys != null ? l.bpSys : "—") + "/" + (l.bpDia != null ? l.bpDia : "—") + " mmHg") : null) },
+        { key: "hr", zh: "心跳", en: "Heart rate", getVal: (l) => (l && l.heartRate != null ? (l.heartRate + " bpm") : null) },
+        { key: "glucose", zh: "血糖", en: "Glucose", getVal: (l) => (l && l.glucose != null ? (l.glucose + " mmol/L") : null) },
+        { key: "temp", zh: "體溫", en: "Temperature", getVal: (l) => (l && hasValidTemp(l.tempC) ? (formatTemp ? formatTemp(l.tempC) : (l.tempC + "°C")) : null) },
+        { key: "spo2", zh: "血氧", en: "SpO₂", getVal: (l) => (l && l.spo2 != null ? (l.spo2 + "%") : null) }
+      ];
+      const filled = kinds.map((k) => {
+        const ins = pack && pack[k.key];
+        const val = latest ? k.getVal(latest) : null;
+        return { k, ins, val };
+      }).filter((x) => x.val || (x.ins && x.ins.classification && x.ins.classification.key !== "na"));
+      if (!filled.length) {
+        return /* @__PURE__ */ React.createElement("div", { className: "neo-card p-3.5 border border-dashed border-[#D5C6E0] bg-[#FDF8F2] space-y-1.5" },
+          /* @__PURE__ */ React.createElement("p", { className: "text-[11px] font-extrabold text-[#2C241E]" }, lang === "zh" ? "近期趨勢／洞察" : "Recent trend / insights"),
+          /* @__PURE__ */ React.createElement("p", { className: "text-[12px] text-[#6B5E55] leading-relaxed" }, lang === "zh" ? "儲存一筆生命徵象後，會喺呢度顯示分類、參考範圍同下一步建議。" : "After you save a reading, classification, reference range, and next-step tips appear here."),
+          /* @__PURE__ */ React.createElement("p", { className: "text-[10px] text-slate-500 leading-relaxed" }, lang === "zh" ? "量度前休息 5 分鐘；血糖註明空腹／餐後有助解讀。" : "Rest 5 minutes before BP; note fasting vs post-meal for glucose.")
+        );
+      }
+      return /* @__PURE__ */ React.createElement("div", { className: "space-y-2" },
+        /* @__PURE__ */ React.createElement("p", { className: "text-[11px] font-extrabold text-[#2C241E] px-0.5" }, lang === "zh" ? "近期趨勢／洞察" : "Recent trend / insights"),
+        filled.map(({ k, ins, val }) => {
+          const c = ins && ins.classification ? ins.classification : { key: "na", labelZh: "—", labelEn: "—", icon: "Activity", cls: "text-slate-500 bg-slate-50 border-slate-200" };
+          return /* @__PURE__ */ React.createElement("div", { key: k.key, className: "rounded-xl border border-[#EADBC6] bg-white p-2.5 space-y-1" },
+            /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2" },
+              /* @__PURE__ */ React.createElement("span", { className: "text-[11px] font-extrabold text-[#2C241E]" }, lang === "zh" ? k.zh : k.en),
+              /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-bold " + c.cls },
+                /* @__PURE__ */ React.createElement(Icon, { name: c.icon || "Activity", className: "w-3 h-3" }),
+                lang === "zh" ? c.labelZh : c.labelEn
+              )
+            ),
+            /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-[#2C241E]" }, val || (lang === "zh" ? "—" : "—")),
+            ins && ins.insight ? /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-[#5E526A] leading-snug" }, ins.insight) : null,
+            ins && ins.reference ? /* @__PURE__ */ React.createElement("p", { className: "text-[10px] text-slate-500 leading-snug" }, ins.reference) : null,
+            ins && ins.trendText ? /* @__PURE__ */ React.createElement("p", { className: "text-[10px] font-semibold text-[#6B5E55]" }, ins.trendText) : null,
+            ins && ins.nextStep ? /* @__PURE__ */ React.createElement("p", { className: "text-[10px] text-[#5E462C]" }, (lang === "zh" ? "下一步：" : "Next: ") + ins.nextStep) : null,
+            ins && ins.redFlag && ins.redFlagMessage ? /* @__PURE__ */ React.createElement("p", { className: "text-[11px] font-bold text-red-800 bg-red-50 border border-red-200 rounded-lg px-2 py-1.5" }, ins.redFlagMessage) : null
+          );
+        })
+      );
+    })()
+  ),
+, isChildCare && /* @__PURE__ */ React.createElement(React.Fragment, null, /* Material 3 segmented control */
   /* @__PURE__ */ React.createElement("div", { className: "m3-seg", role: "tablist", "aria-label": lang === "zh" ? "兒童照護檢視" : "Childcare views" },
     /* @__PURE__ */ React.createElement("button", { type: "button", role: "tab", "aria-selected": viewMode === "day", onClick: () => setViewMode("day"), className: viewMode === "day" ? "is-active" : "" },
       lang === "zh" ? "今日" : "Today"),

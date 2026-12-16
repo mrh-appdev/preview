@@ -1140,7 +1140,9 @@
     const isChildcareSel = global.isChildcareMember
       ? global.isChildcareMember(selectedMember)
       : false;
+    const isAdultCare = global.isAdultMember ? global.isAdultMember(selectedMember) : false;
     const isInfantCare = isChildcareSel && (memberAge != null ? memberAge <= 3 : (memberRole === "baby" || memberRole === "infant"));
+    const isChildOnly = isChildcareSel && !isInfantCare;
 
     const saveCareEvent = (partial) => {
       if (!memId || !onQuickSaveCare) return;
@@ -1154,10 +1156,26 @@
       onQuickSaveCare(ev);
     };
 
+    const openAdultCareCenter = () => {
+      if (onOpenBabyCare && memId) {
+        onClose && onClose();
+        onOpenBabyCare(memId);
+      }
+    };
+
     const careActions = (() => {
       const acts = [];
-      if (isInfantCare) {
-        // 餵奶 / 奶瓶 / 尿片 / 睡眠 / 成長
+      if (isAdultCare) {
+        // Adult: vitals + optional water (not infant/child modules)
+        acts.push(
+          { id: "bp", icon: "❤️", zh: "血壓", en: "Blood pressure", run: openAdultCareCenter },
+          { id: "hr", icon: "💓", zh: "心跳", en: "Heart rate", run: openAdultCareCenter },
+          { id: "glucose", icon: "🩸", zh: "血糖", en: "Blood glucose", run: openAdultCareCenter },
+          { id: "temp", icon: "🌡️", zh: "體溫", en: "Temperature", run: openAdultCareCenter },
+          { id: "water250", icon: "💧", zh: "喝水 · 250ml", en: "Water · 250ml", run: () => saveCareEvent({ type: "feed", feedKind: "water", amountMl: 250 }) },
+          { id: "water500", icon: "💧", zh: "喝水 · 500ml", en: "Water · 500ml", run: () => saveCareEvent({ type: "feed", feedKind: "water", amountMl: 500 }) }
+        );
+      } else if (isInfantCare) {
         acts.push(
           { id: "feed", icon: "🍼", zh: "餵奶", en: "Feed", run: () => saveCareEvent({ type: "feed", feedKind: "formula", amountMl: 120 }) },
           { id: "bottle", icon: "🧴", zh: "奶瓶", en: "Bottle", run: () => saveCareEvent({ type: "feed", feedKind: "formula", amountMl: 150 }) },
@@ -1169,8 +1187,7 @@
           } },
           { id: "growth", icon: "📏", zh: "成長", en: "Growth", run: () => saveCareEvent({ type: "growth", weightKg: null, heightCm: null }) }
         );
-      } else {
-        // 餐食 / 喝水 chips 250·500 / 排泄 / 小睡
+      } else if (isChildOnly) {
         acts.push(
           { id: "meal", icon: "🍽", zh: "餐食", en: "Meal", run: () => saveCareEvent({ type: "feed", feedKind: "solid", amountMl: null, notes: lang === "zh" ? "正餐" : "Meal" }) },
           { id: "water250", icon: "💧", zh: "喝水 · 250ml", en: "Water · 250ml", run: () => saveCareEvent({ type: "feed", feedKind: "water", amountMl: 250 }) },
@@ -1181,6 +1198,11 @@
             const start = new Date(end.getTime() - 30 * 60000);
             saveCareEvent({ type: "sleep", sleepStart: start.toISOString(), sleepEnd: end.toISOString(), durationMin: 30 });
           } }
+        );
+      } else {
+        // Unconfigured: only temp path via Care Center / temp tab
+        acts.push(
+          { id: "temp", icon: "🌡️", zh: "體溫", en: "Temperature", run: openAdultCareCenter }
         );
       }
       return acts;
@@ -1241,10 +1263,9 @@
             h("span", {
               className: `w-7 h-7 rounded-full flex items-center justify-center text-sm shrink-0 ${m.avatarBg || "bg-[#EFE7F5]"} ${sel ? "ring-2 ring-white/80" : ""}`
             }, m.avatarEmoji || "🧑"),
-            h("span", { className: "truncate max-w-[6.5rem]" }, m.name),
-            m.relation
-              ? h("span", { className: `text-[10px] font-semibold ${sel ? "text-white/80" : "text-[#6B5E55]"}` }, "(" + m.relation + ")")
-              : null
+            h("span", { className: "truncate max-w-[9rem]" },
+              global.formatMemberDisplay ? global.formatMemberDisplay(m) : (m.name || "—")
+            )
           );
         })
       )
@@ -1387,8 +1408,12 @@
                 ),
                 h("p", { className: "text-xs text-[#6B5E55]" },
                   lang === "zh"
-                    ? `為 ${selectedMember ? selectedMember.name : ""} 快速記錄（依年齡顯示適用項目）`
-                    : `Quick care for ${selectedMember ? selectedMember.name : ""} (age-appropriate actions)`
+                    ? (isAdultCare
+                        ? `為 ${selectedMember ? (global.formatMemberDisplay ? global.formatMemberDisplay(selectedMember) : selectedMember.name) : ""} 記錄成人項目（血壓／血糖等）`
+                        : `為 ${selectedMember ? (global.formatMemberDisplay ? global.formatMemberDisplay(selectedMember) : selectedMember.name) : ""} 快速記錄（依年齡顯示適用項目）`)
+                    : (isAdultCare
+                        ? `Adult items for ${selectedMember ? (global.formatMemberDisplay ? global.formatMemberDisplay(selectedMember) : selectedMember.name) : ""} (BP, glucose, …)`
+                        : `Quick care for ${selectedMember ? (global.formatMemberDisplay ? global.formatMemberDisplay(selectedMember) : selectedMember.name) : ""} (age-appropriate actions)`)
                 ),
                 h("div", { className: "grid grid-cols-2 gap-2" },
                   careActions.map((a) => h("button", {
