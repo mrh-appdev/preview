@@ -40,15 +40,15 @@ if grep -E '<(script|link)[^>]+https?://' index.html >/dev/null 2>&1; then
   exit 1
 fi
 
-# 5. Ensure JavaScript syntax in src/ui-components.js and sw.js is valid, and CACHE_NAME is v6.4.11
+# 5. Ensure JavaScript syntax in src/ui-components.js and sw.js is valid, and CACHE_NAME is v6.4.12
 node --check src/ui-components.js
 node --check sw.js
-if ! grep -q "CACHE_NAME = 'pocketcards-pwa-v6.4.11'" sw.js; then
-  echo "ERROR: sw.js CACHE_NAME must match pocketcards-pwa-v6.4.11." >&2
+if ! grep -q "CACHE_NAME = 'pocketcards-pwa-v6.4.12'" sw.js; then
+  echo "ERROR: sw.js CACHE_NAME must match pocketcards-pwa-v6.4.12." >&2
   exit 1
 fi
-if ! grep -q "significant:6,major:4,minor:11" index.html; then
-  echo "ERROR: index.html APP_VER must match 6.4.11." >&2
+if ! grep -q "significant:6,major:4,minor:12" index.html; then
+  echo "ERROR: index.html APP_VER must match 6.4.12." >&2
   exit 1
 fi
 
