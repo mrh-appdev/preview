@@ -1,0 +1,610 @@
+/* PocketCards Unified Component Layer (2026 Calm Tech)
+ * Native CSS: nesting, @layer, container queries, :has(), subgrid, view-transitions.
+ * All components guarantee >=48px touch hit area, keyboard focus-visible, and reduced-motion.
+ */
+@layer components {
+  /* 1. Single Button Spec (.pc-btn / .pc-icon-btn + pure legacy aliases) */
+  .pc-btn, .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--pc-btn-gap);
+    height: var(--pc-btn-h-md);
+    min-height: var(--pc-btn-h-md);
+    padding: 0 var(--pc-btn-px-md);
+    border-radius: var(--pc-radius-btn);
+    font: var(--pc-btn-font);
+    white-space: nowrap;
+    letter-spacing: 0.005em;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--pc-ink);
+    cursor: pointer;
+    position: relative;
+    user-select: none;
+    transition: transform var(--pc-dur-fast) var(--pc-ease),
+                background-color var(--pc-dur-fast) var(--pc-ease),
+                opacity var(--pc-dur-fast) var(--pc-ease),
+                box-shadow var(--pc-dur-fast) var(--pc-ease);
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: calc((var(--pc-touch) - 100%) / -2);
+      min-width: var(--pc-touch);
+      min-height: var(--pc-touch);
+      pointer-events: auto;
+    }
+
+    & svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      stroke: currentColor;
+      stroke-width: 2;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--pc-brand);
+      outline-offset: 2px;
+      box-shadow: var(--pc-focus-ring);
+    }
+
+    &:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    &:disabled {
+      opacity: 0.48;
+      pointer-events: none;
+      cursor: not-allowed;
+    }
+
+    &[aria-pressed="true"], &.on, &.is-pressed {
+      background: var(--pc-brand-soft);
+      color: var(--pc-on-brand-soft);
+      border-color: color-mix(in oklch, var(--pc-brand) 32%, transparent);
+    }
+  }
+
+  .pc-btn--primary, .btn-p {
+    background: var(--pc-brand);
+    color: var(--pc-on-brand);
+    box-shadow: var(--pc-shadow-1);
+    &:hover:not(:disabled) { background: var(--pc-brand-hover); }
+  }
+
+  .pc-btn--secondary, .btn-s {
+    background: var(--pc-surface);
+    color: var(--pc-ink);
+    border-color: var(--pc-line);
+    box-shadow: var(--pc-shadow-1);
+    &:hover:not(:disabled) { background: var(--pc-surface-med); }
+  }
+
+  .pc-btn--ghost, .btn-g {
+    background: transparent;
+    color: var(--pc-ink-2);
+    &:hover:not(:disabled) { background: var(--hover); color: var(--pc-ink); }
+  }
+
+  .pc-btn--destructive, .btn-d {
+    background: var(--pc-clay-soft);
+    color: var(--pc-clay);
+    border-color: color-mix(in oklch, var(--pc-clay) 28%, transparent);
+    &:hover:not(:disabled) {
+      background: var(--pc-clay);
+      color: var(--pc-on-brand);
+    }
+  }
+
+  .pc-btn--sm, .btn-sm {
+    height: var(--pc-btn-h-sm);
+    min-height: var(--pc-btn-h-sm);
+    padding: 0 var(--pc-btn-px-sm);
+    & svg { width: 14px; height: 14px; }
+  }
+
+  .pc-btn--lg, .btn-lg {
+    height: var(--pc-btn-h-lg);
+    min-height: var(--pc-btn-h-lg);
+    padding: 0 var(--pc-btn-px-lg);
+  }
+
+  .pc-icon-btn, .btn-ico {
+    width: var(--pc-btn-h-md);
+    height: var(--pc-btn-h-md);
+    min-width: var(--pc-btn-h-md);
+    min-height: var(--pc-btn-h-md);
+    padding: 0;
+    border-radius: var(--pc-radius-btn);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    &::after {
+      content: "";
+      position: absolute;
+      inset: calc((var(--pc-touch) - 100%) / -2);
+      min-width: var(--pc-touch);
+      min-height: var(--pc-touch);
+    }
+  }
+
+  .pc-btn--sm.pc-icon-btn, .btn-sm.btn-ico, .pc-inline-icon-btn {
+    width: var(--pc-btn-h-sm);
+    height: var(--pc-btn-h-sm);
+    min-width: var(--pc-btn-h-sm);
+    min-height: var(--pc-btn-h-sm);
+    padding: 0;
+    border-radius: var(--pc-radius-btn);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    background: transparent;
+    color: var(--pc-ink-2);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background-color var(--pc-dur-fast) var(--pc-ease), color var(--pc-dur-fast) var(--pc-ease), transform var(--pc-dur-fast) var(--pc-ease);
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: calc((var(--pc-touch) - 100%) / -2);
+      min-width: var(--pc-touch);
+      min-height: var(--pc-touch);
+    }
+    & svg { width: 14px; height: 14px; flex-shrink: 0; stroke: currentColor; stroke-width: 2; }
+    &:hover:not(:disabled) { background: var(--hover); color: var(--pc-ink); }
+    &:focus-visible { outline: 2px solid var(--pc-brand); outline-offset: 2px; box-shadow: var(--pc-focus-ring); }
+  }
+
+  .pc-inline-icon-btn--danger {
+    color: var(--pc-clay);
+    &:hover:not(:disabled) { background: var(--pc-clay-soft); color: var(--pc-clay); }
+  }
+
+  /* 2. Input & Select */
+  .pc-input, .pc-select, .inp, .sel {
+    width: 100%;
+    min-height: var(--pc-control-h);
+    padding: var(--pc-space-2) var(--pc-space-3);
+    border-radius: var(--pc-radius-sm);
+    border: 1px solid var(--pc-line);
+    background: var(--pc-surface);
+    color: var(--pc-ink);
+    font: 400 var(--pc-text-sm)/1.4 var(--pc-font-sans);
+    transition: border-color var(--pc-dur-fast) var(--pc-ease), box-shadow var(--pc-dur-fast) var(--pc-ease);
+
+    &:focus-visible {
+      outline: none;
+      border-color: var(--pc-brand);
+      box-shadow: var(--pc-focus-ring);
+    }
+  }
+
+  /* 3. Chip & StatusChip (icon/text + color, never color-only) */
+  .pc-chip, .pc-status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--pc-space-1);
+    min-height: 28px;
+    padding: 2px var(--pc-space-3);
+    border-radius: var(--pc-radius-pill);
+    font: 600 var(--pc-text-xs)/1.2 var(--pc-font-sans);
+    border: 1px solid var(--pc-line);
+    background: var(--pc-surface-med);
+    color: var(--pc-ink-2);
+    white-space: nowrap;
+
+    &[data-tone="brand"] { background: var(--pc-brand-soft); color: var(--pc-on-brand-soft); border-color: color-mix(in oklch, var(--pc-brand) 25%, transparent); }
+    &[data-tone="sage"] { background: var(--pc-sage-soft); color: var(--pc-sage); border-color: color-mix(in oklch, var(--pc-sage) 25%, transparent); }
+    &[data-tone="amber"] { background: var(--pc-amber-soft); color: var(--pc-amber); border-color: color-mix(in oklch, var(--pc-amber) 25%, transparent); }
+    &[data-tone="clay"] { background: var(--pc-clay-soft); color: var(--pc-clay); border-color: color-mix(in oklch, var(--pc-clay) 25%, transparent); }
+    &[data-tone="iris"] { background: var(--pc-iris-soft); color: var(--pc-iris); border-color: color-mix(in oklch, var(--pc-iris) 25%, transparent); }
+  }
+
+  button.pc-chip {
+    cursor: pointer;
+    min-height: 36px;
+    position: relative;
+    &::after { content: ""; position: absolute; inset: -6px 0; min-height: var(--pc-touch); }
+    &[aria-pressed="true"] {
+      background: var(--pc-brand);
+      color: var(--pc-on-brand);
+      border-color: var(--pc-brand);
+    }
+  }
+
+  /* 4. Card (Bento / Modular soft depth + container query) */
+  .pc-card {
+    container-type: inline-size;
+    background: var(--pc-surface);
+    border: 1px solid var(--pc-line);
+    border-radius: var(--pc-radius-lg);
+    padding: var(--pc-space-4);
+    box-shadow: var(--pc-shadow-1);
+    transition: box-shadow var(--pc-dur-med) var(--pc-ease), transform var(--pc-dur-fast) var(--pc-ease);
+
+    &:has(> a:hover, > button:hover) {
+      box-shadow: var(--pc-shadow-2);
+    }
+  }
+
+  /* 5. ListRow (>=48px touch height, keyboard focusable) */
+  .pc-list-row {
+    display: flex;
+    align-items: center;
+    gap: var(--pc-space-3);
+    min-height: var(--pc-touch);
+    padding: var(--pc-space-2) var(--pc-space-3);
+    border-radius: var(--pc-radius-md);
+    border: 1px solid transparent;
+    background: var(--pc-surface);
+    cursor: pointer;
+    transition: background-color var(--pc-dur-fast) var(--pc-ease), transform var(--pc-dur-fast) var(--pc-ease);
+
+    &:hover { background: var(--hover); }
+    &[aria-selected="true"], &.is-active {
+      background: var(--pc-brand-soft);
+      border-color: color-mix(in oklch, var(--pc-brand) 28%, transparent);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--pc-brand);
+      outline-offset: 2px;
+    }
+  }
+
+  /* 6. EmptyState & ErrorState */
+  .pc-empty, .pc-error {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: var(--pc-space-3);
+    padding: var(--pc-space-8) var(--pc-space-5);
+    border-radius: var(--pc-radius-lg);
+    background: var(--pc-surface);
+    border: 1px dashed var(--pc-line-strong);
+    max-width: 460px;
+    margin: var(--pc-space-6) auto;
+  }
+
+  .pc-empty__icon, .pc-error__icon {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--pc-radius-pill);
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+    background: var(--pc-brand-soft);
+    color: var(--pc-brand);
+  }
+
+  .pc-error {
+    border-style: solid;
+    border-color: color-mix(in oklch, var(--pc-clay) 35%, transparent);
+    background: var(--pc-clay-soft);
+    & .pc-error__icon {
+      background: color-mix(in oklch, var(--pc-clay) 18%, var(--pc-surface));
+      color: var(--pc-clay);
+    }
+  }
+
+  .pc-empty__title, .pc-error__title {
+    margin: 0;
+    font: 700 var(--pc-text-md)/1.35 var(--pc-font-sans);
+    color: var(--pc-ink);
+  }
+
+  .pc-empty__desc, .pc-error__desc {
+    margin: 0;
+    font: 400 var(--pc-text-sm)/1.5 var(--pc-font-sans);
+    color: var(--pc-ink-2);
+  }
+
+  .pc-error__meta {
+    font: 600 var(--pc-text-xs)/1.4 var(--pc-font-sans);
+    color: var(--pc-clay);
+    background: var(--pc-surface);
+    padding: var(--pc-space-1) var(--pc-space-3);
+    border-radius: var(--pc-radius-pill);
+  }
+
+  /* 7. Tabs */
+  .pc-tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--pc-space-1);
+    padding: var(--pc-space-1);
+    border-radius: var(--pc-radius-pill);
+    background: var(--pc-surface-med);
+    border: 1px solid var(--pc-line);
+  }
+
+  .pc-tab {
+    min-height: 36px;
+    padding: 0 var(--pc-space-3);
+    border-radius: var(--pc-radius-pill);
+    font: 600 var(--pc-text-xs)/1 var(--pc-font-sans);
+    color: var(--pc-ink-2);
+    position: relative;
+    transition: background-color var(--pc-dur-fast) var(--pc-ease), color var(--pc-dur-fast) var(--pc-ease);
+
+    &::after { content: ""; position: absolute; inset: -6px 0; min-height: var(--pc-touch); }
+    &[aria-selected="true"] {
+      background: var(--pc-surface);
+      color: var(--pc-ink);
+      box-shadow: var(--pc-shadow-1);
+    }
+  }
+
+  /* 8. Toolbar */
+  .pc-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--pc-space-2);
+    padding: var(--pc-space-2) var(--pc-space-3);
+    background: var(--pc-surface);
+    border: 1px solid var(--pc-line);
+    border-radius: var(--pc-radius-md);
+    box-shadow: var(--pc-shadow-1);
+  }
+
+  /* 9. InlineHint (one-time contextual tip) */
+  .pc-inline-hint {
+    display: flex;
+    align-items: center;
+    gap: var(--pc-space-3);
+    padding: var(--pc-space-2) var(--pc-space-3);
+    border-radius: var(--pc-radius-md);
+    background: var(--pc-brand-soft);
+    color: var(--pc-on-brand-soft);
+    border: 1px solid color-mix(in oklch, var(--pc-brand) 22%, transparent);
+    font: 500 var(--pc-text-xs)/1.45 var(--pc-font-sans);
+    margin-bottom: var(--pc-space-2);
+  }
+
+  /* 10. ProgressState (Backup/Restore & Async batch state machine) */
+  .pc-progress-state {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pc-space-3);
+    padding: var(--pc-space-4);
+    border-radius: var(--pc-radius-md);
+    background: var(--pc-surface-med);
+    border: 1px solid var(--pc-line);
+
+    &[data-state="success"] {
+      background: var(--pc-sage-soft);
+      border-color: color-mix(in oklch, var(--pc-sage) 30%, transparent);
+    }
+    &[data-state="error"] {
+      background: var(--pc-clay-soft);
+      border-color: color-mix(in oklch, var(--pc-clay) 35%, transparent);
+    }
+  }
+
+  .pc-progress-bar {
+    width: 100%;
+    height: 8px;
+    border-radius: var(--pc-radius-pill);
+    background: color-mix(in oklch, var(--pc-ink) 12%, transparent);
+    overflow: hidden;
+  }
+
+  .pc-progress-bar__fill {
+    height: 100%;
+    width: 0%;
+    border-radius: var(--pc-radius-pill);
+    background: var(--pc-brand);
+    transition: width var(--pc-dur-fast) var(--pc-ease);
+  }
+
+  /* 11. Unified Split Button (.pc-btn--split / .pc-plus-wrap) */
+  .pc-plus-wrap, .pc-btn--split {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: var(--pc-btn-h-md);
+    border-radius: var(--pc-radius-btn);
+    background: var(--pc-brand);
+    color: var(--pc-on-brand);
+    box-shadow: var(--pc-shadow-1);
+  }
+
+  .pc-plus-main {
+    height: var(--pc-btn-h-md);
+    padding-inline: 14px 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--pc-btn-gap);
+    font: var(--pc-btn-font);
+    white-space: nowrap;
+    color: inherit;
+    position: relative;
+    border-radius: var(--pc-radius-btn) 0 0 var(--pc-radius-btn);
+    transition: background-color var(--pc-dur-fast) var(--pc-ease), transform var(--pc-dur-fast) var(--pc-ease);
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -4px 0;
+      min-height: var(--pc-touch);
+    }
+    & svg { width: 16px; height: 16px; flex-shrink: 0; stroke: currentColor; stroke-width: 2; }
+    &:hover { background: color-mix(in oklch, var(--pc-brand) 86%, black); }
+    &:active { transform: scale(0.98); }
+    &:focus-visible { outline: 2px solid var(--pc-brand); outline-offset: 2px; box-shadow: var(--pc-focus-ring); }
+  }
+
+  .pc-plus-caret {
+    height: var(--pc-btn-h-md);
+    min-width: 34px;
+    padding-inline: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: inherit;
+    position: relative;
+    border-left: 1px solid color-mix(in oklch, var(--pc-on-brand) 24%, transparent);
+    border-radius: 0 var(--pc-radius-btn) var(--pc-radius-btn) 0;
+    transition: background-color var(--pc-dur-fast) var(--pc-ease), transform var(--pc-dur-fast) var(--pc-ease);
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -4px -7px;
+      min-width: var(--pc-touch);
+      min-height: var(--pc-touch);
+    }
+    & svg { width: 14px; height: 14px; flex-shrink: 0; stroke: currentColor; stroke-width: 2; }
+    &:hover { background: color-mix(in oklch, var(--pc-brand) 86%, black); }
+    &:active { transform: scale(0.98); }
+    &:focus-visible { outline: 2px solid var(--pc-brand); outline-offset: 2px; box-shadow: var(--pc-focus-ring); }
+  }
+
+  .pc-plus-menu, .pc-dropdown, .pc-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 248px;
+    padding: var(--pc-space-2);
+    border-radius: var(--pc-radius-md);
+    background: var(--pc-surface);
+    color: var(--pc-text-primary);
+    border: 1px solid var(--pc-line);
+    box-shadow: var(--pc-shadow-pop);
+    z-index: var(--pc-z-popover);
+    display: flex;
+    flex-direction: column;
+    gap: var(--pc-space-1);
+  }
+
+  .pc-menu-item {
+    display: flex;
+    align-items: center;
+    gap: var(--pc-space-3);
+    width: 100%;
+    min-height: var(--pc-touch);
+    padding: var(--pc-space-2) var(--pc-space-3);
+    border-radius: var(--pc-radius-sm);
+    background: transparent;
+    color: var(--pc-text-primary);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color var(--pc-dur-fast) var(--pc-ease);
+
+    &:hover { background: var(--hover); }
+    &:focus-visible {
+      outline: 2px solid var(--pc-brand);
+      outline-offset: 2px;
+    }
+  }
+
+  .pc-menu-item__icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--pc-brand);
+  }
+
+  .pc-menu-item__body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .pc-menu-item__title {
+    font: 600 var(--pc-text-sm)/1.25 var(--pc-font-sans);
+    color: var(--pc-text-primary);
+  }
+
+  .pc-menu-item__sub {
+    font: 400 var(--pc-text-xs)/1.3 var(--pc-font-sans);
+    color: var(--pc-text-secondary);
+  }
+
+  .sl-shell, .fl-shell {
+    contain: layout style;
+  }
+
+  /* 12. Today Flat Stream */
+  .pc-today-shell {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: var(--pc-space-5) var(--pc-space-4) var(--pc-space-12);
+    display: grid;
+    gap: var(--pc-space-4);
+  }
+
+  .pc-today-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--pc-space-3);
+  }
+
+  .pc-today-title {
+    margin: 0;
+    font: 700 var(--pc-text-2xl)/1.2 var(--pc-font-serif);
+    color: var(--pc-ink);
+  }
+
+  .pc-today-sub {
+    margin: var(--pc-space-1) 0 0;
+    font: 400 var(--pc-text-sm)/1.4 var(--pc-font-sans);
+    color: var(--pc-ink-2);
+  }
+
+  .pc-bento-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: var(--pc-space-3);
+  }
+
+  /* 13. Onboarding Spotlight */
+  .pc-onb-spotlight {
+    position: fixed;
+    inset: 0;
+    z-index: var(--pc-z-onboarding);
+    background: color-mix(in oklch, var(--pc-ink) 52%, transparent);
+    display: grid;
+    place-items: center;
+    padding: var(--pc-space-4);
+  }
+
+  .pc-onb-card {
+    width: min(460px, 100%);
+    background: var(--pc-surface);
+    border: 1px solid var(--pc-line);
+    border-radius: var(--pc-radius-xl);
+    padding: var(--pc-space-6);
+    box-shadow: var(--pc-shadow-pop);
+    display: flex;
+    flex-direction: column;
+    gap: var(--pc-space-4);
+  }
+
+  .pc-onb-focus-ring {
+    position: relative;
+    z-index: calc(var(--pc-z-onboarding) + 1);
+    box-shadow: 0 0 0 4px var(--pc-brand), var(--pc-shadow-pop) !important;
+    border-radius: var(--pc-radius-md);
+  }
+
+  /* Responsive 2-level drilldown on narrow viewports */
+  @media (max-width: 767px) {
+    .pc-today-shell { padding: var(--pc-space-3) var(--pc-space-3) 84px; }
+    .pc-plus-menu { right: 0; left: auto; min-width: 220px; }
+  }
+}

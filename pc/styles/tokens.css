@@ -1,0 +1,279 @@
+/* PocketCards Design System — 2026 Calm Tech Tokens (AA-first)
+ * Organized with CSS @layer, oklch + color-mix, 4px spacing scale,
+ * dual-track Day/Night mode (prefers-color-scheme + #btn-theme),
+ * reduced-motion & low-end device support.
+ */
+@layer reset, tokens, base, components, views, utilities;
+
+@layer tokens {
+  :root {
+    /* Breakpoints (reference) */
+    --pc-bp-sm: 640px;
+    --pc-bp-md: 768px;
+    --pc-bp-lg: 1024px;
+    --pc-bp-xl: 1440px;
+
+    /* Spacing scale (4px base) */
+    --pc-space-1: 4px;
+    --pc-space-2: 8px;
+    --pc-space-3: 12px;
+    --pc-space-4: 16px;
+    --pc-space-5: 20px;
+    --pc-space-6: 24px;
+    --pc-space-8: 32px;
+    --pc-space-10: 40px;
+    --pc-space-12: 48px;
+
+    /* Radius scale (restrained rounded) */
+    --pc-radius-xs: 4px;
+    --pc-radius-sm: 8px;
+    --pc-radius-btn: 10px;
+    --pc-radius-md: 12px;
+    --pc-radius-lg: 16px;
+    --pc-radius-xl: 22px;
+    --pc-radius-pill: 9999px;
+
+    /* Button spec tokens */
+    --pc-btn-h-sm: 32px;
+    --pc-btn-h-md: 40px;
+    --pc-btn-h-lg: 48px;
+    --pc-btn-px-sm: 10px;
+    --pc-btn-px-md: 14px;
+    --pc-btn-px-lg: 18px;
+    --pc-btn-gap: 8px;
+    --pc-btn-font: 600 14px/1 var(--pc-font-sans);
+
+    /* Typography scale */
+    --pc-font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --pc-font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+    --pc-font-mono: ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, monospace;
+    --pc-text-xs: 0.75rem;    /* 12px */
+    --pc-text-sm: 0.84375rem; /* 13.5px */
+    --pc-text-md: 0.9375rem;  /* 15px */
+    --pc-text-lg: 1.125rem;   /* 18px */
+    --pc-text-xl: 1.375rem;   /* 22px */
+    --pc-text-2xl: 1.625rem;  /* 26px */
+
+    /* Motion (purposeful, transform/opacity only) */
+    --pc-dur-fast: 120ms;
+    --pc-dur-med: 180ms;
+    --pc-dur-slow: 260ms;
+    --pc-ease: cubic-bezier(0.2, 0, 0, 1);
+    --pc-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* Z-index scale */
+    --pc-z-base: 1;
+    --pc-z-sticky: 20;
+    --pc-z-topbar: 40;
+    --pc-z-drawer: 120;
+    --pc-z-popover: 210;
+    --pc-z-modal: 300;
+    --pc-z-palette: 350;
+    --pc-z-toast: 400;
+    --pc-z-onboarding: 450;
+    --pc-z-lock: 500;
+
+    /* Touch & Hit targets */
+    --pc-touch: 48px;
+    --pc-control-h: 40px;
+
+    /* Core OKLCH Palette — Day (Light) AA-first */
+    --pc-ink: oklch(21% 0.014 162);         /* #161A18 */
+    --pc-ink-2: oklch(42% 0.018 162);       /* #4C5551 */
+    --pc-ink-3: oklch(53% 0.016 162);       /* #6B756F (>= 4.5:1 on white) */
+    --pc-text-primary: var(--pc-ink);
+    --pc-text-secondary: var(--pc-ink-2);
+    --pc-paper: oklch(98.5% 0.005 110);     /* #FAFAF7 */
+    --pc-surface: oklch(100% 0 0);          /* #FFFFFF */
+    --pc-surface-med: oklch(96% 0.005 110); /* #F3F3EF */
+    --pc-surface-high: oklch(93.5% 0.006 110);
+    --pc-line: color-mix(in oklch, var(--pc-ink) 11%, transparent);
+    --pc-line-strong: color-mix(in oklch, var(--pc-ink) 20%, transparent);
+
+    --pc-brand: oklch(42% 0.085 178);       /* #0F5B54 */
+    --pc-brand-hover: color-mix(in oklch, var(--pc-brand) 88%, black);
+    --pc-brand-soft: color-mix(in oklch, var(--pc-brand) 10%, var(--pc-surface));
+    --pc-on-brand: oklch(99% 0.003 178);
+    --pc-on-brand-soft: oklch(30% 0.075 178);
+
+    --pc-clay: oklch(49% 0.125 36);         /* #A34727 */
+    --pc-clay-soft: color-mix(in oklch, var(--pc-clay) 11%, var(--pc-surface));
+    --pc-amber: oklch(52% 0.115 75);        /* #8A5B06 */
+    --pc-amber-soft: color-mix(in oklch, var(--pc-amber) 12%, var(--pc-surface));
+    --pc-sage: oklch(47% 0.088 154);        /* #2E6B4E */
+    --pc-sage-soft: color-mix(in oklch, var(--pc-sage) 11%, var(--pc-surface));
+    --pc-iris: oklch(44% 0.082 288);        /* #54467F */
+    --pc-iris-soft: color-mix(in oklch, var(--pc-iris) 11%, var(--pc-surface));
+
+    /* Soft Depth Shadows */
+    --pc-shadow-1: 0 1px 2px color-mix(in oklch, var(--pc-ink) 6%, transparent), 0 1px 3px color-mix(in oklch, var(--pc-ink) 4%, transparent);
+    --pc-shadow-2: 0 4px 12px color-mix(in oklch, var(--pc-ink) 8%, transparent), 0 1px 3px color-mix(in oklch, var(--pc-ink) 5%, transparent);
+    --pc-shadow-3: 0 10px 28px color-mix(in oklch, var(--pc-ink) 12%, transparent), 0 2px 6px color-mix(in oklch, var(--pc-ink) 6%, transparent);
+    --pc-shadow-pop: 0 16px 44px color-mix(in oklch, var(--pc-ink) 16%, transparent);
+    --pc-focus-ring: 0 0 0 3px color-mix(in oklch, var(--pc-brand) 28%, transparent);
+
+    /* Legacy token bridge (keeps all existing rules in sync) */
+    --ink: var(--pc-ink);
+    --ink-2: var(--pc-ink-2);
+    --ink-3: var(--pc-ink-3);
+    --line: var(--pc-line);
+    --paper: var(--pc-paper);
+    --surface: var(--pc-surface);
+    --brand: var(--pc-brand);
+    --brand-soft: var(--pc-brand-soft);
+    --clay: var(--pc-clay);
+    --clay-soft: var(--pc-clay-soft);
+    --amber: var(--pc-amber);
+    --amber-soft: var(--pc-amber-soft);
+    --sage: var(--pc-sage);
+    --sage-soft: var(--pc-sage-soft);
+    --iris: var(--pc-iris);
+    --iris-soft: var(--pc-iris-soft);
+
+    --md-primary: var(--pc-brand);
+    --md-on-primary: var(--pc-on-brand);
+    --md-primary-container: var(--pc-brand-soft);
+    --md-on-primary-container: var(--pc-on-brand-soft);
+    --md-secondary-container: var(--pc-brand-soft);
+    --md-on-secondary-container: var(--pc-on-brand-soft);
+    --md-tertiary: var(--pc-amber);
+    --md-tertiary-container: var(--pc-amber-soft);
+    --md-surface: var(--pc-surface);
+    --md-surface-low: var(--pc-paper);
+    --md-surface-med: var(--pc-surface-med);
+    --md-surface-high: var(--pc-surface-high);
+    --md-inverse-surface: oklch(24% 0.01 162);
+    --md-inverse-on-surface: oklch(96% 0.005 162);
+    --md-outline: var(--pc-ink-3);
+    --md-outline-variant: var(--pc-line);
+    --md-elev-1: var(--pc-shadow-1);
+    --md-elev-2: var(--pc-shadow-2);
+    --md-elev-3: var(--pc-shadow-3);
+    --md-elev-pop: var(--pc-shadow-pop);
+
+    --bg: var(--pc-paper);
+    --card: var(--pc-surface);
+    --card2: var(--pc-surface);
+    --subtle: var(--pc-surface-med);
+    --hover: color-mix(in oklch, var(--pc-brand) 7%, transparent);
+    --text: var(--pc-ink);
+    --text2: var(--pc-ink-2);
+    --text3: var(--pc-ink-3);
+    --border: var(--pc-line);
+    --accent: var(--pc-brand);
+    --accent-h: var(--pc-brand-hover);
+    --accent-s: var(--pc-brand-soft);
+    --orange: var(--pc-clay);
+    --orange-bg: var(--pc-clay-soft);
+    --green: var(--pc-sage);
+    --green-t: var(--pc-sage);
+    --green-bg: var(--pc-sage-soft);
+    --red: var(--pc-clay);
+    --red-bg: var(--pc-clay-soft);
+    --purple: var(--pc-iris);
+    --purple-bg: var(--pc-iris-soft);
+    --shadow: var(--pc-shadow-1);
+    --shadow2: var(--pc-shadow-3);
+    --touch: 44px;
+    --ease: var(--pc-ease);
+    --font: var(--pc-font-sans);
+    --font-serif: var(--pc-font-serif);
+    --font-mono: var(--pc-font-mono);
+    --radius-xs: var(--pc-radius-xs);
+    --radius-sm: var(--pc-radius-sm);
+    --radius-md: var(--pc-radius-md);
+    --radius-lg: var(--pc-radius-lg);
+    --radius-xl: var(--pc-radius-xl);
+  }
+
+  /* Night mode via explicit toggle OR system preference when not overridden */
+  html[data-theme="dark"] {
+    --pc-ink: oklch(93% 0.008 162);
+    --pc-ink-2: oklch(78% 0.012 162);
+    --pc-ink-3: oklch(65% 0.012 162);
+    --pc-paper: oklch(18% 0.008 162);
+    --pc-surface: oklch(22% 0.01 162);
+    --pc-surface-med: oklch(26% 0.011 162);
+    --pc-surface-high: oklch(30% 0.012 162);
+    --pc-line: color-mix(in oklch, var(--pc-ink) 13%, transparent);
+    --pc-line-strong: color-mix(in oklch, var(--pc-ink) 24%, transparent);
+
+    --pc-brand: oklch(76% 0.095 178);
+    --pc-brand-hover: color-mix(in oklch, var(--pc-brand) 88%, white);
+    --pc-brand-soft: color-mix(in oklch, var(--pc-brand) 16%, var(--pc-surface));
+    --pc-on-brand: oklch(18% 0.03 178);
+    --pc-on-brand-soft: oklch(91% 0.04 178);
+
+    --pc-clay: oklch(72% 0.115 36);
+    --pc-clay-soft: color-mix(in oklch, var(--pc-clay) 18%, var(--pc-surface));
+    --pc-amber: oklch(78% 0.105 78);
+    --pc-amber-soft: color-mix(in oklch, var(--pc-amber) 18%, var(--pc-surface));
+    --pc-sage: oklch(74% 0.095 154);
+    --pc-sage-soft: color-mix(in oklch, var(--pc-sage) 18%, var(--pc-surface));
+    --pc-iris: oklch(74% 0.09 288);
+    --pc-iris-soft: color-mix(in oklch, var(--pc-iris) 18%, var(--pc-surface));
+
+    --pc-shadow-1: 0 1px 3px oklch(5% 0 0 / 0.42);
+    --pc-shadow-2: 0 4px 14px oklch(5% 0 0 / 0.48);
+    --pc-shadow-3: 0 10px 30px oklch(5% 0 0 / 0.56);
+    --pc-shadow-pop: 0 14px 44px oklch(5% 0 0 / 0.65);
+
+    --md-inverse-surface: oklch(93% 0.008 162);
+    --md-inverse-on-surface: oklch(18% 0.008 162);
+    --hover: color-mix(in oklch, var(--pc-brand) 12%, transparent);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]) {
+      --pc-ink: oklch(93% 0.008 162);
+      --pc-ink-2: oklch(78% 0.012 162);
+      --pc-ink-3: oklch(65% 0.012 162);
+      --pc-paper: oklch(18% 0.008 162);
+      --pc-surface: oklch(22% 0.01 162);
+      --pc-surface-med: oklch(26% 0.011 162);
+      --pc-surface-high: oklch(30% 0.012 162);
+      --pc-line: color-mix(in oklch, var(--pc-ink) 13%, transparent);
+      --pc-line-strong: color-mix(in oklch, var(--pc-ink) 24%, transparent);
+      --pc-brand: oklch(76% 0.095 178);
+      --pc-brand-hover: color-mix(in oklch, var(--pc-brand) 88%, white);
+      --pc-brand-soft: color-mix(in oklch, var(--pc-brand) 16%, var(--pc-surface));
+      --pc-on-brand: oklch(18% 0.03 178);
+      --pc-on-brand-soft: oklch(91% 0.04 178);
+      --pc-clay: oklch(72% 0.115 36);
+      --pc-clay-soft: color-mix(in oklch, var(--pc-clay) 18%, var(--pc-surface));
+      --pc-amber: oklch(78% 0.105 78);
+      --pc-amber-soft: color-mix(in oklch, var(--pc-amber) 18%, var(--pc-surface));
+      --pc-sage: oklch(74% 0.095 154);
+      --pc-sage-soft: color-mix(in oklch, var(--pc-sage) 18%, var(--pc-surface));
+      --pc-iris: oklch(74% 0.09 288);
+      --pc-iris-soft: color-mix(in oklch, var(--pc-iris) 18%, var(--pc-surface));
+      --pc-shadow-1: 0 1px 3px oklch(5% 0 0 / 0.42);
+      --pc-shadow-2: 0 4px 14px oklch(5% 0 0 / 0.48);
+      --pc-shadow-3: 0 10px 30px oklch(5% 0 0 / 0.56);
+      --pc-shadow-pop: 0 14px 44px oklch(5% 0 0 / 0.65);
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    :root {
+      --pc-line: color-mix(in oklch, var(--pc-ink) 34%, transparent);
+      --pc-line-strong: color-mix(in oklch, var(--pc-ink) 55%, transparent);
+      --pc-ink-2: var(--pc-ink);
+      --pc-ink-3: color-mix(in oklch, var(--pc-ink) 78%, transparent);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --pc-dur-fast: 0.01ms;
+      --pc-dur-med: 0.01ms;
+      --pc-dur-slow: 0.01ms;
+    }
+  }
+
+  html[data-low-end="true"] {
+    --pc-dur-fast: 0.01ms;
+    --pc-dur-med: 0.01ms;
+    --pc-dur-slow: 0.01ms;
+  }
+}
