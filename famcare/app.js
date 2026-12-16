@@ -1,8 +1,8 @@
 const { useState, useEffect, useMemo, Component, useRef } = React;
-const APP_VERSION = "v2.0.0-polish.13"; // adult care insights page
+const APP_VERSION = "v2.0.0-polish.14"; // adult care insights page
 const BUG_REPORT_FORM_URL = "https://forms.gle/F6GQaBneSXsLqEKs8";
 const APP_RELEASE_DATE = "2026-12-16";
-const APP_BUILD_ID = "bld-20261216-p13";
+const APP_BUILD_ID = "bld-20261216-p14";
 function hasValidTemp(val) {
   return val !== null && val !== void 0 && val !== "" && !isNaN(Number(val));
 }
@@ -6554,9 +6554,9 @@ function BabyCareView({
                 /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-[#6B5E55] leading-snug" },
                   !logs.length
                     ? (lang === "zh" ? "尚未有生命徵象記錄。先到「記錄」新增一筆。" : "No vital logs yet. Add one under Log.")
-                    : (summary && summary.hasAbnormal
-                        ? (lang === "zh" ? "最近記錄中有需留意項目" : "Latest reading has items to watch")
-                        : (summary && summary.calmText) || (lang === "zh" ? "最近一次生命徵象大致平穩" : "Latest vitals look steady"))
+                    : (lang === "zh"
+                        ? ("共 " + logs.length + " 筆生命徵象記錄")
+                        : (logs.length + " vital log(s)"))
                 )
               )
             ),
@@ -6582,46 +6582,66 @@ function BabyCareView({
               className: "px-3 py-1.5 rounded-full text-[11px] font-bold border transition " + (mkey === m.key ? "bg-[#C89B6E] text-white border-[#C89B6E] shadow-sm" : "bg-white text-[#2C241E] border-[#EADBC6] hover:border-[#C89B6E]/50")
             }, lang === "zh" ? m.zh : m.en))
           ),
-          /* Selected metric insight card */
-          /* @__PURE__ */ React.createElement("div", { className: "neo-card p-4 space-y-2.5 border border-[#D5C6E0]" },
+          /* Selected metric — data only (no coaching / next-step copy) */
+          /* @__PURE__ */ React.createElement("div", { className: "neo-card p-4 space-y-1.5 border border-[#D5C6E0]" },
             /* @__PURE__ */ React.createElement("div", { className: "flex items-start justify-between gap-2" },
               /* @__PURE__ */ React.createElement("div", null,
                 /* @__PURE__ */ React.createElement("p", { className: "text-[11px] font-bold uppercase tracking-wide text-[#C89B6E]" }, lang === "zh" ? (metrics.find((x) => x.key === mkey) || {}).zh : (metrics.find((x) => x.key === mkey) || {}).en),
                 /* @__PURE__ */ React.createElement("p", { className: "text-xl font-extrabold text-[#2C241E] mt-0.5" }, valueLabel)
               ),
-              /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[11px] font-bold shrink-0 " + c.cls },
+              c.key !== "na" ? /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[11px] font-bold shrink-0 " + c.cls },
                 /* @__PURE__ */ React.createElement(Icon, { name: c.icon || "Activity", className: "w-3.5 h-3.5" }),
                 lang === "zh" ? c.labelZh : c.labelEn
-              )
+              ) : null
             ),
-            ins && ins.insight ? /* @__PURE__ */ React.createElement("p", { className: "text-[12px] text-[#3B3146] leading-relaxed" }, ins.insight) : /* @__PURE__ */ React.createElement("p", { className: "text-[12px] text-[#6B5E55] leading-relaxed" },
-              ins && ins.tip ? ins.tip : (lang === "zh" ? "記錄一筆後可顯示解讀與趨勢。" : "Log a reading to see interpretation and trend.")
-            ),
-            ins && ins.reference ? /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-slate-500 leading-snug" }, /* @__PURE__ */ React.createElement("span", { className: "font-semibold" }, lang === "zh" ? "參考：" : "Ref: "), ins.reference) : null,
-            ins && ins.trendText ? /* @__PURE__ */ React.createElement("p", { className: "text-[11px] font-semibold text-[#6B5E55]" }, ins.trendText) : null,
-            ins && ins.nextStep ? /* @__PURE__ */ React.createElement("div", { className: "rounded-xl bg-[#FDF8F2] border border-[#EADBC6] px-3 py-2" },
-              /* @__PURE__ */ React.createElement("p", { className: "text-[10px] font-bold uppercase tracking-wide text-[#C89B6E]" }, lang === "zh" ? "下一步" : "Next step"),
-              /* @__PURE__ */ React.createElement("p", { className: "text-[12px] text-[#5E462C] mt-0.5" }, ins.nextStep)
-            ) : null,
-            ins && ins.redFlag && ins.redFlagMessage ? /* @__PURE__ */ React.createElement("p", { className: "text-[12px] font-bold text-red-800 bg-red-50 border border-red-200 rounded-xl px-3 py-2" }, ins.redFlagMessage) : null
+            latest && fmtWhen(latest.timestamp) ? /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-[#6B5E55]" }, (lang === "zh" ? "最近：" : "Latest: ") + fmtWhen(latest.timestamp)) : /* @__PURE__ */ React.createElement("p", { className: "text-[12px] text-[#6B5E55]" }, lang === "zh" ? "尚未有此項目記錄" : "No readings for this metric yet")
           ),
-          /* Mini trend bars */
+          /* Line chart trend */
           series.length > 0 ? /* @__PURE__ */ React.createElement("div", { className: "neo-card p-3.5 border border-[#EADBC6] space-y-2" },
-            /* @__PURE__ */ React.createElement("p", { className: "text-[11px] font-extrabold text-[#2C241E]" }, lang === "zh" ? "近期趨勢" : "Recent trend"),
-            /* @__PURE__ */ React.createElement("div", { className: "flex items-end gap-1 h-24" },
-              series.map((p, idx) => {
-                const h = 18 + Math.round(((p.v - minV) / span) * 70);
-                return /* @__PURE__ */ React.createElement("div", { key: idx, className: "flex-1 flex flex-col items-center gap-0.5 min-w-0" },
-                  /* @__PURE__ */ React.createElement("div", {
-                    className: "w-full max-w-[18px] rounded-t-md bg-gradient-to-t from-[#C89B6E] to-[#E8D4BE]",
-                    style: { height: h + "px" },
-                    title: p.label + " · " + fmtWhen(p.at)
-                  }),
-                  /* @__PURE__ */ React.createElement("span", { className: "text-[8px] text-[#6B5E55] truncate w-full text-center" }, fmtWhen(p.at).split(" ")[0] || "")
-                );
-              })
+            /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2" },
+              /* @__PURE__ */ React.createElement("p", { className: "text-[11px] font-extrabold text-[#2C241E]" }, lang === "zh" ? "近期趨勢" : "Recent trend"),
+              /* @__PURE__ */ React.createElement("p", { className: "text-[10px] text-slate-500" }, lang === "zh" ? (series.length + " 筆") : (series.length + " pts"))
             ),
-            /* @__PURE__ */ React.createElement("p", { className: "text-[10px] text-slate-500" }, lang === "zh" ? ("共 " + series.length + " 筆 · 左舊右新") : (series.length + " readings · oldest → newest"))
+            (() => {
+              const W = 320, H = 120, padL = 28, padR = 10, padT = 12, padB = 22;
+              const plotW = W - padL - padR, plotH = H - padT - padB;
+              const n = series.length;
+              const pts = series.map((p, i) => {
+                const x = padL + (n === 1 ? plotW / 2 : (i / (n - 1)) * plotW);
+                const y = padT + (1 - ((p.v - minV) / span)) * plotH;
+                return { x, y, p };
+              });
+              const poly = pts.map((pt) => pt.x.toFixed(1) + "," + pt.y.toFixed(1)).join(" ");
+              const area = pts.length
+                ? (padL + "," + (padT + plotH) + " " + poly + " " + pts[pts.length - 1].x.toFixed(1) + "," + (padT + plotH))
+                : "";
+              const yTicks = [minV, (minV + maxV) / 2, maxV].map((v) => Math.round(v * 10) / 10);
+              return /* @__PURE__ */ React.createElement("svg", { viewBox: "0 0 " + W + " " + H, className: "w-full h-auto", role: "img", "aria-label": lang === "zh" ? "趨勢折線圖" : "Trend line chart" },
+                /* grid */
+                [0, 0.5, 1].map((t, i) => {
+                  const y = padT + t * plotH;
+                  return /* @__PURE__ */ React.createElement("line", { key: "g" + i, x1: padL, y1: y, x2: padL + plotW, y2: y, stroke: "#EADBC6", strokeWidth: 1, strokeDasharray: t === 1 || t === 0 ? "0" : "3 3" });
+                }),
+                /* y labels */
+                yTicks.map((v, i) => {
+                  const y = padT + (1 - ((v - minV) / span)) * plotH;
+                  return /* @__PURE__ */ React.createElement("text", { key: "yl" + i, x: padL - 4, y: y + 3, textAnchor: "end", fontSize: 9, fill: "#6B5E55" }, String(v));
+                }),
+                /* area under line */
+                area ? /* @__PURE__ */ React.createElement("polygon", { points: area, fill: "rgba(200,155,110,0.15)", stroke: "none" }) : null,
+                /* line */
+                pts.length > 1 ? /* @__PURE__ */ React.createElement("polyline", { points: poly, fill: "none", stroke: "#C89B6E", strokeWidth: 2.5, strokeLinejoin: "round", strokeLinecap: "round" }) : null,
+                /* dots + values */
+                pts.map((pt, i) => /* @__PURE__ */ React.createElement(React.Fragment, { key: "d" + i },
+                  /* @__PURE__ */ React.createElement("circle", { cx: pt.x, cy: pt.y, r: 3.5, fill: "#fff", stroke: "#C89B6E", strokeWidth: 2 }),
+                  i === pts.length - 1 ? /* @__PURE__ */ React.createElement("text", { x: pt.x, y: pt.y - 8, textAnchor: "middle", fontSize: 9, fontWeight: 700, fill: "#2C241E" }, pt.p.label) : null
+                )),
+                /* x end labels */
+                pts.length ? /* @__PURE__ */ React.createElement("text", { x: pts[0].x, y: H - 6, textAnchor: pts.length === 1 ? "middle" : "start", fontSize: 9, fill: "#6B5E55" }, fmtWhen(pts[0].p.at).split(" ")[0] || "") : null,
+                pts.length > 1 ? /* @__PURE__ */ React.createElement("text", { x: pts[pts.length - 1].x, y: H - 6, textAnchor: "end", fontSize: 9, fill: "#6B5E55" }, fmtWhen(pts[pts.length - 1].p.at).split(" ")[0] || "") : null
+              );
+            })(),
+            /* @__PURE__ */ React.createElement("p", { className: "text-[10px] text-slate-500" }, lang === "zh" ? "左舊右新" : "Oldest → newest")
           ) : null,
           /* History list */
           /* @__PURE__ */ React.createElement("div", { className: "neo-card p-3.5 border border-[#EADBC6] space-y-2" },
