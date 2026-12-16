@@ -1,8 +1,8 @@
 const { useState, useEffect, useMemo, Component, useRef } = React;
-const APP_VERSION = "v2.0.0-polish.12"; // T2 identical fail-open gating fixes
+const APP_VERSION = "v2.0.0-polish.12.1"; // T2 identical fail-open gating fixes
 const BUG_REPORT_FORM_URL = "https://forms.gle/F6GQaBneSXsLqEKs8";
 const APP_RELEASE_DATE = "2026-12-16";
-const APP_BUILD_ID = "bld-20261216-p12";
+const APP_BUILD_ID = "bld-20261216-p12.1";
 function hasValidTemp(val) {
   return val !== null && val !== void 0 && val !== "" && !isNaN(Number(val));
 }
@@ -6524,7 +6524,7 @@ function BabyCareView({
       );
     })()
   ),
-, isChildCare && /* @__PURE__ */ React.createElement(React.Fragment, null, /* Material 3 segmented control */
+  isChildCare && /* @__PURE__ */ React.createElement(React.Fragment, null, /* Material 3 segmented control */
   /* @__PURE__ */ React.createElement("div", { className: "m3-seg", role: "tablist", "aria-label": lang === "zh" ? "兒童照護檢視" : "Childcare views" },
     /* @__PURE__ */ React.createElement("button", { type: "button", role: "tab", "aria-selected": viewMode === "day", onClick: () => setViewMode("day"), className: viewMode === "day" ? "is-active" : "" },
       lang === "zh" ? "今日" : "Today"),
