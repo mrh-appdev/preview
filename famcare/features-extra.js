@@ -301,7 +301,7 @@
     const latest = growths[0];
     if (!latest) {
       return React.createElement("div", { className: "rounded-2xl border border-[#E7F2EC] bg-[#FDFEFA] p-4 text-sm text-slate-500" },
-        lang === "zh" ? "尚無生長紀錄。在兒童照護中記錄體重／身高後，此處會顯示參考百分位（僅供個人參考）。"
+        lang === "zh" ? "尚無生長記錄。在兒童照護中記錄體重／身高後，此處會顯示參考百分位（僅供個人參考）。"
           : "No growth logs yet. After you log weight/height in Childcare, approximate reference percentiles appear here (personal charting only)."
       );
     }
@@ -344,7 +344,7 @@
     const data = buildSleepAnalytics(events, memberId, daysBack || 14);
     if (!data.series.length) {
       return React.createElement("div", { className: "rounded-2xl border border-indigo-100 bg-indigo-50/40 p-4 text-sm text-slate-500" },
-        lang === "zh" ? "近兩週尚無睡眠紀錄。" : "No sleep logs in the selected period."
+        lang === "zh" ? "近兩週尚無睡眠記錄。" : "No sleep logs in the selected period."
       );
     }
     const maxBar = Math.max(data.max, 60);
@@ -390,7 +390,7 @@
           React.createElement("div", { className: "font-semibold text-indigo-800" }, fmt(data.max))
         ),
         React.createElement("div", { className: "rounded-xl bg-indigo-50 p-2" },
-          React.createElement("div", { className: "text-slate-400" }, lang === "zh" ? "有紀錄天數" : "Days logged"),
+          React.createElement("div", { className: "text-slate-400" }, lang === "zh" ? "有記錄天數" : "Days logged"),
           React.createElement("div", { className: "font-semibold text-indigo-800" }, data.daysLogged)
         )
       )
@@ -535,7 +535,7 @@
     return React.createElement("div", { className: "rounded-2xl border border-emerald-100 bg-white p-4 shadow-sm space-y-3" },
       React.createElement("div", { className: "flex items-center justify-between" },
         React.createElement("h3", { className: "text-sm font-semibold text-[#3B3146]" },
-          lang === "zh" ? "疫苗接種紀錄" : "Vaccination log"
+          lang === "zh" ? "疫苗接種記錄" : "Vaccination log"
         ),
         React.createElement("button", {
           type: "button",
@@ -545,7 +545,7 @@
       ),
       React.createElement("p", { className: "text-[10px] text-slate-400 leading-relaxed" },
         lang === "zh"
-          ? "個人紀錄用途。接種時程請遵循醫護人員與當地衛生指引。"
+          ? "個人記錄用途。接種時程請遵循醫護人員與當地衛生指引。"
           : "Personal record only. Follow your clinician and local schedule for immunisations."
       ),
       open && React.createElement("div", { className: "space-y-2.5 border-t border-emerald-50 pt-3" },
@@ -588,10 +588,10 @@
         React.createElement("button", {
           type: "button", onClick: save,
           className: "w-full rounded-xl bg-emerald-600 text-white text-sm font-medium py-2.5 hover:bg-emerald-700"
-        }, lang === "zh" ? "儲存紀錄" : "Save record")
+        }, lang === "zh" ? "儲存記錄" : "Save record")
       ),
       list.length === 0
-        ? React.createElement("p", { className: "text-sm text-slate-400" }, lang === "zh" ? "尚無疫苗紀錄。" : "No vaccination records yet.")
+        ? React.createElement("p", { className: "text-sm text-slate-400" }, lang === "zh" ? "尚無疫苗記錄。" : "No vaccination records yet.")
         : React.createElement("div", { className: "space-y-2" },
           list.map((v) => React.createElement("div", {
             key: v.id,

@@ -188,7 +188,7 @@
               id: `visit-${v.id || cs.id}`,
               kind: "visit",
               time: v.time || "10:00",
-              title: v.clinic || (lang === "zh" ? "診症紀錄" : "Doctor Visit"),
+              title: v.clinic || (lang === "zh" ? "診症記錄" : "Doctor Visit"),
               sub: `${memberName(cs.memberId)} · ${cs.title}`,
               caseId: cs.id
             });
@@ -208,7 +208,7 @@
           id: `log-${l.id}`,
           kind: "log",
           time: tm,
-          title: hasTemp && formatTemp ? formatTemp(l.tempC) : ((l.symptoms || [])[0] || (lang === "zh" ? "健康紀錄" : "Health Log")),
+          title: hasTemp && formatTemp ? formatTemp(l.tempC) : ((l.symptoms || [])[0] || (lang === "zh" ? "健康記錄" : "Health Log")),
           sub: [cs ? memberName(cs.memberId) : "", (l.symptoms || []).slice(0, 2).join(", ")].filter(Boolean).join(" · "),
           caseId: l.caseId
         });
@@ -347,7 +347,7 @@
               selectedDay === todayStr ? (lang === "zh" ? "今日排程" : "Today's Schedule") : selectedDay
             ),
             h("h3", { className: "text-sm font-bold text-[#2C241E]" },
-              lang === "zh" ? `${dayTimeline.length} 項安排與紀錄` : `${dayTimeline.length} item(s)`
+              lang === "zh" ? `${dayTimeline.length} 項安排與記錄` : `${dayTimeline.length} item(s)`
             )
           ),
           selectedDay !== todayStr && h("button", {
@@ -358,7 +358,7 @@
         ),
         dayTimeline.length === 0
           ? h("div", { className: "py-6 text-center text-xs text-[#6B5E55]" },
-              lang === "zh" ? "此日期尚無排程或紀錄" : "No scheduled doses or logs for this day"
+              lang === "zh" ? "此日期尚無排程或記錄" : "No scheduled doses or logs for this day"
             )
           : h("div", { className: "space-y-2.5" },
               dayTimeline.slice(0, 12).map((item) => {
@@ -889,7 +889,7 @@
                 )
               : h("div", { className: "mt-1.5" },
                   h("p", { className: "text-2xl font-extrabold" }, "--"),
-                  h("p", { className: "text-[11px] opacity-80" }, lang === "zh" ? "尚無體溫紀錄" : "No recent reading")
+                  h("p", { className: "text-[11px] opacity-80" }, lang === "zh" ? "尚無體溫記錄" : "No recent reading")
                 )
         )
       ),
@@ -1252,13 +1252,13 @@
       h("div", {
         role: "dialog",
         "aria-modal": "true",
-        "aria-label": lang === "zh" ? "快速紀錄" : "Quick Log",
+        "aria-label": lang === "zh" ? "快速記錄" : "Quick Log",
         className: "modal-sheet w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto m3-scroll", "data-fc-sheet": "true",
         onClick: (e) => e.stopPropagation()
       },
         h("div", { className: "flex items-center justify-between" },
           h("h3", { className: "text-base font-extrabold text-[#2C241E]" },
-            lang === "zh" ? "快速紀錄" : "Quick Log"
+            lang === "zh" ? "快速記錄" : "Quick Log"
           ),
           h("button", { type: "button", onClick: onClose, className: "m3-icon-btn fc-sheet-close", "aria-label": "Close" },
             h(Icon, { name: "X", className: "w-4 h-4" })
@@ -1317,7 +1317,7 @@
                   })
                 ),
                 h("button", { type: "submit", className: "w-full m3-btn-filled py-3 text-xs" },
-                  lang === "zh" ? "儲存紀錄" : "Save Entry"
+                  lang === "zh" ? "儲存記錄" : "Save Entry"
                 )
               )
         ),

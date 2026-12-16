@@ -164,10 +164,10 @@
   function adherenceSentence(adherence, lang) {
     const zh = lang === "zh";
     if (!adherence || !adherence.total) {
-      return zh ? "近 7 日暫未見服藥紀錄" : "No dose records in the last 7 days";
+      return zh ? "近 7 日暫未見服藥記錄" : "No dose records in the last 7 days";
     }
     if (!adherence.taken) {
-      return zh ? "近 7 日暫未見服藥紀錄" : "No dose records in the last 7 days";
+      return zh ? "近 7 日暫未見服藥記錄" : "No dose records in the last 7 days";
     }
     if (zh) {
       return "近 7 日已記錄 " + adherence.taken + " / " + adherence.total + " 次劑量";

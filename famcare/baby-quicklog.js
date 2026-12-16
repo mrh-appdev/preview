@@ -438,7 +438,7 @@
     const IconEl = Icon || global.Icon;
     return h("div", { className: "neo-card p-4 space-y-3 mt-4", id: "member-baby-section" },
       h("div", { className: "flex items-center justify-between gap-2" },
-        h("h3", { className: "text-sm font-extrabold text-[#2C241E]" }, zh ? "嬰兒護理紀錄" : "Baby care history"),
+        h("h3", { className: "text-sm font-extrabold text-[#2C241E]" }, zh ? "嬰兒護理記錄" : "Baby care history"),
         onQuickLog && h("button", {
           type: "button",
           className: "min-h-[44px] px-3 rounded-xl bg-[#C89B6E] text-white text-xs font-bold",
@@ -456,7 +456,7 @@
         )
       ),
       filtered.length === 0
-        ? h("p", { className: "text-xs text-slate-500 py-2" }, zh ? "未有紀錄。可用快速記錄新增。" : "No entries yet. Use quick log to add.")
+        ? h("p", { className: "text-xs text-slate-500 py-2" }, zh ? "未有記錄。可用快速記錄新增。" : "No entries yet. Use quick log to add.")
         : h("ul", { className: "space-y-2 max-h-72 overflow-y-auto" },
             filtered.slice(0, 40).map((ev) =>
               h("li", {
