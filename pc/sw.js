@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'pocketcards-pwa-v6.4.20';
+const CACHE_NAME = 'pocketcards-pwa-v6.4.24';
 /* Runtime precache only — no design source (icon-source) or oversized 1024px asset */
 const APP_SHELL = [
   './',
@@ -10,6 +10,7 @@ const APP_SHELL = [
   './styles/tokens.css',
   './styles/components.css',
   './src/ui-components.js',
+  './src/table-export.js',
   './vendor/tiptap-note-editor.js',
   './icons/icon-32.png',
   './icons/icon-120.png',
