@@ -4932,39 +4932,34 @@ async function renderWorkspace(){
 
     <section class="sl-list-pane">
       <div class="sl-list-head">
-        <div class="sl-list-title" style="${S.wsFiltersOpen?'':'margin-bottom:0'}">
-          <h2>${esc(viewTitles[S.wsView]||'Hubs')}</h2>
-          ${S.wsView==='today'?`<span class="sub">${esc(todayLabel)}</span>`:''}
-          ${S.wsView==='followup'?`<span class="sub">Captures + in progress</span>`:''}
-          <button type="button" class="pc-btn ${S.wsFiltersOpen?'pc-btn--primary':'pc-btn--secondary'} pc-btn--sm" id="sl-filters-toggle" aria-expanded="${S.wsFiltersOpen?'true':'false'}" title="${S.wsFiltersOpen?'Hide filters':'Show filters'}" style="margin-left:auto;gap:5px;min-height:30px;padding:0 10px;font-size:12px">
-            ${filterIco}<span>Filters</span>${hasActiveFilter?'<span style="width:6px;height:6px;border-radius:50%;background:currentColor"></span>':''}
-          </button>
-        </div>
-        <div class="sl-filters-panel" id="sl-filters-panel" ${S.wsFiltersOpen?'':'hidden'}>
-          <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap">
-            <span style="font-size:11px;font-weight:700;color:var(--text3)">Project status:</span>
-            <div class="seg-sw" id="sl-ps-sw" title="Filter by Project Status">
-              <button type="button" data-ps="all" class="${(S.wsProj==='all'||S.wsProj==='projects')&&ps==='all'?'on':''}" title="All Projects" aria-label="All Projects" style="padding:5px 9px">${ico('layers',14)}</button>
-              <button type="button" data-ps="active" class="${(S.wsProj==='all'||S.wsProj==='projects')&&ps==='active'?'on':''}" title="Active Projects" aria-label="Active Projects" style="padding:5px 9px">${ico('flag',14)}</button>
-              <button type="button" data-ps="not-started" class="${(S.wsProj==='all'||S.wsProj==='projects')&&ps==='not-started'?'on':''}" title="Not Started Projects" aria-label="Not Started Projects" style="padding:5px 9px">${ico('clock',14)}</button>
-              <button type="button" data-ps="closed" class="${(S.wsProj==='all'||S.wsProj==='projects')&&ps==='closed'?'on':''}" title="Completed Projects" aria-label="Completed Projects" style="padding:5px 9px">${ico('checkSq',14)}</button>
+        <div class="sl-list-title" style="flex-wrap:nowrap;gap:6px;margin-bottom:0">
+          <h2 style="flex-shrink:0">${esc(viewTitles[S.wsView]||'Hubs')}</h2>
+          ${!S.wsFiltersOpen&&S.wsView==='today'?`<span class="sub" style="flex-shrink:0">${esc(todayLabel)}</span>`:''}
+          ${!S.wsFiltersOpen&&S.wsView==='followup'?`<span class="sub" style="flex-shrink:0">Captures + in progress</span>`:''}
+          <div class="sl-filters-panel" id="sl-filters-panel" ${S.wsFiltersOpen?'':'hidden'} style="${S.wsFiltersOpen?'display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0;flex:1 1 auto;justify-content:flex-end':''}">
+            <div class="seg-sw" id="sl-ps-sw" title="Filter by Project Status" style="flex-shrink:0">
+              <button type="button" data-ps="all" class="${(S.wsProj==='all'||S.wsProj==='projects')&&ps==='all'?'on':''}" title="All Projects" aria-label="All Projects" style="padding:4px 7px">${ico('layers',13)}</button>
+              <button type="button" data-ps="active" class="${(S.wsProj==='all'||S.wsProj==='projects')&&ps==='active'?'on':''}" title="Active Projects" aria-label="Active Projects" style="padding:4px 7px">${ico('flag',13)}</button>
+              <button type="button" data-ps="not-started" class="${(S.wsProj==='all'||S.wsProj==='projects')&&ps==='not-started'?'on':''}" title="Not Started Projects" aria-label="Not Started Projects" style="padding:4px 7px">${ico('clock',13)}</button>
+              <button type="button" data-ps="closed" class="${(S.wsProj==='all'||S.wsProj==='projects')&&ps==='closed'?'on':''}" title="Completed Projects" aria-label="Completed Projects" style="padding:4px 7px">${ico('checkSq',13)}</button>
             </div>
-          </div>
-          <div class="sl-list-tools">
-            <select class="sel" id="sl-sort" style="min-height:32px;font-size:12px" title="Sort">
+            <select class="sel" id="sl-sort" style="min-height:30px;height:30px;font-size:12px;width:auto;flex:0 0 auto;padding:0 22px 0 8px" title="Sort">
               <option value="dueDate" ${S.itemSort==='dueDate'?'selected':''}>Sort: Due</option>
               <option value="updatedAt" ${S.itemSort==='updatedAt'?'selected':''}>Sort: Modified</option>
               <option value="createdAt" ${S.itemSort==='createdAt'?'selected':''}>Sort: Created</option>
               <option value="author" ${S.itemSort==='author'?'selected':''}>Sort: User</option>
             </select>
-            <select class="sel" id="sl-group" style="min-height:32px;font-size:12px" title="Group by">
+            <select class="sel" id="sl-group" style="min-height:30px;height:30px;font-size:12px;width:auto;flex:0 0 auto;padding:0 22px 0 8px" title="Group by">
               <option value="due" ${S.itemGroup==='due'?'selected':''}>Group: Due</option>
               <option value="status" ${S.itemGroup==='status'?'selected':''}>Group: Status</option>
               <option value="project" ${S.itemGroup==='project'?'selected':''}>Group: Project</option>
               <option value="none" ${S.itemGroup==='none'?'selected':''}>Group: None</option>
             </select>
-            <select class="sel" id="sl-tpl" style="min-height:32px;font-size:12px" title="Create from Template"><option value="">+ Template</option><option value="walk">Walkthrough</option><option value="issue">Issue / Gap</option><option value="interview">Interview</option>${customTpls.map(ct=>`<option value="custom:${esc(ct.id)}">${esc(ct.title)}</option>`).join('')}</select>
+            <select class="sel" id="sl-tpl" style="min-height:30px;height:30px;font-size:12px;width:auto;flex:0 0 auto;padding:0 22px 0 8px" title="Create from Template"><option value="">+ Template</option><option value="walk">Walkthrough</option><option value="issue">Issue / Gap</option><option value="interview">Interview</option>${customTpls.map(ct=>`<option value="custom:${esc(ct.id)}">${esc(ct.title)}</option>`).join('')}</select>
           </div>
+          <button type="button" class="pc-btn ${S.wsFiltersOpen?'pc-btn--primary':'pc-btn--secondary'} pc-icon-btn" id="sl-filters-toggle" aria-expanded="${S.wsFiltersOpen?'true':'false'}" aria-label="Filters" title="${S.wsFiltersOpen?'Hide filters':'Show filters'}" style="${S.wsFiltersOpen?'':'margin-left:auto;'}flex-shrink:0;width:30px;height:30px;min-width:30px;position:relative">
+            ${filterIco}${hasActiveFilter?'<span style="position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:var(--pc-brand)"></span>':''}
+          </button>
         </div>
       </div>
       <div class="sl-list-body">
