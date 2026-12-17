@@ -332,11 +332,11 @@ html[data-theme="dark"] .dash-metric .m-ico,html[data-theme="dark"] .dash-metric
 .rem-hub-main{flex:1;min-width:0;cursor:pointer;padding:2px;border-radius:8px}
 .rem-hub-main:focus-visible{outline:2px solid var(--pc-brand);outline-offset:2px}
 .rem-hub-title{font-size:14px;font-weight:600;line-height:1.38;color:var(--text);white-space:normal;overflow-wrap:anywhere;word-break:break-word}
-.rem-hub-meta{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;margin-top:5px;font-size:11.5px;color:var(--pc-ink-2);line-height:1.35;overflow:hidden}
-.rem-hub-chip{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:999px;background:var(--subtle);border:1px solid var(--line);font-size:11px;font-weight:500;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.rem-hub-quick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-left:44px;padding-top:2px}
-.rem-hub-qbtn{min-height:28px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text2);font-size:11.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:background .12s,border-color .12s,color .12s}
-.rem-hub-qbtn:hover{background:var(--brand-soft);border-color:var(--pc-brand);color:var(--pc-brand)}
+.rem-hub-meta{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;margin-top:5px;font-size:11.5px;color:var(--pc-ink-2);line-height:1.35;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;max-width:100%}
+.rem-hub-meta::-webkit-scrollbar{display:none}
+.rem-hub-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:var(--subtle);border:1px solid var(--line);font-size:11px;font-weight:500;color:var(--text2);white-space:nowrap;flex:0 0 auto}
+.rem-hub-chip svg{flex-shrink:0}
+.rem-hub-chip-txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px}
 .rem-hub-search-wrap{display:flex;align-items:center;gap:6px;padding:0 10px;min-height:38px;border:1px solid var(--line);border-radius:12px;background:var(--card2);margin-bottom:8px;transition:border-color .14s,background .14s}
 .rem-hub-search-wrap:focus-within{border-color:var(--pc-brand);background:var(--card)}
 .rem-hub-search-wrap input{flex:1;min-width:0;border:none;outline:none;background:transparent;font-size:13px;color:var(--text)}
@@ -2680,13 +2680,13 @@ function hubRowHtml(it,opts={}){
   const proj=t.projectId?(S.projects||[]).find(x=>x.id===t.projectId):null;
   const metaChips=[];
   if(isFlow){
-    if(proj?.code||proj?.title)metaChips.push(`<span class="rem-hub-chip">${ico('folder',10)} ${esc(proj.code||proj.title)}</span>`);
+    if(proj?.code||proj?.title)metaChips.push(`<span class="rem-hub-chip">${ico('folder',10)}<span class="rem-hub-chip-txt">${esc(proj.code||proj.title)}</span></span>`);
     metaChips.push(`<span class="rem-hub-chip">${esc(it.diagram?.title||'Flow')}</span>`);
     if(indRef)metaChips.push(`<span class="rem-hub-chip">${esc(indRef)}</span>`);
   }else{
-    if(proj&&(proj.code||proj.title))metaChips.push(`<span class="rem-hub-chip">${ico('folder',10)} ${esc(proj.code||proj.title)}</span>`);
+    if(proj&&(proj.code||proj.title))metaChips.push(`<span class="rem-hub-chip">${ico('folder',10)}<span class="rem-hub-chip-txt">${esc(proj.code||proj.title)}</span></span>`);
     const dueDisp=due?(due+(tm?' '+tm:'')):'No due date';
-    metaChips.push(`<span class="rem-hub-chip">${ico('cal',10)} ${esc(dueDisp)}</span>`);
+    metaChips.push(`<span class="rem-hub-chip">${ico('cal',10)}<span>${esc(dueDisp)}</span></span>`);
   }
   const openAttr=isFlow?`data-hub-flow="${esc(it.node?.projectId||'')}|${esc(it.node?.diagramId||'')}|${esc(t.id)}"`:`data-hub-open="${esc(t.id)}"`;
   const moreBtn=isFlow?'':`<button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" data-hub-more="${esc(t.id)}" title="More options" aria-label="More options for ${esc(t.title||'task')}" aria-haspopup="menu">${ico('more',16)}</button>`;
@@ -2695,11 +2695,6 @@ function hubRowHtml(it,opts={}){
     : moreBtn;
   const isOdRow=!!it.overdue;
   const odBadge=isOdRow?`<span class="rem-hub-od-tag" aria-label="Overdue"><span aria-hidden="true">!</span><span>Overdue</span></span>`:'';
-  const quickStrip=isFlow?'':`<div class="rem-hub-quick">
-    <button type="button" class="rem-hub-qbtn" data-hub-qsnooze="${esc(t.id)}" data-qs-idx="0" title="Snooze 1 hour">${ico('clock',11)} +1h</button>
-    <button type="button" class="rem-hub-qbtn" data-hub-qsnooze="${esc(t.id)}" data-qs-idx="1" title="Snooze to tomorrow">Tomorrow</button>
-    <button type="button" class="rem-hub-qbtn" data-hub-qresched="${esc(t.id)}" title="Reschedule">${ico('cal',11)} Reschedule</button>
-  </div>`;
   return `<div class="pc-list-row rem-hub-row ${isOdRow?'rem-hub-row--overdue':''}" data-hub-id="${esc(t.id)}">
     <div class="rem-hub-row-top">
       ${isFlow?`<span class="pc-icon-btn" aria-hidden="true" style="color:var(--pc-brand)">${ico('flow',16)}</span>`:`<button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" data-hub-done="${esc(t.id)}" title="Complete" aria-label="Complete ${esc(t.title||'task')}">${circleSvg}</button>`}
@@ -2712,7 +2707,6 @@ function hubRowHtml(it,opts={}){
         ${rightBtns}
       </div>
     </div>
-    ${quickStrip}
   </div>`;
 }
 
@@ -3006,33 +3000,6 @@ async function openReminderHub(){
       });
     };
     pop.querySelector('#rh-m-copy').onclick=()=>{pop.hidden=true;copyText()};
-  });
-  body.querySelectorAll('[data-hub-qsnooze]').forEach(b=>b.onclick=async e=>{
-    e.stopPropagation();
-    const id=b.dataset.hubQsnooze;
-    const idx=parseInt(b.dataset.qsIdx||'0',10);
-    const presets=snoozePresets();
-    const p=presets[idx]||presets[0];if(!p)return;
-    await snoozeTask(id,p.iso);
-    toast('Snoozed to '+p.label);
-    openReminderHub();renderRemBarSummary();
-    if(S.module==='workspace')renderWorkspace();
-  });
-  body.querySelectorAll('[data-hub-qresched]').forEach(b=>b.onclick=e=>{
-    e.stopPropagation();
-    const id=b.dataset.hubQresched;
-    const t=(S.allTasks||[]).find(x=>x.id===id);
-    if(!t){toast('找不到對應項目');return}
-    const curDue=(t.fields?.dueDate||'')+(t.fields?.dueTime?' '+t.fields.dueTime.slice(0,5):'');
-    openDatePopover(b,curDue.trim(),async ds=>{
-      const [dPart,tPart]=String(ds||'').trim().split(/\s+/);
-      t.fields={...t.fields,dueDate:dPart||'',dueTime:tPart?tPart.slice(0,5):null};
-      t.remindState=t.fields.dueDate?'scheduled':'none';
-      t.nextRemindAt=taskDueISO(t)||null;
-      await dbPut('tasks',t);await refreshWorkspaceData();scheduleReminderScan(true);
-      openReminderHub();renderRemBarSummary();
-      if(S.module==='workspace')renderWorkspace();
-    });
   });
   const searchInp=body.querySelector('#rh-search');
   if(searchInp){
