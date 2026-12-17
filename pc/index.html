@@ -321,30 +321,43 @@ html[data-theme="dark"] .dash-metric .m-ico,html[data-theme="dark"] .dash-metric
 .rem-bar{max-width:min(560px,94vw)}
 .rem-badge{position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--red,#D94F45);color:#fff;font-size:10px;font-weight:700;line-height:16px;text-align:center;pointer-events:none}
 #nav-reminders,#mob-nav-reminders{position:relative}
-.rem-hub-row{display:flex;flex-direction:column;gap:6px;padding:10px 12px;margin-bottom:8px;border:1px solid var(--line);border-radius:12px;background:var(--card);transition:background .14s,border-color .14s,box-shadow .14s}
-.rem-hub-row--overdue{border-left:3px solid var(--pc-clay,#D94F45);background:color-mix(in srgb,var(--pc-clay,#D94F45) 4%,var(--card))}
+.global-side-sheet.rem-hub-sheet{width:min(460px,94vw)}
+.rem-hub-tabs{display:flex;flex-wrap:nowrap;gap:0;border-bottom:1px solid var(--line);margin-bottom:10px}
+.rem-hub-tabs::-webkit-scrollbar{display:none}
+.rem-hub-tab{flex:1 1 0%;min-height:44px;font-size:14px;font-weight:600;padding:0 10px;white-space:nowrap;background:transparent;border:none;border-bottom:2.5px solid transparent;border-radius:8px 8px 0 0;color:var(--text2);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:color .14s,background .14s,border-color .14s}
+.rem-hub-tab:hover{background:color-mix(in srgb,var(--pc-brand) 6%,transparent);color:var(--text)}
+.rem-hub-tab[aria-selected="true"]{color:var(--pc-brand);border-bottom-color:var(--pc-brand)}
+.rem-hub-top-bar{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.rem-hub-search-wrap{flex:1;min-width:0;display:flex;align-items:center;gap:6px;padding:0 10px;min-height:36px;border:1px solid var(--line);border-radius:999px;background:var(--card2);transition:border-color .14s,background .14s}
+.rem-hub-search-wrap:focus-within{border-color:var(--pc-brand);background:var(--surface)}
+.rem-hub-search-wrap input{flex:1;min-width:0;border:none;outline:none;background:transparent;font-size:13px;color:var(--text)}
+.rem-hub-add-wrap{display:flex;flex-direction:column;gap:8px;padding:8px 10px;margin-bottom:8px;border:1px solid var(--line);border-radius:12px;background:var(--card2);transition:border-color .14s,background .14s}
+.rem-hub-add-wrap:focus-within{border-color:var(--pc-brand);background:var(--surface);box-shadow:0 1px 4px color-mix(in srgb,var(--pc-brand) 12%,transparent)}
+.rem-hub-add-row{display:flex;align-items:center;gap:8px}
+.rem-hub-add-row input{flex:1;min-width:0;border:none;outline:none;background:transparent;font-size:13.5px;font-weight:500;color:var(--text)}
+.rem-hub-add-opts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-left:26px}
+.rem-hub-add-chip{min-height:26px;padding:2px 9px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text2);font-size:11.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.rem-hub-add-chip.on{background:var(--brand-soft);border-color:var(--pc-brand);color:var(--pc-brand)}
+.rem-hub-row{display:flex;flex-direction:column;gap:4px;padding:10px 8px;border-radius:10px;border-bottom:1px solid color-mix(in srgb,var(--line) 65%,transparent);background:transparent;transition:background .12s}
+.rem-hub-row:last-child{border-bottom:none}
+.rem-hub-row--overdue{border-left:3px solid var(--pc-clay,#D94F45);padding-left:10px;border-radius:4px 10px 10px 4px}
 .rem-hub-row-top{display:flex;align-items:flex-start;gap:10px;width:100%}
 .rem-hub-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
 .rem-hub-od-tag{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--pc-clay,#D94F45);margin-right:6px;flex-shrink:0;vertical-align:baseline}
-.rem-hub-row:focus-within,.rem-hub-row:hover{background:var(--card2);border-color:color-mix(in srgb,var(--pc-brand) 30%,var(--line))}
+.rem-hub-row:focus-within,.rem-hub-row:hover{background:var(--card2)}
 .rem-hub-sec--overdue .rem-hub-hdr{border-left:3px solid var(--pc-clay,#D94F45);padding-left:8px;color:var(--pc-clay,#D94F45)}
 .rem-hub-sec--today .rem-hub-hdr{border-left:3px solid var(--pc-amber,#D97706);padding-left:8px;color:var(--pc-amber,#D97706)}
 .rem-hub-main{flex:1;min-width:0;cursor:pointer;padding:2px;border-radius:8px}
 .rem-hub-main:focus-visible{outline:2px solid var(--pc-brand);outline-offset:2px}
-.rem-hub-title{font-size:14px;font-weight:600;line-height:1.38;color:var(--text);white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+.rem-hub-title{font-size:14px;font-weight:500;line-height:1.4;color:var(--text);white-space:normal;overflow-wrap:anywhere;word-break:break-word}
 .rem-hub-meta{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;margin-top:5px;font-size:11.5px;color:var(--pc-ink-2);line-height:1.35;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;max-width:100%}
 .rem-hub-meta::-webkit-scrollbar{display:none}
-.rem-hub-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:var(--subtle);border:1px solid var(--line);font-size:11px;font-weight:500;color:var(--text2);white-space:nowrap;flex:0 0 auto}
+.rem-hub-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:8px;background:var(--surface);border:1px solid var(--line);font-size:11.5px;font-weight:500;color:var(--text2);white-space:nowrap;flex:0 0 auto}
+.rem-hub-chip--od{color:var(--pc-clay,#D94F45);border-color:color-mix(in srgb,var(--pc-clay,#D94F45) 35%,var(--line));background:color-mix(in srgb,var(--pc-clay,#D94F45) 6%,var(--surface))}
+.rem-hub-chip--today{color:var(--pc-brand);border-color:color-mix(in srgb,var(--pc-brand) 35%,var(--line));background:color-mix(in srgb,var(--pc-brand) 6%,var(--surface))}
 .rem-hub-chip svg{flex-shrink:0}
 .rem-hub-chip-txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px}
-.rem-hub-search-wrap{display:flex;align-items:center;gap:6px;padding:0 10px;min-height:38px;border:1px solid var(--line);border-radius:12px;background:var(--card2);margin-bottom:8px;transition:border-color .14s,background .14s}
-.rem-hub-search-wrap:focus-within{border-color:var(--pc-brand);background:var(--card)}
-.rem-hub-search-wrap input{flex:1;min-width:0;border:none;outline:none;background:transparent;font-size:13px;color:var(--text)}
-.rem-hub-toolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
 .rem-hub-focus.on{color:var(--pc-amber,#D97706)}
-.rem-hub-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.rem-hub-tabs::-webkit-scrollbar{display:none}
-.rem-hub-tab{flex:1 1 auto;min-height:44px;font-size:14px;font-weight:600;padding:0 12px;white-space:nowrap}
 .rem-hub .pc-btn{font-size:14px;font-weight:600}
 @media(prefers-reduced-motion:reduce){.global-side-sheet{transition:none}}
 
@@ -2679,6 +2692,9 @@ function hubRowHtml(it,opts={}){
   const kindLbl=it.node?.kind?it.node.kind.replace(/_/g,' '):'step';
   const proj=t.projectId?(S.projects||[]).find(x=>x.id===t.projectId):null;
   const metaChips=[];
+  const isOdRow=!!it.overdue;
+  const isTodayChip=!isOdRow&&(due===todayStr||reason==='today');
+  const dueChipCls=isOdRow?'rem-hub-chip--od':(isTodayChip?'rem-hub-chip--today':'');
   if(isFlow){
     if(proj?.code||proj?.title)metaChips.push(`<span class="rem-hub-chip">${ico('folder',10)}<span class="rem-hub-chip-txt">${esc(proj.code||proj.title)}</span></span>`);
     metaChips.push(`<span class="rem-hub-chip">${esc(it.diagram?.title||'Flow')}</span>`);
@@ -2686,14 +2702,13 @@ function hubRowHtml(it,opts={}){
   }else{
     if(proj&&(proj.code||proj.title))metaChips.push(`<span class="rem-hub-chip">${ico('folder',10)}<span class="rem-hub-chip-txt">${esc(proj.code||proj.title)}</span></span>`);
     const dueDisp=due?(due+(tm?' '+tm:'')):'No due date';
-    metaChips.push(`<span class="rem-hub-chip">${ico('cal',10)}<span>${esc(dueDisp)}</span></span>`);
+    metaChips.push(`<span class="rem-hub-chip ${dueChipCls}">${ico('cal',10)}<span>${esc(dueDisp)}</span></span>`);
   }
   const openAttr=isFlow?`data-hub-flow="${esc(it.node?.projectId||'')}|${esc(it.node?.diagramId||'')}|${esc(t.id)}"`:`data-hub-open="${esc(t.id)}"`;
   const moreBtn=isFlow?'':`<button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" data-hub-more="${esc(t.id)}" title="More options" aria-label="More options for ${esc(t.title||'task')}" aria-haspopup="menu">${ico('more',16)}</button>`;
   const rightBtns=isSug
     ? `<button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" data-hub-add-focus="${esc(t.id)}" title="Add to Today's Focus" aria-label="Add to Today's Focus" style="flex-shrink:0;white-space:nowrap">+ Focus</button>${moreBtn}`
     : moreBtn;
-  const isOdRow=!!it.overdue;
   const odBadge=isOdRow?`<span class="rem-hub-od-tag" aria-label="Overdue"><span aria-hidden="true">!</span><span>Overdue</span></span>`:'';
   return `<div class="pc-list-row rem-hub-row ${isOdRow?'rem-hub-row--overdue':''}" data-hub-id="${esc(t.id)}">
     <div class="rem-hub-row-top">
@@ -2795,18 +2810,30 @@ async function openReminderHub(){
     ['all',`All (${total})`],
     ['suggestions',`Suggestions (${groups.suggestions.length})`]
   ];
+  const addDue=window.__rhAddDue||'today';
   let html=`<div class="rem-hub" style="display:flex;flex-direction:column;gap:0;padding-bottom:24px;scroll-padding-top:8px">
     <div class="rem-hub-tabs" role="tablist" aria-label="Reminder Hub views">
-      ${tabs.map(([k,lbl])=>`<button type="button" role="tab" class="pc-btn ${rhTab===k?'pc-btn--primary':'pc-btn--secondary'} rem-hub-tab" data-rh-tab="${k}" aria-label="${esc(lbl)}" aria-selected="${rhTab===k?'true':'false'}" tabindex="${rhTab===k?'0':'-1'}">${esc(lbl)}</button>`).join('')}
+      ${tabs.map(([k,lbl])=>`<button type="button" role="tab" class="rem-hub-tab" data-rh-tab="${k}" aria-label="${esc(lbl)}" aria-selected="${rhTab===k?'true':'false'}" tabindex="${rhTab===k?'0':'-1'}">${esc(lbl)}</button>`).join('')}
     </div>
-    <div class="rem-hub-search-wrap">
-      ${ico('search',14)}
-      <input id="rh-search" type="search" value="${esc(window.__rhQuery||'')}" placeholder="Filter reminders by title, project, or tag…" aria-label="Filter reminders"/>
-      ${rhQuery?`<button type="button" class="pc-inline-icon-btn" id="rh-search-x" title="Clear filter" aria-label="Clear filter">${ico('x',13)}</button>`:''}
+    <div class="rem-hub-top-bar">
+      <div class="rem-hub-search-wrap">
+        ${ico('search',14)}
+        <input id="rh-search" type="search" value="${esc(window.__rhQuery||'')}" placeholder="Search reminders…" aria-label="Filter reminders"/>
+        ${rhQuery?`<button type="button" class="pc-inline-icon-btn" id="rh-search-x" title="Clear filter" aria-label="Clear filter">${ico('x',13)}</button>`:''}
+      </div>
+      <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="rh-copy" title="Copy list as text" aria-label="Copy list as text">${ico('copy',15)}</button>
+      <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="rh-refresh" title="Refresh" aria-label="Refresh">${ico('refresh',15)}</button>
     </div>
-    <div class="rem-hub-toolbar">
-      <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="rh-copy" title="Copy list as text">Copy</button>
-      <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="rh-refresh" title="Refresh" style="margin-left:auto">Refresh</button>
+    <div class="rem-hub-add-wrap">
+      <div class="rem-hub-add-row">
+        <span style="color:var(--pc-brand);display:inline-flex;flex-shrink:0">${ico('plus',16)}</span>
+        <input id="rh-add-inp" type="text" placeholder="Add a reminder (Enter)…" aria-label="Add a reminder"/>
+        <button type="button" class="pc-btn pc-btn--primary pc-btn--sm" id="rh-add-go" style="min-height:28px;padding:0 10px;font-size:12px">Add</button>
+      </div>
+      <div class="rem-hub-add-opts">
+        <button type="button" class="rem-hub-add-chip ${addDue==='today'?'on':''}" data-rh-add-due="today">${ico('cal',11)} Today</button>
+        <button type="button" class="rem-hub-add-chip ${addDue==='tomorrow'?'on':''}" data-rh-add-due="tomorrow">${ico('cal',11)} Tomorrow</button>
+      </div>
     </div>`;
   if(rhTab==='focus'){
     const secHtml=section('focus-all','Focus',groups.allFocus,false,'',ico('star',14));
@@ -3001,6 +3028,30 @@ async function openReminderHub(){
     };
     pop.querySelector('#rh-m-copy').onclick=()=>{pop.hidden=true;copyText()};
   });
+  body.querySelectorAll('[data-rh-add-due]').forEach(b=>b.onclick=()=>{
+    window.__rhAddDue=b.dataset.rhAddDue;
+    body.querySelectorAll('[data-rh-add-due]').forEach(x=>x.classList.toggle('on',x===b));
+  });
+  const submitQuickAdd=async()=>{
+    const inp=body.querySelector('#rh-add-inp');
+    const title=(inp?.value||'').trim();
+    if(!title){inp?.focus();return}
+    const dueChoice=window.__rhAddDue||'today';
+    const dueDate=dueChoice==='tomorrow'?dayOff(1):now().slice(0,10);
+    const pid=(S.wsProj&&S.wsProj!=='all'&&S.wsProj!=='projects'&&S.wsProj!=='none'?S.wsProj:S.project?.id)||S.projects?.[0]?.id||null;
+    const t={id:uid('task'),projectId:pid,title,author:S.settings?.name||'User',focus:rhTab==='focus',remindState:'scheduled',fields:{status:'01. Todo',dueDate,category:'Manual',modified:now().replace('T',' ').slice(0,16)}};
+    t.nextRemindAt=taskDueISO(t)||null;
+    await dbPut('tasks',t);
+    await refreshWorkspaceData();
+    scheduleReminderScan(true);
+    toast('Reminder added');
+    await openReminderHub();
+    renderRemBarSummary();
+    if(S.module==='workspace')renderWorkspace();
+    document.querySelector('#global-side-body #rh-add-inp')?.focus();
+  };
+  body.querySelector('#rh-add-go')?.addEventListener('click',submitQuickAdd);
+  body.querySelector('#rh-add-inp')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submitQuickAdd()}});
   const searchInp=body.querySelector('#rh-search');
   if(searchInp){
     searchInp.addEventListener('input',async()=>{
