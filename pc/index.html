@@ -320,7 +320,7 @@ html[data-theme="dark"] .dash-metric .m-ico,html[data-theme="dark"] .dash-metric
 .modal-card{border:1px solid var(--line)}
 .rem-bar{max-width:min(560px,94vw)}
 .rem-badge{position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--red,#D94F45);color:#fff;font-size:10px;font-weight:700;line-height:16px;text-align:center;pointer-events:none}
-#nav-reminders{position:relative}
+#nav-reminders,#mob-nav-reminders{position:relative}
 .rem-hub-row:focus-within,.rem-hub-row:hover{background:var(--card2)}
 @media(prefers-reduced-motion:reduce){.global-side-sheet{transition:none}}
 
@@ -911,12 +911,15 @@ body.kb-open .sl-detail{bottom:0!important}
   .sl-det-foot-left{flex:1 1 auto;min-width:0;width:auto;flex-wrap:wrap;gap:4px 8px}
   .sl-det-foot-author{max-width:none}
   .sl-det-foot-right{position:static;flex-shrink:0;max-width:none;background:transparent;border:none;border-radius:0;padding:0;box-shadow:none}
+  .topbar .pc-icon-btn,.topbar .pc-plus-wrap,.topbar .pc-plus-main,.topbar .pc-plus-caret{height:36px;min-height:36px}
+  .topbar .pc-icon-btn{width:36px;min-width:36px}
+  .topbar .top-profile{height:36px;min-height:36px;padding:3px 6px 3px 4px}
 }
 @media(max-width:430px){
   .sl-det-foot-author{display:none}
 }
 @media(min-width:641px){
-  #dt-mob-actions{display:none!important}
+  #dt-mob-actions,.mob-top-only{display:none!important}
 }
 @media(min-width:761px){
   .note-tbl-bar-more{display:none}
@@ -954,6 +957,9 @@ body.kb-open .sl-detail{bottom:0!important}
 
 .cmd-back{position:fixed;inset:0;background:rgba(34,37,42,.32);backdrop-filter:blur(4px);z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:10vh 16px 16px}.cmd-back[hidden]{display:none!important}
 .cmd-box{width:min(560px,100%);background:var(--card);border-radius:14px;box-shadow:0 20px 60px rgba(34,37,42,.25);border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column;max-height:70vh}
+.cmd-head{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.cmd-head .cmd-in{flex:1;min-width:0;border-bottom:none}
+.cmd-head .cmd-close{margin-right:6px;flex-shrink:0}
 .cmd-in{width:100%;padding:14px 16px;border:none;border-bottom:1px solid var(--line);font-size:15px;outline:none;background:transparent}
 .cmd-list{overflow:auto;padding:6px}.cmd-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;cursor:pointer}.cmd-item:hover,.cmd-item.on{background:var(--accent-s)}
 .cmd-item .cm-t{flex:1;min-width:0;font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cmd-item .cm-s{font-size:11px;color:var(--text3)}
@@ -1493,6 +1499,8 @@ body:has(.fl-side.open,.dock-stack.open) .rem-bar{display:none}
     <button type="button" id="nav-reminders" class="ico-only" title="Reminders" aria-label="Reminders"></button>
   </nav>
   <div class="top-act">
+    <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn mob-top-only" id="mob-btn-cmd" title="Search &amp; Quick Jump" aria-label="Search"></button>
+    <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn mob-top-only" id="mob-nav-reminders" title="Reminders" aria-label="Reminders"></button>
     <div class="pc-plus-wrap pc-btn--split" id="pc-global-plus">
       <button type="button" class="pc-plus-main" id="pc-plus-main" title="Create new item" aria-label="Create new item">Create</button>
       <button type="button" class="pc-plus-caret" id="pc-plus-caret" aria-haspopup="menu" aria-expanded="false" aria-controls="pc-plus-menu" aria-label="More creation options"></button>
@@ -1537,9 +1545,12 @@ body:has(.fl-side.open,.dock-stack.open) .rem-bar{display:none}
   <button type="button" data-mod="settings"></button>
 </nav>
 </div>
-<div id="cmd-back" class="cmd-back" hidden>
+<div id="cmd-back" class="cmd-back" role="dialog" aria-modal="true" aria-label="Search" hidden>
   <div class="cmd-box">
-    <input class="cmd-in" id="cmd-in" placeholder="Jump to Action/Note or Flow step… (Esc)" />
+    <div class="cmd-head">
+      <input class="cmd-in" id="cmd-in" placeholder="Jump to Action/Note or Flow step… (Esc)" aria-label="Search" />
+      <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn cmd-close" id="cmd-close" aria-label="Close search" title="Close"></button>
+    </div>
     <div class="cmd-list" id="cmd-list"></div>
   </div>
 </div>
@@ -1956,7 +1967,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:4,minor:18,build:'20261217.0146'};
+const APP_VER={significant:6,major:4,minor:20,build:'20261217.0215'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -2370,25 +2381,26 @@ const RemHub={
     }catch(err){console.warn('RemHub.scan',err);this.scheduleNext(60000)}
   },
   updateBadge(){
-    const btn=document.getElementById('nav-reminders');
-    if(!btn)return;
-    let badge=btn.querySelector('.rem-badge');
-    if(this.unread>0){
-      if(!badge){
-        badge=document.createElement('span');
-        badge.className='rem-badge';
-        badge.setAttribute('aria-hidden','true');
-        btn.appendChild(badge);
+    const btns=[document.getElementById('nav-reminders'),document.getElementById('mob-nav-reminders')].filter(Boolean);
+    for(const btn of btns){
+      let badge=btn.querySelector('.rem-badge');
+      if(this.unread>0){
+        if(!badge){
+          badge=document.createElement('span');
+          badge.className='rem-badge';
+          badge.setAttribute('aria-hidden','true');
+          btn.appendChild(badge);
+        }
+        /* badge count = due/snooze-due/follow-up-due items from last scan (not future) */
+        const n=this.unread>99?'99+':String(this.unread);
+        badge.textContent=n;
+        btn.setAttribute('aria-label',`Reminders, ${this.unread} due or overdue`);
+        btn.title=`Reminders (${this.unread} due)`;
+      }else{
+        badge?.remove();
+        btn.setAttribute('aria-label','Reminders');
+        btn.title='Reminders';
       }
-      /* badge count = due/snooze-due/follow-up-due items from last scan (not future) */
-      const n=this.unread>99?'99+':String(this.unread);
-      badge.textContent=n;
-      btn.setAttribute('aria-label',`Reminders, ${this.unread} due or overdue`);
-      btn.title=`Reminders (${this.unread} due)`;
-    }else{
-      badge?.remove();
-      btn.setAttribute('aria-label','Reminders');
-      btn.title='Reminders';
     }
   }
 };
@@ -2619,6 +2631,7 @@ async function openReminderHub(){
   const focusables=()=>[...body.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(el=>!el.disabled&&el.offsetParent!==null);
   const onKey=(e)=>{
     if(e.key==='Escape'){
+      if(!document.getElementById('cmd-back')?.hidden)return;
       e.preventDefault();
       closeGlobalSideSheet();
       return;
@@ -3627,8 +3640,41 @@ async function getUnifiedElementIndex(){
   return items;
 }
 
+function closeQuickJump(restoreFocus=true){
+  const back=document.getElementById('cmd-back');
+  if(!back||back.hidden)return;
+  back.hidden=true;
+  const stack=window.__pcOverflowStack||[];
+  document.body.style.overflow=stack.length?stack.pop():'';
+  if(typeof window.__cmdCleanup==='function'){window.__cmdCleanup();window.__cmdCleanup=null}
+  if(restoreFocus){try{window.__cmdPrevFocus?.focus?.()}catch{}}
+  window.__cmdPrevFocus=null;
+}
+
 async function openQuickJump(){
-  const back=document.getElementById('cmd-back'),inp=document.getElementById('cmd-in'),listEl=document.getElementById('cmd-list');
+  const back=document.getElementById('cmd-back'),inp=document.getElementById('cmd-in'),listEl=document.getElementById('cmd-list'),closeBtn=document.getElementById('cmd-close');
+  if(back.hidden){
+    window.__cmdPrevFocus=document.activeElement;
+    window.__pcOverflowStack=window.__pcOverflowStack||[];
+    window.__pcOverflowStack.push(document.body.style.overflow||'');
+    document.body.style.overflow='hidden';
+    const blockBgTouch=e=>{if(e.target===back)e.preventDefault()};
+    const cmdFocusables=()=>[...back.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(el=>!el.disabled&&el.offsetParent!==null);
+    const onCmdKey=e=>{
+      if(back.hidden)return;
+      if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeQuickJump(true);return}
+      if(e.key==='Tab'){
+        const list=cmdFocusables();
+        if(!list.length)return;
+        const first=list[0],last=list[list.length-1];
+        if(e.shiftKey&&(document.activeElement===first||!back.contains(document.activeElement))){e.preventDefault();e.stopPropagation();last.focus()}
+        else if(!e.shiftKey&&(document.activeElement===last||!back.contains(document.activeElement))){e.preventDefault();e.stopPropagation();first.focus()}
+      }
+    };
+    back.addEventListener('touchmove',blockBgTouch,{passive:false});
+    document.addEventListener('keydown',onCmdKey,true);
+    window.__cmdCleanup=()=>{back.removeEventListener('touchmove',blockBgTouch);document.removeEventListener('keydown',onCmdKey,true)};
+  }
   back.hidden=false;inp.value='';inp.focus();
   let grpFilter='all';
   const items=await getUnifiedElementIndex();
@@ -3655,13 +3701,14 @@ async function openQuickJump(){
     listEl.querySelectorAll('.cmd-item').forEach(el=>el.onclick=()=>go(+el.dataset.ci));
   };
   const go=async i=>{
-    const it=filtered[i];if(!it)return;back.hidden=true;
+    const it=filtered[i];if(!it)return;closeQuickJump(false);
     if(it.group==='project'){S.wsProj=it.id;S.project=it.obj;S.module='workspace';await saveUI();render();return}
     await jumpToShortcut(it);
   };
   inp.oninput=()=>{idx=0;paint()};
-  inp.onkeydown=e=>{if(e.key==='Escape')back.hidden=true;else if(e.key==='ArrowDown'){e.preventDefault();idx=Math.min(filtered.length-1,idx+1);paint()}else if(e.key==='ArrowUp'){e.preventDefault();idx=Math.max(0,idx-1);paint()}else if(e.key==='Enter'){e.preventDefault();go(idx)}};
-  back.onclick=e=>{if(e.target===back)back.hidden=true};paint();
+  inp.onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();idx=Math.min(filtered.length-1,idx+1);paint()}else if(e.key==='ArrowUp'){e.preventDefault();idx=Math.max(0,idx-1);paint()}else if(e.key==='Enter'){e.preventDefault();go(idx)}};
+  if(closeBtn)closeBtn.onclick=()=>closeQuickJump(true);
+  back.onclick=e=>{if(e.target===back)closeQuickJump(true)};paint();
 }
 
 /* Project CRUD */
@@ -7923,7 +7970,7 @@ function ensureGlobalListeners(){
       document.getElementById('fl-fab-menu')?.classList.remove('open');
       const sp=document.getElementById('fl-sub-pop');if(sp&&!sp.hidden){sp.hidden=true;return}
       const gs=document.getElementById('global-side-sheet');if(gs&&gs.classList.contains('open')){closeGlobalSideSheet();return}
-      if(!document.getElementById('cmd-back').hidden){document.getElementById('cmd-back').hidden=true;return}
+      if(!document.getElementById('cmd-back').hidden){closeQuickJump(true);return}
       if(!document.getElementById('modal').hidden){document.getElementById('modal').hidden=true;return}
       if(document.getElementById('rem-bar').classList.contains('show')){document.getElementById('rem-bar').classList.remove('show');return}
       if(S.module==='workspace'&&S.commentsOpen){S.commentsOpen=false;syncChrome();renderWorkspace();return}
@@ -10155,6 +10202,9 @@ function initChromeIcons(){
 
   document.getElementById('btn-mob-menu').innerHTML=ico('menu',18);
   document.getElementById('btn-cmd').innerHTML=ico('search',15);
+  const mcmd=document.getElementById('mob-btn-cmd');if(mcmd)mcmd.innerHTML=ico('search',16);
+  const mrem=document.getElementById('mob-nav-reminders');if(mrem)mrem.innerHTML=ico('bell',16);
+  const cmdClose=document.getElementById('cmd-close');if(cmdClose)cmdClose.innerHTML=ico('x',16);
   document.getElementById('btn-shortcuts').innerHTML=ico('help',16);
   const lk=document.getElementById('btn-lock-app');if(lk)lk.innerHTML=ico('lock',15);
 
@@ -10409,7 +10459,9 @@ document.getElementById('nav-comments').onclick=async()=>{
   await renderCommentsHub();
 };
 document.getElementById('nav-reminders').onclick=()=>openReminderHub();
+const mobRemBtn=document.getElementById('mob-nav-reminders');if(mobRemBtn)mobRemBtn.onclick=()=>openReminderHub();
 document.getElementById('btn-cmd').onclick=()=>openQuickJump();
+const mobCmdBtn=document.getElementById('mob-btn-cmd');if(mobCmdBtn)mobCmdBtn.onclick=()=>openQuickJump();
 document.getElementById('btn-shortcuts').onclick=()=>showShortcutsModal();
 document.getElementById('top-profile').onclick=e=>{e.stopPropagation();toggleUserMenu()};
 document.getElementById('btn-exit-demo').onclick=()=>confirmAction('Exit Demo Mode','Exit Demo Mode, clear sample data, and set up your workspace?',async()=>{await dbClearAll();location.reload()},'Exit Demo');
