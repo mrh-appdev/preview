@@ -332,8 +332,8 @@ html[data-theme="dark"] .dash-metric .m-ico,html[data-theme="dark"] .dash-metric
 .rem-hub-main{flex:1;min-width:0;cursor:pointer;padding:2px;border-radius:8px}
 .rem-hub-main:focus-visible{outline:2px solid var(--pc-brand);outline-offset:2px}
 .rem-hub-title{font-size:14px;font-weight:600;line-height:1.38;color:var(--text);white-space:normal;overflow-wrap:anywhere;word-break:break-word}
-.rem-hub-meta{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:5px;font-size:11.5px;color:var(--pc-ink-2);line-height:1.35}
-.rem-hub-chip{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:999px;background:var(--subtle);border:1px solid var(--line);font-size:11px;font-weight:500;color:var(--text2);white-space:nowrap}
+.rem-hub-meta{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;margin-top:5px;font-size:11.5px;color:var(--pc-ink-2);line-height:1.35;overflow:hidden}
+.rem-hub-chip{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:999px;background:var(--subtle);border:1px solid var(--line);font-size:11px;font-weight:500;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .rem-hub-quick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-left:44px;padding-top:2px}
 .rem-hub-qbtn{min-height:28px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text2);font-size:11.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:background .12s,border-color .12s,color .12s}
 .rem-hub-qbtn:hover{background:var(--brand-soft);border-color:var(--pc-brand);color:var(--pc-brand)}
@@ -2025,7 +2025,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:4,minor:33,build:'20261217.1300'};
+const APP_VER={significant:6,major:4,minor:34,build:'20261217.1500'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -2680,13 +2680,13 @@ function hubRowHtml(it,opts={}){
   const proj=t.projectId?(S.projects||[]).find(x=>x.id===t.projectId):null;
   const metaChips=[];
   if(isFlow){
+    if(proj?.code||proj?.title)metaChips.push(`<span class="rem-hub-chip">${ico('folder',10)} ${esc(proj.code||proj.title)}</span>`);
     metaChips.push(`<span class="rem-hub-chip">${esc(it.diagram?.title||'Flow')}</span>`);
     if(indRef)metaChips.push(`<span class="rem-hub-chip">${esc(indRef)}</span>`);
-    metaChips.push(`<span class="rem-hub-chip">${esc(kindLbl)}</span>`);
   }else{
-    if(proj)metaChips.push(`<span class="rem-hub-chip">${ico('folder',10)} ${esc(proj.code||proj.title||'Project')}</span>`);
-    parts.forEach(pt=>metaChips.push(`<span class="rem-hub-chip">${esc(pt)}</span>`));
-    if(!parts.length)metaChips.push(`<span class="rem-hub-chip">No due date</span>`);
+    if(proj&&(proj.code||proj.title))metaChips.push(`<span class="rem-hub-chip">${ico('folder',10)} ${esc(proj.code||proj.title)}</span>`);
+    const dueDisp=due?(due+(tm?' '+tm:'')):'No due date';
+    metaChips.push(`<span class="rem-hub-chip">${ico('cal',10)} ${esc(dueDisp)}</span>`);
   }
   const openAttr=isFlow?`data-hub-flow="${esc(it.node?.projectId||'')}|${esc(it.node?.diagramId||'')}|${esc(t.id)}"`:`data-hub-open="${esc(t.id)}"`;
   const moreBtn=isFlow?'':`<button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" data-hub-more="${esc(t.id)}" title="More options" aria-label="More options for ${esc(t.title||'task')}" aria-haspopup="menu">${ico('more',16)}</button>`;
@@ -2811,8 +2811,6 @@ async function openReminderHub(){
       ${rhQuery?`<button type="button" class="pc-inline-icon-btn" id="rh-search-x" title="Clear filter" aria-label="Clear filter">${ico('x',13)}</button>`:''}
     </div>
     <div class="rem-hub-toolbar">
-      <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="rh-sort-due" title="Sort by due date">${rhSort==='due'?'↓ Due':'Default'}</button>
-      <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="rh-fold-all" title="Expand or collapse all sections">Fold / Expand</button>
       <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="rh-copy" title="Copy list as text">Copy</button>
       <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="rh-refresh" title="Refresh" style="margin-left:auto">Refresh</button>
     </div>`;
@@ -2932,7 +2930,6 @@ async function openReminderHub(){
       }
     };
   });
-  body.querySelector('#rh-sort-due')?.addEventListener('click',()=>{window.__rhSort=(window.__rhSort==='due'?'default':'due');openReminderHub()});
   body.querySelectorAll('[data-hub-open]').forEach(el=>{
     el.onclick=()=>openTaskDetail(el.dataset.hubOpen);
     el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openTaskDetail(el.dataset.hubOpen)}};
@@ -3050,18 +3047,6 @@ async function openReminderHub(){
   const clearSearch=async()=>{window.__rhQuery='';await openReminderHub();document.querySelector('#global-side-body #rh-search')?.focus()};
   body.querySelector('#rh-search-x')?.addEventListener('click',clearSearch);
   body.querySelector('#rh-clr-search')?.addEventListener('click',clearSearch);
-  body.querySelector('#rh-fold-all')?.addEventListener('click',()=>{
-    const btns=[...body.querySelectorAll('[data-rh-toggle]')];
-    if(!btns.length)return;
-    const anyOpen=btns.some(btn=>{const el=document.getElementById(btn.dataset.rhToggle);return el&&!el.hidden});
-    btns.forEach(btn=>{
-      const el=document.getElementById(btn.dataset.rhToggle);if(!el)return;
-      el.hidden=anyOpen;
-      btn.setAttribute('aria-expanded',anyOpen?'false':'true');
-      const arr=btn.querySelector('[aria-hidden]');if(arr)arr.textContent=anyOpen?'▸':'▾';
-      if(btn.dataset.rhKey)setRemHubFold(btn.dataset.rhKey,anyOpen);
-    });
-  });
   body.querySelector('#rh-go-today')?.addEventListener('click',async()=>{
     closeGlobalSideSheet();
     S.module='workspace';S.wsView='today';S.wsProj='all';
