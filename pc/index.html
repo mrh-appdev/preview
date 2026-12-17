@@ -2835,11 +2835,30 @@ async function openReminderHub(){
         <button type="button" class="rem-hub-add-chip ${addDue==='tomorrow'?'on':''}" data-rh-add-due="tomorrow">${ico('cal',11)} Tomorrow</button>
       </div>
     </div>`;
+  const renderByDue=(prefix,items,rowOpts={})=>{
+    const td=now().slice(0,10),tm=dayOff(1);
+    const od=[],tod=[],tom=[],up=[],nodue=[];
+    items.forEach(it=>{
+      const d=(it.task?.fields?.dueDate||'').slice(0,10);
+      if(!d)nodue.push(it);
+      else if(d<td||it.overdue)od.push(it);
+      else if(d===td)tod.push(it);
+      else if(d===tm)tom.push(it);
+      else up.push(it);
+    });
+    return [
+      section(prefix+'-overdue','Overdue',od,false,'rem-hub-sec--overdue','<span aria-hidden="true" style="font-weight:800">!</span>',rowOpts),
+      section(prefix+'-today','Today',tod,false,'rem-hub-sec--today',ico('clock',14),rowOpts),
+      section(prefix+'-tomorrow','Tomorrow',tom,false,'',ico('cal',14),rowOpts),
+      section(prefix+'-upcoming','Upcoming',up,false,'',ico('cal',14),rowOpts),
+      section(prefix+'-nodue','No Due Date',nodue,false,'','',rowOpts)
+    ].join('');
+  };
   if(rhTab==='focus'){
-    const secHtml=section('focus-all','Focus',groups.allFocus,false,'',ico('star',14));
+    const secHtml=renderByDue('focus',groups.allFocus);
     html+=`<div role="tabpanel" id="rh-panel-focus">${secHtml||focusEmptyHtml}</div>`;
   }else if(rhTab==='suggestions'){
-    const secHtml=section('suggestions','Suggestions',groups.suggestions.slice(0,20),false,'','<span aria-hidden="true">💡</span>',{suggestion:true});
+    const secHtml=renderByDue('sug',groups.suggestions.slice(0,20),{suggestion:true});
     html+=`<div role="tabpanel" id="rh-panel-suggestions">${secHtml||sugEmptyHtml}</div>`;
   }else{
     const allSecs=[
