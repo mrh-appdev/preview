@@ -322,12 +322,18 @@ html[data-theme="dark"] .dash-metric .m-ico,html[data-theme="dark"] .dash-metric
 .rem-badge{position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--red,#D94F45);color:#fff;font-size:10px;font-weight:700;line-height:16px;text-align:center;pointer-events:none}
 #nav-reminders,#mob-nav-reminders{position:relative}
 .rem-hub-row{display:flex;align-items:center;gap:8px;padding:8px 4px;min-height:48px;border-bottom:1px solid var(--line)}
+.rem-hub-row--overdue{border-left:3px solid var(--pc-clay,#D94F45);padding-left:8px}
+.rem-hub-od-tag{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--pc-clay,#D94F45);margin-right:6px;flex-shrink:0}
 .rem-hub-row:focus-within,.rem-hub-row:hover{background:var(--card2)}
 .rem-hub-sec--overdue .rem-hub-hdr{border-left:3px solid var(--pc-clay,#D94F45);padding-left:8px;color:var(--pc-clay,#D94F45)}
 .rem-hub-sec--today .rem-hub-hdr{border-left:3px solid var(--pc-amber,#D97706);padding-left:8px;color:var(--pc-amber,#D97706)}
 .rem-hub-main{flex:1;min-width:0;cursor:pointer;padding:4px 2px;border-radius:8px}
 .rem-hub-main:focus-visible{outline:2px solid var(--pc-brand);outline-offset:2px}
 .rem-hub-focus.on{color:var(--pc-amber,#D97706)}
+.rem-hub-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.rem-hub-tabs::-webkit-scrollbar{display:none}
+.rem-hub-tab{flex:1 1 auto;min-height:44px;font-size:14px;font-weight:600;padding:0 12px;white-space:nowrap}
+.rem-hub .pc-btn{font-size:14px;font-weight:600}
 @media(prefers-reduced-motion:reduce){.global-side-sheet{transition:none}}
 
 .fl-tr-restore{box-shadow:var(--md-elev-2)}
@@ -924,6 +930,8 @@ body.kb-open .sl-detail{bottom:0!important}
   .topbar .pc-icon-btn,.topbar .pc-plus-wrap,.topbar .pc-plus-main,.topbar .pc-plus-caret,.topbar #btn-install{height:36px;min-height:36px;border-radius:10px}
   .topbar .pc-icon-btn{width:36px;min-width:36px}
   .topbar .top-profile{height:36px;min-height:36px;padding:3px 6px 3px 4px}
+  .rem-hub-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;gap:6px}
+  .rem-hub-tab{flex:0 0 auto;white-space:nowrap}
 }
 @media(max-width:430px){
   .sl-det-foot-author{display:none}
@@ -1486,16 +1494,36 @@ body:has(.fl-side.open,.dock-stack.open) .rem-bar{display:none}
   .set-map-detail{padding:16px}
 }
 
+.fl-print-ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px;padding:8px 10px;background:var(--pc-surface-med);border:1px solid var(--line);border-radius:10px}
+.fl-print-ctrl .pc-select{min-height:32px;height:32px;font-size:13px;font-weight:600;padding:0 8px}
+.fl-print-preview-wrap{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--subtle);overflow:auto;max-height:60dvh;display:flex;justify-content:center;align-items:flex-start}
+.fl-print-page{background:#fff;color:#161A18;border:1px solid var(--line);box-shadow:0 4px 16px rgba(0,0,0,.08);box-sizing:border-box;position:relative;flex-shrink:0;max-width:100%}
+.fl-print-printable{width:100%;height:100%;box-sizing:border-box;border:1px dashed rgba(100,116,139,.35);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.fl-print-printable.is-manual{overflow:auto;align-items:flex-start;justify-content:flex-start}
+.fl-print-sheet{background:#fff;color:#161A18;display:flex;align-items:center;justify-content:center}
+.fl-print-sheet svg{display:block;max-width:none}
+#fl-print-host{display:none}
 @media print{
-  /* Prefer A3 landscape; browser print dialog may still allow override */
-  @page{size:A3 landscape;margin:8mm}
+  @page{margin:10mm}
   html,body{background:#fff!important;width:100%!important;height:auto!important;overflow:visible!important}
   .app{height:auto!important;overflow:visible!important}
   .topbar,.bnav,.float-nav,.rem-bar,.upd-bar,.fl-dock,.fl-zoom,.fl-side,.fl-tl,.fl-tr,.fl-minimap,.fl-align,.dock-stack,.sl-side,.sl-list-pane,.sl-resizer,.sl-det-top,.sl-det-foot,.note-toolbar,.dt-sub-foot-btn,.sub-float-pop,.dash-side,.dash-shell{display:none!important}
   .workspace,.pane,.sl-shell,.sl-detail,.fl-shell,.fl-main,.fl-host{position:static!important;height:auto!important;overflow:visible!important;width:100%!important;max-width:100%!important}
+  .fl-outline{position:static!important;inset:auto!important;overflow:visible!important;max-height:none!important;height:auto!important;padding:0!important;background:#fff!important}
+  .fl-outline-table-wrap,.tbl-wrap{overflow:visible!important}
+  .fl-outline-table{min-width:0!important;width:100%!important}
+  table{break-inside:auto;page-break-inside:auto}
+  thead{display:table-header-group}
+  tr{break-inside:avoid;page-break-inside:avoid}
   #pane-flows.pane.on{display:block!important}
   #fl-svg{width:100%!important;height:auto!important;max-height:none!important;background:#fff!important;display:block!important}
   .pane:not(.on){display:none!important}
+  body.printing-flow .app,body.printing-flow .backdrop{display:none!important}
+  body.printing-flow #fl-print-host{display:block!important;width:100%!important;overflow:visible!important}
+  body.printing-flow #fl-print-host .fl-print-sheet{display:block!important;width:100%!important;height:auto!important}
+  body.printing-flow #fl-print-host .fl-print-diagram-page{display:block!important;width:100%!important;height:auto!important;max-height:none!important;break-inside:avoid;page-break-inside:avoid;overflow:visible!important}
+  body.printing-flow #fl-print-host .fl-print-diagram-page svg{display:block;width:100%;height:auto;max-width:100%;max-height:88vh;margin:0 auto}
+  body.printing-flow #fl-print-host .fl-print-outline-page{display:block!important;width:100%!important;break-before:page!important;page-break-before:always!important;overflow:visible!important}
 }
 </style>
 </head>
@@ -1981,7 +2009,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:4,minor:24,build:'20261217.0400'};
+const APP_VER={significant:6,major:4,minor:32,build:'20261217.1200'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -2428,6 +2456,13 @@ function tasksDueWithin(days,taskList){
   return items.sort((a,b)=>a.due.localeCompare(b.due)||(a.task.title||'').localeCompare(b.task.title||''));
 }
 
+function isTaskStarted(t){
+  if(!t||isTaskDone(t))return false;
+  if(t.started===true)return true;
+  if(typeof Status==='object'&&Status)return Status.normalize(t.fields?.status||'')==='02. In progress';
+  return String(t.fields?.status||'').toLowerCase().includes('in progress');
+}
+
 async function collectHubGroups(taskList){
   const tasks=(taskList||S.allTasks||[]).filter(t=>!isTaskDone(t));
   const nowISO=now();
@@ -2490,7 +2525,8 @@ async function collectHubGroups(taskList){
     if(!!a.task.focus!==!!b.task.focus)return a.task.focus?-1:1;
     return (a.task.title||'').localeCompare(b.task.title||'');
   };
-  overdue.sort(byDue);todayDue.sort(byDue);todayFocus.sort(byDue);todayOther.sort(byDue);waiting.sort((a,b)=>(a.follow||'').localeCompare(b.follow||''));upcoming.sort((a,b)=>(a.due||'').localeCompare(b.due||''));allFocus.sort(byDue);suggestions.sort(byDue);
+  overdue.sort(byDue);todayDue.sort(byDue);todayFocus.sort(byDue);todayOther.sort(byDue);waiting.sort((a,b)=>(a.follow||'').localeCompare(b.follow||''));upcoming.sort((a,b)=>(a.due||'').localeCompare(b.due||''));allFocus.sort(byDue);
+  suggestions.sort(byDue);
   /* Today's Focus: top 3–5, rest fold into other */
   const focusCap=5;
   let focusTop=todayFocus;
@@ -2621,10 +2657,12 @@ function hubRowHtml(it,opts={}){
   const rightBtns=isSug
     ? `<button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" data-hub-add-focus="${esc(t.id)}" title="Add to Today's Focus" aria-label="Add to Today's Focus" style="flex-shrink:0;white-space:nowrap">+ Focus</button>${moreBtn}`
     : moreBtn;
-  return `<div class="pc-list-row rem-hub-row" data-hub-id="${esc(t.id)}">
+  const isOdRow=!!it.overdue;
+  const odBadge=isOdRow?`<span class="rem-hub-od-tag" aria-label="Overdue"><span aria-hidden="true">!</span><span>Overdue</span></span>`:'';
+  return `<div class="pc-list-row rem-hub-row ${isOdRow?'rem-hub-row--overdue':''}" data-hub-id="${esc(t.id)}">
     ${isFlow?`<span class="pc-icon-btn" aria-hidden="true" style="color:var(--pc-brand)">${ico('flow',16)}</span>`:`<button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" data-hub-done="${esc(t.id)}" title="Complete" aria-label="Complete ${esc(t.title||'task')}">${circleSvg}</button>`}
-    <div class="rem-hub-main" ${openAttr} tabindex="0" role="button" aria-label="Open ${esc(t.title||'Untitled')}">
-      <div style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.title||'Untitled')}</div>
+    <div class="rem-hub-main" ${openAttr} tabindex="0" role="button" aria-label="Open ${esc(t.title||'Untitled')}${isOdRow?' (Overdue)':''}">
+      <div style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${odBadge}${esc(t.title||'Untitled')}</div>
       <div style="font-size:12px;color:var(--pc-ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px">${esc(flowSub)}</div>
     </div>
     ${isSug?'':`<button type="button" class="pc-btn pc-btn--ghost pc-icon-btn rem-hub-focus ${t.focus?'on':''}" ${isFlow?`data-hub-flow-focus="${esc(t.id)}"`:`data-hub-focus="${esc(t.id)}"`} title="Focus" aria-label="Focus ${esc(t.title||'task')}" aria-pressed="${t.focus?'true':'false'}">${starSvg}</button>`}
@@ -2660,9 +2698,19 @@ function showHubUndoToast(msg,snap){
   setTimeout(rm,5000);
 }
 
+function getRemHubTab(){
+  try{
+    const v=localStorage.getItem('pc_remhub_tab_v1')||'all';
+    return ['focus','all','suggestions'].includes(v)?v:'all';
+  }catch{return 'all'}
+}
+function setRemHubTab(tab){
+  try{localStorage.setItem('pc_remhub_tab_v1',tab)}catch{}
+}
+
 async function openReminderHub(){
   const groups=await collectHubGroups(S.allTasks);
-  const rhFilter=window.__rhFilter||'all';
+  const rhTab=getRemHubTab();
   const rhSort=window.__rhSort||'due';
   const total=groups.overdue.length+groups.todayDue.length+groups.todayFocus.length+groups.todayOther.length+groups.waiting.length+groups.upcoming.length;
   const folds=getRemHubFolds();
@@ -2685,28 +2733,45 @@ async function openReminderHub(){
     ? PCUI.emptyState({icon:'✦',title:'No pending reminders',description:'No overdue, due-today, or follow-up reminders.',actionLabel:'Back to Today',actionId:'rh-go-today'})
     : `<div class="pc-empty" style="padding:24px;text-align:center"><p>No pending reminders</p><button type="button" class="pc-btn pc-btn--primary" id="rh-go-today">Back to Today</button></div>`;
   const focusEmptyHtml=window.PCUI
-    ? PCUI.emptyState({icon:'★',title:'No starred / focused items',description:'Star an action, note, or flow step to focus on it here.',actionLabel:'Back to Today',actionId:'rh-go-today'})
-    : `<div class="pc-empty" style="padding:24px;text-align:center"><p>No starred / focused items</p><button type="button" class="pc-btn pc-btn--primary" id="rh-go-today">Back to Today</button></div>`;
+    ? PCUI.emptyState({icon:'★',title:'No focused items',description:'Star an action, note, or flow step to focus on it here.',actionLabel:'Back to Today',actionId:'rh-go-today'})
+    : `<div class="pc-empty" style="padding:24px;text-align:center"><p>No focused items</p><button type="button" class="pc-btn pc-btn--primary" id="rh-go-today">Back to Today</button></div>`;
+  const sugEmptyHtml=window.PCUI
+    ? PCUI.emptyState({icon:'💡',title:'No suggestions',description:'No overdue, due-today, or planned items to suggest.',actionLabel:'Back to Today',actionId:'rh-go-today'})
+    : `<div class="pc-empty" style="padding:24px;text-align:center"><p>No suggestions</p><button type="button" class="pc-btn pc-btn--primary" id="rh-go-today">Back to Today</button></div>`;
+  const tabs=[
+    ['focus',`Focus (${groups.allFocus.length})`],
+    ['all',`All (${total})`],
+    ['suggestions',`Suggestions (${groups.suggestions.length})`]
+  ];
   let html=`<div class="rem-hub" style="display:flex;flex-direction:column;gap:0;padding-bottom:24px;scroll-padding-top:8px">
+    <div class="rem-hub-tabs" role="tablist" aria-label="Reminder Hub views">
+      ${tabs.map(([k,lbl])=>`<button type="button" role="tab" class="pc-btn ${rhTab===k?'pc-btn--primary':'pc-btn--secondary'} rem-hub-tab" data-rh-tab="${k}" aria-label="${esc(lbl)}" aria-selected="${rhTab===k?'true':'false'}" tabindex="${rhTab===k?'0':'-1'}">${esc(lbl)}</button>`).join('')}
+    </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
-      <button type="button" class="pc-btn ${rhFilter==='all'?'pc-btn--primary':'pc-btn--ghost'} pc-btn--sm" data-rh-filter="all" aria-pressed="${rhFilter==='all'?'true':'false'}">All</button>
-      <button type="button" class="pc-btn ${rhFilter==='focus'?'pc-btn--primary':'pc-btn--ghost'} pc-btn--sm" data-rh-filter="focus" aria-pressed="${rhFilter==='focus'?'true':'false'}">★ Starred / Focus (${groups.allFocus.length})</button>
-      <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="rh-sort-due" title="Sort by due date" style="margin-left:auto">${rhSort==='due'?'↓ Due':'Default'}</button>
+      <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="rh-sort-due" title="Sort by due date">${rhSort==='due'?'↓ Due':'Default'}</button>
       <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="rh-copy" title="Copy list as text">Copy as text</button>
       <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="rh-refresh" title="Refresh">Refresh</button>
     </div>`;
-  if(rhFilter==='focus'){
-    html+=section('focus-all',"Focus",groups.allFocus,false,'',ico('star',14));
+  if(rhTab==='focus'){
+    html+=`<div role="tabpanel" id="rh-panel-focus">`;
+    html+=section('focus-all','Focus',groups.allFocus,false,'',ico('star',14));
     if(!groups.allFocus.length)html+=focusEmptyHtml;
+    html+=`</div>`;
+  }else if(rhTab==='suggestions'){
+    html+=`<div role="tabpanel" id="rh-panel-suggestions">`;
+    html+=section('suggestions','Suggestions',groups.suggestions.slice(0,20),false,'','<span aria-hidden="true">💡</span>',{suggestion:true});
+    if(!groups.suggestions.length)html+=sugEmptyHtml;
+    html+=`</div>`;
   }else{
+    html+=`<div role="tabpanel" id="rh-panel-all">`;
     html+=section('overdue','Overdue',groups.overdue,false,'rem-hub-sec--overdue','<span aria-hidden="true" style="font-weight:800">!</span>');
     html+=section('today','Today',groups.todayDue,false,'rem-hub-sec--today',ico('clock',14));
     html+=section('focus',"Today's Focus",groups.todayFocus,false,'',ico('star',14));
     html+=section('other','Other Today',groups.todayOther,true);
     html+=section('waiting','Waiting / Delegated',groups.waiting,true);
     html+=section('upcoming','Upcoming 7 Days',groups.upcoming,true);
-    html+=section('suggestions','Suggestions',groups.suggestions.slice(0,8),false,'','<span aria-hidden="true">💡</span>',{suggestion:true});
-    if(total===0&&!groups.suggestions.length)html+=emptyHtml;
+    if(total===0)html+=emptyHtml;
+    html+=`</div>`;
   }
   html+=`</div>`;
   const wasOpen=document.getElementById('global-side-sheet')?.classList.contains('open');
@@ -2790,7 +2855,22 @@ async function openReminderHub(){
     openReminderHub();renderRemBarSummary();
     if(S.module==='workspace')renderWorkspace();
   });
-  body.querySelectorAll('[data-rh-filter]').forEach(b=>b.onclick=()=>{window.__rhFilter=b.dataset.rhFilter;openReminderHub()});
+  const tabBtns=[...body.querySelectorAll('[data-rh-tab]')];
+  try{body.querySelector('[data-rh-tab][aria-selected="true"]')?.scrollIntoView({inline:'nearest',block:'nearest'})}catch{}
+  tabBtns.forEach((b,idx)=>{
+    b.onclick=()=>{setRemHubTab(b.dataset.rhTab);openReminderHub()};
+    b.onkeydown=e=>{
+      if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+        e.preventDefault();
+        const nextIdx=(idx+(e.key==='ArrowRight'?1:-1)+tabBtns.length)%tabBtns.length;
+        const nb=tabBtns[nextIdx];
+        if(nb){setRemHubTab(nb.dataset.rhTab);openReminderHub().then(()=>{
+          const target=document.querySelector(`#global-side-body [data-rh-tab="${nb.dataset.rhTab}"]`);
+          if(target){target.focus();try{target.scrollIntoView({inline:'nearest',block:'nearest'})}catch{}}
+        })}
+      }
+    };
+  });
   body.querySelector('#rh-sort-due')?.addEventListener('click',()=>{window.__rhSort=(window.__rhSort==='due'?'default':'due');openReminderHub()});
   body.querySelectorAll('[data-hub-open]').forEach(el=>{
     el.onclick=()=>openTaskDetail(el.dataset.hubOpen);
@@ -9248,62 +9328,172 @@ function openNodeDrawer(node){
 }
 
 
+const FLOW_PAPER_MM={A4:{w:210,h:297},A3:{w:297,h:420},A5:{w:148,h:210},Letter:{w:215.9,h:279.4}};
+function updateFlowPrintPageStyle(paper,orient,forceSize){
+  let st=document.getElementById('fl-dynamic-page-style');
+  if(!st){st=document.createElement('style');st.id='fl-dynamic-page-style';document.head.appendChild(st)}
+  st.textContent=forceSize
+    ?`@media print{@page{size:${paper} ${orient};margin:10mm;}}`
+    :`@media print{@page{margin:10mm;}}`;
+}
 function printFlowLandscapeA3(){
   const run=()=>{
     const svg=document.getElementById('fl-svg');
     if(!svg){toast('Open a Flow first');return}
-    const nodes=S.nodes||[];
-    let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
-    for(const n of nodes){
-      const x=+n.x||0,y=+n.y||0,w=+(n.w||n.width||160)||160,h=+(n.h||n.height||80)||80;
-      minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x+w);maxY=Math.max(maxY,y+h);
-    }
-    // strokes / freehand points if present
-    for(const n of nodes){
-      if(Array.isArray(n.points)){
-        for(const pt of n.points){
-          const px=Array.isArray(pt)?+pt[0]:+pt.x, py=Array.isArray(pt)?+pt[1]:+pt.y;
-          if(isFinite(px)&&isFinite(py)){minX=Math.min(minX,px);minY=Math.min(minY,py);maxX=Math.max(maxX,px);maxY=Math.max(maxY,py)}
-        }
+    const svgStr=buildCleanFlowSvgString({includeHiddenLayers:false},new Map());
+    const vbM=svgStr.match(/viewBox="([^"]+)"/);
+    const vbParts=vbM?vbM[1].trim().split(/\s+/).map(Number):[0,0,800,400];
+    const flowW=Math.max(100,vbParts[2]||800),flowH=Math.max(100,vbParts[3]||400);
+    const outlineHtml=renderFlowOutlineHtml();
+    let paper='A4';
+    let orient=flowW>=flowH?'landscape':'portrait';
+    let scale=1,fit=true,forceSize=false;
+    updateFlowPrintPageStyle(paper,orient,forceSize);
+    const{m,close}=openModal('Print / Save PDF',`
+      <div class="fl-print-ctrl" id="fl-print-ctrl">
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600">Paper
+          <select class="pc-select" id="fl-ps-paper" aria-label="Paper size">
+            <option value="A4" selected>A4</option>
+            <option value="A3">A3</option>
+            <option value="A5">A5</option>
+            <option value="Letter">Letter</option>
+          </select>
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600">Orientation
+          <select class="pc-select" id="fl-ps-orient" aria-label="Page orientation">
+            <option value="landscape" ${orient==='landscape'?'selected':''}>Landscape</option>
+            <option value="portrait" ${orient==='portrait'?'selected':''}>Portrait</option>
+          </select>
+        </label>
+        <div style="display:inline-flex;align-items:center;gap:6px">
+          <span style="font-size:13px;font-weight:600">Scale</span>
+          <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="fl-ps-dec" aria-label="Decrease print scale">−</button>
+          <input type="range" id="fl-ps-range" min="50" max="150" step="10" value="100" aria-label="Print scale percentage" style="width:96px"/>
+          <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="fl-ps-inc" aria-label="Increase print scale">+</button>
+          <span id="fl-ps-val" style="font-size:13px;font-weight:700;min-width:44px;text-align:center">100%</span>
+        </div>
+        <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm on" id="fl-ps-fit" aria-pressed="true">Fit to page</button>
+        <button type="button" class="pc-btn pc-btn--primary pc-btn--sm" id="fl-ps-print" style="margin-left:auto">${ico('print',14)} Print / Save PDF</button>
+        <div style="flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-top:4px;border-top:1px solid var(--line);font-size:12px;color:var(--text2)">
+          <div style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:12px">
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;color:var(--text)">
+              <input type="checkbox" id="fl-ps-outline" checked />
+              <span>Include outline page</span>
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;color:var(--text)">
+              <input type="checkbox" id="fl-ps-force" />
+              <span>Force selected paper size in print dialog (@page size)</span>
+            </label>
+          </div>
+          <span id="fl-ps-hint">System print dialog can adjust paper size and orientation; Paper / Orientation here are preview and Fit references.</span>
+        </div>
+      </div>
+      <div class="fl-print-preview-wrap" id="fl-print-preview-wrap">
+        <div class="fl-print-page" id="fl-print-page">
+          <div class="fl-print-printable" id="fl-print-printable">
+            <div class="fl-print-sheet" id="fl-print-sheet" style="--print-scale:1">${svgStr}</div>
+          </div>
+        </div>
+      </div>`,{hideSave:true,center:true});
+    const sh=m.querySelector('.sheet');if(sh){sh.style.width='min(960px,96vw)';sh.style.maxWidth='96vw'}
+    const wrapEl=m.querySelector('#fl-print-preview-wrap');
+    const pageEl=m.querySelector('#fl-print-page');
+    const printableEl=m.querySelector('#fl-print-printable');
+    const sheetEl=m.querySelector('#fl-print-sheet');
+    const svgEl=sheetEl?.querySelector('svg');
+    if(svgEl)svgEl.setAttribute('preserveAspectRatio','xMidYMid meet');
+    const paperSel=m.querySelector('#fl-ps-paper');
+    const orientSel=m.querySelector('#fl-ps-orient');
+    const outlineChk=m.querySelector('#fl-ps-outline');
+    const forceChk=m.querySelector('#fl-ps-force');
+    const rangeEl=m.querySelector('#fl-ps-range');
+    const valEl=m.querySelector('#fl-ps-val');
+    const fitBtn=m.querySelector('#fl-ps-fit');
+    const getDims=()=>{
+      const base=FLOW_PAPER_MM[paper]||FLOW_PAPER_MM.A4;
+      const wMm=orient==='landscape'?Math.max(base.w,base.h):Math.min(base.w,base.h);
+      const hMm=orient==='landscape'?Math.min(base.w,base.h):Math.max(base.w,base.h);
+      return{wMm,hMm,printWmm:Math.max(40,wMm-20),printHmm:Math.max(40,hMm-20)};
+    };
+    const layoutPreview=()=>{
+      const{wMm,hMm}=getDims();
+      updateFlowPrintPageStyle(paper,orient,forceSize);
+      const wrapW=Math.max(240,(wrapEl?.clientWidth||600)-28);
+      const maxH=Math.max(220,Math.min(460,window.innerHeight*0.52));
+      const pxPerMm=Math.min(wrapW/wMm,maxH/hMm);
+      const pagePxW=Math.round(wMm*pxPerMm);
+      const pagePxH=Math.round(hMm*pxPerMm);
+      const padPx=Math.max(6,Math.round(10*pxPerMm));
+      if(pageEl){
+        pageEl.style.width=pagePxW+'px';
+        pageEl.style.height=pagePxH+'px';
+        pageEl.style.padding=padPx+'px';
+        pageEl.dataset.paper=paper;
+        pageEl.dataset.orient=orient;
       }
-    }
-    if(!nodes.length||!isFinite(minX)){minX=0;minY=0;maxX=1200;maxY=800}
-    const pad=48;
-    minX-=pad;minY-=pad;maxX+=pad;maxY+=pad;
-    const bw=Math.max(40,maxX-minX), bh=Math.max(40,maxY-minY);
-    const prev={
-      viewBox:svg.getAttribute('viewBox'),
-      width:svg.getAttribute('width'),
-      height:svg.getAttribute('height'),
-      style:svg.getAttribute('style')||'',
-      preserveAspectRatio:svg.getAttribute('preserveAspectRatio')
+      if(printableEl){
+        printableEl.classList.toggle('is-manual',!fit);
+      }
+      const pW=Math.max(40,(printableEl?.clientWidth||(pagePxW-padPx*2))-2);
+      const pH=Math.max(40,(printableEl?.clientHeight||(pagePxH-padPx*2))-2);
+      const fitRatio=Math.min(pW/flowW,pH/flowH);
+      const appliedRatio=fit?fitRatio:fitRatio*scale;
+      const svgW=Math.floor(flowW*appliedRatio);
+      const svgH=Math.floor(flowH*appliedRatio);
+      if(svgEl){
+        svgEl.style.width=svgW+'px';
+        svgEl.style.height=svgH+'px';
+      }
+      if(sheetEl){
+        sheetEl.style.setProperty('--print-scale',String(scale));
+        sheetEl.dataset.fitScale=fitRatio.toFixed(4);
+      }
     };
-    svg.setAttribute('viewBox',`${minX} ${minY} ${bw} ${bh}`);
-    svg.setAttribute('preserveAspectRatio','xMidYMid meet');
-    svg.removeAttribute('width');svg.removeAttribute('height');
-    svg.style.width='100%';
-    svg.style.height='auto';
-    svg.style.maxHeight='none';
-    let cleaned=false;
-    const cleanup=()=>{
-      if(cleaned)return;cleaned=true;
-      if(prev.viewBox!=null)svg.setAttribute('viewBox',prev.viewBox);else svg.removeAttribute('viewBox');
-      if(prev.width!=null)svg.setAttribute('width',prev.width);else svg.removeAttribute('width');
-      if(prev.height!=null)svg.setAttribute('height',prev.height);else svg.removeAttribute('height');
-      if(prev.preserveAspectRatio!=null)svg.setAttribute('preserveAspectRatio',prev.preserveAspectRatio);
-      svg.setAttribute('style',prev.style);
-      window.removeEventListener('afterprint',cleanup);
+    const applyScale=(nextScale,isFit)=>{
+      scale=Math.max(0.5,Math.min(1.5,Number(nextScale)||1));
+      fit=!!isFit;
+      const pct=Math.round(scale*100);
+      if(rangeEl)rangeEl.value=String(pct);
+      if(valEl)valEl.textContent=pct+'%';
+      if(fitBtn){fitBtn.classList.toggle('on',fit);fitBtn.setAttribute('aria-pressed',fit?'true':'false')}
+      layoutPreview();
     };
-    window.addEventListener('afterprint',cleanup);
-    setTimeout(cleanup,60000);
-    setTimeout(()=>window.print(),120);
+    paperSel.onchange=()=>{paper=paperSel.value;applyScale(fit?1:scale,fit)};
+    orientSel.onchange=()=>{orient=orientSel.value;applyScale(fit?1:scale,fit)};
+    forceChk.onchange=()=>{forceSize=!!forceChk.checked;updateFlowPrintPageStyle(paper,orient,forceSize)};
+    m.querySelector('#fl-ps-dec').onclick=()=>applyScale(scale-0.1,false);
+    m.querySelector('#fl-ps-inc').onclick=()=>applyScale(scale+0.1,false);
+    rangeEl.oninput=()=>applyScale((+rangeEl.value||100)/100,false);
+    fitBtn.onclick=()=>applyScale(1,true);
+    setTimeout(layoutPreview,20);
+    m.querySelector('#fl-ps-print').onclick=()=>{
+      updateFlowPrintPageStyle(paper,orient,forceSize);
+      let host=document.getElementById('fl-print-host');
+      if(!host){host=document.createElement('div');host.id='fl-print-host';document.body.appendChild(host)}
+      const effScale=fit?1:scale;
+      const svgStyle=fit
+        ?'width:100%;height:auto;max-width:100%;max-height:88vh;display:block;margin:0 auto'
+        :`width:${(effScale*100).toFixed(1)}%;height:auto;max-width:none;max-height:${(effScale*88).toFixed(1)}vh;display:block;margin:0 auto`;
+      const diagSvg=svgStr.replace('<svg ',`<svg preserveAspectRatio="xMidYMid meet" style="${svgStyle}" `);
+      const incOutline=!outlineChk||!!outlineChk.checked;
+      const hasOutlineRows=incOutline&&/<tr[\s>]/i.test(outlineHtml)&&/<tbody/i.test(outlineHtml);
+      host.innerHTML=`<div class="fl-print-sheet" style="--print-scale:${effScale}"><div class="fl-print-diagram-page">${diagSvg}</div>${hasOutlineRows?`<div class="fl-print-outline-page">${outlineHtml}</div>`:''}</div>`;
+      document.body.classList.add('printing-flow');
+      const cleanup=()=>{
+        document.body.classList.remove('printing-flow');
+        host.innerHTML='';
+        window.removeEventListener('afterprint',cleanup);
+      };
+      window.addEventListener('afterprint',cleanup);
+      setTimeout(cleanup,60000);
+      setTimeout(()=>window.print(),80);
+    };
   };
   if(S.module!=='flows'||!document.getElementById('fl-svg')){
     S.module='flows';
     saveUI().then(()=>render().then(()=>setTimeout(run,80)));
   }else run();
 }
-
 function openLayersDock(){
   const dock=document.getElementById('dock-layers');
   document.getElementById('dock-snaps')?.classList.remove('open');
@@ -9515,13 +9705,24 @@ async function importMarkdownToFlow(mdText,fileName=''){
 
 function exportFlowToDrawio(){
   if(!S.diagram){toast('No active flow');return}
-  const nodes=visibleNodes().filter(n=>n.kind!=='stroke'),edges=visibleEdges();
+  const layerOrd=new Map((S.layers||[]).map((l,i)=>[l.id,l.order??i]));
+  const nodes=visibleNodes().filter(n=>n.kind!=='stroke').sort((a,b)=>{
+    const sa=(a.kind==='swimlane'||a.kind==='cross_band')?0:1;
+    const sb=(b.kind==='swimlane'||b.kind==='cross_band')?0:1;
+    if(sa!==sb)return sa-sb;
+    return (layerOrd.get(a.layerId)||0)-(layerOrd.get(b.layerId)||0);
+  });
+  const edges=visibleEdges();
   const idMap=new Map();let cid=2;
   nodes.forEach(n=>idMap.set(n.id,String(cid++)));
+  const attrEsc=s=>_xmlEsc(s).replace(/\r?\n/g,'&#xa;');
   const styleFor=n=>{
     const fill=n.color&&n.color!=='transparent'?`fillColor=${n.color};`:(n.color==='transparent'?'fillColor=none;':'fillColor=#FFFFFF;');
     const font=n.textColor?`fontColor=${n.textColor};`:'fontColor=#22252A;';
     if(n.kind==='swimlane')return`swimlane;whiteSpace=wrap;html=1;${fill}${font}strokeColor=#8B8E94;`;
+    if(n.kind==='cross_band')return`swimlane;horizontal=0;whiteSpace=wrap;html=1;${fill}${font}strokeColor=#8B8E94;`;
+    if(n.kind==='start'||n.kind==='end')return`rounded=1;arcSize=50;whiteSpace=wrap;html=1;${fill}${font}strokeColor=${n.kind==='end'?'#D94B38':'#2A7B56'};`;
+    if(n.kind==='decision')return`rhombus;whiteSpace=wrap;html=1;${fill}${font}strokeColor=#585C65;`;
     if(n.kind==='database'||n.kind==='disk')return`shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;${fill}${font}strokeColor=#585C65;`;
     if(n.kind==='doc_tagged'||n.kind==='doc_multi'||n.kind==='manual_file')return`shape=document;whiteSpace=wrap;html=1;boundedLbl=1;${fill}${font}strokeColor=#585C65;`;
     if(n.kind==='event')return`shape=hexagon;perimeter=hexagonPerimeter2;whiteSpace=wrap;html=1;${fill}${font}strokeColor=#585C65;`;
@@ -9534,21 +9735,29 @@ function exportFlowToDrawio(){
     }
     return`rounded=1;whiteSpace=wrap;html=1;${fill}${font}strokeColor=#2E8B8B;`;
   };
+  let maxX=1169,maxY=827;
   const cells=[];
   for(const n of nodes){
-    const lbl=n.descriptionMd?`${n.label||''}\n${n.descriptionMd}`:(n.label||'');
-    cells.push(`<mxCell id="${idMap.get(n.id)}" value="${_xmlEsc(lbl)}" style="${_xmlEsc(styleFor(n))}" vertex="1" parent="1"><mxGeometry x="${Math.round(n.x)}" y="${Math.round(n.y)}" width="${Math.round(nw(n))}" height="${Math.round(nh(n))}" as="geometry"/></mxCell>`);
+    const x=Math.round(n.x||0),y=Math.round(n.y||0),w=Math.round(nw(n)),h=Math.round(nh(n));
+    maxX=Math.max(maxX,x+w+80);maxY=Math.max(maxY,y+h+80);
+    const lbl=n.descriptionMd?`${n.label||''}\n${n.descriptionMd}`:(n.label||n.kind||'');
+    cells.push(`<mxCell id="${idMap.get(n.id)}" value="${attrEsc(lbl)}" style="${_xmlEsc(styleFor(n))}" vertex="1" parent="1"><mxGeometry x="${x}" y="${y}" width="${w}" height="${h}" as="geometry"/></mxCell>`);
   }
   for(const e of edges){
     const s=idMap.get(e.fromId),t=idMap.get(e.toId);if(!s||!t)continue;
     const ls=e.lineStyle||(e.dash?'dashed':'solid');
     const mode=e.arrowMode||'one';
     const st=`edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;${ls==='dashed'?'dashed=1;':ls==='dotted'?'dashed=1;dashPattern=1 3;':''}${mode==='two'?'startArrow=classic;endArrow=classic;':mode==='none'?'endArrow=none;':'endArrow=classic;'}`;
-    cells.push(`<mxCell id="${cid++}" value="${_xmlEsc(e.label||'')}" style="${st}" edge="1" parent="1" source="${s}" target="${t}"><mxGeometry relative="1" as="geometry"/></mxCell>`);
+    const wps=Array.isArray(e.waypoints)&&e.waypoints.length
+      ?`<Array as="points">${e.waypoints.map(pt=>`<mxPoint x="${Math.round(pt.x)}" y="${Math.round(pt.y)}"/>`).join('')}</Array>`
+      :'';
+    cells.push(`<mxCell id="${cid++}" value="${attrEsc(e.label||'')}" style="${_xmlEsc(st)}" edge="1" parent="1" source="${s}" target="${t}"><mxGeometry relative="1" as="geometry">${wps}</mxGeometry></mxCell>`);
   }
-  const xml=`<?xml version="1.0" encoding="UTF-8"?><mxfile host="PocketCards"><diagram name="${_xmlEsc(S.diagram.title||'Flow')}"><mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827"><root><mxCell id="0"/><mxCell id="1" parent="0"/>${cells.join('')}</root></mxGraphModel></diagram></mxfile>`;
+  const xml=`<?xml version="1.0" encoding="UTF-8"?><mxfile host="PocketCards"><diagram id="${_xmlEsc(S.diagram.id||'diag')}" name="${attrEsc(S.diagram.title||'Flow')}"><mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="${maxX}" pageHeight="${maxY}"><root><mxCell id="0"/><mxCell id="1" parent="0"/>${cells.join('')}</root></mxGraphModel></diagram></mxfile>`;
+  const san=s=>String(s||'').toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff_-]+/gi,'-').replace(/^-+|-+$/g,'')||'flow';
+  const projSlug=S.project?(S.project.code||S.project.title||'project'):'project';
   const u=URL.createObjectURL(new Blob([xml],{type:'application/xml'}));
-  const a=document.createElement('a');a.href=u;a.download=(S.diagram.title||'flow').replace(/[^\w\-]+/g,'_')+'.drawio';a.click();
+  const a=document.createElement('a');a.href=u;a.download=`pocketcards-${san(projSlug)}-${san(S.diagram.title||'flow')}.drawio`;a.click();
   setTimeout(()=>URL.revokeObjectURL(u),1000);toast('draw.io exported');
 }
 async function importDrawioToFlow(xmlText,fileName){
@@ -9865,10 +10074,20 @@ function buildCleanFlowSvgString(opts={},imageMap=new Map()){
   let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
   for(const n of nodes){
     if(n.kind==='stroke'&&n.points?.length){
-      for(const pt of n.points){minX=Math.min(minX,pt.x);minY=Math.min(minY,pt.y);maxX=Math.max(maxX,pt.x);maxY=Math.max(maxY,pt.y)}
+      const sw=(n.strokeWidth||3)/2+4;
+      for(const pt of n.points){minX=Math.min(minX,pt.x-sw);minY=Math.min(minY,pt.y-sw);maxX=Math.max(maxX,pt.x+sw);maxY=Math.max(maxY,pt.y+sw)}
     }else{
       const x=n.x||0,y=n.y||0,w=nw(n),h=nh(n);
       minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x+w);maxY=Math.max(maxY,y+h);
+    }
+  }
+  for(const e of edges){
+    const a=nodes.find(n=>n.id===e.fromId),b=nodes.find(n=>n.id===e.toId);
+    if(!a||!b)continue;
+    const{mx,my}=edgePath(a,b,e);
+    minX=Math.min(minX,mx-24);minY=Math.min(minY,my-24);maxX=Math.max(maxX,mx+24);maxY=Math.max(maxY,my+24);
+    if(Array.isArray(e.waypoints)){
+      for(const pt of e.waypoints){minX=Math.min(minX,pt.x-16);minY=Math.min(minY,pt.y-16);maxX=Math.max(maxX,pt.x+16);maxY=Math.max(maxY,pt.y+16)}
     }
   }
   if(!isFinite(minX)){minX=0;minY=0;maxX=800;maxY=400}
@@ -9997,7 +10216,12 @@ h2{margin:0 0 12px;font-size:15px;font-weight:700}
 .pill-o{background:#FFEDD5;color:#9A3412;border-color:#FED7AA}
 .pill-r{background:#FEE2E2;color:#991B1B;border-color:#FECACA}
 .pill-b{background:#E0F2FE;color:#075985;border-color:#BAE6FD}
-.svg-scroll{width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#FAF9F5;padding:8px}
+.svg-zoom-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:10px}
+.zoom-btn{min-width:44px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:600 14px/1 inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.zoom-btn:hover{background:#F1F5F9}
+.zoom-btn:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.zoom-pct{min-width:54px;text-align:center;font:600 13px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--text2)}
+.svg-scroll{width:100%;overflow:auto;max-height:80vh;border:1px solid var(--line);border-radius:10px;background:#FAF9F5;padding:8px}
 .svg-scroll svg{display:block;max-width:none;height:auto}
 .tbl-wrap{width:100%;overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
@@ -10009,10 +10233,13 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;ba
   @page{size:landscape;margin:12mm}
   body{background:#fff;padding:0}
   .hdr,.card{border:none;padding:8px 0}
-  .svg-scroll{overflow:visible;border:none;padding:0}
+  .svg-zoom-bar{display:none!important}
+  .svg-scroll{overflow:visible!important;max-height:none!important;border:none;padding:0}
   .svg-scroll svg{width:100%!important;max-width:100%!important;height:auto!important;page-break-inside:avoid}
-  table{font-size:11px;min-width:0}
-  tr{page-break-inside:avoid}
+  .tbl-wrap{overflow:visible!important}
+  table{font-size:11px;min-width:0;break-inside:auto;page-break-inside:auto}
+  thead{display:table-header-group}
+  tr{break-inside:avoid;page-break-inside:avoid}
 }
 </style>
 </head>
@@ -10032,7 +10259,14 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;ba
   </header>
   <section class="card">
     <h2>Process Diagram</h2>
-    <div class="svg-scroll">${svgStr}</div>
+    <div class="svg-zoom-bar" role="toolbar" aria-label="Diagram zoom controls">
+      <button type="button" class="zoom-btn" id="zoom-out" aria-label="Zoom out">−</button>
+      <span class="zoom-pct" id="zoom-pct" aria-live="polite">100%</span>
+      <button type="button" class="zoom-btn" id="zoom-in" aria-label="Zoom in">+</button>
+      <button type="button" class="zoom-btn" id="zoom-fit" aria-label="Fit diagram to width">Fit</button>
+      <button type="button" class="zoom-btn" id="zoom-reset" aria-label="Reset zoom to 100%">Reset</button>
+    </div>
+    <div class="svg-scroll" id="svg-scroll">${svgStr}</div>
   </section>
   <section class="card">
     <h2>Flow Outline, Controls &amp; Notes</h2>
@@ -10045,6 +10279,31 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;ba
     </div>
   </section>
 </div>
+<script>
+(function(){
+  var wrap=document.getElementById('svg-scroll');
+  var svg=wrap&&wrap.querySelector('svg');
+  var pctEl=document.getElementById('zoom-pct');
+  if(!wrap||!svg)return;
+  var vb=(svg.getAttribute('viewBox')||'').trim().split(/\s+/);
+  var baseW=parseFloat(vb[2])||parseFloat(svg.getAttribute('width'))||900;
+  var scale=1;
+  function apply(next){
+    scale=Math.max(0.5,Math.min(3,Math.round(next*100)/100));
+    svg.style.width=Math.round(baseW*scale)+'px';
+    svg.style.height='auto';
+    if(pctEl)pctEl.textContent=Math.round(scale*100)+'%';
+  }
+  document.getElementById('zoom-out').addEventListener('click',function(){apply(scale-0.25)});
+  document.getElementById('zoom-in').addEventListener('click',function(){apply(scale+0.25)});
+  document.getElementById('zoom-reset').addEventListener('click',function(){apply(1)});
+  document.getElementById('zoom-fit').addEventListener('click',function(){
+    var avail=Math.max(200,(wrap.clientWidth||900)-20);
+    apply(avail/baseW);
+  });
+  apply(1);
+})();
+<\/script>
 </body>
 </html>`;
 }
@@ -10059,7 +10318,7 @@ async function exportFlowToHtml(opts={}){
   setTimeout(()=>URL.revokeObjectURL(u),1000);
   toast(opts.includeHiddenLayers?'HTML exported (all layers)':'HTML exported (visible layers)');
 }
-function openPrintDock(){const dock=document.getElementById('dock-print');document.getElementById('dock-layers')?.classList.remove('open');document.getElementById('dock-snaps')?.classList.remove('open');if(dock.classList.contains('open')){dock.classList.remove('open');return}dock.innerHTML=`<div class="dock-title">Share / Export</div><div class="dock-item" id="fl-exp-html"><div class="dock-meta"><strong>Export HTML — Visible Layers (.html)</strong><span>Self-contained diagram &amp; outline</span></div></div><div class="dock-item" id="fl-exp-html-all"><div class="dock-meta"><strong>Export HTML — All Layers (.html)</strong><span>Include hidden layers</span></div></div><div class="dock-item" id="fl-exp-csv"><div class="dock-meta"><strong>Export CSV (.csv)</strong><span>Tabular steps &amp; links</span></div></div><div class="dock-item" id="fl-exp-xlsx"><div class="dock-meta"><strong>Export Excel (.xlsx)</strong><span>Spreadsheet workbook</span></div></div><div class="dock-item" id="fl-exp-drawio"><div class="dock-meta"><strong>Export draw.io (.drawio)</strong><span>Editable diagram for draw.io</span></div></div><div class="dock-item" id="fl-exp-mmd"><div class="dock-meta"><strong>Export Mermaid (.mmd)</strong><span>Mermaid flowchart syntax</span></div></div><div class="dock-item" id="fl-exp-md"><div class="dock-meta"><strong>Export Markdown (.md)</strong><span>Steps, descriptions &amp; links</span></div></div><div class="dock-item" id="fl-exp-bk"><div class="dock-meta"><strong>Backup This Flow (.json)</strong><span>256-bit encrypted or JSON</span></div></div><div class="dock-item" id="fl-exp-svg"><div class="dock-meta"><strong>Export SVG</strong><span>Vector diagram</span></div></div><div class="dock-item" id="fl-exp-png"><div class="dock-meta"><strong>Export PNG</strong><span>High-res image</span></div></div><div class="dock-title" style="margin-top:6px">Print / PDF</div><div class="dock-item" id="fl-exp-print"><div class="dock-meta"><strong>Print / Save as PDF</strong><span>Landscape default (adjust in print dialog)</span></div></div>`;dock.classList.add('open');dock.querySelector('#fl-exp-html').onclick=()=>{dock.classList.remove('open');exportFlowToHtml({includeHiddenLayers:false})};dock.querySelector('#fl-exp-html-all').onclick=()=>{dock.classList.remove('open');exportFlowToHtml({includeHiddenLayers:true})};dock.querySelector('#fl-exp-csv').onclick=()=>{dock.classList.remove('open');exportFlowToCsv()};dock.querySelector('#fl-exp-xlsx').onclick=()=>{dock.classList.remove('open');exportFlowToXlsx()};dock.querySelector('#fl-exp-drawio').onclick=()=>{dock.classList.remove('open');exportFlowToDrawio()};dock.querySelector('#fl-exp-mmd').onclick=()=>{dock.classList.remove('open');exportFlowToMermaid()};dock.querySelector('#fl-exp-md').onclick=()=>{dock.classList.remove('open');exportFlowToMarkdown()};dock.querySelector('#fl-exp-bk').onclick=()=>{dock.classList.remove('open');openBackupModal('',S.diagram?.id||'')};dock.querySelector('#fl-exp-svg').onclick=()=>{const xml=new XMLSerializer().serializeToString(document.getElementById('fl-svg'));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([xml],{type:'image/svg+xml'}));a.download=(S.diagram?.title||'flow')+'.svg';a.click();dock.classList.remove('open')};dock.querySelector('#fl-exp-png').onclick=()=>{const svg=document.getElementById('fl-svg');const xml=new XMLSerializer().serializeToString(svg);const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=(svg.clientWidth||1200)*2;c.height=(svg.clientHeight||800)*2;const ctx=c.getContext('2d');ctx.fillStyle='#FFFFFF';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(S.diagram?.title||'flow')+'.png';a.click()})};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);dock.classList.remove('open')};dock.querySelector('#fl-exp-print').onclick=()=>{dock.classList.remove('open');printFlowLandscapeA3()}}
+function openPrintDock(){const dock=document.getElementById('dock-print');document.getElementById('dock-layers')?.classList.remove('open');document.getElementById('dock-snaps')?.classList.remove('open');if(dock.classList.contains('open')){dock.classList.remove('open');return}dock.innerHTML=`<div class="dock-title">Share / Export</div><div class="dock-item" id="fl-exp-drawio"><div class="dock-meta"><strong>Export to .drawio (.drawio)</strong><span>Editable draw.io / diagrams.net XML</span></div></div><div class="dock-item" id="fl-exp-html"><div class="dock-meta"><strong>Export HTML — Visible Layers (.html)</strong><span>Self-contained diagram &amp; outline</span></div></div><div class="dock-item" id="fl-exp-html-all"><div class="dock-meta"><strong>Export HTML — All Layers (.html)</strong><span>Include hidden layers</span></div></div><div class="dock-title" style="margin-top:6px">Print / PDF</div><div class="dock-item" id="fl-exp-print"><div class="dock-meta"><strong>Print / Save as PDF</strong><span>Paper size, orientation &amp; Fit preview</span></div></div>`;dock.classList.add('open');dock.querySelector('#fl-exp-drawio').onclick=()=>{dock.classList.remove('open');exportFlowToDrawio()};dock.querySelector('#fl-exp-html').onclick=()=>{dock.classList.remove('open');exportFlowToHtml({includeHiddenLayers:false})};dock.querySelector('#fl-exp-html-all').onclick=()=>{dock.classList.remove('open');exportFlowToHtml({includeHiddenLayers:true})};dock.querySelector('#fl-exp-print').onclick=()=>{dock.classList.remove('open');printFlowLandscapeA3()}}
 function paintMinimap(){/* minimap removed */}
 
 /* ==================== APPLE-STYLE SETTINGS MAP ==================== */
