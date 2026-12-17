@@ -321,44 +321,47 @@ html[data-theme="dark"] .dash-metric .m-ico,html[data-theme="dark"] .dash-metric
 .rem-bar{max-width:min(560px,94vw)}
 .rem-badge{position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--red,#D94F45);color:#fff;font-size:10px;font-weight:700;line-height:16px;text-align:center;pointer-events:none}
 #nav-reminders,#mob-nav-reminders{position:relative}
-.global-side-sheet.rem-hub-sheet{width:min(460px,94vw)}
-.rem-hub-tabs{display:flex;flex-wrap:nowrap;gap:0;border-bottom:1px solid var(--line);margin-bottom:10px}
+.global-side-sheet.rem-hub-sheet{width:min(440px,94vw)}
+.rem-hub-tabs{display:flex;flex-wrap:nowrap;gap:0;border-bottom:1px solid var(--line);margin-bottom:8px}
 .rem-hub-tabs::-webkit-scrollbar{display:none}
-.rem-hub-tab{flex:1 1 0%;min-height:44px;font-size:14px;font-weight:600;padding:0 10px;white-space:nowrap;background:transparent;border:none;border-bottom:2.5px solid transparent;border-radius:8px 8px 0 0;color:var(--text2);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:color .14s,background .14s,border-color .14s}
+.rem-hub-tab{flex:1 1 0%;min-height:38px;font-size:14px;font-weight:600;padding:0 8px;white-space:nowrap;background:transparent;border:none;border-bottom:2.5px solid transparent;border-radius:8px 8px 0 0;color:var(--text2);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;transition:color .14s,background .14s,border-color .14s}
 .rem-hub-tab:hover{background:color-mix(in srgb,var(--pc-brand) 6%,transparent);color:var(--text)}
 .rem-hub-tab[aria-selected="true"]{color:var(--pc-brand);border-bottom-color:var(--pc-brand)}
-.rem-hub-top-bar{display:flex;align-items:center;gap:6px;margin-bottom:8px}
-.rem-hub-search-wrap{flex:1;min-width:0;display:flex;align-items:center;gap:6px;padding:0 10px;min-height:36px;border:1px solid var(--line);border-radius:999px;background:var(--card2);transition:border-color .14s,background .14s}
+.rem-hub-top-bar{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.rem-hub-search-wrap{flex:1;min-width:0;display:flex;align-items:center;gap:6px;padding:0 9px;min-height:32px;border:1px solid var(--line);border-radius:999px;background:var(--card2);transition:border-color .14s,background .14s}
 .rem-hub-search-wrap:focus-within{border-color:var(--pc-brand);background:var(--surface)}
-.rem-hub-search-wrap input{flex:1;min-width:0;border:none;outline:none;background:transparent;font-size:13px;color:var(--text)}
-.rem-hub-add-wrap{display:flex;flex-direction:column;gap:8px;padding:8px 10px;margin-bottom:8px;border:1px solid var(--line);border-radius:12px;background:var(--card2);transition:border-color .14s,background .14s}
+.rem-hub-search-wrap input{flex:1;min-width:0;border:none;outline:none;background:transparent;font-size:12.5px;color:var(--text)}
+.rem-hub-add-wrap{display:flex;flex-direction:column;gap:6px;padding:6px 9px;margin-bottom:6px;border:1px solid var(--line);border-radius:10px;background:var(--card2);transition:border-color .14s,background .14s}
 .rem-hub-add-wrap:focus-within{border-color:var(--pc-brand);background:var(--surface);box-shadow:0 1px 4px color-mix(in srgb,var(--pc-brand) 12%,transparent)}
-.rem-hub-add-row{display:flex;align-items:center;gap:8px}
-.rem-hub-add-row input{flex:1;min-width:0;border:none;outline:none;background:transparent;font-size:13.5px;font-weight:500;color:var(--text)}
-.rem-hub-add-opts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-left:26px}
-.rem-hub-add-chip{min-height:26px;padding:2px 9px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text2);font-size:11.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.rem-hub-add-row{display:flex;align-items:center;gap:6px}
+.rem-hub-add-row input{flex:1;min-width:0;border:none;outline:none;background:transparent;font-size:13px;font-weight:500;color:var(--text)}
+.rem-hub-add-opts{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding-left:22px}
+.rem-hub-add-chip{min-height:22px;padding:1px 7px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--text2);font-size:11px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:3px}
 .rem-hub-add-chip.on{background:var(--brand-soft);border-color:var(--pc-brand);color:var(--pc-brand)}
-.rem-hub-row{display:flex;flex-direction:column;gap:4px;padding:10px 8px;border-radius:10px;border-bottom:1px solid color-mix(in srgb,var(--line) 65%,transparent);background:transparent;transition:background .12s}
+.rem-hub-row{display:flex;flex-direction:column;gap:2px;padding:6px 6px;border-radius:8px;border-bottom:1px solid color-mix(in srgb,var(--line) 65%,transparent);background:transparent;transition:background .12s}
 .rem-hub-row:last-child{border-bottom:none}
-.rem-hub-row--overdue{border-left:3px solid var(--pc-clay,#D94F45);padding-left:10px;border-radius:4px 10px 10px 4px}
+.rem-hub-row--overdue{border-left:3px solid var(--pc-clay,#D94F45);padding-left:8px;border-radius:4px 8px 8px 4px}
 .rem-hub-row-top{display:flex;align-items:flex-start;gap:10px;width:100%}
 .rem-hub-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
-.rem-hub-od-tag{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--pc-clay,#D94F45);margin-right:6px;flex-shrink:0;vertical-align:baseline}
+.rem-hub-od-tag{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:700;color:var(--pc-clay,#D94F45);margin-right:5px;flex-shrink:0;vertical-align:baseline}
 .rem-hub-row:focus-within,.rem-hub-row:hover{background:var(--card2)}
 .rem-hub-sec--overdue .rem-hub-hdr{border-left:3px solid var(--pc-clay,#D94F45);padding-left:8px;color:var(--pc-clay,#D94F45)}
 .rem-hub-sec--today .rem-hub-hdr{border-left:3px solid var(--pc-amber,#D97706);padding-left:8px;color:var(--pc-amber,#D97706)}
-.rem-hub-main{flex:1;min-width:0;cursor:pointer;padding:2px;border-radius:8px}
+.rem-hub-main{flex:1;min-width:0;cursor:pointer;padding:1px 2px;border-radius:6px}
 .rem-hub-main:focus-visible{outline:2px solid var(--pc-brand);outline-offset:2px}
-.rem-hub-title{font-size:14px;font-weight:500;line-height:1.4;color:var(--text);white-space:normal;overflow-wrap:anywhere;word-break:break-word}
-.rem-hub-meta{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;margin-top:5px;font-size:11.5px;color:var(--pc-ink-2);line-height:1.35;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;max-width:100%}
+.rem-hub-title{font-size:13px;font-weight:500;line-height:1.34;color:var(--text);white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+.rem-hub-meta{display:flex;flex-wrap:nowrap;align-items:center;gap:5px;margin-top:3px;font-size:11px;color:var(--pc-ink-2);line-height:1.3;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;max-width:100%}
 .rem-hub-meta::-webkit-scrollbar{display:none}
-.rem-hub-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:8px;background:var(--surface);border:1px solid var(--line);font-size:11.5px;font-weight:500;color:var(--text2);white-space:nowrap;flex:0 0 auto}
+.rem-hub-chip{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:6px;background:var(--surface);border:1px solid var(--line);font-size:10.5px;font-weight:500;color:var(--text2);white-space:nowrap;flex:0 0 auto}
 .rem-hub-chip--od{color:var(--pc-clay,#D94F45);border-color:color-mix(in srgb,var(--pc-clay,#D94F45) 35%,var(--line));background:color-mix(in srgb,var(--pc-clay,#D94F45) 6%,var(--surface))}
 .rem-hub-chip--today{color:var(--pc-brand);border-color:color-mix(in srgb,var(--pc-brand) 35%,var(--line));background:color-mix(in srgb,var(--pc-brand) 6%,var(--surface))}
 .rem-hub-chip svg{flex-shrink:0}
-.rem-hub-chip-txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px}
+.rem-hub-chip-txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:130px}
 .rem-hub-focus.on{color:var(--pc-amber,#D97706)}
-.rem-hub .pc-btn{font-size:14px;font-weight:600}
+.rem-hub .pc-btn{font-size:12.5px;font-weight:600}
+.rem-hub .pc-icon-btn{width:28px;height:28px;min-width:28px}
+.rem-hub .pc-icon-btn::after{width:34px;height:34px;min-width:34px;min-height:34px}
+.rem-hub .rem-hub-hdr{min-height:34px!important;padding:4px 6px;font-size:12.5px!important}
 @media(prefers-reduced-motion:reduce){.global-side-sheet{transition:none}}
 
 .fl-tr-restore{box-shadow:var(--md-elev-2)}
@@ -2046,7 +2049,7 @@ const appVersionFull=()=>`v${APP_VERSION} (Build ${APP_BUILD})`;
 
 const S={
   project:null,projects:[],allTasks:[],tasks:[],allNodes:[],attCounts:{},binCount:0,
-  module:'workspace',wsView:'today',wsStatus:'open',wsProj:'all',wsTag:'',wsSearch:'',itemSort:'dueDate',itemGroup:'due',collapsedGroups:new Set(),dashDate:null,dashSection:'focus',dashMonthPopOpen:false,dashStatusFilter:null,dashScrollTo:null,dashScrollTop:null,
+  module:'workspace',wsView:'today',wsStatus:'open',wsProj:'all',wsTag:'',wsSearch:'',wsFiltersOpen:false,itemSort:'dueDate',itemGroup:'due',collapsedGroups:new Set(),dashDate:null,dashDayFilter:false,dashSection:'focus',dashMonthPopOpen:false,dashStatusFilter:null,dashScrollTo:null,dashScrollTop:null,
   activeId:null,lastActiveId:null,lastActiveAt:null,detailWidth:null,detailRatio:null,mobSideOpen:false,sideCollapsed:true,scCollapsed:false,tagsCollapsed:false,commentsOpen:false,setSection:'profile',
   settings:{name:'User',avatar:'a1',avatarEmoji:'🧭',avatarBg:'#0F5B54',theme:'light',version:APP_VERSION,backupEveryDays:7,lastBackup:null,pinHash:'',pinSalt:'',onboarded:false,demoMode:false,shortcuts:[],defaultMilestoneStages:['Engagement','Planning','Fieldwork','Reporting'],updatePolicy:'prompt',dismissedUpdateVersion:null,applyUpdateOnNextStart:false,launchModule:'workspace',notificationsEnabled:true},
   unlocked:false,_booted:false,_resumeModule:null,diagrams:[],diagram:null,nodes:[],edges:[],layers:[],undo:[],redo:[],
@@ -2069,8 +2072,9 @@ function closeInAppPop(){const p=document.getElementById('inapp-pop');if(p)p.hid
 function openDatePopover(anchorEl,curVal,onPick){
   const pop=document.getElementById('inapp-pop');
   const parts=String(curVal||'').trim().split(/\s+/);
+  const normTime=v=>{const m=String(v||'').trim().match(/^([01]?\d|2[0-3]):?([0-5]\d)/);return m?m[1].padStart(2,'0')+':'+m[2]:''};
   let selDate=parts[0]||'';
-  let selTime=parts[1]||'';
+  let selTime=normTime(parts[1]||'');
   let viewD=selDate?new Date(selDate+'T12:00:00'):new Date();
   if(isNaN(viewD))viewD=new Date();
   let yr=viewD.getFullYear(),mo=viewD.getMonth();
@@ -2084,14 +2088,20 @@ function openDatePopover(anchorEl,curVal,onPick){
       const ds=`${yr}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
       cells+=`<div class="cal-day ${ds===selDate?'on':''} ${ds===todayStr?'today':''}" data-cd="${ds}">${d}</div>`;
     }
+    const [curH,curM]=selTime?selTime.split(':'):['',''];
+    const hhOpts=`<option value="">HH</option>`+Array.from({length:24},(_,i)=>{const v=String(i).padStart(2,'0');return`<option value="${v}" ${v===curH?'selected':''}>${v}</option>`}).join('');
+    const mmOpts=`<option value="">MM</option>`+Array.from({length:60},(_,i)=>{const v=String(i).padStart(2,'0');return`<option value="${v}" ${v===curM?'selected':''}>${v}</option>`}).join('');
     pop.innerHTML=`
       <div class="cal-hd"><button type="button" class="btn btn-g btn-sm" id="cp-prev">‹</button><span>${mName}</span><button type="button" class="btn btn-g btn-sm" id="cp-next">›</button></div>
       <div class="cal-grid">${cells}</div>
-      <div style="display:flex;align-items:center;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)">
-        <span style="font-size:11px;font-weight:700;color:var(--text2)">Time</span>
-        <input type="time" class="inp" id="cp-time" value="${esc(selTime)}" style="min-height:26px;font-size:11.5px;padding:2px 6px;flex:1"/>
-        ${selTime?`<button type="button" class="btn btn-g btn-sm" id="cp-clr-time" style="min-height:26px;padding:0 8px;font-size:11px" title="Clear time">✕</button>`:''}
-        ${selDate?`<button type="button" class="btn btn-p btn-sm" id="cp-apply" style="min-height:26px;padding:0 10px;font-size:11px">Set</button>`:''}
+      <div style="display:flex;align-items:center;gap:4px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)">
+        <span style="font-size:11px;font-weight:700;color:var(--text2)">HH:MM</span>
+        <select class="sel" id="cp-hh" aria-label="Hour" style="min-height:26px;font-size:11.5px;padding:2px 4px;width:54px">${hhOpts}</select>
+        <span style="font-weight:700;color:var(--text2)">:</span>
+        <select class="sel" id="cp-mm" aria-label="Minute" style="min-height:26px;font-size:11.5px;padding:2px 4px;width:54px">${mmOpts}</select>
+        <input type="text" class="inp" id="cp-time" value="${esc(selTime)}" placeholder="HH:MM" maxlength="5" inputmode="numeric" aria-label="Time (HH:MM)" style="min-height:26px;font-size:11.5px;padding:2px 6px;width:54px;text-align:center;font-variant-numeric:tabular-nums"/>
+        ${selTime?`<button type="button" class="btn btn-g btn-sm" id="cp-clr-time" style="min-height:26px;padding:0 6px;font-size:11px" title="Clear time">✕</button>`:''}
+        ${selDate?`<button type="button" class="btn btn-p btn-sm" id="cp-apply" style="min-height:26px;padding:0 8px;font-size:11px">Set</button>`:''}
       </div>
       <div class="cal-quick">
         <button type="button" data-cd="${todayStr}">Today</button>
@@ -2101,11 +2111,26 @@ function openDatePopover(anchorEl,curVal,onPick){
       </div>`;
     pop.querySelector('#cp-prev').onclick=e=>{e.stopPropagation();mo--;if(mo<0){mo=11;yr--}paint()};
     pop.querySelector('#cp-next').onclick=e=>{e.stopPropagation();mo++;if(mo>11){mo=0;yr++}paint()};
-    const tIn=pop.querySelector('#cp-time');
-    if(tIn){tIn.onclick=e=>e.stopPropagation();tIn.onchange=()=>{selTime=tIn.value}}
-    pop.querySelector('#cp-clr-time')?.addEventListener('click',async e=>{e.stopPropagation();selTime='';if(tIn)tIn.value='';if(selDate){pop.hidden=true;await onPick(selDate)}else paint()});
-    pop.querySelector('#cp-apply')?.addEventListener('click',async e=>{e.stopPropagation();const tm=pop.querySelector('#cp-time')?.value||'';pop.hidden=true;await onPick(selDate+(tm?' '+tm:''))});
-    pop.querySelectorAll('[data-cd]').forEach(el=>el.onclick=async e=>{e.stopPropagation();const ds=el.dataset.cd;const tm=pop.querySelector('#cp-time')?.value||'';pop.hidden=true;await onPick(ds?(ds+(tm?' '+tm:'')):'')});
+    const tIn=pop.querySelector('#cp-time'),hhSel=pop.querySelector('#cp-hh'),mmSel=pop.querySelector('#cp-mm');
+    const syncSelToInput=()=>{
+      const h=hhSel?.value||'',m=mmSel?.value||'';
+      selTime=(h||m)?`${h||'00'}:${m||'00'}`:'';
+      if(tIn)tIn.value=selTime;
+    };
+    if(hhSel){hhSel.onclick=e=>e.stopPropagation();hhSel.onchange=syncSelToInput}
+    if(mmSel){mmSel.onclick=e=>e.stopPropagation();mmSel.onchange=syncSelToInput}
+    if(tIn){
+      tIn.onclick=e=>e.stopPropagation();
+      tIn.oninput=()=>{
+        const n=normTime(tIn.value);
+        if(n){selTime=n;const[h,m]=n.split(':');if(hhSel)hhSel.value=h;if(mmSel)mmSel.value=m}
+        else if(!tIn.value.trim()){selTime='';if(hhSel)hhSel.value='';if(mmSel)mmSel.value=''}
+      };
+      tIn.onchange=()=>{const n=normTime(tIn.value);selTime=n;tIn.value=n};
+    }
+    pop.querySelector('#cp-clr-time')?.addEventListener('click',async e=>{e.stopPropagation();selTime='';if(tIn)tIn.value='';if(hhSel)hhSel.value='';if(mmSel)mmSel.value='';if(selDate){pop.hidden=true;await onPick(selDate)}else paint()});
+    pop.querySelector('#cp-apply')?.addEventListener('click',async e=>{e.stopPropagation();const tm=normTime(tIn?.value||selTime);pop.hidden=true;await onPick(selDate+(tm?' '+tm:''))});
+    pop.querySelectorAll('[data-cd]').forEach(el=>el.onclick=async e=>{e.stopPropagation();const ds=el.dataset.cd;const tm=normTime(tIn?.value||selTime);pop.hidden=true;await onPick(ds?(ds+(tm?' '+tm:'')):'')});
   };
   const r=anchorEl.getBoundingClientRect();
   pop.hidden=false;paint();
@@ -2828,7 +2853,7 @@ async function openReminderHub(){
       <div class="rem-hub-add-row">
         <span style="color:var(--pc-brand);display:inline-flex;flex-shrink:0">${ico('plus',16)}</span>
         <input id="rh-add-inp" type="text" placeholder="Add a reminder (Enter)…" aria-label="Add a reminder"/>
-        <button type="button" class="pc-btn pc-btn--primary pc-btn--sm" id="rh-add-go" style="min-height:28px;padding:0 10px;font-size:12px">Add</button>
+        <button type="button" class="pc-btn pc-btn--primary pc-btn--sm" id="rh-add-go" style="min-height:24px;padding:0 8px;font-size:11.5px">Add</button>
       </div>
       <div class="rem-hub-add-opts">
         <button type="button" class="rem-hub-add-chip ${addDue==='today'?'on':''}" data-rh-add-due="today">${ico('cal',11)} Today</button>
@@ -4871,6 +4896,8 @@ async function renderWorkspace(){
 
   const customTpls=S.settings.noteTemplates||[];
   const ps=S.wsProjStatus||'all';
+  const hasActiveFilter=!!(S.wsTag||(S.wsProj!=='all'&&S.wsProj!=='projects')||(ps&&ps!=='all'));
+  const filterIco='<svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>';
   root.innerHTML=`<div class="sl-shell">
     <div class="sl-side-backdrop ${S.drawerOpen?'show':''}" id="sl-side-bd"></div>
     <aside class="sl-side ${S.railPinned?'pinned':''} ${S.drawerOpen?'open':''}">
@@ -4905,31 +4932,39 @@ async function renderWorkspace(){
 
     <section class="sl-list-pane">
       <div class="sl-list-head">
-        <div class="sl-list-title">
+        <div class="sl-list-title" style="${S.wsFiltersOpen?'':'margin-bottom:0'}">
           <h2>${esc(viewTitles[S.wsView]||'Hubs')}</h2>
           ${S.wsView==='today'?`<span class="sub">${esc(todayLabel)}</span>`:''}
           ${S.wsView==='followup'?`<span class="sub">Captures + in progress</span>`:''}
-          <div class="seg-sw" id="sl-ps-sw" style="margin-left:auto" title="Filter by Project Status">
-            <button type="button" data-ps="all" class="${(S.wsProj==='all'||S.wsProj==='projects')&&ps==='all'?'on':''}" title="All Projects" aria-label="All Projects" style="padding:6px 10px">${ico('layers',14)}</button>
-            <button type="button" data-ps="active" class="${(S.wsProj==='all'||S.wsProj==='projects')&&ps==='active'?'on':''}" title="Active Projects" aria-label="Active Projects" style="padding:6px 10px">${ico('flag',14)}</button>
-            <button type="button" data-ps="not-started" class="${(S.wsProj==='all'||S.wsProj==='projects')&&ps==='not-started'?'on':''}" title="Not Started Projects" aria-label="Not Started Projects" style="padding:6px 10px">${ico('clock',14)}</button>
-            <button type="button" data-ps="closed" class="${(S.wsProj==='all'||S.wsProj==='projects')&&ps==='closed'?'on':''}" title="Completed Projects" aria-label="Completed Projects" style="padding:6px 10px">${ico('checkSq',14)}</button>
-          </div>
+          <button type="button" class="pc-btn ${S.wsFiltersOpen?'pc-btn--primary':'pc-btn--secondary'} pc-btn--sm" id="sl-filters-toggle" aria-expanded="${S.wsFiltersOpen?'true':'false'}" title="${S.wsFiltersOpen?'Hide filters':'Show filters'}" style="margin-left:auto;gap:5px;min-height:30px;padding:0 10px;font-size:12px">
+            ${filterIco}<span>Filters</span>${hasActiveFilter?'<span style="width:6px;height:6px;border-radius:50%;background:currentColor"></span>':''}
+          </button>
         </div>
-        <div class="sl-list-tools">
-          <select class="sel" id="sl-sort" style="min-height:32px;font-size:12px" title="Sort">
-            <option value="dueDate" ${S.itemSort==='dueDate'?'selected':''}>Sort: Due</option>
-            <option value="updatedAt" ${S.itemSort==='updatedAt'?'selected':''}>Sort: Modified</option>
-            <option value="createdAt" ${S.itemSort==='createdAt'?'selected':''}>Sort: Created</option>
-            <option value="author" ${S.itemSort==='author'?'selected':''}>Sort: User</option>
-          </select>
-          <select class="sel" id="sl-group" style="min-height:32px;font-size:12px" title="Group by">
-            <option value="due" ${S.itemGroup==='due'?'selected':''}>Group: Due</option>
-            <option value="status" ${S.itemGroup==='status'?'selected':''}>Group: Status</option>
-            <option value="project" ${S.itemGroup==='project'?'selected':''}>Group: Project</option>
-            <option value="none" ${S.itemGroup==='none'?'selected':''}>Group: None</option>
-          </select>
-          <select class="sel" id="sl-tpl" style="min-height:32px;font-size:12px" title="Create from Template"><option value="">+ Template</option><option value="walk">Walkthrough</option><option value="issue">Issue / Gap</option><option value="interview">Interview</option>${customTpls.map(ct=>`<option value="custom:${esc(ct.id)}">${esc(ct.title)}</option>`).join('')}</select>
+        <div class="sl-filters-panel" id="sl-filters-panel" ${S.wsFiltersOpen?'':'hidden'}>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap">
+            <span style="font-size:11px;font-weight:700;color:var(--text3)">Project status:</span>
+            <div class="seg-sw" id="sl-ps-sw" title="Filter by Project Status">
+              <button type="button" data-ps="all" class="${(S.wsProj==='all'||S.wsProj==='projects')&&ps==='all'?'on':''}" title="All Projects" aria-label="All Projects" style="padding:5px 9px">${ico('layers',14)}</button>
+              <button type="button" data-ps="active" class="${(S.wsProj==='all'||S.wsProj==='projects')&&ps==='active'?'on':''}" title="Active Projects" aria-label="Active Projects" style="padding:5px 9px">${ico('flag',14)}</button>
+              <button type="button" data-ps="not-started" class="${(S.wsProj==='all'||S.wsProj==='projects')&&ps==='not-started'?'on':''}" title="Not Started Projects" aria-label="Not Started Projects" style="padding:5px 9px">${ico('clock',14)}</button>
+              <button type="button" data-ps="closed" class="${(S.wsProj==='all'||S.wsProj==='projects')&&ps==='closed'?'on':''}" title="Completed Projects" aria-label="Completed Projects" style="padding:5px 9px">${ico('checkSq',14)}</button>
+            </div>
+          </div>
+          <div class="sl-list-tools">
+            <select class="sel" id="sl-sort" style="min-height:32px;font-size:12px" title="Sort">
+              <option value="dueDate" ${S.itemSort==='dueDate'?'selected':''}>Sort: Due</option>
+              <option value="updatedAt" ${S.itemSort==='updatedAt'?'selected':''}>Sort: Modified</option>
+              <option value="createdAt" ${S.itemSort==='createdAt'?'selected':''}>Sort: Created</option>
+              <option value="author" ${S.itemSort==='author'?'selected':''}>Sort: User</option>
+            </select>
+            <select class="sel" id="sl-group" style="min-height:32px;font-size:12px" title="Group by">
+              <option value="due" ${S.itemGroup==='due'?'selected':''}>Group: Due</option>
+              <option value="status" ${S.itemGroup==='status'?'selected':''}>Group: Status</option>
+              <option value="project" ${S.itemGroup==='project'?'selected':''}>Group: Project</option>
+              <option value="none" ${S.itemGroup==='none'?'selected':''}>Group: None</option>
+            </select>
+            <select class="sel" id="sl-tpl" style="min-height:32px;font-size:12px" title="Create from Template"><option value="">+ Template</option><option value="walk">Walkthrough</option><option value="issue">Issue / Gap</option><option value="interview">Interview</option>${customTpls.map(ct=>`<option value="custom:${esc(ct.id)}">${esc(ct.title)}</option>`).join('')}</select>
+          </div>
         </div>
       </div>
       <div class="sl-list-body">
@@ -4965,6 +5000,7 @@ async function renderWorkspace(){
 
   const rowsHost=root.querySelector('#sl-rows-host');
   paintHubListRows(rowsHost);
+  root.querySelector('#sl-filters-toggle')?.addEventListener('click',()=>{S.wsFiltersOpen=!S.wsFiltersOpen;renderWorkspace()});
   root.querySelectorAll('[data-af-clr]').forEach(b=>b.onclick=()=>{const k=b.dataset.afClr;if(k==='tag')S.wsTag='';if(k==='proj')S.wsProj='all';if(k==='ps')S.wsProjStatus='all';renderWorkspace()});
   root.querySelector('#sl-af-clr-all')?.addEventListener('click',()=>{S.wsTag='';S.wsProj='all';S.wsProjStatus='all';renderWorkspace()});
 
@@ -11481,13 +11517,21 @@ async function renderDashboard(){
   attn.sort((a,b)=>(b.od-a.od)||(b.soon-a.soon));
   const attnShow=attn.slice(0,3);
 
+  const remDateOf=t=>(t.fields?.dueDate||t.nextRemindAt||t.snoozeUntil||t.followUpAt||'').slice(0,10);
   const weekDays=dashWeekDays(sel);
   const DOW=['Mo','Tu','We','Th','Fr','Sa','Su']; // Monday-start (matches dashWeekDays)
   const densityWeek={};
-  for(const t of tasks){
-    const d=(t.fields?.dueDate||'').slice(0,10);
-    if(d&&weekDays.includes(d))densityWeek[d]=(densityWeek[d]||0)+1;
+  const end7=dayOff(7);
+  const calItems=[];
+  for(const t of openTasks){
+    const d=remDateOf(t);
+    if(!d)continue;
+    if(weekDays.includes(d))densityWeek[d]=(densityWeek[d]||0)+1;
+    if(d<=end7)calItems.push({t,due:d,overdue:d<todayYmd});
   }
+  calItems.sort((a,b)=>(a.overdue===b.overdue?0:(a.overdue?-1:1))||a.due.localeCompare(b.due)||String(a.t.title||'').localeCompare(String(b.t.title||'')));
+  const calList=S.dashDayFilter?calItems.filter(x=>x.due===sel):calItems;
+  const calOdN=calItems.filter(x=>x.overdue).length;
 
   const greeterName=(S.settings.name||'there').split(' ')[0];
   const hour=new Date().getHours();
@@ -11599,13 +11643,20 @@ async function renderDashboard(){
         <section class="dash-card" id="dash-sec-calendar">
           <div class="dash-card-h">
             <h3>This week</h3>
-            <span style="font-size:12px;color:var(--text3)">${dayItems.length} on selected day</span>
+            ${S.dashDayFilter
+              ?`<button type="button" class="btn btn-g btn-sm" id="dash-cal-all" style="font-size:11.5px;min-height:24px;padding:0 8px">All 7d + past due (${calItems.length})</button>`
+              :`<span style="font-size:12px;color:var(--text3)">${calOdN?`${calOdN} past due · `:''}${calItems.length} total</span>`}
           </div>
           <div class="dash-week-strip">${weekHtml}</div>
           <div style="margin-top:12px;display:flex;flex-direction:column;gap:4px">
-            ${dayItems.slice(0,5).map(t=>`<button type="button" class="dash-list-item" data-jump="${t.id}" style="border:none;background:transparent;width:100%;text-align:left;padding:8px 0;cursor:pointer;border-bottom:1px solid var(--line)">
-              <span class="li-t">${esc(t.title||'Untitled')}</span>
-            </button>`).join('')||`<div style="font-size:13px;color:var(--text3);padding:6px 0">Nothing due on this day.</div>`}
+            ${calList.slice(0,8).map(({t,due,overdue})=>{
+              const lbl=overdue?`! Past due · ${due}`:(due===todayYmd?'Today':due);
+              const clr=overdue?'var(--pc-clay,#D94F45)':(due===todayYmd?'var(--pc-brand)':'var(--text3)');
+              return `<button type="button" class="dash-list-item" data-jump="${t.id}" style="border:none;background:transparent;width:100%;text-align:left;padding:7px 0;cursor:pointer;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px">
+                <span class="li-t" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.title||'Untitled')}</span>
+                <span style="font-size:11px;font-weight:${overdue||due===todayYmd?'700':'500'};color:${clr};flex-shrink:0;white-space:nowrap">${esc(lbl)}</span>
+              </button>`;
+            }).join('')||`<div style="font-size:13px;color:var(--text3);padding:6px 0">${S.dashDayFilter?'Nothing due on this day.':'No past due or upcoming items within 7 days.'}</div>`}
           </div>
         </section>
       </div>
@@ -11670,7 +11721,13 @@ async function renderDashboard(){
       else if(s==='week'||s==='hubs'){S.module='workspace';S.wsView='all';saveUI();render();}
     });
   });
-  root.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{S.dashDate=b.dataset.day;renderDashboard()});
+  root.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{
+    const d=b.dataset.day;
+    if(S.dashDayFilter&&S.dashDate===d){S.dashDayFilter=false}
+    else{S.dashDate=d;S.dashDayFilter=true}
+    renderDashboard();
+  });
+  root.querySelector('#dash-cal-all')?.addEventListener('click',()=>{S.dashDayFilter=false;renderDashboard()});
   root.querySelector('#dash-cap-now')?.addEventListener('click',()=>openPhoneCaptureSheet());
   root.querySelector('#dash-cap-now-2')?.addEventListener('click',()=>openPhoneCaptureSheet());
   root.querySelector('#dash-cont-hubs')?.addEventListener('click',openFollowup);
