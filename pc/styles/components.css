@@ -482,14 +482,18 @@
       height: var(--pc-btn-h-sm);
     }
     .pc-plus-main {
+      position: relative;
       height: var(--pc-btn-h-sm);
       padding-inline: 10px 8px;
       gap: 6px;
       font-size: 13px;
+      &::after { content: ''; position: absolute; inset: -6px 0; }
     }
     .pc-plus-caret {
+      position: relative;
       height: var(--pc-btn-h-sm);
       padding-inline: 7px;
+      &::after { content: ''; position: absolute; inset: -6px -4px; }
     }
   }
 
@@ -565,7 +569,7 @@
   }
 
   .sl-shell, .fl-shell {
-    contain: layout style;
+    contain: style;
   }
 
   /* 12. Today Flat Stream */
@@ -637,5 +641,52 @@
   @media (max-width: 767px) {
     .pc-today-shell { padding: var(--pc-space-3) var(--pc-space-3) 84px; }
     .pc-plus-menu { right: 0; left: auto; min-width: 220px; }
+  }
+
+  /* 14. Typography polish, tabular numbers, soft surfaces & View Transitions */
+  .pc-today-title, .pc-empty__title, .pc-error__title, .sheet-h h3, .dash-h1, .sl-det-title {
+    text-wrap: balance;
+    letter-spacing: var(--pc-track-tight);
+  }
+  .cnt, .rem-badge, .pc-progress-state, .sl-row-meta, .rem-hub-meta, .rem-hub-chip, .pc-num, time, #rh-count-pill {
+    font-variant-numeric: tabular-nums;
+  }
+  .pc-chip:not([data-tone]), .pc-status-chip[data-tone="neutral"] {
+    background: var(--pc-chip-bg, var(--pc-surface-med));
+    color: var(--pc-chip-fg, var(--pc-ink-2));
+    border-color: var(--pc-line);
+  }
+  .pc-empty__icon svg, .pc-error__icon svg {
+    width: 22px;
+    height: 22px;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+  }
+  .pc-btn svg, .pc-icon-btn svg, .tb-btn svg {
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .pc-list-row:active:not(:disabled) {
+    transform: scale(0.992);
+  }
+  .pc-card {
+    border-color: var(--pc-line);
+    box-shadow: var(--pc-shadow-1);
+  }
+  @supports (view-transition-name: root) {
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation-duration: 180ms;
+      animation-timing-function: var(--pc-ease);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation-duration: 1ms !important;
+    }
   }
 }
