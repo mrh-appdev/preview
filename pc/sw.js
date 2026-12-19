@@ -1,17 +1,17 @@
 'use strict';
 
-const CACHE_NAME = 'pocketcards-pwa-v6.4.35';
+const CACHE_NAME = 'pocketcards-pwa-v6.4.44';
 /* Runtime precache only — no design source (icon-source) or oversized 1024px asset */
 const APP_SHELL = [
   './',
   './index.html',
-  './manifest.webmanifest',
+  './manifest.webmanifest?v=6.4.44',
   './favicon.ico',
-  './styles/tokens.css',
-  './styles/components.css',
-  './src/ui-components.js',
-  './src/table-export.js',
-  './vendor/tiptap-note-editor.js',
+  './styles/tokens.css?v=6.4.44',
+  './styles/components.css?v=6.4.44',
+  './src/ui-components.js?v=6.4.44',
+  './src/table-export.js?v=6.4.44',
+  './vendor/tiptap-note-editor.js?v=6.4.44',
   './icons/icon-32.png',
   './icons/icon-120.png',
   './icons/icon-152.png',
@@ -19,15 +19,16 @@ const APP_SHELL = [
   './icons/icon-180.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
+  './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png'
 ];
 
 self.addEventListener('install', (event) => {
   // Wait for user confirmation via SKIP_WAITING message to avoid half-old/half-new state.
+  // Do not swallow errors: a failed precache must abort install rather than leave a partial cache.
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then((cache) => cache.addAll(APP_SHELL.map((u) => new Request(u, { cache: 'reload' }))))
-      .catch(() => {})
   );
 });
 
@@ -44,10 +45,12 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.endsWith('/sw.js')) return;
 
-  const isShell = req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/') || url.pathname.endsWith('/sw.js');
+  const isShell = req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/');
+  const isCodeOrManifest = /\.(js|css|webmanifest)$/i.test(url.pathname);
 
-  // HTML / navigation / SW script: network-first so new deploys are not trapped in cache.
+  // HTML / navigation: network-first so new deploys are not trapped in cache.
   if (isShell) {
     event.respondWith(
       fetch(req).then((res) => {
@@ -62,7 +65,21 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Other assets: cache-first, network fallback
+  // Versioned JS / CSS / webmanifest: network-first (cache fallback) so new HTML never pairs with stale code.
+  if (isCodeOrManifest) {
+    event.respondWith(
+      fetch(req).then((res) => {
+        if (res && res.status === 200 && res.type === 'basic') {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+        }
+        return res;
+      }).catch(() => caches.match(req))
+    );
+    return;
+  }
+
+  // Other static assets (icons, favicon): cache-first, network fallback
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;

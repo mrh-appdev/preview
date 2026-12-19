@@ -6,8 +6,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#007A72",
-  "theme_color": "#007A72",
+  "background_color": "#0F5B54",
+  "theme_color": "#0F5B54",
   "categories": ["productivity", "business", "utilities"],
   "icons": [
     {
@@ -53,7 +53,7 @@
       "purpose": "any"
     },
     {
-      "src": "./icons/icon-512.png",
+      "src": "./icons/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
