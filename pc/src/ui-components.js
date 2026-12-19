@@ -71,16 +71,21 @@
     return '<span class="pc-status-chip" data-tone="' + escHtml(tone) + '">' + icon + '<span>' + escHtml(o.label || '') + '</span></span>';
   }
 
+  var SVG_EMPTY = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 10h8"/><path d="M8 14h5"/></svg>';
+  var SVG_ALERT = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+  var SVG_INFO = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
+
   function emptyState(opts) {
     var o = opts || {};
+    var ico = (o.icon && String(o.icon).indexOf('<svg') >= 0) ? o.icon : SVG_EMPTY;
     var actionHtml = o.actionLabel
       ? button({ id: o.actionId, label: o.actionLabel, variant: 'primary', attrs: o.actionAttrs || '' })
       : '';
     return (
       '<div class="pc-empty" role="status">' +
-        '<div class="pc-empty__icon" aria-hidden="true">' + (o.icon || '✦') + '</div>' +
+        '<div class="pc-empty__icon" aria-hidden="true">' + ico + '</div>' +
         '<h3 class="pc-empty__title">' + escHtml(o.title || 'Nothing here yet') + '</h3>' +
-        '<p class="pc-empty__desc">' + escHtml(o.description || '') + '</p>' +
+        (o.description ? '<p class="pc-empty__desc">' + escHtml(o.description) + '</p>' : '') +
         (actionHtml ? '<div>' + actionHtml + '</div>' : '') +
       '</div>'
     );
@@ -100,7 +105,7 @@
     }
     return (
       '<div class="pc-error" role="alert">' +
-        '<div class="pc-error__icon" aria-hidden="true">!</div>' +
+        '<div class="pc-error__icon" aria-hidden="true">' + SVG_ALERT + '</div>' +
         '<h3 class="pc-error__title">' + escHtml(o.whatHappened || 'Something went wrong') + '</h3>' +
         '<div class="pc-error__meta">' + escHtml(dataStatus) + '</div>' +
         '<p class="pc-error__desc">' + escHtml(nextStep) + '</p>' +
@@ -114,7 +119,7 @@
     var dismissId = o.dismissId ? ' id="' + escHtml(o.dismissId) + '"' : '';
     return (
       '<div class="pc-inline-hint" role="note"' + (o.id ? ' id="' + escHtml(o.id) + '"' : '') + '>' +
-        '<span aria-hidden="true">💡</span>' +
+        '<span aria-hidden="true" style="display:inline-flex;flex-shrink:0">' + SVG_INFO + '</span>' +
         '<span style="flex:1">' + escHtml(o.text || '') + '</span>' +
         '<button type="button" class="pc-btn pc-btn--ghost pc-btn--sm"' + dismissId + ' aria-label="Dismiss hint">Got it</button>' +
       '</div>'

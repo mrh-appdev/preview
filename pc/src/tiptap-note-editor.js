@@ -202,19 +202,20 @@ function createSlashExtension(getHostHandler) {
               }
               return popup;
             };
+            const escHtml = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
             const paint = () => {
               if (!popup) return;
               let html = '';
               let lastCat = '';
               currentItems.forEach((it, i) => {
                 if (it.cat && it.cat !== lastCat) {
-                  html += `<div class="inline-pop-cat">${it.cat}</div>`;
+                  html += `<div class="inline-pop-cat">${escHtml(it.cat)}</div>`;
                   lastCat = it.cat;
                 }
                 html += `<div class="inline-pop-item${i === selected ? ' on' : ''}" data-slash-i="${i}">
-                  <span style="font-weight:700;color:var(--accent);min-width:4.2em">/${it.cmd}</span>
-                  <span style="flex:1">${it.title}</span>
-                  <span style="font-size:11px;color:var(--text3)">${it.desc}</span>
+                  <span style="font-weight:700;color:var(--accent);min-width:4.2em">/${escHtml(it.cmd)}</span>
+                  <span style="flex:1">${escHtml(it.title)}</span>
+                  <span style="font-size:11px;color:var(--text3)">${escHtml(it.desc)}</span>
                 </div>`;
               });
               popup.innerHTML = html || '<div class="inline-pop-item">No matches</div>';
@@ -232,7 +233,7 @@ function createSlashExtension(getHostHandler) {
               const rect = props.clientRect?.();
               if (!popup || !rect) return;
               popup.style.left = Math.min(window.innerWidth - 300, Math.max(8, rect.left)) + 'px';
-              popup.style.top = Math.min(window.innerHeight - 260, rect.bottom + 6) + 'px';
+              popup.style.top = Math.max(8, Math.min(window.innerHeight - 260, rect.bottom + 6)) + 'px';
               popup.style.maxHeight = '240px';
               popup.style.minWidth = '260px';
             };

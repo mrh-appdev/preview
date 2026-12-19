@@ -213,6 +213,11 @@
     return new Promise(function (resolve) { setTimeout(resolve, 0); });
   }
 
+  function safeSpreadsheetCell(v) {
+    var s = String(v == null ? '' : v);
+    return /^[=+\-@\t\r\n]/.test(s) ? ("'" + s) : s;
+  }
+
   async function buildXlsxBlob(tables) {
     var usedNames = new Set();
     var sheetEntries = [];
@@ -236,7 +241,7 @@
             var endRef = colToA1(c + cell.colspan - 1) + (r + cell.rowspan);
             merges.push('<mergeCell ref="' + ref + ':' + endRef + '"/>');
           }
-          cellsXml.push('<c r="' + ref + '" t="inlineStr"><is><t xml:space="preserve">' + xmlEsc(cell.text) + '</t></is></c>');
+          cellsXml.push('<c r="' + ref + '" t="inlineStr"><is><t xml:space="preserve">' + xmlEsc(safeSpreadsheetCell(cell.text)) + '</t></is></c>');
         }
         rowsXml.push('<row r="' + (r + 1) + '">' + cellsXml.join('') + '</row>');
       }
@@ -316,7 +321,7 @@
           var spanAttrs = '';
           if (cell.colspan > 1) spanAttrs += ' table:number-columns-spanned="' + cell.colspan + '"';
           if (cell.rowspan > 1) spanAttrs += ' table:number-rows-spanned="' + cell.rowspan + '"';
-          var lines = String(cell.text == null ? '' : cell.text).split('\n');
+          var lines = safeSpreadsheetCell(cell.text).split('\n');
           var ps = lines.map(function (ln) { return '<text:p>' + xmlEsc(ln) + '</text:p>'; }).join('');
           cellsXml.push('<table:table-cell office:value-type="string"' + spanAttrs + '>' + ps + '</table:table-cell>');
         }
