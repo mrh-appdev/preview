@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+  <defs>
+    <linearGradient id="bg-indigo-192" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4f46e5" />
+      <stop offset="100%" stop-color="#6366f1" />
+    </linearGradient>
+    <linearGradient id="glass-indigo-192" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgba(255,255,255,0.42)" />
+      <stop offset="100%" stop-color="rgba(255,255,255,0.14)" />
+    </linearGradient>
+  </defs>
+  <rect width="192" height="192" rx="40" fill="url(#bg-indigo-192)" />
+  <rect x="28" y="28" width="136" height="136" rx="28" fill="url(#glass-indigo-192)" stroke="rgba(255,255,255,0.58)" stroke-width="2" />
+  <text x="96" y="114" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-weight="800" font-size="58" letter-spacing="-1" fill="#ffffff">LG</text>
+</svg>
