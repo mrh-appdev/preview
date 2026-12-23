@@ -1,29 +1,38 @@
 /* FamCare SW — based on CoreUI Liquid Glass Kit v4.3.0 pattern */
-const CACHE = 'famcare-v4.3.0';
+const CACHE = 'famcare-v4.3.1';
 const LOCAL_CORE = [
   './',
   './index.html',
   './manifest.json',
   './css/famcare.css',
+  './css/famcare-p2.css',
   './dist/coreui-liquid-glass.bundle.css',
   './dist/coreui-liquid-glass.components.css',
   './dist/coreui-liquid-glass.bundle.js',
   './dist/icons/indigo-192.svg',
   './dist/icons/indigo-512-maskable.svg',
+  './vendor/chart.umd.min.js',
   './js/kit-adapter.js',
   './js/i18n.js',
   './js/utils.js',
+  './js/data.js',
   './js/store.js',
   './js/router.js',
   './js/app.js',
   './js/pages/today.js',
-  './js/pages/settings.js'
+  './js/pages/settings.js',
+  './js/pages/quick-log.js',
+  './js/pages/member.js',
+  './js/pages/meds.js',
+  './js/pages/care.js'
 ];
 
 self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(CACHE).then(function (cache) {
-      return cache.addAll(LOCAL_CORE);
+      return Promise.allSettled(LOCAL_CORE.map(function (url) {
+        return cache.add(url);
+      }));
     }).then(function () {
       return self.skipWaiting();
     })
