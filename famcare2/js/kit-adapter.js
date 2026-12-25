@@ -7,6 +7,49 @@
   }
 
   const kit = window.CoreUIKit;
+
+  function getFocusables(container) {
+    return container.querySelectorAll(
+      'a[href],button:not([disabled]),textarea:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])'
+    );
+  }
+
+  let _focusTrapHandler = null;
+  let _prevFocus = null;
+
+  function trapFocus(container) {
+    const focusables = getFocusables(container);
+    if (!focusables.length) return;
+    _prevFocus = document.activeElement;
+    focusables[0].focus();
+    _focusTrapHandler = function (e) {
+      if (e.key !== 'Tab') return;
+      const list = getFocusables(container);
+      if (!list.length) return;
+      const first = list[0];
+      const last = list[list.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    container.addEventListener('keydown', _focusTrapHandler);
+  }
+
+  function releaseFocus(container) {
+    if (_focusTrapHandler && container) {
+      container.removeEventListener('keydown', _focusTrapHandler);
+    }
+    _focusTrapHandler = null;
+    if (_prevFocus && typeof _prevFocus.focus === 'function') {
+      try { _prevFocus.focus(); } catch (_) {}
+    }
+    _prevFocus = null;
+  }
+
   let modalOpen = false;
   let cmdOpen = false;
 
@@ -30,10 +73,11 @@
     root.innerHTML = '';
     const backdrop = document.createElement('div');
     backdrop.className = 'fc-backdrop';
-    backdrop.setAttribute('role', 'dialog');
-    backdrop.setAttribute('aria-modal', 'true');
     const modal = document.createElement('div');
     modal.className = 'fc-modal lg-glass';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('tabindex', '-1');
     if (opts.title) {
       const h = document.createElement('h2');
       h.className = 'fc-modal-title';
@@ -69,6 +113,7 @@
     root.appendChild(backdrop);
     modalOpen = true;
     backdrop._onClose = opts.onClose;
+    trapFocus(modal);
   }
 
   function modalCloseFn() {
@@ -76,6 +121,8 @@
     if (!root) return;
     const backdrop = root.querySelector('.fc-backdrop');
     if (backdrop && typeof backdrop._onClose === 'function') backdrop._onClose();
+    const modalEl = root.querySelector('.fc-modal');
+    releaseFocus(modalEl);
     root.innerHTML = '';
     modalOpen = false;
   }
@@ -88,10 +135,11 @@
     backdrop.className = 'fc-backdrop';
     backdrop.style.alignItems = 'flex-start';
     backdrop.style.paddingTop = '12vh';
-    backdrop.setAttribute('role', 'dialog');
-    backdrop.setAttribute('aria-modal', 'true');
     const cmd = document.createElement('div');
     cmd.className = 'fc-cmd lg-glass';
+    cmd.setAttribute('role', 'dialog');
+    cmd.setAttribute('aria-modal', 'true');
+    cmd.setAttribute('tabindex', '-1');
     const input = document.createElement('input');
     input.type = 'text';
     input.className = 'fc-cmd-input';
@@ -131,12 +179,14 @@
     });
     root.appendChild(backdrop);
     cmdOpen = true;
-    input.focus();
+    trapFocus(cmd);
   }
 
   function cmdCloseFn() {
     const root = document.getElementById('fc-overlay-root');
     if (!root) return;
+    const cmdEl = root.querySelector('.fc-cmd');
+    releaseFocus(cmdEl);
     root.innerHTML = '';
     cmdOpen = false;
   }
@@ -159,15 +209,17 @@
     }
   });
 
-  // Compatible aliases for Phase 1 API surface
-  kit.palette = { set: paletteSet, get: paletteGet };
-  kit.theme = { set: themeSet, get: themeGet };
-  kit.modal = { open: modalOpenFn, close: modalCloseFn };
-  kit.cmdPalette = { open: cmdOpenFn, close: cmdCloseFn };
-  kit.escapeCloseAll = escapeCloseAll;
-  kit._palettes = ['indigo', 'rouge', 'slate', 'moss'];
-  kit._themes = ['light', 'dark'];
-  kit.init = function () {
-    // Official kit already applies initial state on load
-  };
+  // Official CoreUIKit is Object.freeze'd — replace with extended non-frozen object
+  window.CoreUIKit = Object.assign({}, kit, {
+    palette: { set: paletteSet, get: paletteGet },
+    theme: { set: themeSet, get: themeGet },
+    modal: { open: modalOpenFn, close: modalCloseFn },
+    cmdPalette: { open: cmdOpenFn, close: cmdCloseFn },
+    escapeCloseAll: escapeCloseAll,
+    _palettes: ['indigo', 'rouge', 'slate', 'moss'],
+    _themes: ['light', 'dark'],
+    init: function () {
+      // Official kit already applies initial state on load
+    }
+  });
 })();

@@ -1,5 +1,8 @@
+/* js/app.js */
 (function () {
   'use strict';
+
+  let unlocked = false;
 
   function setActiveNav(routeName) {
     document.querySelectorAll('[data-nav]').forEach(function (el) {
@@ -10,18 +13,48 @@
     });
   }
 
+  function callPage(page, root, arg) {
+    if (!page) return;
+    if (typeof page.render === 'function') {
+      if (arg !== undefined) page.render(root, arg);
+      else page.render(root);
+    } else if (typeof page === 'function') {
+      if (arg !== undefined) page(root, arg);
+      else page(root);
+    }
+  }
+
   function render() {
     const root = document.getElementById('app-root');
     if (!root) return;
+
+    if (!unlocked && FamCare.pages.unlock && FamCare.pages.unlock.needsUnlock()) {
+      document.body.classList.add('fc-locked');
+      callPage(FamCare.pages.unlock, root);
+      return;
+    }
+    document.body.classList.remove('fc-locked');
+
     const route = FamCare.router.current();
     const name = route.name || 'today';
     setActiveNav(name === 'member' ? 'today' : name);
 
-    if (name === 'today') FamCare.pages.today(root);
-    else if (name === 'settings') FamCare.pages.settings(root);
-    else if (name === 'member') FamCare.pages.member(root, route.params.id);
-    else if (name === 'health' || name === 'care' || name === 'meds') FamCare.pages.stub(root);
-    else FamCare.pages.today(root);
+    if (name === 'today') callPage(FamCare.pages.today, root);
+    else if (name === 'settings') callPage(FamCare.pages.settings, root);
+    else if (name === 'member') callPage(FamCare.pages.member, root, route.params.id);
+    else if (name === 'meds') callPage(FamCare.pages.meds, root);
+    else if (name === 'care') callPage(FamCare.pages.care, root);
+    else if (name === 'health') callPage(FamCare.pages.stub, root);
+    else callPage(FamCare.pages.today, root);
+  }
+
+  function enterMain() {
+    unlocked = true;
+    document.body.classList.remove('fc-locked');
+    if (FamCare.pages.settings && FamCare.pages.settings.initFont) {
+      FamCare.pages.settings.initFont();
+    }
+    render();
   }
 
   function mount() {
@@ -31,23 +64,50 @@
     FamCare.router.parse();
 
     document.getElementById('btn-settings').addEventListener('click', function () {
+      if (!unlocked && FamCare.pages.unlock && FamCare.pages.unlock.needsUnlock()) return;
       FamCare.router.go('settings');
     });
+
     document.getElementById('btn-fab').addEventListener('click', function () {
-      CoreUIKit.toast(FamCare.i18n.t('fab.toast'));
+      if (!unlocked && FamCare.pages.unlock && FamCare.pages.unlock.needsUnlock()) return;
+      if (FamCare.pages.quickLog && FamCare.pages.quickLog.open) {
+        FamCare.pages.quickLog.open();
+      } else {
+        CoreUIKit.toast(FamCare.i18n.t('fab.toast'));
+      }
     });
 
-    FamCare.router.onChange(function () { render(); });
+    FamCare.router.onChange(function () {
+      if (!unlocked && FamCare.pages.unlock && FamCare.pages.unlock.needsUnlock()) {
+        render();
+        return;
+      }
+      render();
+    });
+
     FamCare.store.subscribe(function () {
+      if (!unlocked) return;
       const route = FamCare.router.current();
-      if (route.name === 'today' || route.name === 'settings' || route.name === 'member') render();
+      if (route.name === 'today' || route.name === 'settings' || route.name === 'member' || route.name === 'meds' || route.name === 'care') {
+        render();
+      }
     });
 
-    FamCare.store.hydrate().then(function () { render(); });
+    FamCare.store.hydrate().then(function () {
+      if (FamCare.pages.settings && FamCare.pages.settings.initFont) {
+        FamCare.pages.settings.initFont();
+      }
+      if (FamCare.pages.unlock && FamCare.pages.unlock.needsUnlock()) {
+        unlocked = false;
+      } else {
+        unlocked = true;
+      }
+      render();
+    });
   }
 
   window.FamCare = window.FamCare || {};
-  window.FamCare.app = { mount: mount };
+  window.FamCare.app = { mount: mount, enterMain: enterMain, render: render };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', mount);

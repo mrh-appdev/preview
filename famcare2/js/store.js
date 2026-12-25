@@ -70,14 +70,14 @@
     return CoreUIKit.IDB.get(IDB_KEY).then(function (saved) {
       if (saved && typeof saved === 'object' && saved.version) {
         state = Object.assign(deepClone(DEFAULT_STATE), saved);
+        state.settings = Object.assign(deepClone(DEFAULT_STATE.settings), saved.settings || {});
         if (!Array.isArray(state.family)) state.family = [];
-        if (!state.settings) state.settings = deepClone(DEFAULT_STATE.settings);
       } else {
         state = deepClone(DEFAULT_STATE);
       }
       hydrated = true;
       if (state.settings.lang) {
-        FamCare.i18n.setLang(state.settings.lang);
+        FamCare.i18n.setLang(state.settings.lang, { silent: true });
       }
       notify();
       return state;
