@@ -10,7 +10,7 @@
     return n;
   }
 
-  function render(root, memberId) {
+  function render(root, memberId, initialTab) {
     const state = FamCare.store.get();
     const member = (state.family || []).find(function (m) { return m.id === memberId; });
     root.innerHTML = '';
@@ -37,8 +37,11 @@
     head.appendChild(el('p', 'fc-page-sub', t(relKey) !== relKey ? t(relKey) : (member.relation || '')));
     root.appendChild(head);
 
+    const validTabs = ['overview', 'care', 'health', 'profile'];
     const age = FamCare.data.memberAgeYears(member);
-    const defaultTab = (age != null && age < 1) ? 'care' : 'overview';
+    const defaultTab = (initialTab && validTabs.indexOf(initialTab) !== -1)
+      ? initialTab
+      : ((age != null && age < 1) ? 'care' : 'overview');
 
     const tabBar = el('div', 'lg-tabs-bar fc-full');
     tabBar.setAttribute('role', 'tablist');
@@ -91,7 +94,7 @@
     const box = el('div', 'lg-tab-panel');
     const today = FamCare.utils.localDate();
     const sum = FamCare.data.careSummary(member, state.care, today);
-    const card = el('div', 'lg-glass fc-card');
+    const card = el('div', 'fc-card-soft fc-soft-sky');
     card.appendChild(el('h2', 'fc-section-title', t('member.todaySummary')));
     const grid = el('div', 'fc-summary-grid');
     [
@@ -119,7 +122,7 @@
     const cases = FamCare.data.activeCasesForMember(state.cases, member.id);
     if (cases.length) {
       cases.forEach(function (c) {
-        const cc = el('div', 'lg-glass fc-card');
+        const cc = el('div', 'fc-card-soft fc-soft-sky');
         cc.appendChild(el('strong', null, c.title || 'Case'));
         cc.appendChild(el('p', 'fc-page-sub', c.status || 'active'));
         box.appendChild(cc);
@@ -174,7 +177,7 @@
       return e.memberId === member.id && FamCare.data.localDateFromISO(e.at) === today;
     }).sort(function (a, b) { return new Date(b.at) - new Date(a.at); });
 
-    const tl = el('div', 'lg-glass fc-card');
+    const tl = el('div', 'fc-card-soft fc-soft-sky');
     tl.appendChild(el('h2', 'fc-section-title', t('member.tab.care')));
     if (!events.length) {
       tl.appendChild(el('p', 'fc-page-sub', t('member.noCare')));
@@ -196,7 +199,7 @@
 
   function buildHealth(member, state) {
     const box = el('div', 'lg-tab-panel');
-    const chartCard = el('div', 'lg-glass fc-card');
+    const chartCard = el('div', 'fc-card-soft fc-soft-sky');
     chartCard.appendChild(el('h2', 'fc-section-title', t('quickLog.tab.temp')));
     const chartBox = el('div', 'lg-chart-box');
     const canvas = document.createElement('canvas');
@@ -206,7 +209,7 @@
     box.appendChild(chartCard);
 
     const today = FamCare.utils.localDate();
-    const medsCard = el('div', 'lg-glass fc-card');
+    const medsCard = el('div', 'fc-card-soft fc-soft-sky');
     medsCard.appendChild(el('h2', 'fc-section-title', t('meds.title')));
     const list = el('div', 'lg-todo-list');
     let count = 0;
@@ -272,9 +275,9 @@
       data: {
         labels: labels,
         datasets: [{
-          label: ((state.settings && state.settings.tempUnit) === 'F' ? '°F' : '°C'),
+          label: '°C',
           data: data,
-          borderColor: (getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#4f46e5'),
+          borderColor: (getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#A78BFA'),
           backgroundColor: 'transparent',
           pointBackgroundColor: colors,
           pointRadius: 5,
@@ -301,9 +304,7 @@
             max: 41,
             ticks: {
               callback: function (v) {
-                const unit = (state.settings && state.settings.tempUnit) || 'C';
-                if (unit === 'F') return (v * 9 / 5 + 32).toFixed(0);
-                return v;
+                return v + '°C';
               }
             },
             grid: {
@@ -323,7 +324,7 @@
 
   function buildProfile(member, state) {
     const box = el('div', 'lg-tab-panel');
-    const card = el('div', 'lg-glass fc-card');
+    const card = el('div', 'fc-card-soft fc-soft-sky');
     card.appendChild(el('h2', 'fc-section-title', t('member.allergy')));
     card.appendChild(el('p', null, member.allergies || '—'));
     card.appendChild(el('h2', 'fc-section-title', t('member.history')));
@@ -345,7 +346,7 @@
   window.FamCare = window.FamCare || {};
   window.FamCare.pages = window.FamCare.pages || {};
   // Override Phase 1 stub: support both .render and direct call
-  function memberEntry(root, id) { render(root, id); }
+  function memberEntry(root, id, tab) { render(root, id, tab); }
   memberEntry.render = render;
   window.FamCare.pages.member = memberEntry;
 })();

@@ -25,7 +25,7 @@
     root.innerHTML = '';
 
     const header = document.createElement('div');
-    header.className = 'fc-page-header fc-full';
+    header.className = 'fc-page-header fc-full fc-greeting-row';
     const title = document.createElement('h1');
     title.className = 'fc-page-title';
     const greet = document.createElement('span');
@@ -37,16 +37,25 @@
     const sub = document.createElement('p');
     sub.className = 'fc-page-sub';
     sub.textContent = FamCare.utils.todayLabel();
-    header.appendChild(title);
-    header.appendChild(sub);
+    const ill = document.createElement('div');
+    ill.className = 'fc-illustration is-sm';
+    if (window.FamCare && FamCare.illustrations) {
+      const h = new Date().getHours();
+      ill.innerHTML = (h >= 6 && h < 18) ? FamCare.illustrations.sun() : FamCare.illustrations.moon();
+    }
+    header.appendChild(ill);
+    const headText = document.createElement('div');
+    headText.appendChild(title);
+    headText.appendChild(sub);
+    header.appendChild(headText);
     root.appendChild(header);
 
     if (!family.length) {
       const empty = document.createElement('div');
-      empty.className = 'lg-glass fc-card fc-empty fc-full';
+      empty.className = 'fc-card-soft fc-soft-butter fc-empty fc-full';
       const emoji = document.createElement('div');
-      emoji.className = 'fc-empty-emoji';
-      emoji.textContent = '👨‍👩‍👧‍👦';
+      emoji.className = 'fc-illustration is-lg';
+      if (window.FamCare && FamCare.illustrations) { emoji.innerHTML = FamCare.illustrations.baby(); } else { emoji.textContent = '👶'; }
       const et = document.createElement('div');
       et.className = 'fc-empty-title';
       et.textContent = t('empty.noMembers');
@@ -87,10 +96,10 @@
 
     const grid = document.createElement('div');
     grid.className = 'fc-member-grid fc-full';
-    family.forEach(function (m) {
+    family.forEach(function (m, i) {
       const card = document.createElement('button');
       card.type = 'button';
-      card.className = 'fc-member-card lg-glass';
+      card.className = 'fc-member-card fc-card-soft ' + (['fc-soft-sky','fc-soft-mint','fc-soft-butter','fc-soft-blush','fc-soft-lavender'][i % 5]);
       card.setAttribute('data-member-id', m.id);
       const av = document.createElement('div');
       av.className = 'fc-avatar';
@@ -118,7 +127,7 @@
     root.appendChild(grid);
 
     const timeline = document.createElement('div');
-    timeline.className = 'lg-glass fc-card fc-full';
+    timeline.className = 'fc-card-soft fc-soft-mint fc-full';
     const tlTitle = document.createElement('h2');
     tlTitle.className = 'fc-section-title';
     tlTitle.textContent = t('today.timelineEmpty');
@@ -137,7 +146,7 @@
     const card = document.createElement('div');
     card.className = 'lg-glass fc-card fc-empty fc-full';
     const emoji = document.createElement('div');
-    emoji.className = 'fc-empty-emoji';
+    emoji.className = 'fc-illustration is-lg';
     emoji.textContent = '🚧';
     const et = document.createElement('div');
     et.className = 'fc-empty-title';

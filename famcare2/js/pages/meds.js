@@ -78,7 +78,7 @@
     });
     const pct = total > 0 ? Math.round((taken / total) * 100) : 100;
     const level = pct >= 80 ? 'ok' : (pct >= 50 ? 'warn' : 'bad');
-    const wrap = el('div', 'fc-circle-wrap');
+    const wrap = el('div', 'fc-circle-wrap fc-ring-wrap');
     const circle = el('div', 'fc-circle');
     const r = 42;
     const c = 2 * Math.PI * r;
@@ -120,7 +120,7 @@
       const member = memberOfMed(state, med);
       slots.forEach(function (slot) {
         count += 1;
-        const row = el('div', 'lg-todo-row lg-glass');
+        const row = el('div', 'lg-todo-row fc-card-soft fc-soft-butter');
         const left = el('div', 'fc-med-left');
         left.appendChild(el('strong', null, med.name || 'Med'));
         const bits = [];
@@ -251,7 +251,7 @@
     }
     keys.forEach(function (k) {
       const group = byMember[k];
-      const card = el('div', 'lg-glass fc-card');
+      const card = el('div', 'fc-card-soft fc-soft-sky');
       card.appendChild(el('h3', 'fc-section-title', group.member ? group.member.name : '—'));
       group.meds.forEach(function (med) {
         const row = el('div', 'lg-tl-row');

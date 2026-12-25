@@ -18,11 +18,15 @@
   function render(root) {
     root.innerHTML = '';
     const wrap = document.createElement('div');
-    wrap.className = 'fc-unlock lg-glass';
+    wrap.className = 'fc-unlock fc-card-soft fc-soft-blush';
 
     const title = document.createElement('h1');
     title.className = 'fc-page-title';
     title.textContent = t('unlock.title');
+    const ill = document.createElement('div');
+    ill.className = 'fc-illustration is-sm';
+    if (window.FamCare && FamCare.illustrations) ill.innerHTML = FamCare.illustrations.star();
+    wrap.appendChild(ill);
     wrap.appendChild(title);
 
     const desc = document.createElement('p');

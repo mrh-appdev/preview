@@ -17,7 +17,7 @@
     root.appendChild(el('div', 'fc-page-header fc-full')).appendChild(el('h1', 'fc-page-title', t('care.title')));
 
     if (!family.length) {
-      root.appendChild(el('div', 'lg-glass fc-card fc-empty fc-full', t('empty.noMembers')));
+      root.appendChild(el('div', 'fc-card-soft fc-soft-mint fc-empty fc-full', t('empty.noMembers')));
       return;
     }
 
@@ -45,7 +45,7 @@
     });
     root.appendChild(memRow);
 
-    const calCard = el('div', 'lg-glass fc-card fc-full');
+    const calCard = el('div', 'fc-card-soft fc-soft-mint fc-full');
     calCard.appendChild(el('h2', 'fc-section-title', t('care.date')));
     const cal = buildCalendar(selectedDate, function (ds) {
       selectedDate = ds;
@@ -72,7 +72,7 @@
     });
     root.appendChild(actions);
 
-    const tlCard = el('div', 'lg-glass fc-card fc-full');
+    const tlCard = el('div', 'fc-card-soft fc-soft-mint fc-full');
     const tlTitle = el('h2', 'fc-section-title', t('care.title'));
     tlCard.appendChild(tlTitle);
     const tlBody = el('div', 'fc-care-tl');

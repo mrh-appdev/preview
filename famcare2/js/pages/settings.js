@@ -29,7 +29,7 @@
     root.appendChild(header);
 
     // —— Add member ——
-    const formCard = el('div', 'lg-glass fc-card fc-full');
+    const formCard = el('div', 'fc-card-soft fc-soft-butter fc-full');
     formCard.appendChild(el('h2', 'fc-section-title', t('settings.addMember')));
     const form = document.createElement('form');
     form.setAttribute('data-form', 'add-member');
@@ -93,7 +93,7 @@
     root.appendChild(formCard);
 
     // —— Appearance ——
-    const appCard = el('div', 'lg-glass fc-card fc-full fc-settings-section');
+    const appCard = el('div', 'fc-card-soft fc-soft-sky fc-full fc-settings-section');
     appCard.appendChild(el('h2', 'fc-section-title', t('settings.appearance')));
 
     // palette
@@ -183,7 +183,7 @@
     root.appendChild(appCard);
 
     // —— Security ——
-    const secCard = el('div', 'lg-glass fc-card fc-full fc-settings-section');
+    const secCard = el('div', 'fc-card-soft fc-soft-sky fc-full fc-settings-section');
     secCard.appendChild(el('h2', 'fc-section-title', t('settings.security')));
     const hasPin = !!(settings.pinHash);
     const pinStatus = el('p', 'fc-page-sub', hasPin ? t('settings.pinOn') : t('settings.pinOff'));
@@ -239,7 +239,7 @@
     root.appendChild(secCard);
 
     // —— Data ——
-    const dataCard = el('div', 'lg-glass fc-card fc-full fc-settings-section');
+    const dataCard = el('div', 'fc-card-soft fc-soft-sky fc-full fc-settings-section');
     dataCard.appendChild(el('h2', 'fc-section-title', t('settings.data')));
     const dataActions = el('div', 'fc-settings-actions');
 
@@ -295,7 +295,7 @@
     root.appendChild(dataCard);
 
     // members list
-    const listCard = el('div', 'lg-glass fc-card fc-full fc-settings-section');
+    const listCard = el('div', 'fc-card-soft fc-soft-sky fc-full fc-settings-section');
     listCard.appendChild(el('h2', 'fc-section-title', t('settings.members')));
     const family = state.family || [];
     if (!family.length) {
