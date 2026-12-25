@@ -213,6 +213,29 @@
 
   function buildHealth(member, state) {
     const box = el('div', 'lg-tab-panel');
+    const bar = el('div', 'fc-settings-actions');
+    function hb(label, primary, fn) {
+      const b = el('button', primary ? 'lg-btn lg-btn-primary' : 'lg-btn', label);
+      b.type = 'button';
+      b.addEventListener('click', fn);
+      bar.appendChild(b);
+    }
+    hb(t('health.logTemp'), false, function () {
+      FamCare.pages.quickLog.open(member.id, 'temp');
+    });
+    hb(t('log.new'), false, function () {
+      if (FamCare.pages.forms) FamCare.pages.forms.openLogForm({
+        memberId: member.id,
+        onDone: function () { FamCare.router.go('member/' + member.id + '/health'); }
+      });
+    });
+    hb(t('case.new'), true, function () {
+      if (FamCare.pages.forms) FamCare.pages.forms.openCaseForm({
+        memberId: member.id,
+        onDone: function () { FamCare.router.go('member/' + member.id + '/health'); }
+      });
+    });
+    box.appendChild(bar);
     const chartCard = el('div', 'lg-glass fc-card-pastel fc-soft-sky');
     chartCard.appendChild(illu('thermometer', 'is-sm'));
     chartCard.appendChild(el('h2', 'fc-section-title', t('quickLog.tab.temp')));
