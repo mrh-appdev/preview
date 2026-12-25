@@ -106,6 +106,20 @@
         const time = FamCare.utils.pad2(d.getHours()) + ':' + FamCare.utils.pad2(d.getMinutes());
         row.appendChild(el('span', 'lg-tl-time', time));
         row.appendChild(el('span', 'lg-tl-body', FamCare.data.formatCareEvent(e, t)));
+        const del = el('button', 'lg-btn', t('common.delete'));
+        del.type = 'button';
+        del.addEventListener('click', function () {
+          const snapshot = Object.assign({}, e);
+          FamCare.store.deleteCare(e.id);
+          CoreUIKit.toast(t('common.deleted'), {
+            onUndo: function () {
+              FamCare.store.addCare(snapshot);
+            },
+            undoLabel: t('common.undo'),
+            timeout: 5000
+          });
+        });
+        row.appendChild(del);
         list.appendChild(row);
       });
       tlBody.appendChild(list);

@@ -179,6 +179,37 @@
           btns.appendChild(take);
           btns.appendChild(edit);
           btns.appendChild(skip);
+          const editMed = el('button', 'lg-btn', t('med.edit'));
+          editMed.type = 'button';
+          editMed.addEventListener('click', function () {
+            if (FamCare.pages.forms) FamCare.pages.forms.openMedForm({
+              med: med,
+              memberId: med.memberId,
+              onDone: function () { FamCare.router.go('meds'); }
+            });
+          });
+          const arch = el('button', 'lg-btn', med.archived ? t('med.unarchive') : t('med.archive'));
+          arch.type = 'button';
+          arch.addEventListener('click', function () {
+            if (med.archived) FamCare.store.unarchiveMed(med.id);
+            else FamCare.store.archiveMed(med.id);
+            FamCare.router.go('meds');
+          });
+          const delM = el('button', 'lg-btn', t('med.delete'));
+          delM.type = 'button';
+          delM.addEventListener('click', function () {
+            const snap = Object.assign({}, med);
+            FamCare.store.deleteMed(med.id);
+            CoreUIKit.toast(t('common.deleted'), {
+              onUndo: function () { FamCare.store.addMed(snap); },
+              undoLabel: t('common.undo'),
+              timeout: 5000
+            });
+            FamCare.router.go('meds');
+          });
+          btns.appendChild(editMed);
+          btns.appendChild(arch);
+          btns.appendChild(delM);
           row.appendChild(btns);
         }
         list.appendChild(row);

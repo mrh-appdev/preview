@@ -155,7 +155,9 @@
       { id: 'nappy', label: t('quickLog.tab.nappy') },
       { id: 'sleep', label: t('quickLog.tab.sleep') },
       { id: 'temp', label: t('quickLog.tab.temp') },
-      { id: 'mood', label: t('quickLog.tab.mood') }
+      { id: 'mood', label: t('quickLog.tab.mood') },
+      { id: 'growth', label: t('quickLog.tab.growth') },
+      { id: 'bath', label: t('quickLog.tab.bath') }
     ];
 
     tabDefs.forEach(function (td) {
@@ -234,7 +236,7 @@
 
   function buildTabPanel(tabId) {
     const box = el('div', 'fc-ql-panel-body');
-    const tabIllu = { feed: 'bottle', nappy: 'stars', sleep: 'moon', temp: 'thermometer', mood: 'heart' };
+    const tabIllu = { feed: 'bottle', nappy: 'stars', sleep: 'moon', temp: 'thermometer', mood: 'heart', growth: 'star', bath: 'cloud' };
     box.appendChild(illu(tabIllu[tabId] || 'star', 'is-sm'));
     box.setAttribute('data-tab-panel', tabId);
 
@@ -405,6 +407,25 @@
         notice.textContent = t('quickLog.temp.noCase');
         box.appendChild(notice);
       }
+      
+      const symRow = el('div', 'fc-pill-row');
+      const symKeys = ['fever','cough','runnyNose','rash','vomit','diarrhea','other'];
+      const symState = {};
+      symRow.appendChild(el('div', 'fc-label', t('log.symptoms')));
+      symKeys.forEach(function (sk) {
+        const chip = el('button', 'lg-chip', t('log.symptom.' + sk));
+        chip.type = 'button';
+        chip.setAttribute('data-sym', sk);
+        symState[sk] = false;
+        chip.addEventListener('click', function () {
+          symState[sk] = !symState[sk];
+          chip.classList.toggle('is-active', symState[sk]);
+        });
+        symRow.appendChild(chip);
+      });
+      box.appendChild(symRow);
+      box._symState = symState;
+
       const temp = document.createElement('input');
       temp.type = 'number';
       temp.className = 'fc-input';
@@ -440,9 +461,11 @@
       at.value = nowLocal();
       box.appendChild(field(t('quickLog.timeLabel'), at));
       box._collect = function () {
+        const symptoms = Object.keys(box._symState || {}).filter(function (k) { return box._symState[k]; });
         return {
           type: 'temp',
-          payload: { tempC: parseFloat(temp.value), notes: notes.value.trim() },
+          payload: { symptoms: symptoms,
+          tempC: parseFloat(temp.value), notes: notes.value.trim() },
           at: at.value,
           alsoLog: true
         };
@@ -482,6 +505,63 @@
           payload: { emoji: selected.emoji, mood: selected.key, notes: notes.value.trim() },
           at: at.value,
           alsoMood: true
+        };
+      };
+    }
+
+    
+    if (tabId === 'growth') {
+      const w = document.createElement('input');
+      w.type = 'number'; w.className = 'fc-input'; w.step = '0.01'; w.min = '0'; w.setAttribute('data-field', 'weightKg');
+      box.appendChild(field(t('growth.weight'), w));
+      const h = document.createElement('input');
+      h.type = 'number'; h.className = 'fc-input'; h.step = '0.1'; h.min = '0'; h.setAttribute('data-field', 'heightCm');
+      box.appendChild(field(t('growth.height'), h));
+      const hd = document.createElement('input');
+      hd.type = 'number'; hd.className = 'fc-input'; hd.step = '0.1'; hd.min = '0'; hd.setAttribute('data-field', 'headCm');
+      box.appendChild(field(t('growth.head'), hd));
+      const notes = document.createElement('input');
+      notes.type = 'text'; notes.className = 'fc-input'; notes.setAttribute('data-field', 'notes');
+      box.appendChild(field(t('bath.notes'), notes));
+      const at = document.createElement('input');
+      at.type = 'datetime-local'; at.className = 'fc-input'; at.setAttribute('data-field', 'at');
+      at.value = FamCare.utils.toLocalInput(new Date());
+      box.appendChild(field(t('quickLog.timeLabel') || 'Time', at));
+      box._collect = function () {
+        const val = function (f) { const el = box.querySelector('[data-field="' + f + '"]'); return el ? el.value : ''; };
+        return {
+          type: 'growth',
+          at: val('at') || FamCare.utils.toLocalInput(new Date()),
+          payload: {
+            weightKg: val('weightKg') ? parseFloat(val('weightKg')) : null,
+            heightCm: val('heightCm') ? parseFloat(val('heightCm')) : null,
+            headCm: val('headCm') ? parseFloat(val('headCm')) : null,
+            notes: val('notes')
+          }
+        };
+      };
+    }
+
+    if (tabId === 'bath') {
+      const dur = document.createElement('input');
+      dur.type = 'number'; dur.className = 'fc-input'; dur.min = '1'; dur.value = '15'; dur.setAttribute('data-field', 'durationMin');
+      box.appendChild(field(t('bath.duration'), dur));
+      const notes = document.createElement('input');
+      notes.type = 'text'; notes.className = 'fc-input'; notes.setAttribute('data-field', 'notes');
+      box.appendChild(field(t('bath.notes'), notes));
+      const at = document.createElement('input');
+      at.type = 'datetime-local'; at.className = 'fc-input'; at.setAttribute('data-field', 'at');
+      at.value = FamCare.utils.toLocalInput(new Date());
+      box.appendChild(field(t('quickLog.timeLabel') || 'Time', at));
+      box._collect = function () {
+        const val = function (f) { const el = box.querySelector('[data-field="' + f + '"]'); return el ? el.value : ''; };
+        return {
+          type: 'bath',
+          at: val('at') || FamCare.utils.toLocalInput(new Date()),
+          payload: {
+            durationMin: parseInt(val('durationMin'), 10) || 0,
+            notes: val('notes')
+          }
         };
       };
     }
@@ -532,7 +612,7 @@
           caseId: caseId,
           at: atISO,
           tempC: data.payload.tempC,
-          symptoms: [],
+          symptoms: Array.isArray(data.payload.symptoms) ? data.payload.symptoms : [],
           notes: data.payload.notes || ''
         });
       }
