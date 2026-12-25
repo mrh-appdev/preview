@@ -60,6 +60,14 @@
     return (d.getMonth() + 1) + '月' + d.getDate() + '日 星期' + daysZh[d.getDay()];
   }
 
+  function formatTemp(tempC, unit) {
+    if (tempC == null) return '';
+    const c = parseFloat(tempC);
+    if (isNaN(c)) return '';
+    if (unit === 'F') return (c * 9 / 5 + 32).toFixed(1) + '°F';
+    return c.toFixed(1) + '°C';
+  }
+
   function escapeHtml(str) {
     const div = document.createElement('div');
     div.textContent = str;
@@ -77,6 +85,7 @@
     tempLevel: tempLevel,
     greetKey: greetKey,
     todayLabel: todayLabel,
-    escapeHtml: escapeHtml
+    escapeHtml: escapeHtml,
+    formatTemp: formatTemp
   };
 })();

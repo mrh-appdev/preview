@@ -10,6 +10,8 @@
       const on = nav === routeName;
       el.classList.toggle('is-active', on);
       el.classList.toggle('active', on);
+      if (on) el.setAttribute('aria-current', 'page');
+      else el.removeAttribute('aria-current');
     });
   }
 
@@ -59,7 +61,9 @@
 
   function mount() {
     if (CoreUIKit.init) CoreUIKit.init();
-    CoreUIKit.registerSW('./sw.js');
+    CoreUIKit.registerSW('./sw.js').catch(function (err) {
+      console.warn('[FamCare] SW register failed:', err);
+    });
 
     FamCare.router.parse();
 

@@ -24,6 +24,7 @@
   let state = null;
   let hydrated = false;
   let saveTimer = null;
+  let _saveWarned = false;
   const listeners = [];
 
   function deepClone(obj) {
@@ -48,6 +49,10 @@
       if (window.CoreUIKit && window.CoreUIKit.IDB) {
         CoreUIKit.IDB.set(IDB_KEY, deepClone(state)).catch(function (err) {
           console.warn('IDB save failed', err);
+          if (!_saveWarned && window.CoreUIKit && CoreUIKit.toast) {
+            _saveWarned = true;
+            CoreUIKit.toast(FamCare.i18n.t('error.idbSave'));
+          }
         });
       }
     }, DEBOUNCE_MS);
@@ -86,6 +91,9 @@
       state = deepClone(DEFAULT_STATE);
       hydrated = true;
       notify();
+      if (window.CoreUIKit && CoreUIKit.toast) {
+        CoreUIKit.toast(FamCare.i18n.t('error.idbLoad'));
+      }
       return state;
     });
   }
