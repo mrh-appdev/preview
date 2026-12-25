@@ -1,6 +1,23 @@
 (function () {
   'use strict';
 
+
+  function memberStatusLine(m, state, t) {
+    const maxT = FamCare.data.todayMaxTemp(state, m.id);
+    if (maxT != null && maxT >= 37.5) return '🔥 ' + t('today.status.fever');
+    const pending = FamCare.data.pendingMedCountToday(state, m.id);
+    if (pending > 0) return '💊 ' + t('today.status.medsDue').replace(/N/g, String(pending));
+    const today = FamCare.utils.localDate();
+    const sum = FamCare.data.careSummary(m, state.care, today);
+    if (sum.feedCount || sum.nappyCount || sum.sleepMin) {
+      const bits = [];
+      if (sum.feedCount) bits.push(sum.feedCount + ' ' + t('today.status.feedsUnit'));
+      if (sum.nappyCount) bits.push(sum.nappyCount + ' ' + t('today.status.nappiesUnit'));
+      return bits.join(' · ') || t('today.status.noRecords');
+    }
+    return t('today.status.noRecords');
+  }
+
   function renderToday(root) {
     const t = FamCare.i18n.t;
     const state = FamCare.store.get();
@@ -86,9 +103,13 @@
       rel.className = 'fc-member-rel';
       const relKey = 'rel.' + (m.relation || 'other');
       rel.textContent = t(relKey) !== relKey ? t(relKey) : (m.relation || '');
+      const status = document.createElement('div');
+      status.className = 'fc-member-status';
+      status.textContent = memberStatusLine(m, state, t);
       card.appendChild(av);
       card.appendChild(name);
       card.appendChild(rel);
+      card.appendChild(status);
       card.addEventListener('click', function () {
         FamCare.router.go('member/' + m.id);
       });
@@ -109,59 +130,6 @@
     root.appendChild(timeline);
   }
 
-  function renderMember(root, id) {
-    const t = FamCare.i18n.t;
-    const state = FamCare.store.get();
-    const member = (state.family || []).find(function (m) { return m.id === id; });
-    root.innerHTML = '';
-
-    const back = document.createElement('button');
-    back.type = 'button';
-    back.className = 'fc-back fc-full';
-    const chev = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    chev.setAttribute('class', 'fc-icon');
-    chev.setAttribute('viewBox', '0 0 24 24');
-    chev.setAttribute('fill', 'none');
-    chev.setAttribute('stroke', 'currentColor');
-    chev.setAttribute('stroke-width', '2');
-    chev.setAttribute('stroke-linecap', 'round');
-    chev.setAttribute('stroke-linejoin', 'round');
-    const chevPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    chevPath.setAttribute('d', 'm15 18-6-6 6-6');
-    chev.appendChild(chevPath);
-    back.appendChild(chev);
-    const backText = document.createElement('span');
-    backText.textContent = t('member.back');
-    back.appendChild(backText);
-    back.addEventListener('click', function () { FamCare.router.go('today'); });
-    root.appendChild(back);
-
-    if (!member) {
-      const empty = document.createElement('div');
-      empty.className = 'lg-glass fc-card fc-empty fc-full';
-      empty.textContent = 'Member not found';
-      root.appendChild(empty);
-      return;
-    }
-
-    const detail = document.createElement('div');
-    detail.className = 'lg-glass fc-card fc-member-detail fc-full';
-    const av = document.createElement('div');
-    av.className = 'fc-avatar';
-    av.style.background = member.color || 'var(--primary)';
-    av.textContent = member.avatar || (member.name ? member.name.charAt(0) : '?');
-    const name = document.createElement('h1');
-    name.className = 'fc-page-title';
-    name.textContent = member.name || '';
-    const rel = document.createElement('p');
-    rel.className = 'fc-page-sub';
-    const relKey = 'rel.' + (member.relation || 'other');
-    rel.textContent = t(relKey) !== relKey ? t(relKey) : (member.relation || '');
-    detail.appendChild(av);
-    detail.appendChild(name);
-    detail.appendChild(rel);
-    root.appendChild(detail);
-  }
 
   function renderStub(root) {
     const t = FamCare.i18n.t;
@@ -196,6 +164,5 @@
   window.FamCare = window.FamCare || {};
   window.FamCare.pages = window.FamCare.pages || {};
   window.FamCare.pages.today = renderToday;
-  window.FamCare.pages.member = renderMember;
   window.FamCare.pages.stub = renderStub;
 })();

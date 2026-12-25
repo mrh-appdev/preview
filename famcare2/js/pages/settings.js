@@ -1,34 +1,46 @@
+/* js/pages/settings.js */
 (function () {
   'use strict';
 
+  function t(k) { return FamCare.i18n.t(k); }
+
+  function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function applyFontScale(scale) {
+    const v = scale === 'large' || scale === 'xl' ? scale : 'standard';
+    document.documentElement.setAttribute('data-font', v === 'standard' ? '' : v);
+    if (!v || v === 'standard') document.documentElement.removeAttribute('data-font');
+    else document.documentElement.setAttribute('data-font', v);
+  }
+
   function renderSettings(root) {
-    const t = FamCare.i18n.t;
+    const state = FamCare.store.get();
+    const settings = state.settings || {};
     root.innerHTML = '';
 
-    const header = document.createElement('div');
-    header.className = 'fc-page-header fc-full';
-    const title = document.createElement('h1');
-    title.className = 'fc-page-title';
-    title.textContent = t('settings.title');
-    header.appendChild(title);
+    const header = el('div', 'fc-page-header fc-full');
+    header.appendChild(el('h1', 'fc-page-title', t('settings.title')));
     root.appendChild(header);
 
-    const formCard = document.createElement('div');
-    formCard.className = 'lg-glass fc-card fc-full';
-    const formTitle = document.createElement('h2');
-    formTitle.className = 'fc-section-title';
-    formTitle.textContent = t('settings.addMember');
-    formCard.appendChild(formTitle);
-
+    // —— Add member ——
+    const formCard = el('div', 'lg-glass fc-card fc-full');
+    formCard.appendChild(el('h2', 'fc-section-title', t('settings.addMember')));
     const form = document.createElement('form');
     form.setAttribute('data-form', 'add-member');
 
-    const nameGroup = document.createElement('div');
-    nameGroup.className = 'fc-field';
-    const nameLabel = document.createElement('label');
-    nameLabel.className = 'fc-label';
-    nameLabel.setAttribute('for', 'member-name');
-    nameLabel.textContent = t('settings.name');
+    function field(label, control) {
+      const g = el('div', 'fc-field');
+      const lbl = el('label', 'fc-label', label);
+      g.appendChild(lbl);
+      g.appendChild(control);
+      return g;
+    }
+
     const nameInput = document.createElement('input');
     nameInput.type = 'text';
     nameInput.id = 'member-name';
@@ -36,16 +48,8 @@
     nameInput.className = 'fc-input';
     nameInput.required = true;
     nameInput.autocomplete = 'name';
-    nameGroup.appendChild(nameLabel);
-    nameGroup.appendChild(nameInput);
-    form.appendChild(nameGroup);
+    form.appendChild(field(t('settings.name'), nameInput));
 
-    const relGroup = document.createElement('div');
-    relGroup.className = 'fc-field';
-    const relLabel = document.createElement('label');
-    relLabel.className = 'fc-label';
-    relLabel.setAttribute('for', 'member-relation');
-    relLabel.textContent = t('settings.relation');
     const relSelect = document.createElement('select');
     relSelect.id = 'member-relation';
     relSelect.name = 'relation';
@@ -56,31 +60,19 @@
       opt.textContent = t('rel.' + r);
       relSelect.appendChild(opt);
     });
-    relGroup.appendChild(relLabel);
-    relGroup.appendChild(relSelect);
-    form.appendChild(relGroup);
+    form.appendChild(field(t('settings.relation'), relSelect));
 
-    const avGroup = document.createElement('div');
-    avGroup.className = 'fc-field';
-    const avLabel = document.createElement('label');
-    avLabel.className = 'fc-label';
-    avLabel.setAttribute('for', 'member-avatar');
-    avLabel.textContent = t('settings.avatar');
     const avInput = document.createElement('input');
     avInput.type = 'text';
     avInput.id = 'member-avatar';
     avInput.name = 'avatar';
     avInput.className = 'fc-input';
-    avInput.placeholder = '👶';
     avInput.maxLength = 4;
-    avGroup.appendChild(avLabel);
-    avGroup.appendChild(avInput);
-    form.appendChild(avGroup);
+    avInput.placeholder = '👶';
+    form.appendChild(field(t('settings.avatar'), avInput));
 
-    const submit = document.createElement('button');
+    const submit = el('button', 'lg-btn lg-btn-primary', t('settings.saveMember'));
     submit.type = 'submit';
-    submit.className = 'lg-btn lg-btn-primary';
-    submit.textContent = t('settings.submit');
     form.appendChild(submit);
 
     form.addEventListener('submit', function (e) {
@@ -96,104 +88,280 @@
       avInput.value = '';
       CoreUIKit.toast(t('settings.memberAdded'));
     });
-
     formCard.appendChild(form);
     root.appendChild(formCard);
 
-    // Palette
-    const paletteCard = document.createElement('div');
-    paletteCard.className = 'lg-glass fc-card fc-full';
-    const pTitle = document.createElement('h2');
-    pTitle.className = 'fc-section-title';
-    pTitle.textContent = t('settings.palette');
-    paletteCard.appendChild(pTitle);
-    const pGroup = document.createElement('div');
-    pGroup.className = 'lg-chip-group';
-    const currentPalette = CoreUIKit.palette.get();
-    CoreUIKit._palettes.forEach(function (p) {
-      const chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = 'lg-chip' + (p === currentPalette ? ' is-active' : '');
-      chip.textContent = p;
-      chip.setAttribute('data-palette', p);
-      chip.addEventListener('click', function () {
+    // —— Appearance ——
+    const appCard = el('div', 'lg-glass fc-card fc-full fc-settings-section');
+    appCard.appendChild(el('h2', 'fc-section-title', t('settings.appearance')));
+
+    // palette
+    appCard.appendChild(el('div', 'fc-label', t('settings.palette')));
+    const palRow = el('div', 'lg-chip-group');
+    ['indigo', 'rouge', 'slate', 'moss'].forEach(function (p) {
+      const c = el('button', 'lg-chip' + ((CoreUIKit.palette.get() === p) ? ' is-active' : ''), t('palette.' + p) || p);
+      c.type = 'button';
+      c.addEventListener('click', function () {
         CoreUIKit.palette.set(p);
-        pGroup.querySelectorAll('.lg-chip').forEach(function (c) {
-          c.classList.toggle('is-active', c.getAttribute('data-palette') === p);
+        palRow.querySelectorAll('.lg-chip').forEach(function (x) {
+          x.classList.toggle('is-active', x === c);
         });
       });
-      pGroup.appendChild(chip);
+      palRow.appendChild(c);
     });
-    paletteCard.appendChild(pGroup);
-    root.appendChild(paletteCard);
+    appCard.appendChild(palRow);
 
-    // Theme
-    const themeCard = document.createElement('div');
-    themeCard.className = 'lg-glass fc-card fc-full';
-    const thTitle = document.createElement('h2');
-    thTitle.className = 'fc-section-title';
-    thTitle.textContent = t('settings.theme');
-    themeCard.appendChild(thTitle);
-    const thGroup = document.createElement('div');
-    thGroup.className = 'lg-chip-group';
-    const currentTheme = CoreUIKit.theme.get();
-    [
-      { id: 'light', label: t('settings.themeLight') },
-      { id: 'dark', label: t('settings.themeDark') }
-    ].forEach(function (th) {
-      const chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = 'lg-chip' + (th.id === currentTheme ? ' is-active' : '');
-      chip.textContent = th.label;
-      chip.setAttribute('data-theme', th.id);
-      chip.addEventListener('click', function () {
-        CoreUIKit.theme.set(th.id);
-        thGroup.querySelectorAll('.lg-chip').forEach(function (c) {
-          c.classList.toggle('is-active', c.getAttribute('data-theme') === th.id);
+    // theme
+    appCard.appendChild(el('div', 'fc-label', t('settings.theme')));
+    const thRow = el('div', 'lg-chip-group');
+    ['light', 'dark'].forEach(function (th) {
+      const c = el('button', 'lg-chip' + ((CoreUIKit.theme.get() === th) ? ' is-active' : ''), t('theme.' + th));
+      c.type = 'button';
+      c.addEventListener('click', function () {
+        CoreUIKit.theme.set(th);
+        thRow.querySelectorAll('.lg-chip').forEach(function (x) {
+          x.classList.toggle('is-active', x === c);
         });
       });
-      thGroup.appendChild(chip);
+      thRow.appendChild(c);
     });
-    themeCard.appendChild(thGroup);
-    root.appendChild(themeCard);
+    appCard.appendChild(thRow);
 
-    // Lang
-    const langCard = document.createElement('div');
-    langCard.className = 'lg-glass fc-card fc-full';
-    const lTitle = document.createElement('h2');
-    lTitle.className = 'fc-section-title';
-    lTitle.textContent = t('settings.lang');
-    langCard.appendChild(lTitle);
-    const lGroup = document.createElement('div');
-    lGroup.className = 'lg-chip-group';
-    const currentLang = FamCare.i18n.current;
-    [
-      { id: 'zh', label: t('settings.langZh') },
-      { id: 'en', label: t('settings.langEn') }
-    ].forEach(function (l) {
-      const chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = 'lg-chip' + (l.id === currentLang ? ' is-active' : '');
-      chip.textContent = l.label;
-      chip.setAttribute('data-lang', l.id);
-      chip.addEventListener('click', function () {
-        FamCare.i18n.setLang(l.id);
-        lGroup.querySelectorAll('.lg-chip').forEach(function (c) {
-          c.classList.toggle('is-active', c.getAttribute('data-lang') === l.id);
-        });
+    // lang
+    appCard.appendChild(el('div', 'fc-label', t('settings.lang')));
+    const langRow = el('div', 'lg-chip-group');
+    [['zh', '繁體中文'], ['en', 'English']].forEach(function (pair) {
+      const c = el('button', 'lg-chip' + (FamCare.i18n.current === pair[0] ? ' is-active' : ''), pair[1]);
+      c.type = 'button';
+      c.addEventListener('click', function () {
+        FamCare.i18n.setLang(pair[0]);
         renderSettings(root);
-        document.querySelectorAll('[data-i18n]').forEach(function (el) {
-          const k = el.getAttribute('data-i18n');
-          if (k) el.textContent = FamCare.i18n.t(k);
+      });
+      langRow.appendChild(c);
+    });
+    appCard.appendChild(langRow);
+
+    // temp unit
+    appCard.appendChild(el('div', 'fc-label', t('settings.tempUnit')));
+    const tempRow = el('div', 'lg-chip-group');
+    [['C', '°C'], ['F', '°F']].forEach(function (pair) {
+      const cur = settings.tempUnit || 'C';
+      const c = el('button', 'lg-chip' + (cur === pair[0] ? ' is-active' : ''), pair[1]);
+      c.type = 'button';
+      c.addEventListener('click', function () {
+        FamCare.store.update(function (s) { s.settings.tempUnit = pair[0]; });
+        tempRow.querySelectorAll('.lg-chip').forEach(function (x) {
+          x.classList.toggle('is-active', x === c);
         });
       });
-      lGroup.appendChild(chip);
+      tempRow.appendChild(c);
     });
-    langCard.appendChild(lGroup);
-    root.appendChild(langCard);
+    appCard.appendChild(tempRow);
+
+    // font scale
+    appCard.appendChild(el('div', 'fc-label', t('settings.fontScale')));
+    const fontRow = el('div', 'lg-chip-group');
+    [['standard', t('settings.font.standard')], ['large', t('settings.font.large')], ['xl', t('settings.font.xl')]].forEach(function (pair) {
+      const cur = settings.fontScale || 'standard';
+      const c = el('button', 'lg-chip' + (cur === pair[0] ? ' is-active' : ''), pair[1]);
+      c.type = 'button';
+      c.addEventListener('click', function () {
+        FamCare.store.update(function (s) { s.settings.fontScale = pair[0]; });
+        applyFontScale(pair[0]);
+        fontRow.querySelectorAll('.lg-chip').forEach(function (x) {
+          x.classList.toggle('is-active', x === c);
+        });
+      });
+      fontRow.appendChild(c);
+    });
+    appCard.appendChild(fontRow);
+    root.appendChild(appCard);
+
+    // —— Security ——
+    const secCard = el('div', 'lg-glass fc-card fc-full fc-settings-section');
+    secCard.appendChild(el('h2', 'fc-section-title', t('settings.security')));
+    const hasPin = !!(settings.pinHash);
+    const pinStatus = el('p', 'fc-page-sub', hasPin ? t('settings.pinOn') : t('settings.pinOff'));
+    secCard.appendChild(pinStatus);
+    const secActions = el('div', 'fc-settings-actions');
+
+    const setPinBtn = el('button', 'lg-btn', hasPin ? t('settings.changePin') : t('settings.setPin'));
+    setPinBtn.type = 'button';
+    setPinBtn.addEventListener('click', openSetPin);
+    secActions.appendChild(setPinBtn);
+
+    if (hasPin) {
+      const rmPin = el('button', 'lg-btn', t('settings.removePin'));
+      rmPin.type = 'button';
+      rmPin.addEventListener('click', function () {
+        FamCare.store.update(function (s) {
+          delete s.settings.pinHash;
+        });
+        CoreUIKit.toast(t('settings.pinRemoved'));
+        renderSettings(root);
+      });
+      secActions.appendChild(rmPin);
+    }
+    secCard.appendChild(secActions);
+    root.appendChild(secCard);
+
+    // —— Data ——
+    const dataCard = el('div', 'lg-glass fc-card fc-full fc-settings-section');
+    dataCard.appendChild(el('h2', 'fc-section-title', t('settings.data')));
+    const dataActions = el('div', 'fc-settings-actions');
+
+    const expBtn = el('button', 'lg-btn', t('backup.export'));
+    expBtn.type = 'button';
+    expBtn.addEventListener('click', function () {
+      FamCare.pages.backup.openExport();
+    });
+    dataActions.appendChild(expBtn);
+
+    const impBtn = el('button', 'lg-btn', t('backup.import'));
+    impBtn.type = 'button';
+    impBtn.addEventListener('click', function () {
+      FamCare.pages.backup.openImport();
+    });
+    dataActions.appendChild(impBtn);
+
+    const printBtn = el('button', 'lg-btn', t('print.action'));
+    printBtn.type = 'button';
+    printBtn.addEventListener('click', function () {
+      FamCare.pages.print.open();
+    });
+    dataActions.appendChild(printBtn);
+
+    const clearBtn = el('button', 'lg-btn', t('settings.clearData'));
+    clearBtn.type = 'button';
+    clearBtn.addEventListener('click', function () {
+      const body = el('div', 'fc-field');
+      body.appendChild(el('p', null, t('settings.clearWarn')));
+      CoreUIKit.modal.open({
+        title: t('settings.clearData'),
+        body: body,
+        actions: [
+          { label: t('common.cancel'), close: true },
+          {
+            label: t('settings.clearConfirm'),
+            primary: true,
+            close: true,
+            onClick: function () {
+              CoreUIKit.IDB.del('famcare_state').then(function () {
+                return FamCare.store.hydrate();
+              }).then(function () {
+                CoreUIKit.toast(t('settings.cleared'));
+                renderSettings(root);
+              });
+            }
+          }
+        ]
+      });
+    });
+    dataActions.appendChild(clearBtn);
+    dataCard.appendChild(dataActions);
+    root.appendChild(dataCard);
+
+    // members list
+    const listCard = el('div', 'lg-glass fc-card fc-full fc-settings-section');
+    listCard.appendChild(el('h2', 'fc-section-title', t('settings.members')));
+    const family = state.family || [];
+    if (!family.length) {
+      listCard.appendChild(el('p', 'fc-page-sub', t('empty.noMembers')));
+    } else {
+      family.forEach(function (m) {
+        const row = el('div', 'lg-todo-row');
+        const left = el('div', 'fc-med-left');
+        const av = el('span', 'fc-avatar fc-avatar-sm');
+        av.style.background = m.color || 'var(--primary)';
+        av.textContent = m.avatar || (m.name ? m.name.charAt(0) : '?');
+        left.appendChild(av);
+        left.appendChild(el('strong', null, m.name));
+        left.appendChild(el('span', 'fc-page-sub', t('rel.' + (m.relation || 'other'))));
+        row.appendChild(left);
+        const del = el('button', 'lg-btn', t('settings.remove'));
+        del.type = 'button';
+        del.addEventListener('click', function () {
+          FamCare.store.removeMember(m.id);
+          CoreUIKit.toast(t('settings.memberRemoved'), {
+            onUndo: function () {
+              FamCare.store.addMember(m);
+            },
+            undoLabel: t('meds.undo'),
+            timeout: 5000
+          });
+          renderSettings(root);
+        });
+        row.appendChild(del);
+        listCard.appendChild(row);
+      });
+    }
+    root.appendChild(listCard);
+  }
+
+  function openSetPin() {
+    const body = el('div', 'fc-field');
+    const input = document.createElement('input');
+    input.type = 'password';
+    input.inputMode = 'numeric';
+    input.maxLength = 6;
+    input.className = 'fc-input';
+    input.placeholder = '••••••';
+    body.appendChild(el('label', 'fc-label', t('settings.pinLabel')));
+    body.appendChild(input);
+    const input2 = document.createElement('input');
+    input2.type = 'password';
+    input2.inputMode = 'numeric';
+    input2.maxLength = 6;
+    input2.className = 'fc-input';
+    body.appendChild(el('label', 'fc-label', t('settings.pinConfirm')));
+    body.appendChild(input2);
+
+    CoreUIKit.modal.open({
+      title: t('settings.setPin'),
+      body: body,
+      actions: [
+        { label: t('common.cancel'), close: true },
+        {
+          label: t('settings.savePin'),
+          primary: true,
+          close: true,
+          onClick: function () {
+            const p1 = input.value.trim();
+            const p2 = input2.value.trim();
+            if (p1.length < 4 || p1 !== p2) {
+              CoreUIKit.toast(t('settings.pinMismatch'));
+              return;
+            }
+            CoreUIKit.Crypto.hashPIN(p1).then(function (record) {
+              FamCare.store.update(function (s) {
+                s.settings.pinHash = record;
+              });
+              CoreUIKit.toast(t('settings.pinSaved'));
+              // re-render if still on settings
+              const root = document.getElementById('app-root');
+              if (root && FamCare.router.current().name === 'settings') {
+                renderSettings(root);
+              }
+            }).catch(function () {
+              CoreUIKit.toast(t('settings.pinFail'));
+            });
+          }
+        }
+      ]
+    });
+  }
+
+  // apply font on load
+  function initFont() {
+    try {
+      const s = FamCare.store.get();
+      if (s && s.settings) applyFontScale(s.settings.fontScale);
+    } catch (_) {}
   }
 
   window.FamCare = window.FamCare || {};
   window.FamCare.pages = window.FamCare.pages || {};
   window.FamCare.pages.settings = renderSettings;
+  window.FamCare.pages.settings.applyFontScale = applyFontScale;
+  window.FamCare.pages.settings.initFont = initFont;
 })();
