@@ -43,7 +43,7 @@
 }
 .fc-circle-track {
   fill: none;
-  stroke: color-mix(in srgb, var(--ink) 12%, transparent);
+  stroke: var(--divider, rgba(15, 23, 42, 0.12));
   stroke-width: 8;
 }
 .fc-circle-bar {
@@ -85,15 +85,15 @@
 
 /* Font scale */
 html[data-font="large"] {
-  font-size: 112.5%;
+  font-size: 17px;
 }
 html[data-font="xl"] {
-  font-size: 125%;
+  font-size: 19px;
 }
 
 body.fc-locked .lg-topbar,
 body.fc-locked .lg-sidebar,
-body.fc-locked .lg-dock,
+body.fc-locked .lg-bottom-dock,
 body.fc-locked #btn-fab {
   pointer-events: none;
   opacity: 0.35;
