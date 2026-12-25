@@ -15,15 +15,15 @@
     });
   }
 
-  function callPage(page, root, arg) {
+  function callPage(page, root, arg1, arg2) {
     if (!page) return;
-    if (typeof page.render === 'function') {
-      if (arg !== undefined) page.render(root, arg);
-      else page.render(root);
-    } else if (typeof page === 'function') {
-      if (arg !== undefined) page(root, arg);
-      else page(root);
-    }
+    const fn = typeof page === 'function'
+      ? page
+      : (typeof page.render === 'function' ? page.render : null);
+    if (!fn) return;
+    if (arg2 !== undefined) fn(root, arg1, arg2);
+    else if (arg1 !== undefined) fn(root, arg1);
+    else fn(root);
   }
 
   function render() {
@@ -39,14 +39,17 @@
 
     const route = FamCare.router.current();
     const name = route.name || 'today';
-    setActiveNav(name === 'member' ? 'today' : name);
+    const navName = name === 'member'
+      ? (route.params && route.params.tab === 'health' ? 'health' : 'today')
+      : name;
+    setActiveNav(navName);
 
     if (name === 'today') callPage(FamCare.pages.today, root);
     else if (name === 'settings') callPage(FamCare.pages.settings, root);
-    else if (name === 'member') callPage(FamCare.pages.member, root, route.params.id);
+    else if (name === 'member') callPage(FamCare.pages.member, root, route.params.id, route.params.tab);
     else if (name === 'meds') callPage(FamCare.pages.meds, root);
     else if (name === 'care') callPage(FamCare.pages.care, root);
-    else if (name === 'health') callPage(FamCare.pages.stub, root);
+    else if (name === 'health') callPage(FamCare.pages.health, root);
     else callPage(FamCare.pages.today, root);
   }
 
@@ -92,7 +95,7 @@
     FamCare.store.subscribe(function () {
       if (!unlocked) return;
       const route = FamCare.router.current();
-      if (route.name === 'today' || route.name === 'settings' || route.name === 'member' || route.name === 'meds' || route.name === 'care') {
+      if (route.name === 'today' || route.name === 'settings' || route.name === 'member' || route.name === 'meds' || route.name === 'care' || route.name === 'health') {
         render();
       }
     });

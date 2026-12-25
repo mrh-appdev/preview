@@ -14,6 +14,7 @@
     const params = {};
     if (route === 'member' && parts[1]) {
       params.id = parts[1];
+      if (parts[2]) params.tab = parts[2];
     }
     currentRoute = { path: '/' + route, params: params, name: route };
     return currentRoute;
