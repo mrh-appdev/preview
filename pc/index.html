@@ -20,12 +20,12 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=6.4.46" />
-<script src="./vendor/tiptap-note-editor.js?v=6.4.46" defer></script>
-<script src="./src/ui-components.js?v=6.4.46" defer></script>
-<script src="./src/table-export.js?v=6.4.46" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=6.4.46" />
-<link rel="stylesheet" href="./styles/components.css?v=6.4.46" />
+<link rel="manifest" href="./manifest.webmanifest?v=6.4.47" />
+<script src="./vendor/tiptap-note-editor.js?v=6.4.47" defer></script>
+<script src="./src/ui-components.js?v=6.4.47" defer></script>
+<script src="./src/table-export.js?v=6.4.47" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=6.4.47" />
+<link rel="stylesheet" href="./styles/components.css?v=6.4.47" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2275,7 +2275,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:4,minor:46,build:'20261219.1840'};
+const APP_VER={significant:6,major:4,minor:47,build:'20261221.0140'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -8300,7 +8300,7 @@ async function renderDetailPane(host){
       };
       setTimeout(()=>rootEl.querySelector('#wait-for-in')?.focus?.(),30);
     };
-    if(window.innerWidth<=767){
+    if(isMobile()){
       const{m}=openModal('Set Waiting',formHtml,{
         saveLabel:'Set Waiting',
         onCancel:restorePrev,
@@ -8319,18 +8319,33 @@ async function renderDetailPane(host){
       setTimeout(()=>m.querySelector('#wait-for-in')?.focus?.(),30);
     }else{
       const pop=document.getElementById('inapp-pop');
+      if(!pop)return;
+      pop.classList.remove('tpl-pop');
       pop.innerHTML=`<div style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#5B46C4;margin-bottom:8px">${ico('hourglass',14)}<span>Set Waiting</span></div>${formHtml}<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="wait-cancel">Cancel</button><button type="button" class="pc-btn pc-btn--primary pc-btn--sm" id="wait-confirm">Set Waiting</button></div>`;
-      const r=anchorEl.getBoundingClientRect();
-      pop.style.left=Math.max(8,Math.min(window.innerWidth-320,r.left))+'px';
-      pop.style.top=Math.max(8,Math.min(window.innerHeight-300,r.bottom+6))+'px';
-      window._inAppPopOnClose=restorePrev;
+      window._inAppPopOpenedAt=Date.now();
       pop.hidden=false;
-      const closeWrap=ok=>{
-        if(ok)window._inAppPopOnClose=null;
-        pop.hidden=true;
-        if(!ok){window._inAppPopOnClose=null;restorePrev();}
+      const r=anchorEl.getBoundingClientRect();
+      const pw=pop.offsetWidth||300,ph=pop.offsetHeight||240;
+      const left=Math.max(8,Math.min(window.innerWidth-pw-8,Number.isFinite(r.left)?r.left:8));
+      const top=Math.max(8,Math.min(window.innerHeight-ph-8,Number.isFinite(r.bottom)?r.bottom+6:8));
+      pop.style.left=left+'px';
+      pop.style.top=top+'px';
+      const onWaitKey=ev=>{
+        if(ev.key==='Escape'){
+          ev.preventDefault();ev.stopPropagation();
+          closeWrap(false);
+          if(anchorEl&&document.contains(anchorEl))anchorEl.focus();
+        }
       };
-      wireContent(pop,closeWrap,pop.querySelector('#wait-confirm'),pop.querySelector('#wait-cancel'));
+      pop.addEventListener('keydown',onWaitKey);
+      const closeWrap=ok=>{
+        pop.removeEventListener('keydown',onWaitKey);
+        window._inAppPopOnClose=null;
+        pop.hidden=true;
+        if(!ok)restorePrev();
+      };
+      window._inAppPopOnClose=()=>{pop.removeEventListener('keydown',onWaitKey);restorePrev();};
+      wireContent(pop,ok=>{closeWrap(ok);if(!ok&&anchorEl&&document.contains(anchorEl))anchorEl.focus();},pop.querySelector('#wait-confirm'),pop.querySelector('#wait-cancel'));
     }
   };
   q('#dt-title').onchange=()=>saveTask(true);host.querySelector('#dt-proj').onchange=()=>saveTask(true);
@@ -9905,7 +9920,7 @@ function ensureGlobalListeners(){
   if(_globalListenersWired)return;_globalListenersWired=true;
   document.addEventListener('click',e=>{
     if(!e.target.closest('.dock-stack')&&!e.target.closest('#fl-layers')&&!e.target.closest('#fl-snap')&&!e.target.closest('#fl-print'))document.querySelectorAll('.dock-stack').forEach(d=>d.classList.remove('open'));
-    if(!e.target.closest('#inapp-pop')&&!e.target.closest('#dt-due-btn')&&!e.target.closest('[data-sub-due-btn]')&&!e.target.closest('#dt-tag-in')&&!e.target.closest('[data-fc-pop]')&&!e.target.closest('[data-hl-pop]')&&!e.target.closest('[data-custom]')&&!e.target.closest('[data-act="tpl"]'))closeInAppPop();
+    if(Date.now()-(window._inAppPopOpenedAt||0)>=200&&!e.target.closest('#inapp-pop')&&!e.target.closest('#dt-status')&&!e.target.closest('label:has(#dt-status)')&&!e.target.closest('#dt-due-btn')&&!e.target.closest('[data-sub-due-btn]')&&!e.target.closest('#dt-tag-in')&&!e.target.closest('[data-fc-pop]')&&!e.target.closest('[data-hl-pop]')&&!e.target.closest('[data-custom]')&&!e.target.closest('[data-act="tpl"]'))closeInAppPop();
   },{capture:true});
   document.addEventListener('keydown',e=>{
     if(e.key!=='Enter'&&e.key!==' ')return;
