@@ -96,7 +96,7 @@
       opts.actions.forEach(function (a) {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'lg-btn ' + (a.primary ? 'lg-btn-primary' : 'lg-btn-ghost');
+        btn.className = 'lg-btn' + (a.primary ? 'lg-btn-primary' : 'lg-btn-ghost');
         btn.textContent = a.label || '';
         btn.addEventListener('click', function () {
           if (typeof a.onClick === 'function') a.onClick();
