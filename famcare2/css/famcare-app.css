@@ -346,3 +346,58 @@
 
 html[data-font="large"] { font-size: 106%; }
 html[data-font="xl"] { font-size: 112%; }
+
+/* —— Health page usable layout —— */
+.fc-health-grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+.fc-health-card {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.fc-health-name {
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+.fc-health-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.fc-health-stat {
+  padding: 10px 8px;
+  border-radius: var(--radius-sm, 10px);
+  text-align: center;
+}
+.fc-health-stat .fc-stat-big {
+  font-size: 1.15rem;
+}
+.fc-health-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.fc-health-actions .lg-btn {
+  flex: 1 1 auto;
+  min-width: 100px;
+}
+
+/* Ensure glass cards readable */
+.lg-glass {
+  position: relative;
+}
+.fc-page-header .fc-settings-actions {
+  margin-top: 0;
+}
+
+/* Sidebar nav active */
+.lg-sidebar .lg-nav-link.is-active,
+.lg-sidebar .lg-nav-link.active,
+.lg-sidebar a[aria-current="page"] {
+  background: color-mix(in srgb, var(--primary, #4f46e5) 16%, transparent);
+  border-radius: var(--radius-sm, 10px);
+}
