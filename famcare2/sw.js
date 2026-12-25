@@ -1,5 +1,5 @@
 /* FamCare SW — Phase 3 */
-const CACHE = 'famcare-v4.3.6';
+const CACHE = 'famcare-v4.3.7';
 const LOCAL_CORE = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const LOCAL_CORE = [
   './css/famcare-p3.css',
   './css/famcare-p4.css',
   './css/famcare-hybrid.css',
+  './css/famcare-pastel.css',
   './dist/coreui-liquid-glass.bundle.css',
   './dist/coreui-liquid-glass.components.css',
   './dist/coreui-liquid-glass.bundle.js',
