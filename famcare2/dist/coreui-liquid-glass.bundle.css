@@ -1,5 +1,6 @@
 @layer lg.reset, lg.tokens, lg.palettes, lg.glass, lg.layout, lg.components, lg.a11y, lg.print;
 @import url("./coreui-liquid-glass.components.css") layer(lg.components);
+@import url("./coreui-liquid-glass.layouts.css") layer(lg.layout);
 
 @layer lg.reset {
   *, *::before, *::after { box-sizing: border-box; }
@@ -77,6 +78,19 @@
     --primary: #15803d; --primary-hover: #166534; --primary-soft: rgba(21,128,61,0.12);
     --accent: #ca8a04; --accent-soft: rgba(202,138,4,0.15); --focus-ring: rgba(21,128,61,0.42);
     --orb-1: #15803d; --orb-2: #eab308; --bg-canvas: #f1f8f3;
+  }
+
+  [data-palette="apricot"][data-theme="light"] {
+    --primary: #c2511a; --primary-hover: #9a3412; --primary-soft: rgba(249,140,83,0.18);
+    --accent: #2f6f4e; --accent-soft: rgba(210,224,170,0.34); --focus-ring: rgba(194,81,26,0.40);
+    --accent-warm: #f98c53; --accent-sage: #8fb359; --accent-sky: #4ba3e3; --accent-peach: #fcceb4;
+    --orb-1: #f98c53; --orb-2: #abd7fb; --bg-canvas: #f9f2ef;
+  }
+  [data-palette="apricot"][data-theme="dark"] {
+    --primary: #fb923c; --primary-hover: #f97316; --primary-soft: rgba(251,146,60,0.20);
+    --accent: #a3c978; --accent-soft: rgba(163,201,120,0.18); --focus-ring: rgba(251,146,60,0.45);
+    --accent-warm: #fb923c; --accent-sage: #a3c978; --accent-sky: #7dd3fc; --accent-peach: #fdba74;
+    --orb-1: #9a3412; --orb-2: #1e3a5f; --bg-canvas: #16100d;
   }
   [data-palette="moss"][data-theme="dark"] {
     --primary: #4ade80; --primary-hover: #22c55e; --primary-soft: rgba(74,222,128,0.18);

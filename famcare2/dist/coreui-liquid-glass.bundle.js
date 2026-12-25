@@ -1,9 +1,10 @@
-/* CoreUI Liquid Glass Kit v4.3.0 — Zero-Dependency Runtime (ES2023+) */
+/* CoreUI Liquid Glass Kit v4.4.0 — Zero-Dependency Runtime (ES2023+) */
 (() => {
   const PALETTE_KEY = "coreui_lg_palette";
   const THEME_KEY = "coreui_lg_theme";
-  const VALID_PALETTES = new Set(["indigo", "rouge", "slate", "moss"]);
+  const VALID_PALETTES = new Set(["indigo", "rouge", "slate", "moss", "apricot"]);
   const VALID_THEMES = new Set(["light", "dark"]);
+  const VALID_LAYOUTS = new Set(["default", "editorial", "bento", "explore"]);
 
   const root = document.documentElement;
   let toastStack = null;
@@ -43,11 +44,12 @@
     return toastStack;
   }
 
-  function applyThemeState({ palette, theme } = {}) {
+  function applyThemeState({ palette, theme, layout } = {}) {
     if (palette && VALID_PALETTES.has(palette)) {
       root.dataset.palette = palette;
       try { localStorage.setItem(PALETTE_KEY, palette); } catch (_) {}
     }
+    if (layout && VALID_LAYOUTS.has(layout)) { root.dataset.layout = layout; try { localStorage.setItem("coreui_lg_layout", layout); } catch (_) {} }
     if (theme && VALID_THEMES.has(theme)) {
       root.dataset.theme = theme;
       try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
@@ -207,5 +209,5 @@
   const initialTheme = (() => { try { return localStorage.getItem(THEME_KEY); } catch (_) { return null; } })();
   applyThemeState({ palette: initialPalette || root.dataset.palette || "indigo", theme: initialTheme || root.dataset.theme || "light" });
 
-  window.CoreUIKit = Object.freeze({ version: "4.3.0", applyThemeState, announce, toast, registerSW, IDB, Crypto });
+  window.CoreUIKit = Object.freeze({ version: "4.4.0", applyThemeState, announce, toast, registerSW, IDB, Crypto });
 })();
