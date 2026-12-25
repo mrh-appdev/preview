@@ -2,6 +2,16 @@
 (function () {
   'use strict';
 
+  function illu(name, sizeClass) {
+    const d = document.createElement('div');
+    d.className = 'fc-illustration' + (sizeClass ? ' ' + sizeClass : '');
+    if (window.FamCare && FamCare.illustrations && FamCare.illustrations[name]) {
+      d.innerHTML = FamCare.illustrations[name]();
+    }
+    return d;
+  }
+
+
   function t(k) { return FamCare.i18n.t(k); }
   function el(tag, cls, text) {
     const n = document.createElement(tag);
@@ -17,7 +27,7 @@
     root.appendChild(el('div', 'fc-page-header fc-full')).appendChild(el('h1', 'fc-page-title', t('care.title')));
 
     if (!family.length) {
-      root.appendChild(el('div', 'fc-card-soft fc-soft-mint fc-empty fc-full', t('empty.noMembers')));
+      root.appendChild(el('div', 'fc-card-pastel fc-soft-sky fc-empty fc-full', t('empty.noMembers')));
       return;
     }
 
@@ -45,7 +55,7 @@
     });
     root.appendChild(memRow);
 
-    const calCard = el('div', 'fc-card-soft fc-soft-mint fc-full');
+    const calCard = el('div', 'fc-card-pastel fc-soft-mint fc-full');
     calCard.appendChild(el('h2', 'fc-section-title', t('care.date')));
     const cal = buildCalendar(selectedDate, function (ds) {
       selectedDate = ds;
@@ -72,7 +82,7 @@
     });
     root.appendChild(actions);
 
-    const tlCard = el('div', 'fc-card-soft fc-soft-mint fc-full');
+    const tlCard = el('div', 'fc-card-pastel fc-soft-mint fc-full');
     const tlTitle = el('h2', 'fc-section-title', t('care.title'));
     tlCard.appendChild(tlTitle);
     const tlBody = el('div', 'fc-care-tl');

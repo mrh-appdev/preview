@@ -2,6 +2,16 @@
 (function () {
   'use strict';
 
+  function illu(name, sizeClass) {
+    const d = document.createElement('div');
+    d.className = 'fc-illustration' + (sizeClass ? ' ' + sizeClass : '');
+    if (window.FamCare && FamCare.illustrations && FamCare.illustrations[name]) {
+      d.innerHTML = FamCare.illustrations[name]();
+    }
+    return d;
+  }
+
+
   function t(k) { return FamCare.i18n.t(k); }
   function el(tag, cls, text) {
     const n = document.createElement(tag);
@@ -24,7 +34,7 @@
     root.appendChild(header);
 
     if (!family.length) {
-      const empty = el('div', 'fc-card-soft fc-soft-butter fc-empty fc-full');
+      const empty = el('div', 'fc-card-pastel fc-soft-butter fc-empty fc-full');
       const ill = el('div', 'fc-illustration is-lg');
       if (window.FamCare && FamCare.illustrations) ill.innerHTML = FamCare.illustrations.cloud();
       else ill.textContent = '👨‍👩‍👧‍👦';
@@ -49,13 +59,14 @@
       totalDoses += FamCare.data.pendingMedCountToday(state, m.id);
     });
 
-    const summary = el('div', 'fc-health-summary fc-full');
+    const summary = el('div', 'fc-health-summary fc-full fc-banner-row');
+    summary.appendChild(illu('sun', 'is-sm'));
     if (feverCount > 0) {
-      const ban = el('div', 'fc-card-soft fc-soft-blush fc-full');
+      const ban = el('div', 'fc-card-pastel fc-soft-blush fc-full');
       ban.textContent = '🔥 ' + t('health.feverAlert').replace(/N/g, String(feverCount)) + ' — ' + t('health.feverAlertDesc');
       summary.appendChild(ban);
     } else {
-      const ban = el('div', 'fc-card-soft fc-soft-mint fc-full');
+      const ban = el('div', 'fc-card-pastel fc-soft-mint fc-full');
       ban.textContent = '✓ ' + t('health.allClear') + ' — ' + t('health.allClearDesc');
       summary.appendChild(ban);
     }

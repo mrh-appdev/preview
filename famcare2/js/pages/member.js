@@ -2,6 +2,16 @@
 (function () {
   'use strict';
 
+  function illu(name, sizeClass) {
+    const d = document.createElement('div');
+    d.className = 'fc-illustration' + (sizeClass ? ' ' + sizeClass : '');
+    if (window.FamCare && FamCare.illustrations && FamCare.illustrations[name]) {
+      d.innerHTML = FamCare.illustrations[name]();
+    }
+    return d;
+  }
+
+
   function t(k) { return FamCare.i18n.t(k); }
   function el(tag, cls, text) {
     const n = document.createElement(tag);
@@ -27,7 +37,10 @@
       return;
     }
 
-    const head = el('div', 'fc-card-pastel fc-card fc-member-detail fc-full');
+    const head = el('div', 'fc-card-pastel fc-soft-lavender fc-card fc-member-detail fc-full');
+    head.appendChild(illu('baby', 'is-sm'));
+    // head
+
     const av = el('div', 'fc-avatar');
     av.style.background = member.color || 'var(--primary)';
     av.textContent = member.avatar || (member.name ? member.name.charAt(0) : '?');
@@ -94,7 +107,8 @@
     const box = el('div', 'lg-tab-panel');
     const today = FamCare.utils.localDate();
     const sum = FamCare.data.careSummary(member, state.care, today);
-    const card = el('div', 'fc-card-soft fc-soft-sky');
+    const card = el('div', 'fc-card-pastel fc-soft-butter');
+    card.appendChild(illu('heart', 'is-sm'));
     card.appendChild(el('h2', 'fc-section-title', t('member.todaySummary')));
     const grid = el('div', 'fc-summary-grid');
     [
@@ -122,7 +136,7 @@
     const cases = FamCare.data.activeCasesForMember(state.cases, member.id);
     if (cases.length) {
       cases.forEach(function (c) {
-        const cc = el('div', 'fc-card-soft fc-soft-sky');
+        const cc = el('div', 'fc-card-pastel fc-soft-sky');
         cc.appendChild(el('strong', null, c.title || 'Case'));
         cc.appendChild(el('p', 'fc-page-sub', c.status || 'active'));
         box.appendChild(cc);
@@ -137,26 +151,26 @@
     let actions = [];
     if (group === 'infant') {
       actions = [
-        { tab: 'feed', label: t('quickLog.tab.feed'), icon: '🍼' },
-        { tab: 'nappy', label: t('quickLog.tab.nappy'), icon: '🧷' },
-        { tab: 'sleep', label: t('quickLog.tab.sleep'), icon: '😴' },
-        { tab: 'temp', label: t('quickLog.tab.temp'), icon: '🌡️' },
-        { tab: 'mood', label: t('quickLog.tab.mood'), icon: '😊' }
+        { tab: 'feed', label: t('quickLog.tab.feed'), soft: 'fc-soft-butter', ill: 'bottle' },
+        { tab: 'nappy', label: t('quickLog.tab.nappy'), soft: 'fc-soft-mint', ill: 'stars' },
+        { tab: 'sleep', label: t('quickLog.tab.sleep'), soft: 'fc-soft-sky', ill: 'moon' },
+        { tab: 'temp', label: t('quickLog.tab.temp'), soft: 'fc-soft-lavender', ill: 'thermometer' },
+        { tab: 'mood', label: t('quickLog.tab.mood'), soft: 'fc-soft-blush', ill: 'heart' }
       ];
     } else if (group === 'toddler') {
       actions = [
-        { tab: 'feed', label: t('quickLog.tab.feed'), icon: '🍽️' },
-        { tab: 'nappy', label: t('quickLog.tab.nappy'), icon: '🧷' },
-        { tab: 'sleep', label: t('quickLog.tab.sleep'), icon: '😴' },
-        { tab: 'temp', label: t('quickLog.tab.temp'), icon: '🌡️' },
-        { tab: 'mood', label: t('quickLog.tab.mood'), icon: '😊' }
+        { tab: 'feed', label: t('quickLog.tab.feed'), soft: 'fc-soft-butter', ill: 'bottle' },
+        { tab: 'nappy', label: t('quickLog.tab.nappy'), soft: 'fc-soft-mint', ill: 'stars' },
+        { tab: 'sleep', label: t('quickLog.tab.sleep'), soft: 'fc-soft-sky', ill: 'moon' },
+        { tab: 'temp', label: t('quickLog.tab.temp'), soft: 'fc-soft-lavender', ill: 'thermometer' },
+        { tab: 'mood', label: t('quickLog.tab.mood'), soft: 'fc-soft-blush', ill: 'heart' }
       ];
     } else {
       actions = [
-        { tab: 'feed', label: t('quickLog.tab.feed'), icon: '🍽️' },
-        { tab: 'sleep', label: t('quickLog.tab.sleep'), icon: '😴' },
-        { tab: 'temp', label: t('quickLog.tab.temp'), icon: '🌡️' },
-        { tab: 'mood', label: t('quickLog.tab.mood'), icon: '😊' }
+        { tab: 'feed', label: t('quickLog.tab.feed'), soft: 'fc-soft-butter', ill: 'bottle' },
+        { tab: 'sleep', label: t('quickLog.tab.sleep'), soft: 'fc-soft-sky', ill: 'moon' },
+        { tab: 'temp', label: t('quickLog.tab.temp'), soft: 'fc-soft-lavender', ill: 'thermometer' },
+        { tab: 'mood', label: t('quickLog.tab.mood'), soft: 'fc-soft-blush', ill: 'heart' }
       ];
     }
     const grid = el('div', 'fc-bigaction');
@@ -177,7 +191,7 @@
       return e.memberId === member.id && FamCare.data.localDateFromISO(e.at) === today;
     }).sort(function (a, b) { return new Date(b.at) - new Date(a.at); });
 
-    const tl = el('div', 'fc-card-soft fc-soft-sky');
+    const tl = el('div', 'fc-card-pastel fc-soft-mint');
     tl.appendChild(el('h2', 'fc-section-title', t('member.tab.care')));
     if (!events.length) {
       tl.appendChild(el('p', 'fc-page-sub', t('member.noCare')));
@@ -199,7 +213,8 @@
 
   function buildHealth(member, state) {
     const box = el('div', 'lg-tab-panel');
-    const chartCard = el('div', 'fc-card-soft fc-soft-sky');
+    const chartCard = el('div', 'fc-card-pastel fc-soft-sky');
+    chartCard.appendChild(illu('thermometer', 'is-sm'));
     chartCard.appendChild(el('h2', 'fc-section-title', t('quickLog.tab.temp')));
     const chartBox = el('div', 'lg-chart-box');
     const canvas = document.createElement('canvas');
@@ -209,7 +224,7 @@
     box.appendChild(chartCard);
 
     const today = FamCare.utils.localDate();
-    const medsCard = el('div', 'fc-card-soft fc-soft-sky');
+    const medsCard = el('div', 'fc-card-pastel fc-soft-sky');
     medsCard.appendChild(el('h2', 'fc-section-title', t('meds.title')));
     const list = el('div', 'lg-todo-list');
     let count = 0;
@@ -324,7 +339,7 @@
 
   function buildProfile(member, state) {
     const box = el('div', 'lg-tab-panel');
-    const card = el('div', 'fc-card-soft fc-soft-sky');
+    const card = el('div', 'fc-card-pastel fc-soft-sky');
     card.appendChild(el('h2', 'fc-section-title', t('member.allergy')));
     card.appendChild(el('p', null, member.allergies || '—'));
     card.appendChild(el('h2', 'fc-section-title', t('member.history')));
@@ -340,6 +355,92 @@
       });
     }
     box.appendChild(card);
+    
+    // Phase 5 profile actions + lists
+    const p5 = el('div', 'fc-card-pastel fc-soft-lavender');
+    p5.appendChild(el('h3', 'fc-section-title', t('member.editProfile')));
+    const months = FamCare.data.ageInMonths(member);
+    if (months != null) p5.appendChild(el('p', 'fc-page-sub', t('member.age.months').replace('N', String(months))));
+    p5.appendChild(el('p', 'fc-page-sub', t('member.dob') + ': ' + (member.dob || '—')));
+    p5.appendChild(el('p', 'fc-page-sub', t('member.allergies') + ': ' + (member.allergies || '—')));
+    p5.appendChild(el('p', 'fc-page-sub', t('member.history') + ': ' + (member.history || '—')));
+    const actions = el('div', 'fc-pill-row');
+    function addBtn(label, fn) {
+      const b = el('button', 'lg-btn', label);
+      b.type = 'button';
+      b.addEventListener('click', fn);
+      actions.appendChild(b);
+    }
+    addBtn(t('case.new'), function () {
+      FamCare.pages.forms.openCaseForm({ memberId: member.id, onDone: function () { FamCare.router.go('member/' + member.id + '/profile'); } });
+    });
+    addBtn(t('med.new'), function () {
+      FamCare.pages.forms.openMedForm({ memberId: member.id, onDone: function () { FamCare.router.go('member/' + member.id + '/profile'); } });
+    });
+    addBtn(t('vaccine.new'), function () {
+      FamCare.pages.forms.openVaccineForm({ memberId: member.id, onDone: function () { FamCare.router.go('member/' + member.id + '/profile'); } });
+    });
+    addBtn(t('log.new'), function () {
+      FamCare.pages.forms.openLogForm({ memberId: member.id, onDone: function () { FamCare.router.go('member/' + member.id + '/health'); } });
+    });
+    addBtn(t('quickLog.tab.growth'), function () {
+      FamCare.pages.forms.openGrowthForm({ memberId: member.id, onDone: function () { FamCare.router.go('member/' + member.id + '/care'); } });
+    });
+    addBtn(t('quickLog.tab.bath'), function () {
+      FamCare.pages.forms.openBathForm({ memberId: member.id, onDone: function () { FamCare.router.go('member/' + member.id + '/care'); } });
+    });
+    p5.appendChild(actions);
+    box.appendChild(p5);
+
+    const cases = FamCare.data.casesForMember(state, member.id, true);
+    const caseBox = el('div', 'fc-card-pastel fc-soft-sky');
+    caseBox.appendChild(el('h3', 'fc-section-title', t('case.title')));
+    if (!cases.length) caseBox.appendChild(el('p', 'fc-page-sub', t('case.none')));
+    else cases.forEach(function (c) {
+      const row = el('div', 'lg-todo-row');
+      row.appendChild(el('strong', null, c.title));
+      row.appendChild(el('span', 'fc-page-sub', t('case.status.' + (c.status || 'active'))));
+      const edit = el('button', 'lg-btn', t('common.edit'));
+      edit.type = 'button';
+      edit.addEventListener('click', function () {
+        FamCare.pages.forms.openCaseForm({ case: c, memberId: member.id, onDone: function () { FamCare.router.go('member/' + member.id + '/profile'); } });
+      });
+      const close = el('button', 'lg-btn', c.status === 'closed' ? t('case.reopen') : t('case.close'));
+      close.type = 'button';
+      close.addEventListener('click', function () {
+        FamCare.store.updateCase(c.id, {
+          status: c.status === 'closed' ? 'active' : 'closed',
+          endDate: c.status === 'closed' ? '' : FamCare.utils.localDate()
+        });
+        FamCare.router.go('member/' + member.id + '/profile');
+      });
+      row.appendChild(edit);
+      row.appendChild(close);
+      caseBox.appendChild(row);
+    });
+    box.appendChild(caseBox);
+
+    const vaxList = (state.vaccines || []).filter(function (v) { return v.memberId === member.id; });
+    const vBox = el('div', 'fc-card-pastel fc-soft-mint');
+    vBox.appendChild(el('h3', 'fc-section-title', t('member.vaccines')));
+    if (!vaxList.length) vBox.appendChild(el('p', 'fc-page-sub', t('vaccine.none')));
+    else vaxList.forEach(function (v) {
+      const row = el('div', 'lg-todo-row');
+      row.appendChild(el('strong', null, v.name));
+      row.appendChild(el('span', 'fc-page-sub', (v.date || '') + ' · #' + (v.doseNo || 1)));
+      const del = el('button', 'lg-btn', t('common.delete'));
+      del.type = 'button';
+      del.addEventListener('click', function () {
+        FamCare.store.deleteVaccine(v.id);
+        CoreUIKit.toast(t('common.deleted'));
+        FamCare.router.go('member/' + member.id + '/profile');
+      });
+      row.appendChild(del);
+      vBox.appendChild(row);
+    });
+    box.appendChild(vBox);
+
+
     return box;
   }
 

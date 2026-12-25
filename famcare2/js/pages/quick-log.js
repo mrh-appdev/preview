@@ -2,6 +2,16 @@
 (function () {
   'use strict';
 
+  function illu(name, sizeClass) {
+    const d = document.createElement('div');
+    d.className = 'fc-illustration' + (sizeClass ? ' ' + sizeClass : '');
+    if (window.FamCare && FamCare.illustrations && FamCare.illustrations[name]) {
+      d.innerHTML = FamCare.illustrations[name]();
+    }
+    return d;
+  }
+
+
   function getFocusables(container) {
     return container.querySelectorAll(
       'a[href],button:not([disabled]),textarea:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])'
@@ -224,6 +234,8 @@
 
   function buildTabPanel(tabId) {
     const box = el('div', 'fc-ql-panel-body');
+    const tabIllu = { feed: 'bottle', nappy: 'stars', sleep: 'moon', temp: 'thermometer', mood: 'heart' };
+    box.appendChild(illu(tabIllu[tabId] || 'star', 'is-sm'));
     box.setAttribute('data-tab-panel', tabId);
 
     if (tabId === 'feed') {

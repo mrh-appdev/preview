@@ -2,6 +2,16 @@
 (function () {
   'use strict';
 
+  function illu(name, sizeClass) {
+    const d = document.createElement('div');
+    d.className = 'fc-illustration' + (sizeClass ? ' ' + sizeClass : '');
+    if (window.FamCare && FamCare.illustrations && FamCare.illustrations[name]) {
+      d.innerHTML = FamCare.illustrations[name]();
+    }
+    return d;
+  }
+
+
   function t(k) { return FamCare.i18n.t(k); }
   function el(tag, cls, text) {
     const n = document.createElement(tag);
@@ -31,7 +41,19 @@
   function render(root) {
     const state = FamCare.store.get();
     root.innerHTML = '';
-    root.appendChild(el('div', 'fc-page-header fc-full')).appendChild(el('h1', 'fc-page-title', t('meds.title')));
+    const header = el('div', 'fc-page-header fc-full');
+    header.appendChild(el('h1', 'fc-page-title', t('meds.title')));
+    const addMedBtn = el('button', 'lg-btn lg-btn-primary', t('med.new'));
+    addMedBtn.type = 'button';
+    addMedBtn.addEventListener('click', function () {
+      const fam = (FamCare.store.get().family || []);
+      if (FamCare.pages.forms) FamCare.pages.forms.openMedForm({
+        memberId: fam[0] ? fam[0].id : null,
+        onDone: function () { FamCare.router.go('meds'); }
+      });
+    });
+    header.appendChild(addMedBtn);
+    root.appendChild(header);
 
     const seg = el('div', 'lg-segmented fc-full');
     seg.setAttribute('role', 'group');
@@ -120,7 +142,7 @@
       const member = memberOfMed(state, med);
       slots.forEach(function (slot) {
         count += 1;
-        const row = el('div', 'lg-todo-row fc-card-soft fc-soft-butter');
+        const row = el('div', 'lg-todo-row fc-card-pastel fc-soft-butter');
         const left = el('div', 'fc-med-left');
         left.appendChild(el('strong', null, med.name || 'Med'));
         const bits = [];
@@ -134,7 +156,8 @@
           left.appendChild(av);
           left.appendChild(el('span', 'fc-page-sub', member.name));
         }
-        row.appendChild(left);
+        row.appendChild(illu('pill', 'is-sm'));
+      row.appendChild(left);
 
         let statusLabel = t('meds.pending');
         if (slot.status === 'taken') statusLabel = t('meds.taken');
@@ -251,7 +274,7 @@
     }
     keys.forEach(function (k) {
       const group = byMember[k];
-      const card = el('div', 'fc-card-soft fc-soft-sky');
+      const card = el('div', 'fc-card-pastel fc-soft-sky');
       card.appendChild(el('h3', 'fc-section-title', group.member ? group.member.name : '—'));
       group.meds.forEach(function (med) {
         const row = el('div', 'lg-tl-row');

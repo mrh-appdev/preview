@@ -2,6 +2,16 @@
 (function () {
   'use strict';
 
+  function illu(name, sizeClass) {
+    const d = document.createElement('div');
+    d.className = 'fc-illustration' + (sizeClass ? ' ' + sizeClass : '');
+    if (window.FamCare && FamCare.illustrations && FamCare.illustrations[name]) {
+      d.innerHTML = FamCare.illustrations[name]();
+    }
+    return d;
+  }
+
+
   function t(k) { return FamCare.i18n.t(k); }
 
   function el(tag, cls, text) {
@@ -29,7 +39,8 @@
     root.appendChild(header);
 
     // —— Add member ——
-    const formCard = el('div', 'fc-card-soft fc-soft-butter fc-full');
+    const formCard = el('div', 'fc-card-pastel fc-soft-sky fc-full fc-settings-section');
+    formCard.appendChild(illu('baby', 'is-sm'));
     formCard.appendChild(el('h2', 'fc-section-title', t('settings.addMember')));
     const form = document.createElement('form');
     form.setAttribute('data-form', 'add-member');
@@ -72,6 +83,28 @@
     avInput.placeholder = '👶';
     form.appendChild(field(t('settings.avatar'), avInput));
 
+    const dobInput = document.createElement('input');
+    dobInput.type = 'date';
+    dobInput.id = 'member-dob';
+    dobInput.name = 'dob';
+    dobInput.className = 'fc-input';
+    form.appendChild(field(t('member.dob'), dobInput));
+
+    const allergyInput = document.createElement('input');
+    allergyInput.type = 'text';
+    allergyInput.id = 'member-allergies';
+    allergyInput.name = 'allergies';
+    allergyInput.className = 'fc-input';
+    form.appendChild(field(t('member.allergies'), allergyInput));
+
+    const historyInput = document.createElement('input');
+    historyInput.type = 'text';
+    historyInput.id = 'member-history';
+    historyInput.name = 'history';
+    historyInput.className = 'fc-input';
+    form.appendChild(field(t('member.history'), historyInput));
+
+
     const submit = el('button', 'lg-btn lg-btn-primary', t('settings.saveMember'));
     submit.type = 'submit';
     form.appendChild(submit);
@@ -81,9 +114,12 @@
       const name = nameInput.value.trim();
       if (!name) return;
       FamCare.store.addMember({
-        name: name,
+        name: nameInput.value.trim(),
         relation: relSelect.value,
-        avatar: avInput.value.trim() || '👤'
+        avatar: avInput.value.trim() || '👤',
+        dob: dobInput.value || '',
+        allergies: allergyInput.value.trim(),
+        history: historyInput.value.trim()
       });
       nameInput.value = '';
       avInput.value = '';
@@ -93,7 +129,8 @@
     root.appendChild(formCard);
 
     // —— Appearance ——
-    const appCard = el('div', 'fc-card-soft fc-soft-sky fc-full fc-settings-section');
+    const appCard = el('div', 'fc-card-pastel fc-soft-butter fc-full fc-settings-section');
+    appCard.appendChild(illu('sun', 'is-sm'));
     appCard.appendChild(el('h2', 'fc-section-title', t('settings.appearance')));
 
     // palette
@@ -183,7 +220,8 @@
     root.appendChild(appCard);
 
     // —— Security ——
-    const secCard = el('div', 'fc-card-soft fc-soft-sky fc-full fc-settings-section');
+    const secCard = el('div', 'fc-card-pastel fc-soft-blush fc-full fc-settings-section');
+    secCard.appendChild(illu('heart', 'is-sm'));
     secCard.appendChild(el('h2', 'fc-section-title', t('settings.security')));
     const hasPin = !!(settings.pinHash);
     const pinStatus = el('p', 'fc-page-sub', hasPin ? t('settings.pinOn') : t('settings.pinOff'));
@@ -239,7 +277,8 @@
     root.appendChild(secCard);
 
     // —— Data ——
-    const dataCard = el('div', 'fc-card-soft fc-soft-sky fc-full fc-settings-section');
+    const dataCard = el('div', 'fc-card-pastel fc-soft-mint fc-full fc-settings-section');
+    dataCard.appendChild(illu('cloud', 'is-sm'));
     dataCard.appendChild(el('h2', 'fc-section-title', t('settings.data')));
     const dataActions = el('div', 'fc-settings-actions');
 
@@ -256,6 +295,12 @@
       FamCare.pages.backup.openImport();
     });
     dataActions.appendChild(impBtn);
+    const qiBtn = el('button', 'lg-btn', t('quickImport.title'));
+    qiBtn.type = 'button';
+    qiBtn.addEventListener('click', function () {
+      if (FamCare.pages.backup && FamCare.pages.backup.openImport) FamCare.pages.backup.openImport();
+    });
+    dataActions.appendChild(qiBtn);
 
     const printBtn = el('button', 'lg-btn', t('print.action'));
     printBtn.type = 'button';
@@ -295,7 +340,8 @@
     root.appendChild(dataCard);
 
     // members list
-    const listCard = el('div', 'fc-card-soft fc-soft-sky fc-full fc-settings-section');
+    const listCard = el('div', 'fc-card-pastel fc-soft-lavender fc-full fc-settings-section');
+    listCard.appendChild(illu('star', 'is-sm'));
     listCard.appendChild(el('h2', 'fc-section-title', t('settings.members')));
     const family = state.family || [];
     if (!family.length) {
@@ -311,6 +357,12 @@
         left.appendChild(el('strong', null, m.name));
         left.appendChild(el('span', 'fc-page-sub', t('rel.' + (m.relation || 'other'))));
         row.appendChild(left);
+        const actions = el('div', 'fc-settings-actions');
+        const edit = el('button', 'lg-btn', t('common.edit'));
+        edit.type = 'button';
+        edit.addEventListener('click', function () {
+          openEditMember(m, root);
+        });
         const del = el('button', 'lg-btn', t('settings.remove'));
         del.type = 'button';
         del.addEventListener('click', function () {
@@ -319,16 +371,96 @@
             onUndo: function () {
               FamCare.store.addMember(m);
             },
-            undoLabel: t('meds.undo'),
+            undoLabel: t('common.undo'),
             timeout: 5000
           });
           renderSettings(root);
         });
-        row.appendChild(del);
+        actions.appendChild(edit);
+        actions.appendChild(del);
+        row.appendChild(actions);
         listCard.appendChild(row);
       });
     }
     root.appendChild(listCard);
+  }
+
+
+  function openEditMember(m, root) {
+    const t = FamCare.i18n.t;
+    const body = el('div', null);
+    function field(label, input) {
+      const g = el('div', 'fc-field');
+      g.appendChild(el('label', 'fc-label', label));
+      g.appendChild(input);
+      return g;
+    }
+    const nameInput = document.createElement('input');
+    nameInput.type = 'text';
+    nameInput.className = 'fc-input';
+    nameInput.value = m.name || '';
+    body.appendChild(field(t('settings.name'), nameInput));
+
+    const relSelect = document.createElement('select');
+    relSelect.className = 'fc-select';
+    ['baby','child','parent','spouse','self','other'].forEach(function (r) {
+      const opt = document.createElement('option');
+      opt.value = r;
+      opt.textContent = t('rel.' + r);
+      if ((m.relation || 'other') === r) opt.selected = true;
+      relSelect.appendChild(opt);
+    });
+    body.appendChild(field(t('settings.relation'), relSelect));
+
+    const avInput = document.createElement('input');
+    avInput.type = 'text';
+    avInput.className = 'fc-input';
+    avInput.maxLength = 4;
+    avInput.value = m.avatar || '';
+    body.appendChild(field(t('settings.avatar'), avInput));
+
+    const dobInput = document.createElement('input');
+    dobInput.type = 'date';
+    dobInput.className = 'fc-input';
+    dobInput.value = m.dob || '';
+    body.appendChild(field(t('member.dob'), dobInput));
+
+    const allergyInput = document.createElement('input');
+    allergyInput.type = 'text';
+    allergyInput.className = 'fc-input';
+    allergyInput.value = m.allergies || '';
+    body.appendChild(field(t('member.allergies'), allergyInput));
+
+    const historyInput = document.createElement('input');
+    historyInput.type = 'text';
+    historyInput.className = 'fc-input';
+    historyInput.value = m.history || '';
+    body.appendChild(field(t('member.history'), historyInput));
+
+    CoreUIKit.modal.open({
+      title: t('member.editProfile'),
+      body: body,
+      actions: [
+        { label: t('common.cancel'), onClick: function () { CoreUIKit.modal.close(); } },
+        {
+          label: t('common.save'),
+          primary: true,
+          onClick: function () {
+            FamCare.store.updateMember(m.id, {
+              name: nameInput.value.trim() || m.name,
+              relation: relSelect.value,
+              avatar: avInput.value.trim() || m.avatar,
+              dob: dobInput.value || '',
+              allergies: allergyInput.value.trim(),
+              history: historyInput.value.trim()
+            });
+            CoreUIKit.toast(t('member.savedProfile'));
+            CoreUIKit.modal.close();
+            renderSettings(root);
+          }
+        }
+      ]
+    });
   }
 
   function openSetPin() {
