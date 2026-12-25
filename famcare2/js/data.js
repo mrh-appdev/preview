@@ -191,6 +191,20 @@
     if (e.type === 'mood') {
       return (p.emoji || '') + (p.notes ? ' ' + p.notes : '');
     }
+    if (e.type === 'growth') {
+      const bits = [];
+      const w = p.weightKg != null ? p.weightKg : (e.weight != null ? e.weight : null);
+      const h = p.heightCm != null ? p.heightCm : (e.height != null ? e.height : null);
+      const hd = p.headCm != null ? p.headCm : (e.head != null ? e.head : null);
+      if (w != null) bits.push(w + 'kg');
+      if (h != null) bits.push(h + 'cm');
+      if (hd != null) bits.push('⌀' + hd + 'cm');
+      return (t('quickLog.tab.growth') || 'Growth') + (bits.length ? ' · ' + bits.join(' · ') : '');
+    }
+    if (e.type === 'bath') {
+      const dur = p.durationMin != null ? p.durationMin : (e.durationMin != null ? e.durationMin : null);
+      return (t('quickLog.tab.bath') || 'Bath') + (dur != null ? ' · ' + dur + 'm' : '');
+    }
     return e.type || '';
   }
 

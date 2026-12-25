@@ -100,6 +100,22 @@
       }
     });
 
+    const rootEarly = document.getElementById('app-root');
+    if (rootEarly) {
+      rootEarly.innerHTML = '';
+      const loading = document.createElement('div');
+      loading.className = 'fc-loading';
+      loading.setAttribute('role', 'status');
+      const spin = document.createElement('div');
+      spin.className = 'fc-loading-spinner';
+      spin.setAttribute('aria-hidden', 'true');
+      const msg = document.createElement('p');
+      msg.textContent = (FamCare.i18n && FamCare.i18n.t) ? FamCare.i18n.t('app.loading') : 'Loading…';
+      loading.appendChild(spin);
+      loading.appendChild(msg);
+      rootEarly.appendChild(loading);
+    }
+
     FamCare.store.hydrate().then(function () {
       if (FamCare.pages.settings && FamCare.pages.settings.initFont) {
         FamCare.pages.settings.initFont();

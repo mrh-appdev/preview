@@ -2,6 +2,7 @@
   'use strict';
 
   const zh = {
+    'app.loading': '載入中…',
     'nav.today': '今日',
     'nav.health': '健康',
     'nav.care': '照護',
@@ -314,6 +315,7 @@
   };
 
   const en = {
+    'app.loading': 'Loading…',
     'nav.today': 'Today',
     'nav.health': 'Health',
     'nav.care': 'Care',
