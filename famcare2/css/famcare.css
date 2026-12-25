@@ -157,3 +157,12 @@
 @media (min-width: 980px) {
   .fc-shell { padding-bottom: 32px; }
 }
+
+/* Phase 1: keep FAB on desktop (official kit hides it ≥980px) */
+@media (min-width: 980px) {
+  .lg-fab {
+    display: inline-grid !important;
+    bottom: 24px;
+    right: 24px;
+  }
+}

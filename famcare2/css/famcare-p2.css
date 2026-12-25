@@ -140,3 +140,13 @@
 
 .fc-med-left { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: 1; }
 .fc-med-status { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
+
+.fc-banner-warn {
+  background: color-mix(in srgb, var(--warning, #d97706) 14%, transparent);
+  color: var(--warning, #d97706);
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
