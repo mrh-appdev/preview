@@ -305,7 +305,7 @@
     }
     keys.forEach(function (k) {
       const group = byMember[k];
-      const card = el('div', 'fc-card-pastel fc-soft-sky');
+      const card = el('div', 'lg-glass fc-card-pastel fc-soft-sky');
       card.appendChild(el('h3', 'fc-section-title', group.member ? group.member.name : '—'));
       group.meds.forEach(function (med) {
         const row = el('div', 'lg-tl-row');

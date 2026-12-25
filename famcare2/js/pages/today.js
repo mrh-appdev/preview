@@ -58,7 +58,7 @@
 
     if (!family.length) {
       const empty = document.createElement('div');
-      empty.className = 'fc-card-pastel fc-soft-butter fc-empty fc-full';
+      empty.className = 'lg-glass fc-card-pastel fc-soft-butter fc-empty fc-full';
       empty.appendChild(illu('baby', 'is-lg'));
       const et = document.createElement('div');
       et.className = 'fc-empty-title';
@@ -113,7 +113,7 @@
     function bentoCard(soft, illName, value, label, onClick) {
       const card = document.createElement('button');
       card.type = 'button';
-      card.className = 'fc-bento-card ' + soft;
+      card.className = 'lg-glass fc-bento-card ' + soft;
       card.appendChild(illu(illName, 'is-sm'));
       const big = document.createElement('div');
       big.className = 'fc-stat-big';
@@ -187,7 +187,7 @@
 
     // Timeline soft card
     const timeline = document.createElement('div');
-    timeline.className = 'fc-card-pastel fc-soft-mint fc-full';
+    timeline.className = 'lg-glass fc-card-pastel fc-soft-mint fc-full';
     const tlTitle = document.createElement('h2');
     tlTitle.className = 'fc-section-title';
     tlTitle.textContent = t('today.timeline') || t('care.title') || 'Today';
@@ -227,7 +227,7 @@
     const t = FamCare.i18n.t;
     root.innerHTML = '';
     const card = document.createElement('div');
-    card.className = 'fc-card-pastel fc-soft-lavender fc-full';
+    card.className = 'lg-glass fc-card-pastel fc-soft-lavender fc-full';
     card.appendChild(illu('cloud', 'is-lg'));
     const et = document.createElement('div');
     et.className = 'fc-empty-title';

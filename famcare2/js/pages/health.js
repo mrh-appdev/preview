@@ -34,7 +34,7 @@
     root.appendChild(header);
 
     if (!family.length) {
-      const empty = el('div', 'fc-card-pastel fc-soft-butter fc-empty fc-full');
+      const empty = el('div', 'lg-glass fc-card-pastel fc-soft-butter fc-empty fc-full');
       const ill = el('div', 'fc-illustration is-lg');
       if (window.FamCare && FamCare.illustrations) ill.innerHTML = FamCare.illustrations.cloud();
       else ill.textContent = '👨‍👩‍👧‍👦';
@@ -62,11 +62,11 @@
     const summary = el('div', 'fc-health-summary fc-full fc-banner-row');
     summary.appendChild(illu('sun', 'is-sm'));
     if (feverCount > 0) {
-      const ban = el('div', 'fc-card-pastel fc-soft-blush fc-full');
+      const ban = el('div', 'lg-glass fc-card-pastel fc-soft-blush fc-full');
       ban.textContent = '🔥 ' + t('health.feverAlert').replace(/N/g, String(feverCount)) + ' — ' + t('health.feverAlertDesc');
       summary.appendChild(ban);
     } else {
-      const ban = el('div', 'fc-card-pastel fc-soft-mint fc-full');
+      const ban = el('div', 'lg-glass fc-card-pastel fc-soft-mint fc-full');
       ban.textContent = '✓ ' + t('health.allClear') + ' — ' + t('health.allClearDesc');
       summary.appendChild(ban);
     }

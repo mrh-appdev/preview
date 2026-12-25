@@ -18,7 +18,7 @@
   function render(root) {
     root.innerHTML = '';
     const wrap = document.createElement('div');
-    wrap.className = 'fc-unlock fc-card-soft fc-soft-blush';
+    wrap.className = 'fc-unlock lg-glass fc-card-soft fc-soft-blush';
 
     const title = document.createElement('h1');
     title.className = 'fc-page-title';
