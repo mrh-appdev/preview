@@ -416,3 +416,63 @@ html[data-font="xl"] .fc-input, html[data-font="xl"] .fc-select { min-height: 48
 .fc-card-pastel.fc-soft-mint, .fc-card-soft.fc-soft-mint { background: var(--fc-mint) !important; color: var(--fc-ink) !important; }
 .fc-card-pastel.fc-soft-sky, .fc-card-soft.fc-soft-sky { background: var(--fc-sky) !important; color: var(--fc-ink) !important; }
 .fc-card-pastel.fc-soft-lavender, .fc-card-soft.fc-soft-lavender { background: var(--fc-lavender) !important; color: var(--fc-ink) !important; }
+
+/* Phase5: settings soft colors win */
+.fc-settings-section.fc-soft-butter,
+.fc-card-pastel.fc-soft-butter { background: var(--fc-butter) !important; color: var(--fc-ink) !important; }
+.fc-settings-section.fc-soft-blush,
+.fc-card-pastel.fc-soft-blush { background: var(--fc-blush) !important; color: var(--fc-ink) !important; }
+.fc-settings-section.fc-soft-mint,
+.fc-card-pastel.fc-soft-mint { background: var(--fc-mint) !important; color: var(--fc-ink) !important; }
+.fc-settings-section.fc-soft-sky,
+.fc-card-pastel.fc-soft-sky { background: var(--fc-sky) !important; color: var(--fc-ink) !important; }
+.fc-settings-section.fc-soft-lavender,
+.fc-card-pastel.fc-soft-lavender { background: var(--fc-lavender) !important; color: var(--fc-ink) !important; }
+
+/* B4 FAB / Dock — no overlap */
+.lg-bottom-dock {
+  left: 16px !important;
+  right: 16px !important;
+  bottom: 12px !important;
+  max-width: 440px;
+  margin: 0 auto !important;
+  border-radius: 28px !important;
+  min-height: 72px !important;
+  padding: 6px 12px !important;
+  display: flex !important;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 40 !important;
+  box-shadow: 0 12px 32px rgba(37, 35, 46, 0.14) !important;
+}
+.lg-bottom-dock::before {
+  content: "" !important;
+  flex: 0 0 56px !important;
+  order: 3 !important;
+  pointer-events: none !important;
+}
+.lg-fab, #btn-fab {
+  position: fixed !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  bottom: 66px !important;
+  width: 56px !important;
+  height: 56px !important;
+  min-width: 56px !important;
+  min-height: 56px !important;
+  border-radius: 50% !important;
+  z-index: 55 !important;
+  border: 4px solid var(--fc-cream, #FFF9F0) !important;
+  background: var(--fc-ink, #25232E) !important;
+  color: #fff !important;
+}
+@media (min-width: 980px) {
+  .lg-bottom-dock { display: none !important; }
+  .lg-fab, #btn-fab {
+    left: auto !important;
+    right: 24px !important;
+    bottom: 24px !important;
+    transform: none !important;
+  }
+}
