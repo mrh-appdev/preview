@@ -1,5 +1,5 @@
 /* FamCare SW — Phase 3 */
-const CACHE = 'famcare-v4.4.1';
+const CACHE = 'famcare-v4.4.2';
 const LOCAL_CORE = [
   './',
   './index.html',
