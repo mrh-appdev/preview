@@ -249,6 +249,53 @@
     return max;
   }
 
+
+  function ageInMonths(member) {
+    if (!member || !member.dob) return null;
+    const dob = new Date(member.dob + 'T00:00:00');
+    if (isNaN(dob.getTime())) return null;
+    const now = new Date();
+    let months = (now.getFullYear() - dob.getFullYear()) * 12 + (now.getMonth() - dob.getMonth());
+    if (now.getDate() < dob.getDate()) months -= 1;
+    return months < 0 ? 0 : months;
+  }
+
+  function casesForMember(state, memberId, includeClosed) {
+    return (state.cases || []).filter(function (c) {
+      if (c.memberId !== memberId) return false;
+      if (includeClosed) return true;
+      return c.status !== 'closed';
+    });
+  }
+
+  function latestGrowth(member, state) {
+    if (!member) return null;
+    const list = (state.care || []).filter(function (e) {
+      return e.memberId === member.id && e.type === 'growth';
+    }).sort(function (a, b) {
+      return new Date(b.at) - new Date(a.at);
+    });
+    return list[0] || null;
+  }
+
+  function growthDelta(member, state) {
+    if (!member) return null;
+    const list = (state.care || []).filter(function (e) {
+      return e.memberId === member.id && e.type === 'growth';
+    }).sort(function (a, b) {
+      return new Date(b.at) - new Date(a.at);
+    });
+    if (list.length < 2) return null;
+    const a = list[0];
+    const b = list[1];
+    return {
+      weight: (a.weight != null && b.weight != null) ? +(a.weight - b.weight).toFixed(2) : null,
+      height: (a.height != null && b.height != null) ? +(a.height - b.height).toFixed(1) : null,
+      head: (a.head != null && b.head != null) ? +(a.head - b.head).toFixed(1) : null,
+      fromDate: String(b.at || '').slice(0, 10)
+    };
+  }
+
   window.FamCare = window.FamCare || {};
   window.FamCare.data = {
     doseSlots: doseSlots,
@@ -256,12 +303,16 @@
     careSummary: careSummary,
     memberAgeYears: memberAgeYears,
     ageGroup: ageGroup,
+    ageInMonths: ageInMonths,
     tempLevel: tempLevel,
     formatCareEvent: formatCareEvent,
     localDateFromISO: localDateFromISO,
     activeCasesForMember: activeCasesForMember,
+    casesForMember: casesForMember,
     pendingMedCountToday: pendingMedCountToday,
     todayMaxTemp: todayMaxTemp,
-    inCourse: inCourse
+    inCourse: inCourse,
+    latestGrowth: latestGrowth,
+    growthDelta: growthDelta
   };
 })();
