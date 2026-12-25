@@ -41,6 +41,8 @@
     const defaultTab = (age != null && age < 1) ? 'care' : 'overview';
 
     const tabBar = el('div', 'lg-tabs-bar fc-full');
+    tabBar.setAttribute('role', 'tablist');
+    tabBar.setAttribute('aria-label', t('member.tabs'));
     const tabs = [
       { id: 'overview', label: t('member.tab.overview') },
       { id: 'care', label: t('member.tab.care') },
@@ -51,7 +53,10 @@
     tabs.forEach(function (tb) {
       const btn = el('button', 'lg-tab-btn' + (tb.id === defaultTab ? ' is-active' : ''));
       btn.type = 'button';
+      btn.setAttribute('role', 'tab');
       btn.setAttribute('aria-selected', tb.id === defaultTab ? 'true' : 'false');
+      btn.setAttribute('aria-controls', 'panel-' + tb.id);
+      btn.id = 'tab-' + tb.id;
       btn.setAttribute('data-tab', tb.id);
       btn.textContent = tb.label;
       btn.addEventListener('click', function () {
@@ -74,6 +79,9 @@
     Object.keys(panels).forEach(function (k) {
       panels[k].hidden = k !== defaultTab;
       panels[k].classList.add('fc-full');
+      panels[k].setAttribute('role', 'tabpanel');
+      panels[k].setAttribute('aria-labelledby', 'tab-' + k);
+      panels[k].id = 'panel-' + k;
       root.appendChild(panels[k]);
     });
     if (defaultTab === 'health') drawTempChart(panels.health, member, state);
@@ -103,7 +111,8 @@
     const maxT = FamCare.data.todayMaxTemp(state, member.id);
     if (maxT != null && maxT >= 37.5) {
       const ban = el('div', 'fc-banner fc-banner-danger');
-      ban.textContent = '🔥 ' + maxT + '°C — ' + t('today.status.fever');
+      const unit = (state.settings && state.settings.tempUnit) || 'C';
+      ban.textContent = '🔥 ' + FamCare.utils.formatTemp(maxT, unit) + ' — ' + t('today.status.fever');
       box.appendChild(ban);
     }
 
@@ -203,6 +212,7 @@
     let count = 0;
     (state.meds || []).forEach(function (med) {
       if (med.archived) return;
+      if (!med.caseId && !med.memberId) return;
       if (med.caseId) {
         const cs = (state.cases || []).find(function (c) { return c.id === med.caseId; });
         if (cs && cs.memberId !== member.id) return;
@@ -262,9 +272,9 @@
       data: {
         labels: labels,
         datasets: [{
-          label: '°C',
+          label: ((state.settings && state.settings.tempUnit) === 'F' ? '°F' : '°C'),
           data: data,
-          borderColor: 'var(--primary)',
+          borderColor: (getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#4f46e5'),
           backgroundColor: 'transparent',
           pointBackgroundColor: colors,
           pointRadius: 5,
@@ -274,11 +284,28 @@
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function (ctx) {
+                const unit = (state.settings && state.settings.tempUnit) || 'C';
+                return FamCare.utils.formatTemp(ctx.parsed.y, unit);
+              }
+            }
+          }
+        },
         scales: {
           y: {
             min: 35,
             max: 41,
+            ticks: {
+              callback: function (v) {
+                const unit = (state.settings && state.settings.tempUnit) || 'C';
+                if (unit === 'F') return (v * 9 / 5 + 32).toFixed(0);
+                return v;
+              }
+            },
             grid: {
               color: function (ctx) {
                 const v = ctx.tick.value;

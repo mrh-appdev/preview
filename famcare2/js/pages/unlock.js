@@ -42,6 +42,8 @@
 
     const err = document.createElement('p');
     err.className = 'fc-unlock-err';
+    err.setAttribute('role', 'alert');
+    err.setAttribute('aria-live', 'assertive');
     err.hidden = true;
     wrap.appendChild(err);
 

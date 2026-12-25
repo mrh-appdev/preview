@@ -34,6 +34,8 @@
     root.appendChild(el('div', 'fc-page-header fc-full')).appendChild(el('h1', 'fc-page-title', t('meds.title')));
 
     const seg = el('div', 'lg-segmented fc-full');
+    seg.setAttribute('role', 'group');
+    seg.setAttribute('aria-label', t('meds.title'));
     let mode = 'today';
     const panels = {};
     ['today', 'all', 'history'].forEach(function (m) {

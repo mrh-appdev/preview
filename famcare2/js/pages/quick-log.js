@@ -125,6 +125,9 @@
         if (oldTemp) {
           const newTemp = buildTabPanel('temp');
           newTemp.hidden = activeTab !== 'temp';
+          newTemp.setAttribute('role', 'tabpanel');
+          newTemp.setAttribute('aria-labelledby', 'ql-tab-temp');
+          newTemp.id = 'ql-panel-temp';
           panels.replaceChild(newTemp, oldTemp);
           panelMap.temp = newTemp;
         }
@@ -135,6 +138,8 @@
 
     // tabs
     const tabs = el('div', 'lg-segmented fc-ql-tabs');
+    tabs.setAttribute('role', 'tablist');
+    tabs.setAttribute('aria-label', t('quickLog.title'));
     const tabDefs = [
       { id: 'feed', label: t('quickLog.tab.feed') },
       { id: 'nappy', label: t('quickLog.tab.nappy') },
@@ -146,8 +151,11 @@
     tabDefs.forEach(function (td) {
       const btn = el('button', 'lg-seg-btn' + (td.id === activeTab ? ' is-active' : ''));
       btn.type = 'button';
+      btn.setAttribute('role', 'tab');
       btn.setAttribute('data-tab', td.id);
       btn.setAttribute('aria-selected', td.id === activeTab ? 'true' : 'false');
+      btn.setAttribute('aria-controls', 'ql-panel-' + td.id);
+      btn.id = 'ql-tab-' + td.id;
       btn.textContent = td.label;
       btn.addEventListener('click', function () {
         activeTab = td.id;
@@ -163,6 +171,9 @@
       tabs.appendChild(btn);
       const p = buildTabPanel(td.id);
       p.hidden = td.id !== activeTab;
+      p.setAttribute('role', 'tabpanel');
+      p.setAttribute('aria-labelledby', 'ql-tab-' + td.id);
+      p.id = 'ql-panel-' + td.id;
       panelMap[td.id] = p;
       panels.appendChild(p);
     });

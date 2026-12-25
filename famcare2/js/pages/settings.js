@@ -12,10 +12,11 @@
   }
 
   function applyFontScale(scale) {
-    const v = scale === 'large' || scale === 'xl' ? scale : 'standard';
-    document.documentElement.setAttribute('data-font', v === 'standard' ? '' : v);
-    if (!v || v === 'standard') document.documentElement.removeAttribute('data-font');
-    else document.documentElement.setAttribute('data-font', v);
+    if (scale === 'large' || scale === 'xl') {
+      document.documentElement.setAttribute('data-font', scale);
+    } else {
+      document.documentElement.removeAttribute('data-font');
+    }
   }
 
   function renderSettings(root) {
@@ -98,6 +99,8 @@
     // palette
     appCard.appendChild(el('div', 'fc-label', t('settings.palette')));
     const palRow = el('div', 'lg-chip-group');
+    palRow.setAttribute('role', 'group');
+    palRow.setAttribute('aria-label', t('settings.palette'));
     ['indigo', 'rouge', 'slate', 'moss'].forEach(function (p) {
       const c = el('button', 'lg-chip' + ((CoreUIKit.palette.get() === p) ? ' is-active' : ''), t('palette.' + p) || p);
       c.type = 'button';
@@ -114,6 +117,8 @@
     // theme
     appCard.appendChild(el('div', 'fc-label', t('settings.theme')));
     const thRow = el('div', 'lg-chip-group');
+    thRow.setAttribute('role', 'group');
+    thRow.setAttribute('aria-label', t('settings.theme'));
     ['light', 'dark'].forEach(function (th) {
       const c = el('button', 'lg-chip' + ((CoreUIKit.theme.get() === th) ? ' is-active' : ''), t('theme.' + th));
       c.type = 'button';
@@ -130,6 +135,8 @@
     // lang
     appCard.appendChild(el('div', 'fc-label', t('settings.lang')));
     const langRow = el('div', 'lg-chip-group');
+    langRow.setAttribute('role', 'group');
+    langRow.setAttribute('aria-label', t('settings.lang'));
     [['zh', '繁體中文'], ['en', 'English']].forEach(function (pair) {
       const c = el('button', 'lg-chip' + (FamCare.i18n.current === pair[0] ? ' is-active' : ''), pair[1]);
       c.type = 'button';
@@ -144,15 +151,14 @@
     // temp unit
     appCard.appendChild(el('div', 'fc-label', t('settings.tempUnit')));
     const tempRow = el('div', 'lg-chip-group');
+    tempRow.setAttribute('role', 'group');
+    tempRow.setAttribute('aria-label', t('settings.tempUnit'));
     [['C', '°C'], ['F', '°F']].forEach(function (pair) {
       const cur = settings.tempUnit || 'C';
       const c = el('button', 'lg-chip' + (cur === pair[0] ? ' is-active' : ''), pair[1]);
       c.type = 'button';
       c.addEventListener('click', function () {
         FamCare.store.update(function (s) { s.settings.tempUnit = pair[0]; });
-        tempRow.querySelectorAll('.lg-chip').forEach(function (x) {
-          x.classList.toggle('is-active', x === c);
-        });
       });
       tempRow.appendChild(c);
     });
@@ -161,6 +167,8 @@
     // font scale
     appCard.appendChild(el('div', 'fc-label', t('settings.fontScale')));
     const fontRow = el('div', 'lg-chip-group');
+    fontRow.setAttribute('role', 'group');
+    fontRow.setAttribute('aria-label', t('settings.fontScale'));
     [['standard', t('settings.font.standard')], ['large', t('settings.font.large')], ['xl', t('settings.font.xl')]].forEach(function (pair) {
       const cur = settings.fontScale || 'standard';
       const c = el('button', 'lg-chip' + (cur === pair[0] ? ' is-active' : ''), pair[1]);
@@ -168,9 +176,6 @@
       c.addEventListener('click', function () {
         FamCare.store.update(function (s) { s.settings.fontScale = pair[0]; });
         applyFontScale(pair[0]);
-        fontRow.querySelectorAll('.lg-chip').forEach(function (x) {
-          x.classList.toggle('is-active', x === c);
-        });
       });
       fontRow.appendChild(c);
     });
@@ -194,11 +199,39 @@
       const rmPin = el('button', 'lg-btn', t('settings.removePin'));
       rmPin.type = 'button';
       rmPin.addEventListener('click', function () {
-        FamCare.store.update(function (s) {
-          delete s.settings.pinHash;
+        const body = el('div', 'fc-field');
+        const lbl = el('label', 'fc-label', t('settings.pinLabel'));
+        const input = document.createElement('input');
+        input.type = 'password';
+        input.inputMode = 'numeric';
+        input.maxLength = 6;
+        input.className = 'fc-input';
+        body.appendChild(lbl);
+        body.appendChild(input);
+
+        CoreUIKit.modal.open({
+          title: t('settings.removePin'),
+          body: body,
+          actions: [
+            { label: t('common.cancel'), close: true },
+            {
+              label: t('settings.removePin'),
+              primary: true,
+              close: true,
+              onClick: function () {
+                const pin = input.value.trim();
+                if (!pin) return;
+                const record = FamCare.store.get().settings.pinHash;
+                CoreUIKit.Crypto.verifyPIN(pin, record).then(function (ok) {
+                  if (!ok) { CoreUIKit.toast(t('unlock.wrong')); return; }
+                  FamCare.store.update(function (s) { delete s.settings.pinHash; });
+                  CoreUIKit.toast(t('settings.pinRemoved'));
+                  renderSettings(root);
+                }).catch(function () { CoreUIKit.toast(t('unlock.wrong')); });
+              }
+            }
+          ]
         });
-        CoreUIKit.toast(t('settings.pinRemoved'));
-        renderSettings(root);
       });
       secActions.appendChild(rmPin);
     }

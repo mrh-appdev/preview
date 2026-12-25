@@ -76,12 +76,13 @@
       html += '<table><thead><tr><th>' + escapeHtml(t('print.time')) +
         '</th><th>' + escapeHtml(t('print.temp')) +
         '</th></tr></thead><tbody>';
+      const tempUnit = (state.settings && state.settings.tempUnit) || 'C';
       logs.forEach(function (l) {
         const d = new Date(l.at);
         const ts = isNaN(d) ? l.at : FamCare.utils.localDate(d) + ' ' +
           FamCare.utils.pad2(d.getHours()) + ':' + FamCare.utils.pad2(d.getMinutes());
         html += '<tr><td>' + escapeHtml(ts) + '</td><td>' +
-          escapeHtml(String(l.tempC)) + '°C</td></tr>';
+          escapeHtml(FamCare.utils.formatTemp(l.tempC, tempUnit)) + '</td></tr>';
       });
       html += '</tbody></table>';
     }
