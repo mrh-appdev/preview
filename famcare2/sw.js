@@ -1,5 +1,5 @@
 /* FamCare SW — Phase 3 */
-const CACHE = 'famcare-v4.3.2';
+const CACHE = 'famcare-v4.3.4';
 const LOCAL_CORE = [
   './',
   './index.html',
@@ -7,11 +7,15 @@ const LOCAL_CORE = [
   './css/famcare.css',
   './css/famcare-p2.css',
   './css/famcare-p3.css',
+  './css/famcare-p4.css',
   './dist/coreui-liquid-glass.bundle.css',
   './dist/coreui-liquid-glass.components.css',
   './dist/coreui-liquid-glass.bundle.js',
   './dist/icons/indigo-192.svg',
   './dist/icons/indigo-512-maskable.svg',
+  './dist/icons/indigo-192.png',
+  './dist/icons/indigo-512.png',
+  './dist/icons/indigo-512-maskable.png',
   './vendor/chart.umd.min.js',
   './js/kit-adapter.js',
   './js/i18n.js',
