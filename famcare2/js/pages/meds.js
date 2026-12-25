@@ -142,7 +142,7 @@
       const member = memberOfMed(state, med);
       slots.forEach(function (slot) {
         count += 1;
-        const row = el('div', 'lg-todo-row fc-card-pastel fc-soft-butter');
+        const row = el('div', 'lg-todo-row lg-glass');
         const left = el('div', 'fc-med-left');
         left.appendChild(el('strong', null, med.name || 'Med'));
         const bits = [];
@@ -305,7 +305,7 @@
     }
     keys.forEach(function (k) {
       const group = byMember[k];
-      const card = el('div', 'lg-glass fc-card-pastel fc-soft-sky');
+      const card = el('div', 'lg-glass');
       card.appendChild(el('h3', 'fc-section-title', group.member ? group.member.name : '—'));
       group.meds.forEach(function (med) {
         const row = el('div', 'lg-tl-row');

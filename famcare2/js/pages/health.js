@@ -105,7 +105,6 @@
     root.appendChild(chips);
 
     // Member cards
-    const softs = ['fc-soft-sky', 'fc-soft-mint', 'fc-soft-butter', 'fc-soft-blush', 'fc-soft-lavender'];
     const grid = el('div', 'fc-health-grid fc-full');
 
     family.forEach(function (m, i) {
@@ -114,7 +113,7 @@
       const doses = FamCare.data.pendingMedCountToday(state, m.id);
       const age = FamCare.data.memberAgeYears(m);
 
-      const card = el('div', 'lg-glass fc-health-card ' + softs[i % softs.length]);
+      const card = el('div', 'lg-glass fc-health-card');
       card.setAttribute('role', 'group');
       card.setAttribute('aria-label', m.name || '');
 

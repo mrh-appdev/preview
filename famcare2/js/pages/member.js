@@ -32,12 +32,12 @@
     root.appendChild(back);
 
     if (!member) {
-      const empty = el('div', 'lg-glass fc-card-pastel fc-card fc-empty fc-full', t('member.notFound'));
+      const empty = el('div', 'lg-glass fc-card fc-empty fc-full', t('member.notFound'));
       root.appendChild(empty);
       return;
     }
 
-    const head = el('div', 'lg-glass fc-card-pastel fc-soft-lavender fc-card fc-member-detail fc-full');
+    const head = el('div', 'lg-glass fc-card fc-member-detail fc-full');
     head.appendChild(illu('baby', 'is-sm'));
     // head
 
@@ -107,7 +107,7 @@
     const box = el('div', 'lg-tab-panel');
     const today = FamCare.utils.localDate();
     const sum = FamCare.data.careSummary(member, state.care, today);
-    const card = el('div', 'lg-glass fc-card-pastel fc-soft-butter');
+    const card = el('div', 'lg-glass');
     card.appendChild(illu('heart', 'is-sm'));
     card.appendChild(el('h2', 'fc-section-title', t('member.todaySummary')));
     const grid = el('div', 'fc-summary-grid');
@@ -136,7 +136,7 @@
     const cases = FamCare.data.activeCasesForMember(state.cases, member.id);
     if (cases.length) {
       cases.forEach(function (c) {
-        const cc = el('div', 'lg-glass fc-card-pastel fc-soft-sky');
+        const cc = el('div', 'lg-glass');
         cc.appendChild(el('strong', null, c.title || 'Case'));
         cc.appendChild(el('p', 'fc-page-sub', c.status || 'active'));
         box.appendChild(cc);
@@ -151,31 +151,31 @@
     let actions = [];
     if (group === 'infant') {
       actions = [
-        { tab: 'feed', label: t('quickLog.tab.feed'), soft: 'fc-soft-butter', ill: 'bottle' },
-        { tab: 'nappy', label: t('quickLog.tab.nappy'), soft: 'fc-soft-mint', ill: 'stars' },
-        { tab: 'sleep', label: t('quickLog.tab.sleep'), soft: 'fc-soft-sky', ill: 'moon' },
-        { tab: 'temp', label: t('quickLog.tab.temp'), soft: 'fc-soft-lavender', ill: 'thermometer' },
-        { tab: 'mood', label: t('quickLog.tab.mood'), soft: 'fc-soft-blush', ill: 'heart' }
+        { tab: 'feed', label: t('quickLog.tab.feed'), soft: '', ill: 'bottle' },
+        { tab: 'nappy', label: t('quickLog.tab.nappy'), soft: '', ill: 'stars' },
+        { tab: 'sleep', label: t('quickLog.tab.sleep'), soft: '', ill: 'moon' },
+        { tab: 'temp', label: t('quickLog.tab.temp'), soft: '', ill: 'thermometer' },
+        { tab: 'mood', label: t('quickLog.tab.mood'), soft: '', ill: 'heart' }
       ];
     } else if (group === 'toddler') {
       actions = [
-        { tab: 'feed', label: t('quickLog.tab.feed'), soft: 'fc-soft-butter', ill: 'bottle' },
-        { tab: 'nappy', label: t('quickLog.tab.nappy'), soft: 'fc-soft-mint', ill: 'stars' },
-        { tab: 'sleep', label: t('quickLog.tab.sleep'), soft: 'fc-soft-sky', ill: 'moon' },
-        { tab: 'temp', label: t('quickLog.tab.temp'), soft: 'fc-soft-lavender', ill: 'thermometer' },
-        { tab: 'mood', label: t('quickLog.tab.mood'), soft: 'fc-soft-blush', ill: 'heart' }
+        { tab: 'feed', label: t('quickLog.tab.feed'), soft: '', ill: 'bottle' },
+        { tab: 'nappy', label: t('quickLog.tab.nappy'), soft: '', ill: 'stars' },
+        { tab: 'sleep', label: t('quickLog.tab.sleep'), soft: '', ill: 'moon' },
+        { tab: 'temp', label: t('quickLog.tab.temp'), soft: '', ill: 'thermometer' },
+        { tab: 'mood', label: t('quickLog.tab.mood'), soft: '', ill: 'heart' }
       ];
     } else {
       actions = [
-        { tab: 'feed', label: t('quickLog.tab.feed'), soft: 'fc-soft-butter', ill: 'bottle' },
-        { tab: 'sleep', label: t('quickLog.tab.sleep'), soft: 'fc-soft-sky', ill: 'moon' },
-        { tab: 'temp', label: t('quickLog.tab.temp'), soft: 'fc-soft-lavender', ill: 'thermometer' },
-        { tab: 'mood', label: t('quickLog.tab.mood'), soft: 'fc-soft-blush', ill: 'heart' }
+        { tab: 'feed', label: t('quickLog.tab.feed'), soft: '', ill: 'bottle' },
+        { tab: 'sleep', label: t('quickLog.tab.sleep'), soft: '', ill: 'moon' },
+        { tab: 'temp', label: t('quickLog.tab.temp'), soft: '', ill: 'thermometer' },
+        { tab: 'mood', label: t('quickLog.tab.mood'), soft: '', ill: 'heart' }
       ];
     }
     const grid = el('div', 'fc-bigaction');
     actions.forEach(function (a) {
-      const b = el('button', 'fc-bigaction-btn fc-card-pastel');
+      const b = el('button', 'fc-bigaction-btn lg-glass');
       b.type = 'button';
       b.appendChild(el('span', 'fc-bigaction-icon', a.icon));
       b.appendChild(el('span', null, a.label));
@@ -191,7 +191,7 @@
       return e.memberId === member.id && FamCare.data.localDateFromISO(e.at) === today;
     }).sort(function (a, b) { return new Date(b.at) - new Date(a.at); });
 
-    const tl = el('div', 'lg-glass fc-card-pastel fc-soft-mint');
+    const tl = el('div', 'lg-glass');
     tl.appendChild(el('h2', 'fc-section-title', t('member.tab.care')));
     if (!events.length) {
       tl.appendChild(el('p', 'fc-page-sub', t('member.noCare')));
@@ -236,7 +236,7 @@
       });
     });
     box.appendChild(bar);
-    const chartCard = el('div', 'lg-glass fc-card-pastel fc-soft-sky');
+    const chartCard = el('div', 'lg-glass');
     chartCard.appendChild(illu('thermometer', 'is-sm'));
     chartCard.appendChild(el('h2', 'fc-section-title', t('quickLog.tab.temp')));
     const chartBox = el('div', 'lg-chart-box');
@@ -247,7 +247,7 @@
     box.appendChild(chartCard);
 
     const today = FamCare.utils.localDate();
-    const medsCard = el('div', 'lg-glass fc-card-pastel fc-soft-sky');
+    const medsCard = el('div', 'lg-glass');
     medsCard.appendChild(el('h2', 'fc-section-title', t('meds.title')));
     const list = el('div', 'lg-todo-list');
     let count = 0;
@@ -362,7 +362,7 @@
 
   function buildProfile(member, state) {
     const box = el('div', 'lg-tab-panel');
-    const card = el('div', 'lg-glass fc-card-pastel fc-soft-sky');
+    const card = el('div', 'lg-glass');
     card.appendChild(el('h2', 'fc-section-title', t('member.allergy')));
     card.appendChild(el('p', null, member.allergies || '—'));
     card.appendChild(el('h2', 'fc-section-title', t('member.history')));
@@ -380,7 +380,7 @@
     box.appendChild(card);
     
     // Phase 5 profile actions + lists
-    const p5 = el('div', 'lg-glass fc-card-pastel fc-soft-lavender');
+    const p5 = el('div', 'lg-glass');
     p5.appendChild(el('h3', 'fc-section-title', t('member.editProfile')));
     const months = FamCare.data.ageInMonths(member);
     if (months != null) p5.appendChild(el('p', 'fc-page-sub', t('member.age.months').replace('N', String(months))));
@@ -416,7 +416,7 @@
     box.appendChild(p5);
 
     const cases = FamCare.data.casesForMember(state, member.id, true);
-    const caseBox = el('div', 'lg-glass fc-card-pastel fc-soft-sky');
+    const caseBox = el('div', 'lg-glass');
     caseBox.appendChild(el('h3', 'fc-section-title', t('case.title')));
     if (!cases.length) caseBox.appendChild(el('p', 'fc-page-sub', t('case.none')));
     else cases.forEach(function (c) {
@@ -444,7 +444,7 @@
     box.appendChild(caseBox);
 
     const vaxList = (state.vaccines || []).filter(function (v) { return v.memberId === member.id; });
-    const vBox = el('div', 'lg-glass fc-card-pastel fc-soft-mint');
+    const vBox = el('div', 'lg-glass');
     vBox.appendChild(el('h3', 'fc-section-title', t('member.vaccines')));
     if (!vaxList.length) vBox.appendChild(el('p', 'fc-page-sub', t('vaccine.none')));
     else vaxList.forEach(function (v) {
