@@ -1,11 +1,12 @@
-/* FamCare SW — based on CoreUI Liquid Glass Kit v4.3.0 pattern */
-const CACHE = 'famcare-v4.3.1';
+/* FamCare SW — Phase 3 */
+const CACHE = 'famcare-v4.3.2';
 const LOCAL_CORE = [
   './',
   './index.html',
   './manifest.json',
   './css/famcare.css',
   './css/famcare-p2.css',
+  './css/famcare-p3.css',
   './dist/coreui-liquid-glass.bundle.css',
   './dist/coreui-liquid-glass.components.css',
   './dist/coreui-liquid-glass.bundle.js',
@@ -18,13 +19,16 @@ const LOCAL_CORE = [
   './js/data.js',
   './js/store.js',
   './js/router.js',
-  './js/app.js',
   './js/pages/today.js',
   './js/pages/settings.js',
   './js/pages/quick-log.js',
   './js/pages/member.js',
   './js/pages/meds.js',
-  './js/pages/care.js'
+  './js/pages/care.js',
+  './js/pages/unlock.js',
+  './js/pages/backup.js',
+  './js/pages/print.js',
+  './js/app.js'
 ];
 
 self.addEventListener('install', function (event) {
@@ -64,11 +68,9 @@ self.addEventListener('fetch', function (event) {
 
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) {
-    event.respondWith(
-      fetch(req).catch(function () {
-        return new Response('', { status: 503, statusText: 'Service Unavailable' });
-      })
-    );
+    event.respondWith(fetch(req).catch(function () {
+      return new Response('', { status: 503, statusText: 'Service Unavailable' });
+    }));
     return;
   }
 
