@@ -1,4 +1,4 @@
-/* js/illustrations.js — inline SVG flat illustrations */
+/* js/illustrations.js — flat pastel inline SVG */
 (function () {
   'use strict';
 
@@ -6,82 +6,97 @@
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" aria-hidden="true">' + body + '</svg>';
   }
 
-  function node(html) {
-    const wrap = document.createElement('div');
-    wrap.className = 'fc-illustration';
-    wrap.innerHTML = html;
-    return wrap;
-  }
-
   function cloud(color) {
-    const c = color || '#D8ECFF';
+    const c = color || '#B8D9F5';
     return svg(
-      '<ellipse cx="48" cy="68" rx="28" ry="18" fill="' + c + '"/>' +
-      '<ellipse cx="70" cy="62" rx="24" ry="16" fill="' + c + '"/>' +
-      '<ellipse cx="58" cy="54" rx="18" ry="14" fill="#fff"/>' +
-      '<ellipse cx="40" cy="60" rx="14" ry="12" fill="#fff"/>'
+      '<ellipse cx="46" cy="70" rx="30" ry="20" fill="' + c + '"/>' +
+      '<ellipse cx="72" cy="64" rx="26" ry="18" fill="' + c + '"/>' +
+      '<ellipse cx="58" cy="54" rx="20" ry="16" fill="#E8F4FC"/>' +
+      '<circle cx="50" cy="62" r="3" fill="#2B2A35"/>' +
+      '<circle cx="66" cy="62" r="3" fill="#2B2A35"/>' +
+      '<path d="M52 72c4 5 12 5 16 0" stroke="#2B2A35" stroke-width="2.5" fill="none" stroke-linecap="round"/>'
     );
   }
 
   function sun(color) {
-    const c = color || '#FFE8A3';
+    const c = color || '#FFE08A';
     return svg(
-      '<circle cx="60" cy="60" r="22" fill="' + c + '"/>' +
-      '<g stroke="#F5C84C" stroke-width="4" stroke-linecap="round">' +
-      '<line x1="60" y1="18" x2="60" y2="28"/><line x1="60" y1="92" x2="60" y2="102"/>' +
-      '<line x1="18" y1="60" x2="28" y2="60"/><line x1="92" y1="60" x2="102" y2="60"/>' +
-      '<line x1="30" y1="30" x2="37" y2="37"/><line x1="83" y1="83" x2="90" y2="90"/>' +
-      '<line x1="90" y1="30" x2="83" y2="37"/><line x1="37" y1="83" x2="30" y2="90"/>' +
+      '<circle cx="60" cy="60" r="24" fill="' + c + '"/>' +
+      '<g stroke="#F0C44C" stroke-width="5" stroke-linecap="round">' +
+      '<line x1="60" y1="14" x2="60" y2="26"/><line x1="60" y1="94" x2="60" y2="106"/>' +
+      '<line x1="14" y1="60" x2="26" y2="60"/><line x1="94" y1="60" x2="106" y2="60"/>' +
+      '<line x1="28" y1="28" x2="36" y2="36"/><line x1="84" y1="84" x2="92" y2="92"/>' +
+      '<line x1="92" y1="28" x2="84" y2="36"/><line x1="36" y1="84" x2="28" y2="92"/>' +
       '</g>'
     );
   }
 
   function bottle(color) {
-    const c = color || '#D9F2E6';
+    const c = color || '#C8EBD9';
     return svg(
-      '<rect x="46" y="18" width="28" height="14" rx="4" fill="#E7DDFF"/>' +
-      '<rect x="42" y="30" width="36" height="12" rx="4" fill="#FFD6E0"/>' +
-      '<path d="M42 42h36v48a12 12 0 0 1-12 12H54a12 12 0 0 1-12-12V42z" fill="' + c + '"/>' +
-      '<rect x="50" y="52" width="20" height="28" rx="4" fill="rgba(255,255,255,0.55)"/>'
+      '<rect x="48" y="14" width="24" height="12" rx="4" fill="#E7DDFF"/>' +
+      '<rect x="44" y="26" width="32" height="10" rx="3" fill="#FFD6E0"/>' +
+      '<path d="M44 36h32v50a14 14 0 0 1-14 14H58a14 14 0 0 1-14-14V36z" fill="' + c + '"/>' +
+      '<rect x="52" y="48" width="16" height="30" rx="4" fill="rgba(255,255,255,0.55)"/>'
     );
   }
 
   function moon(color) {
     const c = color || '#E7DDFF';
     return svg(
-      '<path d="M70 22a38 38 0 1 0 28 56 30 30 0 1 1-28-56z" fill="' + c + '"/>' +
-      '<circle cx="78" cy="40" r="3" fill="#FFE8A3"/>' +
-      '<circle cx="88" cy="56" r="2" fill="#FFE8A3"/>'
+      '<path d="M72 20a40 40 0 1 0 26 58 32 32 0 1 1-26-58z" fill="' + c + '"/>' +
+      '<circle cx="80" cy="40" r="3" fill="#FFE8A3"/>' +
+      '<circle cx="92" cy="58" r="2" fill="#FFE8A3"/>'
     );
   }
 
-  function star(color) {
+  function stars(color) {
     const c = color || '#FFE8A3';
     return svg(
-      '<path d="M60 16l10 28h30l-24 18 9 28-25-18-25 18 9-28-24-18h30z" fill="' + c + '"/>'
+      '<path d="M40 28l6 16h17l-14 10 5 16-14-10-14 10 5-16-14-10h17z" fill="' + c + '"/>' +
+      '<path d="M88 54l4 11h12l-10 7 4 11-10-7-10 7 4-11-10-7h12z" fill="#FFD6E0"/>' +
+      '<path d="M70 20l3 8h9l-7 5 3 8-8-5-8 5 3-8-7-5h9z" fill="#D8ECFF"/>'
     );
   }
+
+  function star(color) { return stars(color); }
 
   function thermometer(color) {
     const c = color || '#FFD6E0';
     return svg(
-      '<rect x="52" y="18" width="16" height="58" rx="8" fill="#D8ECFF"/>' +
-      '<rect x="56" y="28" width="8" height="40" rx="4" fill="' + c + '"/>' +
-      '<circle cx="60" cy="88" r="16" fill="' + c + '"/>' +
-      '<circle cx="60" cy="88" r="8" fill="#fff"/>'
+      '<rect x="52" y="16" width="16" height="60" rx="8" fill="#D8ECFF"/>' +
+      '<rect x="56" y="26" width="8" height="42" rx="4" fill="' + c + '"/>' +
+      '<circle cx="60" cy="90" r="18" fill="' + c + '"/>' +
+      '<circle cx="60" cy="90" r="8" fill="#fff"/>'
     );
   }
 
   function baby(color) {
     const c = color || '#FFD6E0';
     return svg(
-      '<circle cx="60" cy="42" r="22" fill="' + c + '"/>' +
-      '<circle cx="52" cy="40" r="2.5" fill="#2B2A35"/>' +
-      '<circle cx="68" cy="40" r="2.5" fill="#2B2A35"/>' +
-      '<path d="M52 50c4 4 12 4 16 0" stroke="#2B2A35" stroke-width="2.5" fill="none" stroke-linecap="round"/>' +
-      '<ellipse cx="60" cy="88" rx="28" ry="20" fill="#D8ECFF"/>' +
-      '<circle cx="38" cy="48" r="6" fill="' + c + '"/>' +
-      '<circle cx="82" cy="48" r="6" fill="' + c + '"/>'
+      '<circle cx="60" cy="40" r="24" fill="' + c + '"/>' +
+      '<circle cx="51" cy="38" r="3" fill="#25232E"/>' +
+      '<circle cx="69" cy="38" r="3" fill="#25232E"/>' +
+      '<path d="M52 50c4 5 12 5 16 0" stroke="#25232E" stroke-width="2.5" fill="none" stroke-linecap="round"/>' +
+      '<ellipse cx="60" cy="90" rx="30" ry="22" fill="#D8ECFF"/>' +
+      '<circle cx="34" cy="48" r="7" fill="' + c + '"/>' +
+      '<circle cx="86" cy="48" r="7" fill="' + c + '"/>'
+    );
+  }
+
+  function pill(color) {
+    const c = color || '#E7DDFF';
+    return svg(
+      '<rect x="28" y="48" width="64" height="28" rx="14" fill="' + c + '"/>' +
+      '<rect x="60" y="48" width="32" height="28" rx="14" fill="#FFD6E0"/>' +
+      '<line x1="60" y1="48" x2="60" y2="76" stroke="#fff" stroke-width="2"/>'
+    );
+  }
+
+  function heart(color) {
+    const c = color || '#FFD6E0';
+    return svg(
+      '<path d="M60 98S22 72 22 48a18 18 0 0 1 36-6 18 18 0 0 1 36 6c0 24-38 50-38 50z" fill="' + c + '"/>'
     );
   }
 
@@ -91,9 +106,11 @@
     sun: sun,
     bottle: bottle,
     moon: moon,
+    stars: stars,
     star: star,
     thermometer: thermometer,
     baby: baby,
-    node: node
+    pill: pill,
+    heart: heart
   };
 })();
