@@ -144,7 +144,7 @@
     const t = FamCare.i18n.t;
     root.innerHTML = '';
     const card = document.createElement('div');
-    card.className = 'lg-glass fc-card fc-empty fc-full';
+    card.className = 'fc-card-pastel fc-card fc-empty fc-full';
     const emoji = document.createElement('div');
     emoji.className = 'fc-illustration is-lg';
     emoji.textContent = '🚧';

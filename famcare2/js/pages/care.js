@@ -61,7 +61,7 @@
       { tab: 'sleep', icon: '😴', label: t('quickLog.tab.sleep') },
       { tab: 'temp', icon: '🌡️', label: t('quickLog.tab.temp') }
     ].forEach(function (a) {
-      const b = el('button', 'fc-bigaction-btn lg-glass');
+      const b = el('button', 'fc-bigaction-btn fc-card-pastel');
       b.type = 'button';
       b.appendChild(el('span', 'fc-bigaction-icon', a.icon));
       b.appendChild(el('span', null, a.label));

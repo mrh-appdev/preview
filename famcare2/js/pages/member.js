@@ -22,12 +22,12 @@
     root.appendChild(back);
 
     if (!member) {
-      const empty = el('div', 'lg-glass fc-card fc-empty fc-full', t('member.notFound'));
+      const empty = el('div', 'fc-card-pastel fc-card fc-empty fc-full', t('member.notFound'));
       root.appendChild(empty);
       return;
     }
 
-    const head = el('div', 'lg-glass fc-card fc-member-detail fc-full');
+    const head = el('div', 'fc-card-pastel fc-card fc-member-detail fc-full');
     const av = el('div', 'fc-avatar');
     av.style.background = member.color || 'var(--primary)';
     av.textContent = member.avatar || (member.name ? member.name.charAt(0) : '?');
@@ -161,7 +161,7 @@
     }
     const grid = el('div', 'fc-bigaction');
     actions.forEach(function (a) {
-      const b = el('button', 'fc-bigaction-btn lg-glass');
+      const b = el('button', 'fc-bigaction-btn fc-card-pastel');
       b.type = 'button';
       b.appendChild(el('span', 'fc-bigaction-icon', a.icon));
       b.appendChild(el('span', null, a.label));
