@@ -171,10 +171,21 @@
     const p = raw && typeof raw === 'object' ? raw : {};
     const members = Array.isArray(p.members) ? p.members.filter((x) => x && typeof x === 'object') : [];
     const daily = Array.isArray(p.daily) ? p.daily.filter((x) => x && typeof x === 'object') : [];
-    const meds = Array.isArray(p.meds) ? p.meds.filter((x) => x && typeof x === 'object') : [];
+    const meds = Array.isArray(p.meds)
+      ? p.meds.filter((x) => x && typeof x === 'object').map((m) => Object.assign({}, m, {
+          taken: Boolean(m.taken),
+          takenAt: m.takenAt || '',
+          skipped: Boolean(m.skipped),
+          skippedAt: m.skippedAt || '',
+          startDate: m.startDate || '',
+          endDate: m.endDate || ''
+        }))
+      : [];
     const sickness = Array.isArray(p.sickness)
       ? p.sickness.filter((x) => x && typeof x === 'object').map((s) => Object.assign({}, s, {
-          followups: Array.isArray(s.followups) ? s.followups.filter((f) => f && typeof f === 'object') : [],
+          followups: Array.isArray(s.followups)
+            ? s.followups.filter((f) => f && typeof f === 'object').map((f, idx) => (f.id ? f : Object.assign({ id: `fu_${s.id || 'c'}_${idx}` }, f)))
+            : [],
           status: s.status || 'Active',
           consultation: (s.consultation && typeof s.consultation === 'object') ? s.consultation : null
         }))

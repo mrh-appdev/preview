@@ -70,7 +70,8 @@
     webrtcProvider = new global.WebrtcProvider(roomId, ydoc, {});
     const root = ydoc.getMap('famcare');
     idbProvider.once('synced', () => { if (root.size === 0 && currentState) broadcastLocalState(currentState); });
-    root.observe(() => {
+    root.observe((event) => {
+      if (event && event.transaction && event.transaction.local) return;
       const merged = {};
       COLLECTIONS.forEach((key) => { const v = root.get(key); if (v !== undefined) merged[key] = v; });
       if (Object.keys(merged).length && callback) callback(merged, 'yjs');

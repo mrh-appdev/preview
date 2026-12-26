@@ -1,16 +1,18 @@
-# FamCare PWA (v29)
+# FamCare PWA (v35)
 
-Personal offline family care log — daily intake notes, batch medicine schedules & timelines, sickness case notes, doctor consultations, and simple activity history.  
+Personal offline family care log — daily intake & sleep notes, batch medicine schedules & timelines, sickness case notes, doctor consultations, trend insights, and activity history.  
 Languages: Hong Kong Chinese (zh-HK) and UK English (en-GB).
 
 **Not a medical product.** FamCare is a private record-keeping tool only. It does not diagnose, treat, or provide medical advice.
 
 ## Features
 
-- Home overview — alerts (missed & upcoming medicines, fever/cases, baby last nappy & milk/meal check), member chips, age-adaptive intake progress, case notes, recent activity
-- Care hub — daily logs, batch multi-medicine scheduler & newest-first medicine timeline, sickness cases with doctor consultation details & follow-ups
-- Timeline — calendar and filterable history (including taken, missed, and outstanding medicines & doctor visits)
-- Recycle bin — 30-day soft delete; permanent delete can require a local PIN
+- Home overview — alerts (missed & upcoming medicines with Edit/Delete/Skip/Taken, baby last nappy & milk/meal check), member overview cards, member-dependent **Daily Summary** (featuring the visualised Milk & Water bottle consumption meter, Sleep Today with time range, Meds Today, Nappies/Meals, and **Insight Summary** entry button), member-bound active sickness cases roadmap, recent activity with inline Edit/Delete
+- Insight Summary — dedicated member-dependent trends page with key 7D averages strip, **7D Intake Pattern & Health Records**, **14D Sleep Trends** (with 1-tap sleep logging), and **30D Growth & Intake Trends**
+- Care hub — daily logs (including sleep start/end times, auto-calculated duration & quality), batch multi-medicine scheduler (with start/end dates & multiple times) & newest-first medicine timeline (missed, outstanding, taken, skipped), sickness cases with doctor consultation details & follow-ups
+- Full post-editing & deletion — edit or delete any daily log, medicine, sickness case, case photo, follow-up, or family member directly from Dashboard, Care, Case Detail, or Timeline, with 30-day Recycle Bin recovery
+- Timeline — calendar and filterable history with inline Edit/Delete for all record types (daily logs, medicines, sickness cases, and follow-ups)
+- Recycle bin — 30-day soft delete (including sickness follow-ups); permanent removal strictly requires a 6-digit PIN
 - Optional 6-digit PIN lock (device-local only)
 - Onboarding wizard and JSON backup export/import
 - Same-device multi-tab sync (BroadcastChannel); optional cross-device P2P via Yjs room codes (online)
@@ -19,7 +21,7 @@ Languages: Hong Kong Chinese (zh-HK) and UK English (en-GB).
 ## Important
 
 Do **not** open `index.html` directly from Files / `content://` / `file://` if you want full PWA installation and persistent IndexedDB storage.  
-Android WebViews often block external scripts, storage, and network in that mode (v29 includes built-in fallbacks so the UI still renders instead of staying blank).
+Android WebViews often block external scripts, storage, and network in that mode (v35 includes built-in fallbacks so the UI still renders instead of staying blank).
 
 **Recommended:** serve the folder over HTTP:
 
@@ -54,11 +56,27 @@ Source is offered under the **MIT Licence** (see `LICENSE`). Third-party notes: 
 
 ## Cache
 
-Service worker cache name: `famcare-v29`.
+Service worker cache name: `famcare-v35`.
 
 
-## Storage & enhancements (v29)
+## Storage & enhancements (v35)
 
+- **Quick Add Form Clean-up** — hid the duplicated bottom `日期及時間` picker when logging Sleep (since Sleep already has dedicated Start Time & End Time pickers), and spanned Quick Add date/time pickers full-width on mobile so values never truncate
+- **Strict PIN Protection for Recycle Bin Removal** — permanently deleting items from the Recycle Bin (`永久刪除`) now strictly requires a 6-digit PIN: if no PIN is configured yet, deletion is blocked and the user is guided to set a 6-digit PIN first; once configured, the 6-digit PIN modal is always required to verify before permanent deletion
+
+- **Unified Daily Summary with Visualised Bottle Consumption** — removed the duplicated standalone `奶量及飲水量消耗` panel on the Dashboard and integrated the age-adaptive visualised Milk & Water bottle consumption cards (animated fill, target %, quick `+180ml`/`+250ml` & custom buttons, 5-segment mini-bottles) directly inside `今日摘要 / Daily Summary` alongside Today's Sleep, Meds, Nappies/Meals, and the `趨勢洞察 / Insight Summary` button
+- **Sleep Start & End Time Logging** — added Start Time and End Time (`datetime-local`) fields to both the Quick Log Sleep form and Edit Daily modal with two-way live auto-calculation against duration & quick presets (`1.5h`/`2.5h`/`8h`/`10h`), range validation, and `HH:mm → HH:mm` range display in Daily Summary, Care Daily list, and Main Timeline
+
+- **Member-Bound Sickness Case Roadmap** — `病況跟進進度` on the Dashboard now follows the member selected in `家庭成員總覽` directly without a separate filter toggle
+- **Universal Post-Editing & Deletion** — edit or delete any daily record (including member, type, nappy/excretion, mood, sleep, vitals, date/time), medicine (including member, status, dates, linked case), sickness case (including member, start date/time, photos, doctor consultation), or follow-up (including date/time & consultation) directly from Dashboard, Care, Case Detail, Main Timeline, or inside Edit modals, with 30-day Recycle Bin restore (including follow-ups)
+- **Full Audit & Bug Fixes** — fixed local Yjs observe echo loop in `sync-adapter.js`, prevented UTC timezone day-shift bugs via normalized `toDateKey()` matching across all charts and summaries, scoped `Reset Today's Meds` to active-today (and filtered-member) doses only, localized Quick Log activity pills (`zh-HK`/`en-GB`), guaranteed stable follow-up IDs in `storage-idb.js` and `sanitizeState()`, sorted Care Sickness Cases active-first & newest-first, and ensured clean Quick Log default activity per member age
+- **Dashboard Daily Summary & Insight Summary View** — added a clean member-dependent **Daily Summary (`今日摘要`)** card on the Dashboard (today's age-adaptive intake, sleep duration, medicines taken/remaining/skipped, and nappies/meals/vitals) with a prominent **Insight Summary (`趨勢洞察`)** button; moved **7D Intake Pattern (`攝取趨勢及健康記錄`)**, **14D Sleep Trends (`睡眠趨勢`)**, and **30D Growth & Intake Trends (`成長與攝取趨勢`)** into the dedicated Insight Summary page with member chips, key 7D averages, and Back navigation
+- **Sleep Logging & 14D Sleep Trends** — added `😴 Sleep` activity logging (hours + optional sleep quality + `1.5h`/`2.5h`/`8h`/`10h` presets) to Quick Log, Edit Daily modal, timelines, shared daily summary, and 14D Sleep Trends chart
+- **Settings PIN & Sync Overflow Fix** — stacked PIN and Sync inputs full-width with wrapped action buttons so Remove PIN / Leave Sync buttons never overflow off-screen on mobile
+- **Dashboard Sickness Cases Roadmap** — lists all active sickness cases (fever cases highlighted first, with doctor consultation chips, progress bars, and All / Selected Member filter) inside `病況跟進進度` while keeping `待食藥物及提醒` focused exclusively on medicines and baby care checks
+- **Mobile Zoom & iOS Safe-Area Fix** — locked viewport scale (`maximum-scale=1.0, user-scalable=no`), enforced `16px` mobile form input font-size to prevent iOS Safari/standalone PWA focus auto-zoom, added `overflow-x: hidden` + `touch-action: manipulation`, and added `env(safe-area-inset-top)` padding so the iOS status bar never overlaps the top header
+- **Skip Medicine Tracking** — skip any scheduled dose from Dashboard alerts, Care → Today's Medicines, or Case Detail; skipped doses remain recorded with timestamp in timelines and a dedicated Skipped filter chip, with 1-tap Undo Skip
+- **Medicine Start & End Dates** — every medicine defaults to Start Date = today and End Date = empty (ongoing); supports course date editing, range validation, course date badges, active-today filtering, and an “Outside Today's Dates” section for future/completed courses
 - **Batch Multi-Medicine & Multi-Time Scheduling** — add multiple medicines at once in a single form, each with multiple scheduled times, 1-tap daily frequency presets (`1×/day`, `2×/day`, `3×/day`, `4×/day`), and optional shared Sickness Case linking
 - **Today's Medicine Timelines (Newest First)** — displays all today's medicines (Missed/Delayed, Outstanding/Upcoming, and Taken) as color-coded newest-first timelines in Care → Medicines (with status filter chips), Main Timeline, Case Detail, and Dashboard alerts
 - **Dashboard Polish** — Back button hidden on the Dashboard (shown on sub-pages only), age-adaptive milk/water icons in Family Members Overview (`🍼` for ≤ 1 yr, `🍼 · 💧` for 1–3 yrs, `💧` for > 3 yrs), and automatic **Baby Care Check** (last nappy + last milk/meal timestamps with elapsed duration and 1-tap quick log buttons) inside Upcoming Medications & Alerts whenever the family has a baby under 3 years old
@@ -69,7 +87,7 @@ Service worker cache name: `famcare-v29`.
 - **Onboarding wizard** with Back navigation on every step, 3-step progress indicator, non-destructive draft state, and welcome language toggle
 - **Unified inline SVG button icons** across navigation, modals, steppers, Care/Timeline/Settings actions, and onboarding
 - **Local medicine reminders** with persistent On/Off toggle and clear local-only reminder notice
-- **Member-bound Dashboard** (consumption, sickness roadmap, 7D intake chart, 30D growth trends) and 2-column square member overview cards on mobile
+- **Member-bound Dashboard & Insights** and 2-column square member overview cards on mobile
 - **Case photos** (up to 3, compressed, device-local only) and follow-up temperature logging
-- **Share today summary** (Web Share API or clipboard)
+- **Share today summary** (Web Share API or clipboard, including milk/water/sleep/meds)
 - Encrypted backup / restore with passcode

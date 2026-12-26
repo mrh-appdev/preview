@@ -1,4 +1,4 @@
-const CACHE = 'famcare-v29';
+const CACHE = 'famcare-v35';
 const ASSETS = [
   './',
   './index.html',
