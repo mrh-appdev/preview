@@ -1,27 +1,28 @@
-# FamCare PWA (v35)
+# FamCare PWA (v36)
 
-Personal offline family care log — daily intake & sleep notes, batch medicine schedules & timelines, sickness case notes, doctor consultations, trend insights, and activity history.  
+Personal offline family care log — family profile, daily intake, sleep & mood notes, batch medicine schedules & timelines, sickness case notes, doctor consultations, trend insights, and activity history.  
 Languages: Hong Kong Chinese (zh-HK) and UK English (en-GB).
 
 **Not a medical product.** FamCare is a private record-keeping tool only. It does not diagnose, treat, or provide medical advice.
 
 ## Features
 
-- Home overview — alerts (missed & upcoming medicines with Edit/Delete/Skip/Taken, baby last nappy & milk/meal check), member overview cards, member-dependent **Daily Summary** (featuring the visualised Milk & Water bottle consumption meter, Sleep Today with time range, Meds Today, Nappies/Meals, and **Insight Summary** entry button), member-bound active sickness cases roadmap, recent activity with inline Edit/Delete
-- Insight Summary — dedicated member-dependent trends page with key 7D averages strip, **7D Intake Pattern & Health Records**, **14D Sleep Trends** (with 1-tap sleep logging), and **30D Growth & Intake Trends**
-- Care hub — daily logs (including sleep start/end times, auto-calculated duration & quality), batch multi-medicine scheduler (with start/end dates & multiple times) & newest-first medicine timeline (missed, outstanding, taken, skipped), sickness cases with doctor consultation details & follow-ups
+- Family profile — set your family name, icon, and household/clinic notes in both the **Onboarding Setup Wizard** and **Settings** (persisted in IndexedDB, synced, and included in encrypted backups)
+- Home overview — alerts (missed & upcoming medicines with Edit/Delete/Skip/Taken, baby last nappy & milk/meal check), member overview cards, member-dependent **Daily Summary** (featuring the visualised Milk & Water bottle consumption meter, Sleep Today with time range, **Mood Today**, Meds Today, Nappies/Meals, and **Insight Summary** entry button), member-bound active sickness cases roadmap, recent activity with inline Edit/Delete
+- Insight Summary — dedicated member-dependent trends page with key averages strip, **7D Intake Pattern & Health Records**, **14D Sleep Trends**, **14D Mood Trends** (mood frequency breakdown & 14-day emoji calendar strip with 1-tap mood logging), and **30D Growth & Intake Trends**
+- Care hub & Quick Add — 12 expressive bilingual moods picker, member-filtered sickness case dropdowns, sleep start/end times with live duration calculation, batch multi-medicine scheduler (with start/end dates & multiple times) & newest-first medicine timeline (missed, outstanding, taken, skipped), sickness cases with doctor consultation details & follow-ups
 - Full post-editing & deletion — edit or delete any daily log, medicine, sickness case, case photo, follow-up, or family member directly from Dashboard, Care, Case Detail, or Timeline, with 30-day Recycle Bin recovery
 - Timeline — calendar and filterable history with inline Edit/Delete for all record types (daily logs, medicines, sickness cases, and follow-ups)
 - Recycle bin — 30-day soft delete (including sickness follow-ups); permanent removal strictly requires a 6-digit PIN
 - Optional 6-digit PIN lock (device-local only)
-- Onboarding wizard and JSON backup export/import
+- Onboarding wizard and encrypted JSON backup export/import
 - Same-device multi-tab sync (BroadcastChannel); optional cross-device P2P via Yjs room codes (online)
 - Installable offline PWA when served over HTTPS or localhost
 
 ## Important
 
 Do **not** open `index.html` directly from Files / `content://` / `file://` if you want full PWA installation and persistent IndexedDB storage.  
-Android WebViews often block external scripts, storage, and network in that mode (v35 includes built-in fallbacks so the UI still renders instead of staying blank).
+Android WebViews often block external scripts, storage, and network in that mode (v36 includes built-in fallbacks so the UI still renders instead of staying blank).
 
 **Recommended:** serve the folder over HTTP:
 
@@ -56,7 +57,7 @@ Source is offered under the **MIT Licence** (see `LICENSE`). Third-party notes: 
 
 ## Cache
 
-Service worker cache name: `famcare-v35`.
+Service worker cache name: `famcare-v36`.
 
 
 ## Storage & enhancements (v35)

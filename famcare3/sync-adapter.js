@@ -6,7 +6,7 @@
 (function (global) {
   const ROOM_STORAGE_KEY = 'famcare_sync_room_v1';
   const CHANNEL_NAME = 'famcare-sync-channel';
-  const COLLECTIONS = ['members', 'daily', 'meds', 'sickness', 'targets', 'recycleBin', 'meta'];
+  const COLLECTIONS = ['family', 'members', 'daily', 'meds', 'sickness', 'targets', 'recycleBin', 'meta'];
 
   let bc = null, ydoc = null, idbProvider = null, webrtcProvider = null;
 
@@ -53,7 +53,7 @@
     if (ydoc) {
       ydoc.transact(() => {
         const root = ydoc.getMap('famcare');
-        COLLECTIONS.forEach((key) => root.set(key, state[key] != null ? state[key] : (key === 'targets' ? {} : [])));
+        COLLECTIONS.forEach((key) => root.set(key, state[key] != null ? state[key] : ((key === 'targets' || key === 'family' || key === 'meta') ? {} : [])));
         root.set('updatedAt', Date.now());
       });
     }
