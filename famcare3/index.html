@@ -1,0 +1,2393 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2C4219" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="FamCare" />
+  <title>FamCare — 家庭照護日誌</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --flax: #F8EC99;
+      --gold: #DEB938;
+      --olivine: #A8B774;
+      --cal-green: #2C4219;
+      --taupe: #433A30;
+      --bg-canvas: #F7F5EC;
+      --bg-surface: #FFFFFF;
+      --bg-soft: #EFECE0;
+      --ink: #433A30;
+      --ink-2: #6E6356;
+      --ink-3: #9D9284;
+      --border: rgba(67, 58, 48, 0.12);
+      --danger: #B8423A;
+      --danger-soft: #FDECEA;
+      --shadow-sm: 0 4px 14px rgba(44, 66, 25, 0.06);
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --radius-pill: 999px;
+      --sidebar-w: 220px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      font-family: 'Plus Jakarta Sans', 'PingFang HK', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-canvas);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      min-height: 100vh;
+      max-width: 1560px;
+      margin: 0 auto;
+    }
+
+    /* Sidebar (PC / Tablet rail) */
+    .sidebar {
+      background: var(--cal-green);
+      color: #F7F5EC;
+      padding: 22px 14px;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 22px; }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: var(--gold); color: var(--cal-green);
+      display: grid; place-items: center; font-weight: 800; font-size: 18px;
+    }
+    .brand-name { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand-tag { font-size: 11px; color: var(--flax); opacity: 0.85; display: block; }
+
+    .nav-list { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .nav-item {
+      display: flex; align-items: center; gap: 11px;
+      padding: 11px 13px; border-radius: var(--radius-sm);
+      border: none; background: transparent; color: rgba(247,245,236,0.78);
+      font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; text-align: left;
+    }
+    .nav-item:hover { background: rgba(248,236,153,0.12); color: #fff; }
+    .nav-item.active { background: var(--flax); color: var(--cal-green); }
+    .nav-badge { margin-left: auto; background: var(--gold); color: var(--cal-green); font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: var(--radius-pill); }
+    .nav-svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+    .sidebar-members { border-top: 1px solid rgba(248,236,153,0.18); padding-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .sidebar-mem-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: rgba(247,245,236,0.88); cursor: pointer; padding: 4px 6px; border-radius: 8px; }
+    .sidebar-mem-row:hover { background: rgba(248,236,153,0.12); }
+
+    /* Main Content */
+    .main-content { padding: 22px 24px 104px; display: flex; flex-direction: column; gap: 16px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .greeting h1 { font-size: 23px; font-weight: 800; letter-spacing: -0.02em; }
+    .greeting p { font-size: 12px; color: var(--ink-2); }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .member-chips-bar { display: flex; gap: 7px; flex-wrap: wrap; }
+    .member-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: var(--radius-pill);
+      border: 1px solid var(--border); background: var(--bg-surface);
+      font-family: inherit; font-size: 12px; font-weight: 700; color: var(--ink); cursor: pointer;
+    }
+    .member-chip.active { box-shadow: 0 0 0 2px var(--cal-green); filter: brightness(1.03); }
+
+    .lang-pill { border: 1px solid var(--border); background: var(--bg-surface); padding: 7px 12px; border-radius: var(--radius-pill); font-family: inherit; font-size: 12px; font-weight: 800; color: var(--ink); cursor: pointer; }
+    .btn-icon { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border); background: var(--bg-surface); display: grid; place-items: center; cursor: pointer; color: var(--ink); }
+    .btn-icon svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .btn-icon.primary-icon { background: var(--cal-green); color: var(--flax); border-color: var(--cal-green); }
+    .btn-icon.spinning svg { animation: spin 0.7s linear infinite; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .btn-primary { background: var(--cal-green); color: var(--flax); border: none; padding: 10px 16px; border-radius: var(--radius-pill); font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .btn-gold { background: var(--gold); color: var(--cal-green); border: none; padding: 9px 14px; border-radius: var(--radius-pill); font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .btn-secondary { background: var(--bg-soft); color: var(--ink); border: none; padding: 8px 13px; border-radius: var(--radius-pill); font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .btn-danger-soft { background: var(--danger-soft); color: var(--danger); border: none; padding: 8px 12px; border-radius: var(--radius-pill); font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .link-btn { background: none; border: none; color: var(--cal-green); font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer; text-decoration: underline; }
+
+    /* Views */
+    .view-section { display: none; flex-direction: column; gap: 16px; }
+    .view-section.active { display: flex; }
+
+    /* Cross-Device Bento Dashboard Grid */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .panel {
+      background: var(--bg-surface); border-radius: var(--radius-lg);
+      padding: 18px 20px; box-shadow: var(--shadow-sm); border: 1px solid var(--border);
+    }
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .section-head h3 { font-size: 15px; font-weight: 800; color: var(--ink); }
+
+    /* Journey Card */
+    .journey-card { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .streak-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--flax); color: var(--cal-green); padding: 4px 10px; border-radius: var(--radius-pill); font-size: 11px; font-weight: 800; margin-top: 8px; }
+    .progress-track { height: 8px; border-radius: 999px; background: var(--bg-soft); overflow: hidden; margin-top: 8px; }
+    .progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--olivine), var(--cal-green)); transition: width 0.5s ease; }
+
+    /* Bottles & Mini Bottle Grid */
+    .bottles-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 12px; }
+    .bottle-box { background: var(--bg-canvas); border-radius: var(--radius-md); padding: 14px; border: 1px solid var(--border); }
+    .bottle-visual-wrap { display: flex; align-items: center; gap: 12px; }
+    .bottle-shell { width: 46px; height: 86px; border-radius: 10px 10px 14px 14px; border: 2px solid var(--taupe); background: #fff; position: relative; overflow: hidden; flex-shrink: 0; }
+    .bottle-fill { position: absolute; left: 0; right: 0; bottom: 0; transition: height 0.6s ease; }
+    .bottle-fill.milk { background: var(--flax); }
+    .bottle-fill.water { background: #98C3C7; }
+    .mini-bottles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 10px; }
+    .mini-b { height: 18px; border-radius: 4px; border: 1.5px solid var(--taupe); background: #fff; }
+    .mini-b.filled.milk { background: var(--gold); border-color: var(--cal-green); }
+    .mini-b.filled.water { background: #5399A0; border-color: var(--cal-green); }
+
+    /* Meds / Alerts Summary */
+    .med-summary-row { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+    .due-counter { background: var(--cal-green); color: var(--flax); border-radius: var(--radius-md); padding: 10px 14px; text-align: center; min-width: 72px; }
+    .due-counter strong { display: block; font-size: 22px; line-height: 1; }
+    .due-counter span { font-size: 10px; font-weight: 700; text-transform: uppercase; }
+
+    /* Chart */
+    .bar-chart { display: flex; align-items: flex-end; justify-content: space-between; height: 112px; gap: 8px; margin-top: 12px; }
+    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; height: 100%; justify-content: flex-end; }
+    .bar-pair { width: 100%; display: flex; align-items: flex-end; gap: 2px; height: 86px; }
+    .bar-milk { flex: 1; background: var(--gold); border-radius: 5px 5px 0 0; }
+    .bar-water { flex: 1; background: #5399A0; border-radius: 5px 5px 0 0; }
+    .bar-col span { font-size: 10px; font-weight: 700; color: var(--ink-3); }
+
+    /* Switcher & Lists */
+    .segmented-switch { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--bg-soft); padding: 4px; border-radius: var(--radius-pill); gap: 4px; }
+    .segmented-switch button { border: none; background: transparent; padding: 9px 10px; border-radius: var(--radius-pill); font-family: inherit; font-size: 13px; font-weight: 700; color: var(--ink-2); cursor: pointer; }
+    .segmented-switch button.active { background: var(--cal-green); color: var(--flax); }
+
+    .list-stack { display: flex; flex-direction: column; gap: 9px; margin-top: 10px; }
+    .log-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--bg-canvas); padding: 12px 14px; border-radius: var(--radius-md); flex-wrap: wrap; border: 1px solid var(--border); }
+    .log-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 180px; }
+    .log-title { font-size: 13px; font-weight: 800; }
+    .log-meta { font-size: 12px; color: var(--ink-2); margin-top: 2px; }
+    .status-chip { display: inline-block; padding: 3px 9px; border-radius: var(--radius-pill); font-size: 11px; font-weight: 700; }
+    .chip-ok { background: var(--olivine); color: var(--cal-green); }
+    .chip-warn { background: var(--flax); color: var(--taupe); }
+    .chip-info { background: #98C3C7; color: #1B2A31; }
+    .btn-del { background: transparent; border: none; color: var(--ink-3); cursor: pointer; padding: 6px 8px; border-radius: 8px; }
+    .btn-del:hover { color: var(--danger); background: var(--danger-soft); }
+
+    /* Calendar & Timeline */
+    .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: 11px; font-weight: 700; color: var(--ink-3); margin-bottom: 5px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .cal-cell { aspect-ratio: 1/1; max-height: 42px; border: 1px solid transparent; background: var(--bg-canvas); border-radius: 10px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: inherit; font-size: 12px; font-weight: 700; color: var(--ink); position: relative; }
+    .cal-cell.today { border-color: var(--cal-green); }
+    .cal-cell.selected { background: var(--cal-green); color: var(--flax); }
+    .cal-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); position: absolute; bottom: 3px; }
+    .timeline { position: relative; padding-left: 24px; display: flex; flex-direction: column; gap: 10px; }
+    .timeline::before { content: ""; position: absolute; left: 8px; top: 6px; bottom: 6px; width: 3px; background: var(--olivine); border-radius: 3px; }
+    .timeline-item { position: relative; background: var(--bg-canvas); border-radius: var(--radius-md); padding: 11px 14px; border: 1px solid var(--border); }
+    .timeline-dot { position: absolute; left: -20px; top: 15px; width: 11px; height: 11px; border-radius: 50%; background: var(--cal-green); border: 2px solid #fff; }
+
+    /* Bottom Slide Sheet (Member Chips / Cards — No Dropdown) */
+    .sheet-backdrop { position: fixed; inset: 0; background: rgba(27,42,49,0.45); backdrop-filter: blur(5px); opacity: 0; pointer-events: none; transition: opacity 0.24s ease; z-index: 250; display: flex; align-items: flex-end; justify-content: center; }
+    .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+    .bottom-sheet { width: 100%; max-width: 580px; max-height: 92vh; background: var(--bg-surface); border-radius: 26px 26px 0 0; transform: translateY(100%); transition: transform 0.3s ease; display: flex; flex-direction: column; overflow: hidden; }
+    .sheet-backdrop.open .bottom-sheet { transform: translateY(0); }
+    .sheet-handle-bar { display: flex; justify-content: center; padding: 10px 0 4px; cursor: pointer; }
+    .sheet-handle { width: 42px; height: 5px; border-radius: 999px; background: var(--border); }
+    .sheet-header { display: flex; align-items: center; justify-content: space-between; padding: 6px 20px 12px; border-bottom: 1px solid var(--border); }
+    .sheet-body { padding: 16px 20px 28px; overflow-y: auto; }
+
+    .sheet-member-list { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .sheet-member-chip { padding: 8px 13px; border-radius: var(--radius-pill); border: 1.5px solid var(--border); background: var(--bg-canvas); font-family: inherit; font-size: 13px; font-weight: 700; color: var(--ink); cursor: pointer; }
+    .sheet-member-chip.active { box-shadow: 0 0 0 2px var(--cal-green); filter: brightness(1.03); }
+
+    .activity-pills { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 12px; }
+    .act-pill { padding: 7px 12px; border-radius: var(--radius-pill); border: 1px solid var(--border); background: var(--bg-canvas); font-family: inherit; font-size: 12px; font-weight: 700; color: var(--ink-2); cursor: pointer; }
+    .act-pill.active { background: var(--flax); border-color: var(--cal-green); color: var(--cal-green); }
+
+    .stepper-card { background: var(--bg-canvas); border-radius: var(--radius-md); padding: 14px; display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--border); margin-bottom: 10px; }
+    .stepper-val { font-size: 26px; font-weight: 800; }
+    .step-btn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border); background: #fff; font-size: 19px; font-weight: 700; cursor: pointer; }
+    .step-btn.plus { background: var(--cal-green); color: var(--flax); border-color: var(--cal-green); }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .field label { display: block; font-size: 11px; font-weight: 700; color: var(--ink-2); text-transform: uppercase; margin-bottom: 4px; }
+    .field input, .field select, .field textarea { width: 100%; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg-canvas); font-family: inherit; font-size: 14px; color: var(--ink); }
+    .bmi-badge { display: flex; justify-content: space-between; background: var(--bg-soft); padding: 10px 14px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 700; }
+
+    /* Modals & Lock */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(27,42,49,0.5); backdrop-filter: blur(6px); display: none; place-items: center; padding: 16px; z-index: 280; }
+    .modal-backdrop.open { display: grid; }
+    .modal-card { background: var(--bg-surface); border-radius: var(--radius-lg); padding: 22px; width: 100%; max-width: 440px; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 14px; justify-content: flex-end; }
+    .pin-input { width: 100%; padding: 12px; font-size: 22px; letter-spacing: 0.45em; text-align: center; font-weight: 800; border-radius: var(--radius-sm); border: 2px solid var(--border); background: var(--bg-canvas); }
+    .lock-screen { position: fixed; inset: 0; background: var(--bg-canvas); display: none; place-items: center; padding: 20px; z-index: 320; }
+    .lock-screen.open { display: grid; }
+    .lock-card { background: var(--bg-surface); border-radius: var(--radius-lg); padding: 30px 24px; width: 100%; max-width: 360px; text-align: center; }
+
+    .disclaimer { font-size: 11px; color: var(--ink-2); background: var(--bg-soft); padding: 10px 14px; border-radius: var(--radius-sm); line-height: 1.45; }
+    .mobile-nav { display: none; }
+    .toast { position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%) translateY(16px); background: var(--cal-green); color: var(--flax); padding: 10px 18px; border-radius: var(--radius-pill); font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.22s ease; z-index: 400; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Tablet Breakpoint */
+    @media (max-width: 1120px) {
+      .app-shell { grid-template-columns: 74px minmax(0, 1fr); }
+      .brand-name, .brand-tag, .nav-item .label, .nav-badge, .sidebar-members { display: none; }
+      .nav-item { justify-content: center; padding: 12px; }
+      .bento-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Mobile Breakpoint */
+    @media (max-width: 768px) {
+      .app-shell { display: block; }
+      .sidebar { display: none; }
+      .main-content { padding: 16px 14px 104px; gap: 14px; }
+      .bento-grid { grid-template-columns: 1fr; }
+      .bottles-row { grid-template-columns: 1fr; }
+      .mobile-nav {
+        display: flex; position: fixed; bottom: 12px; left: 14px; right: 14px;
+        background: var(--cal-green); border-radius: var(--radius-pill);
+        padding: 7px 10px; justify-content: space-around; z-index: 100;
+        box-shadow: 0 12px 28px rgba(44, 66, 25, 0.28);
+      }
+      .mobile-nav button {
+        border: none; background: transparent; font-family: inherit; font-size: 10px; font-weight: 700;
+        color: rgba(247,245,236,0.72); display: flex; flex-direction: column; align-items: center; gap: 2px;
+        padding: 5px 12px; border-radius: var(--radius-pill); cursor: pointer;
+      }
+      .mobile-nav button.active { color: var(--flax); background: rgba(248,236,153,0.14); }
+    }
+
+    .member-overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .member-info-card {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .member-info-card:hover { transform: translateY(-2px); border-color: var(--cal-green); }
+    .member-info-card.active { border-color: var(--cal-green); background: #F1F4E6; }
+    .direct-ml-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .dash-alerts-strip {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .dash-alert-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .dash-alert-row.fever { background: var(--danger-soft); color: var(--danger); border-color: rgba(184, 66, 58, 0.25); }
+    .dash-alert-row.missed { background: var(--flax); color: var(--taupe); border-color: rgba(222, 185, 56, 0.45); }
+    .dash-alert-row.case { background: #F1F4E6; color: var(--cal-green); border-color: rgba(44, 66, 25, 0.22); }
+
+    /* Floating Quick Add Button (FAB) */
+    .fab-quick-add {
+      position: fixed;
+      right: 22px;
+      bottom: 24px;
+      height: 52px;
+      padding: 0 20px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: var(--cal-green);
+      color: var(--flax);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 10px 26px rgba(44, 66, 25, 0.34);
+      cursor: pointer;
+      z-index: 160;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .fab-quick-add:hover { transform: translateY(-2px); background: #223513; }
+    .fab-quick-add svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2.5; stroke-linecap: round; }
+    @media (max-width: 768px) {
+      .fab-quick-add { right: 16px; bottom: 84px; height: 48px; padding: 0 16px; font-size: 13px; }
+    }
+
+    /* Unified Stepper + Manual Numeric Input Element */
+    .stepper-inline-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .stepper-num-input {
+      width: 92px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-family: inherit;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--ink);
+      text-align: center;
+      outline: none;
+      -moz-appearance: textfield;
+    }
+    .stepper-num-input:focus { border-color: var(--cal-green); }
+    .stepper-num-input::-webkit-outer-spin-button,
+    .stepper-num-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+    /* Install banner */
+    .install-banner {
+      display: none; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 14px; margin: 0 0 8px; border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #2C4219, #3d5c24); color: #F7F5EC;
+      box-shadow: var(--shadow-sm);
+    }
+    .install-banner.show { display: flex; }
+    .install-banner p { font-size: 13px; font-weight: 600; line-height: 1.35; }
+    .install-banner .ib-actions { display: flex; gap: 8px; flex-shrink: 0; }
+    .install-banner button {
+      border: none; border-radius: var(--radius-pill); padding: 7px 12px;
+      font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .install-banner .ib-install { background: var(--flax); color: var(--cal-green); }
+    .install-banner .ib-dismiss { background: transparent; color: rgba(247,245,236,0.85); border: 1px solid rgba(247,245,236,0.25); }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center; padding: 28px 16px; color: var(--ink-2);
+    }
+    .empty-state .es-icon { font-size: 36px; margin-bottom: 8px; }
+    .empty-state .es-title { font-size: 14px; font-weight: 800; color: var(--ink); margin-bottom: 4px; }
+    .empty-state .es-sub { font-size: 12px; line-height: 1.45; max-width: 280px; margin: 0 auto 12px; }
+    .empty-state .btn-primary { margin-top: 4px; }
+
+    /* Update toast bar */
+    .update-bar {
+      display: none; position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+      z-index: 450; background: var(--taupe); color: #fff; padding: 10px 16px;
+      border-radius: var(--radius-pill); font-size: 13px; font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2); align-items: center; gap: 12px;
+    }
+    .update-bar.show { display: flex; }
+    .update-bar button {
+      border: none; background: var(--flax); color: var(--cal-green);
+      padding: 6px 12px; border-radius: var(--radius-pill); font-weight: 800;
+      font-family: inherit; font-size: 12px; cursor: pointer;
+    }
+
+    /* Onboarding */
+    .onboard-modal .modal-card { max-width: 440px; text-align: left; }
+    .onboard-steps { display: flex; gap: 6px; margin-bottom: 14px; }
+    .onboard-steps span {
+      height: 4px; flex: 1; border-radius: 999px; background: var(--border);
+    }
+    .onboard-steps span.active { background: var(--cal-green); }
+    .role-pills { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 12px; }
+    .role-pill {
+      padding: 8px 14px; border-radius: var(--radius-pill); border: 1.5px solid var(--border);
+      background: var(--bg-canvas); font-family: inherit; font-size: 13px; font-weight: 700;
+      cursor: pointer; color: var(--ink);
+    }
+    .role-pill.active { background: var(--cal-green); color: var(--flax); border-color: var(--cal-green); }
+    .check-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; color: var(--ink-2); }
+
+    /* Modal a11y focus */
+    .modal-backdrop.open, .lock-screen.open, .sheet-backdrop.open { outline: none; }
+    .modal-card:focus-within, .lock-card:focus-within { outline: none; }
+
+    /* Slightly tighter home on mobile */
+    @media (max-width: 768px) {
+      .install-banner { flex-direction: column; align-items: stretch; text-align: center; }
+      .install-banner .ib-actions { justify-content: center; }
+    }
+
+
+    /* Demo data banner */
+    .demo-banner {
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; margin: 0 0 10px; border-radius: var(--radius-md);
+      background: #FFF6D6; border: 1px solid rgba(222,185,56,0.55); color: var(--taupe);
+      flex-wrap: wrap;
+    }
+    .demo-banner.show { display: flex; }
+    .demo-banner p { font-size: 12px; font-weight: 700; line-height: 1.4; flex: 1; min-width: 180px; }
+    .demo-banner .db-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+    /* Tag picker */
+    .tag-picker { display: flex; flex-wrap: wrap; gap: 7px; margin: 6px 0 8px; }
+    .tag-option {
+      border: 1.5px solid var(--border); background: var(--bg-canvas); color: var(--ink);
+      padding: 6px 12px; border-radius: var(--radius-pill); font-family: inherit;
+      font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.12s ease;
+    }
+    .tag-option:hover { border-color: var(--cal-green); }
+    .tag-option.selected {
+      background: var(--cal-green); color: var(--flax); border-color: var(--cal-green);
+    }
+    .tag-selected-row { display: flex; flex-wrap: wrap; gap: 6px; min-height: 28px; margin-bottom: 8px; }
+    .tag-label {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: #F1F4E6; color: var(--cal-green); border: 1px solid rgba(44,66,25,0.18);
+      padding: 4px 10px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 700;
+    }
+    .tag-label button {
+      border: none; background: transparent; color: var(--cal-green); cursor: pointer;
+      font-size: 14px; line-height: 1; padding: 0 2px; font-weight: 800;
+    }
+    .tag-custom-row { display: flex; gap: 8px; align-items: center; margin-top: 4px; }
+    .tag-custom-row input { flex: 1; padding: 9px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg-canvas); font-family: inherit; font-size: 14px; }
+    .tag-hint { font-size: 11px; color: var(--ink-3); margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+
+  <!-- Offline / Update bar -->
+  <div class="update-bar" id="updateBar" role="status">
+    <span data-i18n="updateAvailable">Update available</span>
+    <button type="button" id="updateNowBtn" data-i18n="updateNow">Reload</button>
+  </div>
+
+  </div>
+
+  <!-- Lock Screen -->
+  <div class="lock-screen" id="lockScreen" role="dialog" aria-modal="true" aria-labelledby="lockTitleEl">
+    <div class="lock-card">
+      <div class="brand-mark" style="margin:0 auto 12px;width:50px;height:50px;">🔒</div>
+      <h2 id="lockTitleEl" data-i18n="lockTitle"></h2>
+      <p style="font-size:13px;color:var(--ink-2);margin:6px 0 14px;" data-i18n="lockDesc"></p>
+      <input type="password" inputmode="numeric" maxlength="6" class="pin-input" id="unlockPinInput" placeholder="••••••" />
+      <button class="btn-primary" id="unlockBtn" style="width:100%;margin-top:14px;" data-i18n="unlockBtn"></button>
+    </div>
+  </div>
+
+  <!-- PIN Confirm -->
+  <div class="modal-backdrop" id="pinModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 id="pinModalTitle"></h3>
+      <p id="pinModalDesc" style="font-size:13px;color:var(--ink-2);margin:6px 0 12px;"></p>
+      <input type="password" inputmode="numeric" maxlength="6" class="pin-input" id="pinModalInput" placeholder="••••••" />
+      <div class="modal-actions"><button class="btn-secondary" onclick="closeModal('pinModal')" data-i18n="cancel"></button><button class="btn-primary" id="pinModalConfirm" data-i18n="confirm"></button></div>
+    </div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div class="modal-backdrop" id="editModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 id="editModalTitle"></h3>
+      <div id="editModalBody" style="display:flex;flex-direction:column;gap:10px;margin-top:10px;"></div>
+      <div class="modal-actions"><button class="btn-secondary" onclick="closeModal('editModal')" data-i18n="cancel"></button><button class="btn-primary" id="editModalSave" data-i18n="save"></button></div>
+    </div>
+  </div>
+
+  <!-- Backdate Med Time Modal -->
+  <div class="modal-backdrop" id="medTimeModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 data-i18n="editMedTimeTitle"></h3>
+      <p id="medTimeModalDesc" style="font-size:13px;color:var(--ink-2);margin:6px 0 12px;"></p>
+      <div class="field"><label data-i18n="takenDateTime"></label><input type="datetime-local" id="medTakenDateTimeInput" /></div>
+      <div class="modal-actions"><button class="btn-secondary" onclick="closeModal('medTimeModal')" data-i18n="cancel"></button><button class="btn-primary" id="saveMedTakenTimeBtn" data-i18n="save"></button></div>
+    </div>
+  </div>
+
+  <!-- Saved Modal -->
+  <div class="modal-backdrop" id="savedModal" role="dialog" aria-modal="true">
+    <div class="modal-card" style="text-align:center;">
+      <div style="font-size:44px;">🌿</div>
+      <h3 style="margin-top:8px;" data-i18n="savedTitle"></h3>
+      <p id="savedSummary" style="font-size:13px;color:var(--ink-2);margin:8px 0 14px;"></p>
+      <button class="btn-primary" style="width:100%;" onclick="closeModal('savedModal')" data-i18n="savedBackBtn"></button>
+    </div>
+  </div>
+
+  <!-- MIT & Third-Party Notices Modal -->
+  <div class="modal-backdrop" id="licenseModal" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:520px;">
+      <h3 data-i18n="licenseModalTitle"></h3>
+      <p style="font-size:12px;color:var(--ink-2);margin:6px 0 10px;" data-i18n="legalBody"></p>
+      <pre style="white-space:pre-wrap;font-size:11px;line-height:1.45;background:var(--bg-canvas);padding:12px;border-radius:12px;max-height:240px;overflow-y:auto;color:var(--ink-2);border:1px solid var(--border);">COPYRIGHT
+© 2026 FamCare Developer. All rights reserved subject to the MIT Licence.
+
+DISCLAIMER (IMPORTANT)
+This software is a personal, independent project provided strictly "AS IS", without warranty of any kind, express or implied, including but not limited to merchantability, fitness for a particular purpose, and non-infringement. The developer has no obligation to provide maintenance, bug fixes, technical support, or updates, and accepts no liability for any loss, damage, data issue, interruption, or reliance arising from use of this software.
+
+NOT A MEDICAL PRODUCT
+FamCare is a personal record-keeping tool only. It is not a medical device, not a professional healthcare service, and does not diagnose, treat, or give medical advice. Always consult qualified professionals for health concerns.
+
+DATA
+Care records are stored locally in your browser unless you export them. The developer does not receive or process your data.
+
+MIT LICENCE
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, subject to including the above copyright notice and this permission notice in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM THE SOFTWARE OR ITS USE.
+
+--- THIRD-PARTY NOTICES ---
+1. Google Fonts — Plus Jakarta Sans (OFL / Google Fonts terms apply to font files).
+2. Yjs, y-indexeddb, y-webrtc (MIT) — Kevin Jahns & contributors. Loaded from CDN when online for optional cross-device room sync.
+Inline SVG icons in this app are original.</pre>
+      <div class="modal-actions"><button class="btn-primary" onclick="closeModal('licenseModal')" data-i18n="close"></button></div>
+    </div>
+  </div>
+
+  
+  <!-- Onboarding -->
+  <div class="modal-backdrop onboard-modal" id="onboardingModal" role="dialog" aria-modal="true" aria-labelledby="onboardTitle">
+    <div class="modal-card" style="max-width:480px;max-height:92vh;overflow-y:auto;">
+      <!-- Welcome -->
+      <div id="onboardWelcomeStep">
+        <div style="font-size:40px;text-align:center;">🌿</div>
+        <h3 id="onboardTitle" style="text-align:center;margin-top:8px;" data-i18n="onboardWelcomeTitle">Welcome to FamCare</h3>
+        <p class="log-meta" style="text-align:center;margin:8px 0 14px;" data-i18n="onboardWelcomeBody"></p>
+        <button class="btn-primary" style="width:100%;" type="button" onclick="startAccountSetup()" data-i18n="onboardSetupAccount">Set up account</button>
+        <button class="btn-secondary" style="width:100%;margin-top:8px;" type="button" onclick="startDemoMode()" data-i18n="onboardTryDemo">Try with demo data</button>
+        <button class="btn-secondary" style="width:100%;margin-top:8px;" type="button" onclick="showOnboardRestore()" data-i18n="onboardRestore">Restore encrypted backup</button>
+      </div>
+
+      <!-- Restore encrypted -->
+      <div id="onboardRestoreStep" style="display:none;">
+        <h3 data-i18n="onboardRestoreTitle">Restore backup</h3>
+        <p class="log-meta" style="margin:8px 0 12px;" data-i18n="onboardRestoreBody"></p>
+        <div class="field" style="margin-bottom:10px;"><label data-i18n="backupFileLabel">Backup file</label><input type="file" id="onboardImportFile" accept="application/json,.json,.famcare" style="width:100%;" /></div>
+        <div class="field" style="margin-bottom:12px;"><label data-i18n="backupPassLabel">Backup passcode</label><input type="password" id="onboardRestorePass" placeholder="••••••••" autocomplete="off" /></div>
+        <div class="modal-actions">
+          <button class="btn-secondary" type="button" onclick="showOnboardWelcome()" data-i18n="cancel">Cancel</button>
+          <button class="btn-primary" type="button" onclick="handleOnboardImport()" data-i18n="restoreBtn">Restore</button>
+        </div>
+      </div>
+
+      <!-- Step: account PIN -->
+      <div id="onboardAccountStep" style="display:none;">
+        <div class="onboard-steps"><span class="active"></span><span></span><span></span><span></span></div>
+        <h3 data-i18n="onboardAccountTitle">Create your account</h3>
+        <p class="log-meta" style="margin:6px 0 12px;" data-i18n="onboardAccountBody"></p>
+        <div class="field" style="margin-bottom:10px;"><label data-i18n="newPinLabel">New 6-Digit PIN</label><input id="wizPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="new-password" /></div>
+        <div class="field" style="margin-bottom:12px;"><label data-i18n="confirmPinLabel">Confirm PIN</label><input id="wizPinConfirm" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="new-password" /></div>
+        <button class="btn-primary" style="width:100%;" type="button" onclick="goKeyUserStep()" data-i18n="onboardNext">Continue</button>
+        <button class="btn-secondary" style="width:100%;margin-top:8px;" type="button" onclick="goKeyUserStep(true)" data-i18n="onboardSkipPin">Skip PIN for now</button>
+      </div>
+
+      <!-- Step: key user -->
+      <div id="onboardKeyUserStep" style="display:none;">
+        <div class="onboard-steps"><span class="active"></span><span class="active"></span><span></span><span></span></div>
+        <h3 data-i18n="onboardKeyUserTitle">Primary user (you)</h3>
+        <p class="log-meta" style="margin:6px 0 10px;" data-i18n="onboardKeyUserBody"></p>
+        <div id="keyUserFormFields"></div>
+        <button class="btn-primary" style="width:100%;margin-top:12px;" type="button" onclick="saveKeyUserAndContinue()" data-i18n="onboardNext">Continue</button>
+      </div>
+
+      <!-- Step: family members -->
+      <div id="onboardFamilyStep" style="display:none;">
+        <div class="onboard-steps"><span class="active"></span><span class="active"></span><span class="active"></span><span></span></div>
+        <h3 data-i18n="onboardFamilyTitle">Add family members</h3>
+        <p class="log-meta" style="margin:6px 0 10px;" data-i18n="onboardFamilyBody"></p>
+        <div id="onboardFamilyList" class="list-stack" style="margin-bottom:10px;"></div>
+        <button class="btn-secondary" style="width:100%;" type="button" onclick="showAddFamilyForm()" data-i18n="addMemberBtn">Add member</button>
+        <div id="onboardFamilyForm" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);"></div>
+        <button class="btn-primary" style="width:100%;margin-top:14px;" type="button" onclick="finishAccountSetup()" data-i18n="onboardFinish">Complete setup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backup passcode modal (export / import) -->
+  <div class="modal-backdrop" id="backupPassModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 id="backupPassTitle"></h3>
+      <p id="backupPassDesc" class="log-meta" style="margin:6px 0 12px;"></p>
+      <div class="field" style="margin-bottom:10px;"><label data-i18n="backupPassLabel">Backup passcode</label><input type="password" id="backupPassInput" placeholder="••••••••" autocomplete="off" /></div>
+      <div class="field" id="backupPassConfirmWrap" style="margin-bottom:12px;display:none;"><label data-i18n="backupPassConfirmLabel">Confirm passcode</label><input type="password" id="backupPassConfirm" placeholder="••••••••" autocomplete="off" /></div>
+      <div class="modal-actions">
+        <button class="btn-secondary" type="button" onclick="closeModal('backupPassModal')" data-i18n="cancel">Cancel</button>
+        <button class="btn-primary" type="button" id="backupPassConfirmBtn" data-i18n="confirm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">F</div>
+        <div><span class="brand-name">FamCare</span><span class="brand-tag" data-i18n="brandTag"></span></div>
+      </div>
+      <nav class="nav-list">
+        <button class="nav-item active" data-tab="home"><svg class="nav-svg" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"></path><path d="M5 9.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19V9.5"></path></svg><span class="label" data-i18n="navHome">主頁</span></button>
+        <button class="nav-item" data-tab="care"><svg class="nav-svg" viewBox="0 0 24 24"><path d="M12 20.5s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10.5c0 5.5-7 10-7 10z"></path></svg><span class="label" data-i18n="navCare">照護</span><span class="nav-badge" id="dueBadge">0</span></button>
+        <button class="nav-item" data-tab="timeline"><svg class="nav-svg" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"></rect><line x1="8" y1="3" x2="8" y2="7"></line><line x1="16" y1="3" x2="16" y2="7"></line></svg><span class="label" data-i18n="navTimeline">時間軸</span></button>
+        <button class="nav-item" data-tab="settings"><svg class="nav-svg" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"></line><circle cx="9" cy="7" r="2.2"></circle><line x1="4" y1="12" x2="20" y2="12"></line><circle cx="15" cy="12" r="2.2"></circle><line x1="4" y1="17" x2="20" y2="17"></line><circle cx="10" cy="17" r="2.2"></circle></svg><span class="label" data-i18n="navSettings">設定</span></button>
+      </nav>
+      <div class="sidebar-members" id="sidebarMembers"></div>
+    </aside>
+
+    <main class="main-content">
+  <!-- Install prompt -->
+  <div class="install-banner" id="installBanner" role="region" aria-label="Install app">
+    <p data-i18n="installHint">Install FamCare for quick offline access on this device.</p>
+    <div class="ib-actions">
+      <button type="button" class="ib-install" id="installBtn" data-i18n="installBtn">Install</button>
+      <button type="button" class="ib-dismiss" id="installDismissBtn" data-i18n="installDismiss">Not now</button>
+    </div>
+
+      <header class="topbar">
+        <div class="greeting">
+          <h1 id="pageTitle"></h1>
+          <p id="pageDateLabel"></p>
+        </div>
+
+        <div class="demo-banner" id="demoBanner" role="status">
+          <p data-i18n="demoBannerText">You are viewing demo data. Set up your account for the full experience.</p>
+          <div class="db-actions">
+            <button type="button" class="btn-primary" onclick="startAccountSetupFromBanner()" data-i18n="demoSetupBtn">Set up account</button>
+            <button type="button" class="btn-secondary" onclick="dismissDemoKeepData()" data-i18n="demoKeepBtn">Keep exploring</button>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="member-chips-bar" id="topMemberChips"></div>
+          <button class="lang-pill" id="langToggleBtn" onclick="toggleLanguage()">—</button>
+          <button class="btn-icon primary-icon" onclick="openLogSheet('daily')" aria-label="Add"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>
+          <button class="btn-icon" id="refreshBtn" onclick="refreshApp()" aria-label="Refresh"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg></button>
+          <button class="btn-icon" id="lockNowBtn" style="display:none;" onclick="lockApp()" aria-label="Lock"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></button>
+        </div>
+      </header>
+
+      <!-- DASHBOARD (Alerts First, No Duplicated Details) -->
+      <section class="view-section active" id="view-home">
+        <div id="homeBootMsg" class="panel" style="margin-bottom:12px;">
+          <div class="section-head"><h3>FamCare</h3></div>
+          <p class="log-meta" style="margin-top:8px;">載入中… 若持續空白，請用瀏覽器開啟（http/https），勿用檔案直接開啟。</p>
+          <p class="log-meta">Loading… If this stays empty, open via a local web server (http://localhost), not a raw file.</p>
+        </div>
+        <div class="bento-grid">
+          <!-- 1. Priority Alerts FIRST (Fever, Missed Medicines, Active Sickness Cases) -->
+          <div class="panel" style="grid-column:1 / -1;">
+            <div class="section-head">
+              <h3 data-i18n="alertsTitle"></h3>
+              <button class="link-btn" onclick="setCareMode('cases');switchTab('care');setCareMode('cases');">→</button>
+            </div>
+            <div class="dash-alerts-strip" id="homePriorityAlerts" style="margin-top:10px;"></div>
+          </div>
+
+          <!-- 2. All Family Members Overview (single clean cards, no duplicate chip bar) -->
+          <div class="panel" id="homeAllMembersPanel">
+            <div class="section-head">
+              <h3 data-i18n="allMembersInfoTitle"></h3>
+              <button class="link-btn" onclick="switchTab('settings')" data-i18n="manageFamily"></button>
+            </div>
+            <div class="member-overview-grid" id="homeMemberOverviewGrid"></div>
+          </div>
+
+          <!-- 3. Milk & Water Bottle Consumption (Age-adaptive) -->
+          <div class="panel" id="homeBottlesPanel"></div>
+
+          <!-- 4. Sickness Case Roadmap -->
+          <div class="panel" id="homeCaseRoadmapPanel"></div>
+
+          <!-- 5. Intake Pattern & Vitals Trends -->
+          <div class="panel">
+            <div class="section-head"><h3 data-i18n="intakePatternTitle"></h3><span class="status-chip chip-info">7D</span></div>
+            <div class="bar-chart" id="weeklyChart"></div>
+          </div>
+
+          <!-- 6. Recent Activity Log -->
+          <div class="panel" style="grid-column:1 / -1;">
+            <div class="section-head"><h3 data-i18n="recentLogsTitle"></h3><button class="link-btn" onclick="switchTab('timeline')">→</button></div>
+            <div class="list-stack" id="homeRecentLogs"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CARE HUB -->
+      <section class="view-section" id="view-care">
+        <div class="segmented-switch">
+          <button type="button" id="careTabDaily" class="active" onclick="setCareMode('daily')" data-i18n="tabDaily"></button>
+          <button type="button" id="careTabMeds" onclick="setCareMode('meds')" data-i18n="tabMeds"></button>
+          <button type="button" id="careTabCases" onclick="setCareMode('cases')" data-i18n="tabCases"></button>
+        </div>
+        <div class="member-chips-bar" id="careMemberFilters"></div>
+        <div class="panel" id="careListPanel"></div>
+      </section>
+
+      <!-- CASE DETAIL -->
+      <section class="view-section" id="view-case-detail">
+        <div class="panel" id="caseDetailHeader"></div>
+        <div class="panel" id="caseDetailMeds"></div>
+        <div class="panel" id="caseDetailFollowups"></div>
+      </section>
+
+      <!-- TIMELINE -->
+      <section class="view-section" id="view-timeline">
+        <div class="panel" id="calendarPanel"></div>
+        <div class="panel">
+          <div class="member-chips-bar" id="timelineMemberFilters"></div>
+          <div class="member-chips-bar" id="timelineTypeFilters" style="margin-top:8px;"></div>
+        </div>
+        <div class="panel" id="timelineContainer"></div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="view-section" id="view-settings">
+        <div class="panel">
+          <div class="section-head"><h3 data-i18n="familyTitle"></h3><button class="btn-primary" onclick="openAddMemberModal()" data-i18n="addMemberBtn"></button></div>
+          <div class="list-stack" id="settingsFamilyList"></div>
+        </div>
+        <div class="panel">
+          <div class="section-head"><h3 data-i18n="pinTitle"></h3><span class="status-chip chip-info" id="pinStatusBadge"></span></div>
+          <p class="log-meta" style="margin-top:6px;" data-i18n="pinDesc"></p>
+          <div class="form-grid" style="margin-top:10px;">
+            <div class="field"><label data-i18n="newPinLabel"></label><input id="newPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="123456" /></div>
+            <div class="field" style="display:flex;align-items:flex-end;gap:8px;"><button class="btn-primary" id="setPinBtn" style="flex:1;" data-i18n="setPinBtn"></button><button class="btn-danger-soft" id="removePinBtn" style="display:none;" data-i18n="removePinBtn"></button></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="section-head"><h3 data-i18n="alertsSecTitle"></h3><span class="status-chip chip-info" id="notifStatusBadge"></span></div>
+          <p class="log-meta" style="margin-top:6px;" data-i18n="alertsDesc"></p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+            <button class="btn-primary" id="enableNotifBtn" data-i18n="enableAlertsBtn"></button>
+            <button class="btn-secondary" id="testNotifBtn" data-i18n="testAlertBtn"></button>
+            <button class="btn-secondary" id="exportBtn" data-i18n="exportBtn"></button>
+            <button class="btn-secondary" id="importBtn" data-i18n="importBtn">Import JSON</button>
+            <input type="file" id="importFileInput" accept="application/json,.json" style="display:none;" />
+            <button class="btn-danger-soft" id="clearDataBtn" data-i18n="resetBtn"></button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="section-head"><h3 data-i18n="syncTitle"></h3><span class="status-chip chip-info" id="syncStatusBadge"></span></div>
+          <p class="log-meta" style="margin-top:6px;" data-i18n="syncDesc"></p>
+          <div class="form-grid" style="margin-top:10px;">
+            <div class="field"><label data-i18n="syncRoomLabel"></label><input id="syncRoomInput" type="text" maxlength="6" placeholder="A7K9P2" style="text-transform:uppercase;" /></div>
+            <div class="field" style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;">
+              <button class="btn-secondary" type="button" onclick="document.getElementById('syncRoomInput').value = FamCareSync.generateRoomCode()" data-i18n="syncGenerate"></button>
+              <button class="btn-primary" type="button" onclick="handleJoinSyncRoom()" data-i18n="syncJoin"></button>
+              <button class="btn-danger-soft" type="button" id="syncLeaveBtn" style="display:none;" onclick="handleLeaveSyncRoom()" data-i18n="syncLeave"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="section-head"><h3 data-i18n="recycleTitle">Recycle Bin</h3><span class="status-chip chip-info" id="recycleCountBadge">0</span></div>
+          <p class="log-meta" style="margin-top:6px;" data-i18n="recycleDesc">Items stay here for 30 days. Restore is free; permanent delete needs your PIN.</p>
+          <div class="list-stack" id="recycleBinList" style="margin-top:10px;"></div>
+        </div>
+        <div class="panel">
+          <div class="section-head"><h3 data-i18n="legalTitle"></h3><span class="status-chip chip-ok" data-i18n="legalBadge"></span></div>
+          <p class="log-meta" style="margin-top:6px;" data-i18n="legalBody"></p>
+          <p class="log-meta" style="margin-top:6px;font-weight:700;" data-i18n="licenseCopyright"></p>
+          <button class="btn-secondary" style="margin-top:10px;" onclick="document.getElementById('licenseModal').classList.add('open')" data-i18n="viewLicenseBtn"></button>
+        </div>
+      </section>
+
+      <div class="disclaimer">
+        <strong data-i18n="disclaimerTitle"></strong> <span data-i18n="disclaimerText"></span>
+        <span style="display:block;margin-top:4px;"><span data-i18n="licenseCopyright"></span> · <button type="button" class="link-btn" style="font-size:11px;" onclick="document.getElementById('licenseModal').classList.add('open')" data-i18n="viewLicenseBtn"></button></span>
+      </div>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="mobile-nav">
+    <button class="active" data-tab="home"><svg class="nav-svg" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"></path><path d="M5 9.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19V9.5"></path></svg><span data-i18n="navHome">主頁</span></button>
+    <button data-tab="care"><svg class="nav-svg" viewBox="0 0 24 24"><path d="M12 20.5s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10.5c0 5.5-7 10-7 10z"></path></svg><span data-i18n="navCare">照護</span></button>
+    <button data-tab="timeline"><svg class="nav-svg" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"></rect><line x1="8" y1="3" x2="8" y2="7"></line><line x1="16" y1="3" x2="16" y2="7"></line></svg><span data-i18n="navTimeline">時間軸</span></button>
+    <button data-tab="settings"><svg class="nav-svg" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"></line><circle cx="9" cy="7" r="2.2"></circle><line x1="4" y1="12" x2="20" y2="12"></line><circle cx="15" cy="12" r="2.2"></circle><line x1="4" y1="17" x2="20" y2="17"></line><circle cx="10" cy="17" r="2.2"></circle></svg><span data-i18n="navSettings">設定</span></button>
+  </nav>
+
+  <!-- Floating Quick Add Button -->
+  <button type="button" class="fab-quick-add" onclick="openLogSheet('daily')" aria-label="Quick Log">
+    <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+    <span data-i18n="quickLog">快速記錄</span>
+  </button>
+
+  <!-- ADD RECORD BOTTOM SLIDE SHEET (Previous design: Member Chips + Stepper + Activity Pills) -->
+  <div class="sheet-backdrop" id="logSheetBackdrop" onclick="if(event.target===this) closeLogSheet()">
+    <div class="bottom-sheet" role="dialog" aria-modal="true">
+      <div class="sheet-handle-bar" onclick="closeLogSheet()"><div class="sheet-handle"></div></div>
+      <div class="sheet-header"><h3 id="sheetTitle"></h3><button class="btn-icon" type="button" onclick="closeLogSheet()" style="width:32px;height:32px;">✕</button></div>
+      <div class="sheet-body">
+        <div class="segmented-switch" style="margin-bottom:12px;">
+          <button type="button" id="swDaily" class="active" onclick="switchSheetMode('daily')" data-i18n="tabDaily"></button>
+          <button type="button" id="swMed" onclick="switchSheetMode('med')" data-i18n="tabMeds"></button>
+          <button type="button" id="swCase" onclick="switchSheetMode('case')" data-i18n="tabCases"></button>
+        </div>
+        <div style="font-size:12px;font-weight:800;color:var(--ink-2);margin-bottom:6px;" data-i18n="whoIsThisFor"></div>
+        <div class="sheet-member-list" id="sheetMemberChips"></div>
+
+        <form id="dailyForm">
+          <div style="font-size:12px;font-weight:800;color:var(--ink-2);margin-bottom:6px;" data-i18n="selectActivity"></div>
+          <div class="activity-pills" id="activityPills">
+            <button type="button" class="act-pill active age-under-3" data-act="milk">🍼 Milk</button>
+            <button type="button" class="act-pill" data-act="water">💧 Water</button>
+            <button type="button" class="act-pill" data-act="meal">🍽️ Meal</button>
+            <button type="button" class="act-pill age-under-3" data-act="nappy">🧷 Nappy</button>
+            <button type="button" class="act-pill" data-act="vitals">⚖️ Vitals</button>
+            <button type="button" class="act-pill" data-act="mood">😊 Mood</button>
+          </div>
+
+          <div id="act-panel-milk" class="act-panel">
+            <div class="stepper-card">
+              <div>
+                <div style="font-size:11px;font-weight:700;color:var(--ink-2);margin-bottom:4px;" data-i18n="milkIntake"></div>
+                <div class="stepper-inline-wrap">
+                  <input id="milkStepVal" class="stepper-num-input" type="number" min="0" value="180" oninput="syncLiquidFromInput('milk', this.value)" />
+                  <small style="font-size:14px;font-weight:700;color:var(--ink-2);">ml</small>
+                </div>
+              </div>
+              <div class="stepper-btns">
+                <button type="button" class="step-btn" onclick="stepLiquid('milk',-30)">−</button>
+                <button type="button" class="step-btn plus" onclick="stepLiquid('milk',30)">＋</button>
+              </div>
+            </div>
+          </div>
+          <div id="act-panel-water" class="act-panel" style="display:none;">
+            <div class="stepper-card">
+              <div>
+                <div style="font-size:11px;font-weight:700;color:var(--ink-2);margin-bottom:4px;" data-i18n="waterIntake"></div>
+                <div class="stepper-inline-wrap">
+                  <input id="waterStepVal" class="stepper-num-input" type="number" min="0" value="250" oninput="syncLiquidFromInput('water', this.value)" />
+                  <small style="font-size:14px;font-weight:700;color:var(--ink-2);">ml</small>
+                </div>
+              </div>
+              <div class="stepper-btns">
+                <button type="button" class="step-btn" onclick="stepLiquid('water',-50)">−</button>
+                <button type="button" class="step-btn plus" onclick="stepLiquid('water',50)">＋</button>
+              </div>
+            </div>
+          </div>
+          <div id="act-panel-meal" class="act-panel" style="display:none;"><div class="field" style="margin-bottom:10px;"><label data-i18n="mealLabel"></label><input id="dailyMeal" type="text" /></div></div>
+          <div id="act-panel-nappy" class="act-panel" style="display:none;">
+            <div class="field" style="margin-bottom:10px;">
+              <label data-i18n="nappyLabel"></label>
+              <p class="tag-hint" data-i18n="tagMultiHint">Tap tags to select. Add your own below.</p>
+              <div class="tag-selected-row" id="nappySelectedTags"></div>
+              <div class="tag-picker" id="nappyTagPicker"></div>
+              <div class="tag-custom-row">
+                <input type="text" id="nappyCustomInput" data-i18n-placeholder="nappyCustomPlaceholder" placeholder="Other condition…" />
+                <button type="button" class="btn-secondary" onclick="addCustomNappyTag()" data-i18n="tagAdd">Add</button>
+              </div>
+              <input type="hidden" id="dailyExcretion" value="" />
+            </div>
+          </div>
+          <div id="act-panel-vitals" class="act-panel" style="display:none;">
+            <div class="form-grid" style="margin-bottom:10px;">
+              <div class="field"><label data-i18n="weightLabel"></label><input id="dailyWeight" type="number" step="0.1" oninput="updateLiveBMI()" /></div>
+              <div class="field"><label data-i18n="heightLabel"></label><input id="dailyHeight" type="number" step="0.1" oninput="updateLiveBMI()" /></div>
+              <div class="field"><label data-i18n="sugarLabel"></label><input id="dailyBloodSugar" type="number" step="0.1" /></div>
+              <div class="field"><label data-i18n="bpLabel"></label><input id="dailyBP" type="text" /></div>
+            </div>
+            <div class="bmi-badge" style="margin-bottom:10px;"><span data-i18n="autoBmi"></span><span id="liveBmiVal">—</span></div>
+          </div>
+          <div id="act-panel-mood" class="act-panel" style="display:none;"><div class="field" style="margin-bottom:10px;"><label data-i18n="moodLabel"></label><select id="dailyMood"><option value="😄 Happy / 開心">😄 Happy / 開心</option><option value="😌 Calm / 平靜">😌 Calm / 平靜</option><option value="😴 Tired / 攰">😴 Tired / 攰</option></select></div></div>
+
+          <div class="form-grid">
+            <div class="field"><label data-i18n="notes"></label><input id="dailyNote" type="text" /></div>
+            <div class="field"><label data-i18n="dateTime"></label><input id="dailyDateTime" type="datetime-local" required /></div>
+          </div>
+          <button class="btn-primary" type="submit" style="width:100%;margin-top:14px;min-height:46px;" data-i18n="saveEntry"></button>
+        </form>
+
+        <form id="medForm" style="display:none;">
+          <div class="form-grid">
+            <div class="field" style="grid-column:1/-1;"><label data-i18n="medName"></label><input id="medName" type="text" required /></div>
+            <div class="field"><label data-i18n="dosage"></label><input id="medDose" type="text" required /></div>
+            <div class="field"><label data-i18n="schedTime"></label><input id="medTime" type="time" value="08:30" required /></div>
+            <div class="field" style="grid-column:1/-1;"><label data-i18n="linkCase"></label><select id="medCaseLink"></select></div>
+          </div>
+          <button class="btn-primary" type="submit" style="width:100%;margin-top:14px;min-height:46px;" data-i18n="saveEntry"></button>
+        </form>
+
+        <form id="sickForm" style="display:none;">
+          <div class="field" style="margin-bottom:10px;">
+            <label data-i18n="sickLinkModeLabel"></label>
+            <div class="segmented-switch" id="sickModeSwitch">
+              <button type="button" id="smStandalone" class="active" onclick="setSickFormMode('standalone')" data-i18n="sickModeStandalone"></button>
+              <button type="button" id="smExisting" onclick="setSickFormMode('existing')" data-i18n="sickModeExisting"></button>
+              <button type="button" id="smNew" onclick="setSickFormMode('new')" data-i18n="sickModeNew"></button>
+            </div>
+          </div>
+          <div id="sickExistingWrap" class="field" style="display:none;margin-bottom:10px;">
+            <label data-i18n="selectExistingCase"></label>
+            <select id="sickExistingSelect"></select>
+          </div>
+          <div class="form-grid">
+            <div class="field" style="grid-column:1/-1;" id="sickSymptomWrap">
+              <label data-i18n="symptomTitle"></label>
+              <p class="tag-hint" data-i18n="tagMultiHint">Tap tags to select. Add your own below.</p>
+              <div class="tag-selected-row" id="symptomSelectedTags"></div>
+              <div class="tag-picker" id="symptomTagPicker"></div>
+              <div class="tag-custom-row">
+                <input type="text" id="symptomCustomInput" data-i18n-placeholder="symptomCustomPlaceholder" placeholder="Other symptom…" />
+                <button type="button" class="btn-secondary" onclick="addCustomSymptomTag()" data-i18n="tagAdd">Add</button>
+              </div>
+              <input type="hidden" id="sickSymptom" value="" />
+            </div>
+            <div class="field"><label data-i18n="tempLabel"></label><input id="sickTemp" type="number" step="0.1" placeholder="37.2" /></div>
+            <div class="field" id="sickSeverityWrap"><label data-i18n="severity"></label><select id="sickSeverity"><option value="Mild">Mild</option><option value="Moderate">Moderate</option><option value="High">High</option></select></div>
+            <div class="field" id="sickStatusWrap"><label data-i18n="status"></label><select id="sickStatus"><option value="Active">Active</option><option value="Recovering">Recovering</option><option value="Resolved">Resolved</option></select></div>
+            <div class="field"><label data-i18n="dateTime"></label><input id="sickDateTime" type="datetime-local" required /></div>
+            <div class="field" style="grid-column:1/-1;"><label data-i18n="notes"></label><textarea id="sickNote"></textarea></div>
+            <div class="field" style="grid-column:1/-1;">
+              <label data-i18n="casePhotosLabel">個案照片（本機）</label>
+              <input type="file" id="casePhotoInput" accept="image/*" capture="environment" multiple style="font-size:12px;" />
+              <p class="log-meta" data-i18n="casePhotosHint">最多 3 張，僅存於此裝置。請勿拍攝可識別他人面容之敏感內容。</p>
+              <div class="photo-row" id="casePhotosPreview"></div>
+            </div>
+          </div>
+          <button class="btn-primary" type="submit" style="width:100%;margin-top:14px;min-height:46px;" data-i18n="saveEntry"></button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  
+  <!-- Yjs CRDT stack (cross-device sync when online) -->
+  <script type="module">
+    try {
+      const Y = await import('https://cdn.jsdelivr.net/npm/yjs@13.6.18/+esm');
+      const { IndexeddbPersistence } = await import('https://cdn.jsdelivr.net/npm/y-indexeddb@9.0.12/+esm');
+      const { WebrtcProvider } = await import('https://cdn.jsdelivr.net/npm/y-webrtc@10.3.0/+esm');
+      window.Y = Y;
+      window.IndexeddbPersistence = IndexeddbPersistence;
+      window.WebrtcProvider = WebrtcProvider;
+      window.dispatchEvent(new Event('famcare-yjs-ready'));
+      console.info('FamCare: Yjs ready');
+    } catch (e) {
+      console.info('FamCare: Yjs unavailable (offline or blocked CDN) — local sync only');
+    }
+  </script>
+  <script src="./sync-adapter.js"></script>
+
+  <script>
+    /* Boot polyfills — must run first (older WebViews / content://) */
+    (function(){
+      if (typeof structuredClone !== 'function') {
+        window.structuredClone = function(v){ return JSON.parse(JSON.stringify(v)); };
+      }
+    })();
+    const SafeStore = {
+      get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+      set(k,v){ try { localStorage.setItem(k,v); return true; } catch(e){ return false; } },
+      del(k){ try { localStorage.removeItem(k); } catch(e){} }
+    };
+    const STORAGE_KEY = 'famcare_pwa_data_v5';
+
+    const PIN_STORAGE_KEY = 'famcare_pin_hash_v1';
+    const LANG_STORAGE_KEY = 'famcare_lang_v1';
+    const LOCALES_CACHE = {}; let I18N = {};
+    let lang = SafeStore.get(LANG_STORAGE_KEY) || 'zh-HK';
+
+    const EMBEDDED_LOCALES = {"zh-HK": {"appTitle": "FamCare — 家庭照護日誌", "brandTag": "家庭照護日誌", "helloFamily": "你好，一家人！", "subtitle": "個人用家庭日常照護記錄工具。", "careJourneyTitle": "今日照護旅程", "careJourneySub": "點選成員標籤快速記錄日常照護、奶量或體溫。", "bottlesTitle": "奶量及飲水量消耗", "quickAddMilk": "+180ml 奶", "quickAddWater": "+250ml 水", "alertsTitle": "待食藥物及提醒", "caseRoadmapTitle": "病況跟進進度", "recentLogsTitle": "最近活動記錄", "intakePatternTitle": "攝取趨勢及健康記錄", "navHome": "主頁", "navCare": "照護", "navTimeline": "時間軸", "navSettings": "設定", "quickLog": "快速記錄", "whoIsThisFor": "這是為哪位成員記錄？", "selectActivity": "選擇活動類別", "familyTitle": "家庭成員", "manageFamily": "管理成員 →", "tabDaily": "日常照護", "tabMeds": "藥物提醒", "tabCases": "病況個案", "allMembers": "全部成員", "allTypes": "全部類別", "member": "家庭成員", "dateTime": "日期及時間", "primaryType": "類別", "milkMl": "奶量 (ml)", "waterMl": "飲水量 (ml)", "mealLabel": "膳食 / 食物", "weightLabel": "體重 (kg)", "heightLabel": "身高 (cm)", "sugarLabel": "血糖 (mmol/L)", "bpLabel": "血壓 (mmHg)", "autoBmi": "自動計算 BMI", "moodLabel": "情緒", "notes": "備註", "linkCase": "關聯病況個案（可選）", "medName": "藥物 / 補充品名稱", "dosage": "劑量 / 指示", "schedTime": "預定時間", "symptomTitle": "症狀 / 個案標題", "tempLabel": "體溫 (°C) — 可選", "severity": "嚴重程度", "status": "狀態", "saveEntry": "儲存照護記錄", "save": "儲存", "cancel": "取消", "confirm": "確定", "edit": "編輯", "openCase": "開啟個案 →", "backToCases": "← 返回個案列表", "editTime": "時間", "markTaken": "已食", "markTakeNow": "標記已食", "resetDay": "重設今日藥物", "pinTitle": "6 位數 PIN 安全保護", "pinDesc": "修改任何記錄毋須 PIN；刪除記錄或重設資料須輸入 6 位數 PIN。", "newPinLabel": "新 6 位數 PIN", "setPinBtn": "設定 / 更新", "removePinBtn": "移除 PIN", "pinSet": "已啟用", "pinOff": "未設定", "alertsSecTitle": "推送提醒與備份", "alertsDesc": "瀏覽器通知可能適用於 Android、桌面，以及 iOS/iPadOS 16.4+（加至主畫面）。實際可用性取決於你的瀏覽器及系統設定。", "enableAlertsBtn": "啟用通知", "testAlertBtn": "測試通知", "exportBtn": "加密匯出", "resetBtn": "重設資料", "addMemberBtn": "新增成員", "weeklyActivity": "過去 7 日記錄", "disclaimerTitle": "重要提示：", "disclaimerText": "FamCare 僅供個人記錄用途，並非醫療儀器、專業醫療服務，亦不提供診斷、治療或醫療建議。如有需要，請尋求合資格專業人士協助。", "lockTitle": "FamCare 已鎖定", "lockDesc": "請輸入 6 位數 PIN 以解鎖本機照護記錄。", "unlockBtn": "解鎖", "editMedTimeTitle": "修改服藥時間（可補填舊日期）", "takenDateTime": "實際服藥日期及時間", "feverAlert": "發燒提醒", "delayedMed": "延遲食藥", "allGood": "今日暫無緊急提醒，一切正常。", "linkedMeds": "相關藥物", "addMedToCase": "新增處方藥物", "followups": "跟進與備註", "addFollowup": "新增跟進", "noItems": "暫無記錄。", "milkIntake": "奶量", "waterIntake": "飲水量", "targetMl": "目標:", "nappyLabel": "換片 / 大小便情況", "caseCount": "宗個案", "medsDue": "項待食", "medsOk": "藥物正常", "langToggle": "繁中 / EN", "wrongPin": "PIN 碼不正確", "enter6Digits": "請輸入 6 位數字", "testNotifBody": "測試提醒成功！", "refreshTitle": "重新整理並更新快取", "refreshedMsg": "已重新載入最新資料", "bmiUnder": "過輕", "bmiNormal": "標準", "bmiOver": "過重", "bmiObese": "肥胖", "calendarClear": "顯示全部日期", "calendarSelected": "已選日期：", "noRecordsOnDate": "當日暫無記錄。", "sickTimelineTitle": "跟進時間軸（最新在前）", "eventStarted": "個案開始", "eventMedTaken": "已記錄服用藥物", "eventFollowup": "跟進備註", "syncTitle": "家庭同步（房間代碼）", "syncDesc": "同一裝置多分頁可離線同步。在另一部裝置輸入相同房間代碼（需連網）即可透過 Yjs 進行可選的跨裝置同步。", "syncRoomLabel": "家庭房間代碼", "syncGenerate": "隨機產生", "syncJoin": "加入房間", "syncLeave": "離開房間", "syncLocal": "僅本機", "syncSynced": "已連接房間：", "syncEnterCode": "請輸入房間代碼", "legalTitle": "法律聲明與版權", "legalBadge": "MIT · 現狀提供", "legalBody": "FamCare 為版權持有人獨立開發之個人項目，嚴格按「現狀」(AS IS) 提供，不作任何明示或默示保證。開發者無義務提供維護、除錯、技術支援或更新，亦不就任何損失、資料問題或依賴本軟件所引致之後果承擔責任。本軟件並非醫療產品，請自行承擔使用風險。除非你主動匯出，所有資料僅存於本裝置。", "licenseCopyright": "© 2026 FamCare 開發者。於下列 MIT 授權條款下保留權利。", "viewLicenseBtn": "查看授權、免責聲明及通告", "licenseModalTitle": "授權條款、免責聲明及通告", "close": "關閉", "savedTitle": "照護記錄已儲存！", "savedBackBtn": "返回主頁", "dailyTargetNote": "已加入時間軸", "allMembersInfoTitle": "家庭成員總覽", "editMemberTitle": "編輯家庭成員", "memberNameLabel": "姓名", "memberAgeLabel": "年齡", "memberEmojiLabel": "頭像表情", "memberColorLabel": "標籤顏色", "memberRoleLabel": "角色", "memberEmojiLabel": "頭像", "milkDirectInput": "直接輸入奶量 (ml)", "waterDirectInput": "直接輸入飲水量 (ml)", "careTimelineTitle": "照護時間軸（最新優先）", "removeBtn": "移除", "tapToEditMember": "點選成員標籤可編輯或移除", "sickLinkModeLabel": "病況個案連結", "sickModeStandalone": "獨立溫度 / 症狀記錄（不建個案）", "sickModeExisting": "選擇現有病況個案", "sickModeNew": "新增病況個案", "selectExistingCase": "選擇病況個案", "noActiveCases": "此成員暫無進行中個案", "tempLogSaved": "溫度 / 症狀已記錄", "recycleTitle": "回收筒", "recycleDesc": "項目會保留 30 日。還原無需 PIN；永久刪除需要 6 位 PIN。", "restoreBtn": "還原", "purgeBtn": "永久刪除", "recycleEmpty": "回收筒是空的。已刪除項目會在此保留 30 日。", "restoredMsg": "已還原項目", "importBtn": "加密匯入", "importOk": "已匯入備份", "importFailed": "無法匯入此檔案", "importPickFile": "請選擇 JSON 檔案", "importPinDesc": "匯入會取代此裝置上的現有資料。", "pinLocked": "嘗試次數過多 — 請等待 30 秒", "installHint": "安裝 FamCare，方便離線快速使用。", "installBtn": "安裝", "installDismiss": "稍後", "updateAvailable": "有新版本可用", "updateNow": "重新載入", "onboardWelcomeTitle": "歡迎使用 FamCare", "onboardWelcomeBody": "個人離線家庭照護記錄。可試用示範資料、建立帳戶，或還原加密備份。", "onboardStart": "開始設定", "onboardRestore": "還原加密備份", "onboardDontShow": "不要再顯示", "onboardSkip": "暫時跳過", "onboardRestoreTitle": "還原加密備份", "onboardRestoreBody": "選擇加密的 FamCare 備份檔，並輸入匯出時使用的密碼。", "onboardStep1Title": "新增第一位家人", "onboardNext": "繼續", "onboardStep2Title": "可選：PIN 保護", "onboardPinBody": "6 位 PIN 可鎖定應用程式並保護永久刪除。稍後也可在設定中開啟。", "onboardFinish": "完成設定", "onboardSkipPin": "暫時略過 PIN", "emptyRecentTitle": "尚未有活動", "emptyRecentSub": "記錄餵食、飲水或檢查，開始家人照護時間軸。", "emptyCasesTitle": "沒有進行中的不適個案", "emptyCasesSub": "有人不適時，到「照護 → 個案」開始記錄。", "onboardSetupAccount": "建立帳戶", "onboardTryDemo": "試用示範資料", "onboardAccountTitle": "建立你的帳戶", "onboardAccountBody": "設定 6 位數 PIN 以鎖定應用程式及保護敏感操作。可略過，稍後在設定中再設。", "onboardKeyUserTitle": "主要使用者（你）", "onboardKeyUserBody": "必填：姓名。選填：出生月份與年份或年齡、性別、角色、過敏史、長期病（每項會建立個案；用 , 或 ; 分隔）。", "onboardFamilyTitle": "新增家人", "onboardFamilyBody": "新增你照顧的家人，欄位與主要使用者相同。可略過，稍後在設定中再加。", "onboardNoFamilyYet": "尚未新增家人。", "confirmPinLabel": "確認 PIN", "pinMismatch": "兩次 PIN 不一致", "nameRequired": "請填寫姓名", "memberAdded": "已新增成員", "setupCompleteMsg": "設定完成，可以開始記錄。", "demoBannerText": "你正在瀏覽示範資料。建立帳戶以使用完整功能。", "demoSetupBtn": "建立帳戶", "demoKeepBtn": "繼續瀏覽", "demoStarted": "已載入示範資料", "demoKeepHint": "隨時可按「建立帳戶」，用你的資料取代示範內容。", "memberSexLabel": "性別", "memberBirthMonth": "出生月份", "memberBirthYear": "出生年份", "memberAgeHint": "或直接輸入年齡，例如 9 個月 / 6 歲", "memberAllergies": "過敏史", "memberAllergiesHint": "例如：花生、盤尼西林", "memberChronic": "長期病", "memberChronicHint": "用 , 或 ; 分隔——每項會建立不適個案", "chronicCaseNote": "長期病況（來自個人資料）", "needOneMember": "請至少保留一位成員", "backupFileLabel": "備份檔案", "backupPassLabel": "備份密碼", "backupPassConfirmLabel": "確認密碼", "backupPassRequired": "請輸入備份密碼", "backupPassShort": "請至少使用 4 個字元", "backupPassMismatch": "兩次密碼不一致", "backupExportTitle": "加密並匯出備份", "backupExportDesc": "設定密碼以加密此備份。還原時需要同一組密碼。", "backupImportTitle": "還原加密備份", "backupImportDesc": "輸入匯出備份時使用的密碼，然後選擇檔案。", "backupExported": "已下載加密備份", "backupExportFailed": "無法加密備份", "backupBadPass": "密碼錯誤或檔案損壞", "backupMustEncrypt": "此處只接受 FamCare 加密備份", "resetConfirm": "此操作會清除本裝置上所有 FamCare 資料及 PIN。確定繼續？", "resetDone": "已清除本機資料", "tagMultiHint": "可點選多個標籤，亦可自行新增。", "tagAdd": "新增", "tagNoneSelected": "尚未選擇", "symptomCustomPlaceholder": "其他症狀…", "nappyCustomPlaceholder": "其他情況…", "symptomRequired": "請選擇或新增至少一項症狀"}, "en-GB": {"appTitle": "FamCare — Family Care Log", "brandTag": "Family Care Log", "helloFamily": "Hello, Family!", "subtitle": "A simple personal log for daily family care notes.", "careJourneyTitle": "Today's Care Journey & Goals", "careJourneySub": "Tap a member chip to log feeds, water, or check-ins.", "bottlesTitle": "Milk & Water Bottle Consumption", "quickAddMilk": "+180ml Milk", "quickAddWater": "+250ml Water", "alertsTitle": "Upcoming Medications & Alerts", "caseRoadmapTitle": "Sickness Case Roadmap", "recentLogsTitle": "Recent Activity Log", "intakePatternTitle": "Intake Pattern & Vitals Trends", "navHome": "Home", "navCare": "Care", "navTimeline": "Timeline", "navSettings": "Settings", "quickLog": "Quick Log", "whoIsThisFor": "Who is this for?", "selectActivity": "Select Activity", "familyTitle": "Family Members", "manageFamily": "Manage →", "tabDaily": "Daily Care", "tabMeds": "Medicines", "tabCases": "Sickness Cases", "allMembers": "All Members", "allTypes": "All Types", "member": "Family Member", "dateTime": "Date & Time", "primaryType": "Type", "milkMl": "Milk (ml)", "waterMl": "Water (ml)", "mealLabel": "Meal / Food", "weightLabel": "Weight (kg)", "heightLabel": "Height (cm)", "sugarLabel": "Blood Sugar (mmol/L)", "bpLabel": "Blood Pressure (mmHg)", "autoBmi": "Auto-Calculated BMI", "moodLabel": "Mood", "notes": "Notes", "linkCase": "Link Sickness Case (Optional)", "medName": "Medicine / Supplement", "dosage": "Dosage / Instructions", "schedTime": "Scheduled Time", "symptomTitle": "Symptom / Case Title", "tempLabel": "Temp (°C) — optional", "severity": "Severity", "status": "Status", "saveEntry": "Confirm & Save Entry", "save": "Save", "cancel": "Cancel", "confirm": "Confirm", "edit": "Edit", "openCase": "Open Case →", "backToCases": "← Back to Cases", "editTime": "Time", "markTaken": "Taken", "markTakeNow": "Mark Taken", "resetDay": "Reset Today's Meds", "pinTitle": "6-Digit PIN Protection", "pinDesc": "Post-editing needs no PIN; removing records or resetting data requires your 6-digit PIN.", "newPinLabel": "New 6-Digit PIN", "setPinBtn": "Set / Update", "removePinBtn": "Remove PIN", "pinSet": "Protected", "pinOff": "Not Set", "alertsSecTitle": "Push Alerts & Backup", "alertsDesc": "Browser notifications may work on Android, desktop, and iOS/iPadOS 16.4+ (Home Screen). Availability depends on your browser and system settings.", "enableAlertsBtn": "Enable Alerts", "testAlertBtn": "Test Alert", "exportBtn": "Encrypted export", "resetBtn": "Reset Data", "addMemberBtn": "Add New", "weeklyActivity": "Care activities", "disclaimerTitle": "Important:", "disclaimerText": "FamCare is a personal record-keeping tool only. It is not a medical device, not a professional medical service, and does not provide diagnosis, treatment, or medical advice. Always seek qualified professional care when needed.", "lockTitle": "FamCare Locked", "lockDesc": "Enter your 6-digit PIN to unlock this device's care records.", "unlockBtn": "Unlock", "editMedTimeTitle": "Edit Taken Time (Backdate Allowed)", "takenDateTime": "Actual Date & Time Taken", "feverAlert": "Fever Alert", "delayedMed": "Delayed Medicine", "allGood": "No urgent alerts today. Everyone looks on track.", "linkedMeds": "Linked Medicines", "addMedToCase": "Add Medicine", "followups": "Follow-ups & notes", "addFollowup": "Add Follow-up", "noItems": "No records yet.", "milkIntake": "Milk Bottle", "waterIntake": "Water Bottle", "targetMl": "Target:", "nappyLabel": "Nappy / Excretion", "caseCount": "case(s)", "medsDue": "due", "medsOk": "Meds OK", "langToggle": "EN / 繁中", "wrongPin": "Incorrect PIN", "enter6Digits": "Enter exactly 6 digits", "testNotifBody": "Test notification working!", "refreshTitle": "Refresh & update app", "refreshedMsg": "App data refreshed", "bmiUnder": "Underweight", "bmiNormal": "Normal", "bmiOver": "Overweight", "bmiObese": "Obese", "calendarClear": "Show All Dates", "calendarSelected": "Selected Date: ", "noRecordsOnDate": "No records for this date.", "sickTimelineTitle": "Follow-up timeline (newest first)", "eventStarted": "Case started", "eventMedTaken": "Medicine logged as taken", "eventFollowup": "Follow-up note", "syncTitle": "Family sync (room code)", "syncDesc": "Same-device multi-tab sync works offline. Enter the same room code on another device (with internet) to enable optional P2P sync via Yjs.", "syncRoomLabel": "Family Room Code", "syncGenerate": "Generate", "syncJoin": "Join Room", "syncLeave": "Leave", "syncLocal": "Local", "syncSynced": "Room: ", "syncEnterCode": "Enter a room code", "legalTitle": "Legal notice & copyright", "legalBadge": "MIT · AS IS", "legalBody": "FamCare is an independent personal project by the copyright holder. It is provided strictly \"AS IS\", without warranty of any kind, express or implied. The developer accepts no obligation to provide maintenance, bug fixes, support, updates, or liability for any loss, data issue, or reliance on this software. Not a medical product. Use at your own risk. All data stays on your device unless you export it.", "licenseCopyright": "© 2026 FamCare Developer. All rights reserved under the MIT Licence terms below.", "viewLicenseBtn": "View licence, disclaimer & notices", "licenseModalTitle": "Licence, disclaimer & notices", "close": "Close", "savedTitle": "Care Record Saved!", "savedBackBtn": "Back to dashboard", "dailyTargetNote": "Added to timeline", "allMembersInfoTitle": "All Family Members Overview", "editMemberTitle": "Edit Family Member", "memberNameLabel": "Name", "memberAgeLabel": "Age", "memberEmojiLabel": "Avatar emoji", "memberColorLabel": "Tag colour", "memberRoleLabel": "Role", "memberEmojiLabel": "Avatar emoji", "milkDirectInput": "Direct Milk (ml)", "waterDirectInput": "Direct Water (ml)", "careTimelineTitle": "Care Timeline (Newest First)", "removeBtn": "Remove", "tapToEditMember": "Tap a member chip to edit or remove", "sickLinkModeLabel": "Sickness Case Link", "sickModeStandalone": "Log temp / symptom only (no case)", "sickModeExisting": "Link to existing case", "sickModeNew": "Create new sickness case", "selectExistingCase": "Select existing case", "noActiveCases": "No active cases for this member", "tempLogSaved": "Temp / symptom logged", "recycleTitle": "Recycle Bin", "recycleDesc": "Items stay here for 30 days. Restore is free; permanent delete needs your PIN.", "restoreBtn": "Restore", "purgeBtn": "Delete forever", "recycleEmpty": "Bin is empty. Deleted items appear here for 30 days.", "restoredMsg": "Item restored", "importBtn": "Encrypted import", "importOk": "Backup imported", "importFailed": "Could not import that file", "importPickFile": "Please choose a JSON file", "importPinDesc": "Importing will replace current data on this device.", "pinLocked": "Too many attempts — wait 30 seconds", "installHint": "Install FamCare for quick offline access on this device.", "installBtn": "Install", "installDismiss": "Not now", "updateAvailable": "A new version is ready", "updateNow": "Reload", "onboardWelcomeTitle": "Welcome to FamCare", "onboardWelcomeBody": "Personal offline care notes for your family. Try demo data, set up your account, or restore an encrypted backup.", "onboardStart": "Get started", "onboardRestore": "Restore encrypted backup", "onboardDontShow": "Don't show again", "onboardSkip": "Skip for now", "onboardRestoreTitle": "Restore encrypted backup", "onboardRestoreBody": "Choose your encrypted FamCare backup file and enter the passcode used when exporting.", "onboardStep1Title": "Add your first family member", "onboardNext": "Continue", "onboardStep2Title": "Optional PIN protection", "onboardPinBody": "A 6-digit PIN locks the app and protects permanent deletes. You can set this later in Settings.", "onboardFinish": "Complete setup", "onboardSkipPin": "Skip PIN for now", "emptyRecentTitle": "No activity yet", "emptyRecentSub": "Log a feed, water, or check-in to start your family care timeline.", "emptyCasesTitle": "No active sickness cases", "emptyCasesSub": "When someone feels unwell, open Care → Cases to start a case.", "onboardSetupAccount": "Set up account", "onboardTryDemo": "Try with demo data", "onboardAccountTitle": "Create your account", "onboardAccountBody": "Set a 6-digit PIN to lock the app and protect sensitive actions. You can skip and set it later in Settings.", "onboardKeyUserTitle": "Primary user (you)", "onboardKeyUserBody": "Required: name. Optional: birth month & year or age, sex, role, allergies, and long-term conditions (each creates a case; separate with , or ;).", "onboardFamilyTitle": "Add family members", "onboardFamilyBody": "Add others you care for. Same fields as the primary user. You can skip and add them later in Settings.", "onboardNoFamilyYet": "No family members added yet.", "confirmPinLabel": "Confirm PIN", "pinMismatch": "PINs do not match", "nameRequired": "Name is required", "memberAdded": "Member added", "setupCompleteMsg": "Setup complete — you're ready to log care.", "demoBannerText": "You are viewing demo data. Set up your account for the full experience.", "demoSetupBtn": "Set up account", "demoKeepBtn": "Keep exploring", "demoStarted": "Demo data loaded", "demoKeepHint": "Tap “Set up account” anytime to replace demo data with your own.", "memberSexLabel": "Sex", "memberBirthMonth": "Birth month", "memberBirthYear": "Birth year", "memberAgeHint": "Or type age, e.g. 9 months / 6 yrs", "memberAllergies": "Allergies (過敏史)", "memberAllergiesHint": "e.g. Peanuts, penicillin", "memberChronic": "Long-term conditions (長期病)", "memberChronicHint": "Separate with , or ; — each creates a sickness case", "chronicCaseNote": "Long-term condition (from profile)", "needOneMember": "Keep at least one member", "backupFileLabel": "Backup file", "backupPassLabel": "Backup passcode", "backupPassConfirmLabel": "Confirm passcode", "backupPassRequired": "Enter the backup passcode", "backupPassShort": "Use at least 4 characters", "backupPassMismatch": "Passcodes do not match", "backupExportTitle": "Encrypt & export backup", "backupExportDesc": "Choose a passcode to encrypt this backup. You will need the same passcode to restore.", "backupImportTitle": "Restore encrypted backup", "backupImportDesc": "Enter the passcode used when this backup was exported, then choose the file.", "backupExported": "Encrypted backup downloaded", "backupExportFailed": "Could not encrypt backup", "backupBadPass": "Wrong passcode or damaged file", "backupMustEncrypt": "Only encrypted FamCare backups can be restored here", "resetConfirm": "This will erase all local FamCare data and PIN on this device. Continue?", "resetDone": "All local data cleared", "tagMultiHint": "Tap one or more tags. You can also add your own.", "tagAdd": "Add", "tagNoneSelected": "None selected yet", "symptomCustomPlaceholder": "Other symptom…", "nappyCustomPlaceholder": "Other condition…", "symptomRequired": "Select or add at least one symptom"}};
+    async function loadLocale(code) {
+      if (LOCALES_CACHE[code]) { I18N = LOCALES_CACHE[code]; return I18N; }
+      // Prefer embedded locales (works on file:// and content://)
+      if (EMBEDDED_LOCALES[code]) {
+        I18N = LOCALES_CACHE[code] = EMBEDDED_LOCALES[code];
+        return I18N;
+      }
+      try {
+        const r = await fetch(`./locales/${code}.json`, { cache:'no-store' });
+        if (!r.ok) throw 0;
+        I18N = LOCALES_CACHE[code] = await r.json();
+      } catch {
+        if (code !== 'en-GB' && EMBEDDED_LOCALES['en-GB']) {
+          I18N = LOCALES_CACHE[code] = EMBEDDED_LOCALES['en-GB'];
+          return I18N;
+        }
+        if (code !== 'en-GB') return loadLocale('en-GB');
+        I18N = {};
+      }
+      return I18N;
+    }
+
+    // Synchronous first paint translations (no fetch needed)
+    (function seedI18n(){
+      try {
+        I18N = (typeof EMBEDDED_LOCALES !== 'undefined' && (EMBEDDED_LOCALES[lang] || EMBEDDED_LOCALES['zh-HK'] || EMBEDDED_LOCALES['en-GB'])) || {};
+        LOCALES_CACHE[lang] = I18N;
+      } catch(e) { I18N = {}; }
+    })();
+    function t(k) { return (I18N && Object.prototype.hasOwnProperty.call(I18N, k)) ? I18N[k] : k; }
+    async function toggleLanguage() { lang = lang==='zh-HK'?'en-GB':'zh-HK'; SafeStore.set(LANG_STORAGE_KEY,lang); document.documentElement.lang=lang; await loadLocale(lang); applyStaticTranslations(); renderSymptomTags(); renderNappyTags(); renderAll(); }
+    function applyStaticTranslations() { document.title = t('appTitle'); const lt=document.getElementById('langToggleBtn'); if(lt) lt.textContent=t('langToggle'); document.querySelectorAll('[data-i18n]').forEach((el)=>{ el.textContent=t(el.dataset.i18n); }); document.querySelectorAll('[data-i18n-placeholder]').forEach((el)=>{ el.placeholder=t(el.dataset.i18nPlaceholder); }); }
+    async function refreshApp() {
+      const b=document.getElementById('refreshBtn'); if(b) b.classList.add('spinning');
+      Object.keys(LOCALES_CACHE).forEach((k)=>delete LOCALES_CACHE[k]); await loadLocale(lang); applyStaticTranslations(); renderAll();
+      if ('serviceWorker' in navigator) { const r=await navigator.serviceWorker.getRegistration(); if(r&&r.update) await r.update().catch(()=>{}); }
+      showToast(t('refreshedMsg')); setTimeout(()=>{ if(b) b.classList.remove('spinning'); }, 500);
+    }
+
+    function nowLocalISO() { const d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,16); }
+    function isoDaysAgo(days, hhmm) { const d=new Date(); d.setDate(d.getDate()-days); const [h,m]=hhmm.split(':'); d.setHours(+h,+m,0,0); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,16); }
+    function formatDT(iso) { if(!iso) return ''; const d=new Date(iso); return isNaN(d)?iso:d.toLocaleString(lang==='zh-HK'?'zh-HK':'en-GB',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}); }
+    function toDateKey(dt) { const d=dt instanceof Date?dt:new Date(dt); if(isNaN(d)) return ''; return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+    function parseAgeYears(ageStr, role) {
+      const r=(role||'').toLowerCase();
+      const defaultY = r.includes('baby')?0.5:(r.includes('child')||r.includes('kid')||r.includes('sibling')?6:(r.includes('grand')?70:35));
+      if(!ageStr) return defaultY;
+      const m=String(ageStr).toLowerCase().match(/(\d+(\.\d+)?)/); if(!m) return defaultY;
+      const n=parseFloat(m[1]), s=String(ageStr).toLowerCase();
+      if(s.includes('month')||s.includes('mo')||s.includes('月')) return n/12;
+      if(s.includes('week')||s.includes('wk')||s.includes('週')) return n/52;
+      if(s.includes('day')||s.includes('日')) return n/365;
+      return n;
+    }
+    function calcBMI(w,h){const W=parseFloat(w),H=parseFloat(h)/100;return(!W||!H||H<=0)?null:Number((W/(H*H)).toFixed(1));}
+    function bmiCategory(b){return b==null?'':(b<18.5?t('bmiUnder'):(b<25?t('bmiNormal'):(b<30?t('bmiOver'):t('bmiObese'))));}
+    function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+    function showToast(msg){const e=document.getElementById('toast');e.textContent=msg;e.classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(()=>e.classList.remove('show'),2200);}
+
+    const EMPTY_DATA = { members:[], targets:{}, daily:[], meds:[], sickness:[], recycleBin:[], meta:{ demo:false, setupComplete:false } };
+
+    function buildDemoData(){
+      return {
+        members:[
+          {id:'m1',name:'Baby Leo',role:'Child',sex:'M',age:'9 months',birthMonth:3,birthYear:2025,allergies:'',chronic:'',emoji:'👶🏻',color:'coral',isKeyUser:false},
+          {id:'m2',name:'Mia',role:'Child',sex:'F',age:'6 yrs',birthMonth:6,birthYear:2019,allergies:'Peanuts',chronic:'',emoji:'👧🏻',color:'olivine',isKeyUser:false},
+          {id:'m3',name:'Grandma Lin',role:'Grandmother',sex:'F',age:'72 yrs',birthMonth:1,birthYear:1953,allergies:'',chronic:'Hypertension',emoji:'👵🏻',color:'cal-green',isKeyUser:false},
+          {id:'m0',name:'Alex',role:'Parent',sex:'O',age:'35 yrs',birthMonth:8,birthYear:1990,allergies:'',chronic:'',emoji:'🧑🏻',color:'coral',isKeyUser:true}
+        ],
+        targets:{m1:{milk:750,water:200},m2:{milk:400,water:1200},m3:{milk:250,water:1500},m0:{milk:0,water:2000}},
+        daily:[
+          {id:'d1',memberId:'m1',type:'🍼 Milk',milkMl:180,waterMl:0,meal:'',excretion:'',mood:'',weight:'',height:'',bmi:null,bloodSugar:'',bp:'',note:'Morning milk',dateTime:isoDaysAgo(0,'07:30')},
+          {id:'d2',memberId:'m2',type:'💧 Water',milkMl:0,waterMl:550,meal:'Congee',excretion:'',mood:'',weight:'20.5',height:'115',bmi:15.5,bloodSugar:'',bp:'',note:'School bottle',dateTime:isoDaysAgo(0,'12:00')},
+          {id:'d3',memberId:'m3',type:'💧 Water',milkMl:0,waterMl:450,meal:'',excretion:'',mood:'',weight:'56',height:'158',bmi:22.4,bloodSugar:'5.7',bp:'124/78',note:'Morning check',dateTime:isoDaysAgo(0,'08:00')}
+        ],
+        sickness:[
+          {id:'s1',memberId:'m1',symptom:'Post-Vaccine Low Fever',temp:'37.9',severity:'Moderate',status:'Active',note:'Monitor every 3h',dateTime:isoDaysAgo(0,'10:00'),followups:[{id:'f1',type:'Follow-up note',note:'Warm sponge bath if ≥38°C',dateTime:isoDaysAgo(0,'10:30')}], fromChronic:false},
+          {id:'s2',memberId:'m3',symptom:'Hypertension',temp:'',severity:'Mild',status:'Active',note:'Long-term condition (demo)',dateTime:isoDaysAgo(30,'09:00'),followups:[], fromChronic:true}
+        ],
+        meds:[{id:'med1',memberId:'m3',caseId:'s2',name:'Blood Pressure Tablet',dose:'5mg after breakfast',time:'08:00',taken:false,takenAt:''},{id:'med2',memberId:'m1',caseId:'s1',name:'Infant Fever Syrup',dose:'2.5ml every 6h',time:'14:30',taken:true,takenAt:isoDaysAgo(0,'14:35')}],
+        recycleBin:[],
+        meta:{ demo:true, setupComplete:false }
+      };
+    }
+
+    const DEMO_MODE_KEY = 'famcare_demo_mode_v1';
+    const SETUP_DONE_KEY = 'famcare_setup_done_v1';
+    const ONBOARD_HIDE_KEY = 'famcare_hide_onboard_v1';
+
+    function loadState(){
+      try{
+        const raw=SafeStore.get(STORAGE_KEY);
+        if(!raw) return structuredClone(EMPTY_DATA);
+        const p=JSON.parse(raw);
+        p.members = Array.isArray(p.members) ? p.members : [];
+        p.targets=p.targets||{}; p.daily=p.daily||[]; p.meds=p.meds||[]; p.sickness=p.sickness||[];
+        p.sickness.forEach(s=>{ s.followups=s.followups||[]; s.status=s.status||'Active'; });
+        p.recycleBin=(p.recycleBin||[]).filter(x=>(Date.now()-(x.deletedAt||0))<30*86400000);
+        p.meta = Object.assign({ demo:false, setupComplete:false }, p.meta||{});
+        return p;
+      }catch{ return structuredClone(EMPTY_DATA); }
+    }
+
+    let state;
+    try { state = loadState(); } catch(e) { console.warn('loadState', e); state = { members:[], targets:{}, daily:[], meds:[], sickness:[], recycleBin:[], meta:{demo:false,setupComplete:false} }; }
+    if (!state || typeof state !== 'object') state = { members:[], targets:{}, daily:[], meds:[], sickness:[], recycleBin:[], meta:{demo:false,setupComplete:false} };
+    state.members = Array.isArray(state.members) ? state.members : [];
+    state.daily = state.daily || []; state.meds = state.meds || []; state.sickness = state.sickness || [];
+    state.targets = state.targets || {}; state.recycleBin = state.recycleBin || [];
+    state.meta = Object.assign({demo:false,setupComplete:false}, state.meta||{});
+    let currentTab='home';
+    let homeMemberId = state.members[0] ? state.members[0].id : null;
+    let sheetMemberId = homeMemberId;
+    let sheetAct='milk', milkStep=180, waterStep=250, careMode='daily', careMemberFilter='all';
+    let tlMemberFilter='all', tlTypeFilter='all', tlSelectedDate=null;
+    let calViewYear=new Date().getFullYear(), calViewMonth=new Date().getMonth();
+    let activeCaseId=null, editingMedId=null, pendingPinCallback=null, editSaveCallback=null;
+
+    function saveState(skipBroadcast=false){
+      const raw=JSON.stringify(state);
+      SafeStore.set(STORAGE_KEY, raw);
+      if(window.FamCareStorage){ FamCareStorage.saveJson(STORAGE_KEY, raw, (k,v)=>SafeStore.set(k,v)); }
+      if(!skipBroadcast&&window.FamCareSync)FamCareSync.broadcastLocalState(state);
+      renderAll();
+    }
+    function getMember(id){return state.members.find(m=>m.id===id)||state.members[0]||{id:'',name:'—',emoji:'👤',role:'',age:''};}
+    function getCase(id){return state.sickness.find(c=>c.id===id)||null;}
+    function getTarget(id){if(!id)return {milk:0,water:1500};if(!state.targets[id]){const m=getMember(id),y=parseAgeYears(m.age,m.role);state.targets[id]=y<=1?{milk:750,water:200}:(y<=3?{milk:400,water:600}:{milk:250,water:1500});}return state.targets[id];}
+
+    let pinFailCount = 0, pinLockUntil = 0;
+    function hasPin(){return Boolean(SafeStore.get(PIN_STORAGE_KEY));}
+    async function hashPin(pin){if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pin+'famcare-salt'));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');}return btoa(pin+':famcare');}
+    function closeModal(id){document.getElementById(id).classList.remove('open');}
+    function pinCooldownMs(){ return Math.max(0, pinLockUntil - Date.now()); }
+    async function verifyPin(pin){
+      if(pinCooldownMs()>0){ showToast(t('pinLocked')); return false; }
+      const ok = (await hashPin(pin)) === SafeStore.get(PIN_STORAGE_KEY);
+      if(ok){ pinFailCount=0; return true; }
+      pinFailCount++;
+      if(pinFailCount>=5){ pinLockUntil = Date.now() + 30000; pinFailCount=0; showToast(t('pinLocked')); }
+      else showToast(t('wrongPin'));
+      return false;
+    }
+    function requestPinAction(title,desc,cb){if(!hasPin()){cb();return;}pendingPinCallback=cb;document.getElementById('pinModalTitle').textContent=title;document.getElementById('pinModalDesc').textContent=desc;document.getElementById('pinModalInput').value='';document.getElementById('pinModal').classList.add('open');setTimeout(()=>document.getElementById('pinModalInput').focus(),50);}
+    document.getElementById('pinModalConfirm').addEventListener('click',async()=>{
+      if(!(await verifyPin(document.getElementById('pinModalInput').value.trim()))) return;
+      const cb=pendingPinCallback;closeModal('pinModal');pendingPinCallback=null;if(cb)cb();
+    });
+    function lockApp(){if(hasPin()){document.getElementById('unlockPinInput').value='';document.getElementById('lockScreen').classList.add('open');setTimeout(()=>document.getElementById('unlockPinInput').focus(),50);}}
+    document.getElementById('unlockBtn').addEventListener('click',async()=>{
+      if(await verifyPin(document.getElementById('unlockPinInput').value.trim())) document.getElementById('lockScreen').classList.remove('open');
+    });
+    document.getElementById('unlockPinInput').addEventListener('keydown',(e)=>{ if(e.key==='Enter') document.getElementById('unlockBtn').click(); });
+    document.getElementById('pinModalInput').addEventListener('keydown',(e)=>{ if(e.key==='Enter') document.getElementById('pinModalConfirm').click(); });
+    function openEditModal(title,bodyHtml,onSave){document.getElementById('editModalTitle').textContent=title;document.getElementById('editModalBody').innerHTML=bodyHtml;editSaveCallback=onSave;document.getElementById('editModal').classList.add('open');}
+    document.getElementById('editModalSave').addEventListener('click',()=>{if(editSaveCallback)editSaveCallback();});
+
+    function switchTab(tab){
+      currentTab=tab;
+      document.querySelectorAll('.view-section').forEach(v=>v.classList.remove('active'));
+      const s=document.getElementById(`view-${tab}`);if(s)s.classList.add('active');
+      document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab||(tab==='case-detail'&&b.dataset.tab==='care')));
+      const titles={home:t('helloFamily'),care:t('navCare'),'case-detail':t('tabCases'),timeline:t('navTimeline'),settings:t('navSettings')};
+      document.getElementById('pageTitle').textContent=titles[tab]||'FamCare';
+      document.getElementById('pageDateLabel').textContent=new Date().toLocaleDateString(lang==='zh-HK'?'zh-HK':'en-GB',{weekday:'short',day:'numeric',month:'long'});
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    function selectHomeMember(id){homeMemberId=id;renderAll();}
+    function selectSheetMember(id){sheetMemberId=id;renderSheetChips();applySheetAgeRules();if(typeof populateSickExistingCases==='function')populateSickExistingCases();}
+    function renderSheetChips(){const el=document.getElementById('sheetMemberChips'); if(!el) return; el.innerHTML=state.members.length?state.members.map(m=>memberChipHtml(m,{sheet:true, active:m.id===sheetMemberId, onclick:`selectSheetMember('${m.id}')`})).join(''):`<span class="log-meta">${t('onboardNoFamilyYet')}</span>`;}
+    function applySheetAgeRules(){const m=getMember(sheetMemberId),y=parseAgeYears(m.age,m.role),below3=y<3;document.querySelectorAll('.age-under-3').forEach(el=>el.style.display=below3?'':'none');if(!below3&&(sheetAct==='milk'||sheetAct==='nappy'))setSheetActivity('water');}
+    function setSheetActivity(act){sheetAct=act;document.querySelectorAll('#activityPills .act-pill').forEach(b=>b.classList.toggle('active',b.dataset.act===act));document.querySelectorAll('.act-panel').forEach(p=>p.style.display=(p.id===`act-panel-${act}`)?'block':'none');}
+    document.querySelectorAll('#activityPills .act-pill').forEach(b=>b.addEventListener('click',()=>setSheetActivity(b.dataset.act)));
+    function stepLiquid(type,d){
+      if(type==='milk'){milkStep=Math.max(0,milkStep+d);const el=document.getElementById('milkStepVal');if(el)el.value=milkStep;}
+      else{waterStep=Math.max(0,waterStep+d);const el=document.getElementById('waterStepVal');if(el)el.value=waterStep;}
+    }
+    function syncLiquidFromInput(type,val){
+      const n=Math.max(0,parseInt(val,10)||0);
+      if(type==='milk'){milkStep=n;}
+      else{waterStep=n;}
+    }
+    function updateLiveBMI(){const b=calcBMI(document.getElementById('dailyWeight').value,document.getElementById('dailyHeight').value);document.getElementById('liveBmiVal').textContent=b==null?'—':`${b} (${bmiCategory(b)})`;}
+
+
+    /* ===== Tag pickers (symptoms + nappy) ===== */
+    const PRESET_SYMPTOMS = [
+      { id:'fever', en:'Fever', zh:'發燒' },
+      { id:'cough', en:'Cough', zh:'咳嗽' },
+      { id:'runny', en:'Runny nose', zh:'流鼻水' },
+      { id:'sneeze', en:'Sneezing', zh:'打噴嚏' },
+      { id:'sore', en:'Sore throat', zh:'喉嚨痛' },
+      { id:'vomit', en:'Vomiting', zh:'嘔吐' },
+      { id:'diarrhea', en:'Diarrhoea', zh:'腹瀉' },
+      { id:'rash', en:'Rash', zh:'出疹' },
+      { id:'headache', en:'Headache', zh:'頭痛' },
+      { id:'fatigue', en:'Fatigue', zh:'疲倦' },
+      { id:'appetite', en:'Poor appetite', zh:'食慾不振' },
+      { id:'irritable', en:'Irritable', zh:'煩躁' },
+      { id:'ear', en:'Ear pain', zh:'耳痛' },
+      { id:'eye', en:'Eye discharge', zh:'眼分泌物' },
+      { id:'breath', en:'Short of breath', zh:'氣促' }
+    ];
+    const PRESET_NAPPY = [
+      { id:'wet', en:'Wet nappy', zh:'濕尿片' },
+      { id:'dry', en:'Dry nappy', zh:'乾尿片' },
+      { id:'stool_normal', en:'Normal stool', zh:'大便正常' },
+      { id:'stool_loose', en:'Loose stool', zh:'大便偏稀' },
+      { id:'stool_hard', en:'Hard stool / constipation', zh:'大便偏硬／便秘' },
+      { id:'stool_mucus', en:'Stool with mucus', zh:'大便有黏液' },
+      { id:'stool_blood', en:'Blood in stool', zh:'大便帶血' },
+      { id:'urine_less', en:'Less urine', zh:'尿量偏少' },
+      { id:'urine_more', en:'More urine', zh:'尿量偏多' },
+      { id:'strong_smell', en:'Strong smell', zh:'氣味重' },
+      { id:'rash_area', en:'Nappy rash', zh:'紅尻' }
+    ];
+
+    let selectedSymptoms = [];
+    let selectedNappy = [];
+
+    function tagLabel(item){
+      return lang === 'zh-HK' ? (item.zh || item.en || item.label || item) : (item.en || item.zh || item.label || item);
+    }
+    function renderTagPicker(pickerId, selectedId, presets, selectedArr, kind){
+      const picker = document.getElementById(pickerId);
+      const selectedEl = document.getElementById(selectedId);
+      if(!picker || !selectedEl) return;
+      picker.innerHTML = presets.map(p=>{
+        const lab = tagLabel(p);
+        const on = selectedArr.includes(lab);
+        return `<button type="button" class="tag-option ${on?'selected':''}" data-kind="${kind}" data-tag="${esc(lab)}">${esc(lab)}</button>`;
+      }).join('');
+      selectedEl.innerHTML = selectedArr.length
+        ? selectedArr.map(lab=>`<span class="tag-label">${esc(lab)}<button type="button" class="tag-remove" data-kind="${kind}" data-tag="${esc(lab)}" aria-label="Remove">×</button></span>`).join('')
+        : `<span class="log-meta">${t('tagNoneSelected')}</span>`;
+    }
+    function syncSymptomHidden(){
+      const el = document.getElementById('sickSymptom');
+      if(el) el.value = selectedSymptoms.join(', ');
+    }
+    function syncNappyHidden(){
+      const el = document.getElementById('dailyExcretion');
+      if(el) el.value = selectedNappy.join(', ');
+    }
+    function toggleSymptomTag(lab){
+      lab = String(lab||'').trim(); if(!lab) return;
+      const i = selectedSymptoms.indexOf(lab);
+      if(i>=0) selectedSymptoms.splice(i,1); else selectedSymptoms.push(lab);
+      syncSymptomHidden();
+      renderSymptomTags();
+    }
+    function toggleNappyTag(lab){
+      lab = String(lab||'').trim(); if(!lab) return;
+      const i = selectedNappy.indexOf(lab);
+      if(i>=0) selectedNappy.splice(i,1); else selectedNappy.push(lab);
+      syncNappyHidden();
+      renderNappyTags();
+    }
+    function addCustomSymptomTag(){
+      const input = document.getElementById('symptomCustomInput');
+      const v = (input && input.value || '').trim();
+      if(!v) return;
+      if(!selectedSymptoms.includes(v)) selectedSymptoms.push(v);
+      if(input) input.value = '';
+      syncSymptomHidden();
+      renderSymptomTags();
+    }
+    function addCustomNappyTag(){
+      const input = document.getElementById('nappyCustomInput');
+      const v = (input && input.value || '').trim();
+      if(!v) return;
+      if(!selectedNappy.includes(v)) selectedNappy.push(v);
+      if(input) input.value = '';
+      syncNappyHidden();
+      renderNappyTags();
+    }
+    function renderSymptomTags(){
+      renderTagPicker('symptomTagPicker','symptomSelectedTags', PRESET_SYMPTOMS, selectedSymptoms, 'symptom');
+    }
+    function renderNappyTags(){
+      renderTagPicker('nappyTagPicker','nappySelectedTags', PRESET_NAPPY, selectedNappy, 'nappy');
+    }
+    function resetTagPickers(){
+      selectedSymptoms = [];
+      selectedNappy = [];
+      syncSymptomHidden();
+      syncNappyHidden();
+      renderSymptomTags();
+      renderNappyTags();
+      const si = document.getElementById('symptomCustomInput'); if(si) si.value='';
+      const ni = document.getElementById('nappyCustomInput'); if(ni) ni.value='';
+    }
+    function labelsHtml(str){
+      const parts = String(str||'').split(/[,，;；]/).map(s=>s.trim()).filter(Boolean);
+      if(!parts.length) return '';
+      return `<div class="tag-selected-row" style="margin-top:4px;">${parts.map(p=>`<span class="tag-label">${esc(p)}</span>`).join('')}</div>`;
+    }
+
+    document.addEventListener('click', (ev)=>{
+      const btn = ev.target.closest('[data-kind][data-tag]');
+      if(!btn) return;
+      if(!btn.classList.contains('tag-option') && !btn.classList.contains('tag-remove')) return;
+      const kind = btn.getAttribute('data-kind');
+      const lab = btn.getAttribute('data-tag');
+      if(kind==='symptom') toggleSymptomTag(lab);
+      else if(kind==='nappy') toggleNappyTag(lab);
+    });
+    document.addEventListener('keydown', (ev)=>{
+      if(ev.key!=='Enter') return;
+      if(ev.target && ev.target.id==='symptomCustomInput'){ ev.preventDefault(); addCustomSymptomTag(); }
+      if(ev.target && ev.target.id==='nappyCustomInput'){ ev.preventDefault(); addCustomNappyTag(); }
+    });
+
+
+
+        function openLogSheet(mode='daily',act=null){
+      try{ clearDraftPhotos(); }catch(e){}
+      if(!state.members.length){ showToast(t('nameRequired')); startAccountSetup(); return; }
+      sheetMemberId=homeMemberId||state.members[0].id;document.getElementById('dailyDateTime').value=nowLocalISO();document.getElementById('sickDateTime').value=nowLocalISO();
+      renderSheetChips();switchSheetMode(mode);if(act)setSheetActivity(act);applySheetAgeRules();document.getElementById('logSheetBackdrop').classList.add('open');
+    }
+    function closeLogSheet(){document.getElementById('logSheetBackdrop').classList.remove('open');}
+    function switchSheetMode(mode){
+      document.getElementById('swDaily').classList.toggle('active',mode==='daily');
+      document.getElementById('swMed').classList.toggle('active',mode==='med');
+      document.getElementById('swCase').classList.toggle('active',mode==='case');
+      document.getElementById('dailyForm').style.display=mode==='daily'?'block':'none';
+      document.getElementById('medForm').style.display=mode==='med'?'block':'none';
+      document.getElementById('sickForm').style.display=mode==='case'?'block':'none';
+      document.getElementById('sheetTitle').textContent=mode==='daily'?t('tabDaily'):(mode==='med'?t('tabMeds'):t('tabCases'));
+    }
+
+    function quickAddLiquid(type,ml){
+      if(!homeMemberId||!state.members.length){ showToast(t('nameRequired')); return; }
+      state.daily.unshift({id:'d'+Date.now(),memberId:homeMemberId,type:type==='milk'?'🍼 Milk':'💧 Water',milkMl:type==='milk'?ml:0,waterMl:type==='water'?ml:0,meal:'',excretion:'',mood:'',weight:'',height:'',bmi:null,bloodSugar:'',bp:'',note:`+${ml}ml`,dateTime:nowLocalISO()});
+      saveState(); showToast(`+${ml}ml`);
+    }
+
+    function isMedDelayed(med){if(med.taken)return false;const now=new Date(),[h,m]=(med.time||'00:00').split(':').map(Number),s=new Date(now);s.setHours(h,m,0,0);return now>s;}
+    function setCareMode(m){careMode=m;document.getElementById('careTabDaily').classList.toggle('active',m==='daily');document.getElementById('careTabMeds').classList.toggle('active',m==='meds');document.getElementById('careTabCases').classList.toggle('active',m==='cases');renderCareList();}
+    function openCaseDetail(id){activeCaseId=id;renderCaseDetail();switchTab('case-detail');}
+    function viewMemberCases(id){careMemberFilter=id;careMode='cases';switchTab('care');setCareMode('cases');}
+
+    function buildTimelineEvents(){
+      const ev=[];
+      state.daily.forEach(d=>{const m=getMember(d.memberId);ev.push({kind:'daily',dateTime:d.dateTime||nowLocalISO(),memberId:d.memberId,title:`${esc(d.type)} — ${esc(m.name)}`,meta:esc([d.milkMl?`🍼${d.milkMl}ml`:'',d.waterMl?`💧${d.waterMl}ml`:'',d.meal,d.excretion,d.bmi?`BMI ${d.bmi}`:'',d.note].filter(Boolean).join(' · '))});});
+      state.meds.forEach(x=>{if(!x.takenAt)return;const m=getMember(x.memberId);ev.push({kind:'med',dateTime:x.takenAt,memberId:x.memberId,title:`💊 ${esc(x.name)} — ${esc(m.name)}`,meta:esc(x.dose)});});
+      state.sickness.forEach(s=>{const m=getMember(s.memberId);ev.push({kind:'sick',dateTime:s.dateTime||nowLocalISO(),memberId:s.memberId,title:`🤒 ${esc(s.symptom)} — ${esc(m.name)}`,meta:`${esc(s.status)}${s.temp?` · ${esc(s.temp)}°C`:''}`});});
+      return ev.sort((a,b)=>new Date(b.dateTime)-new Date(a.dateTime));
+    }
+
+    function renderHomeDashboard(events){
+      try {
+      const m=getMember(homeMemberId), yrs=parseAgeYears(m.age,m.role), todayStr=new Date().toDateString(), tgt=getTarget(homeMemberId);
+      let milk=0, water=0;
+      state.daily.forEach(d=>{if(d.memberId===homeMemberId&&new Date(d.dateTime).toDateString()===todayStr){milk+=+d.milkMl||0;water+=+d.waterMl||0;}});
+      const mPct=tgt.milk>0?Math.min(100,Math.round(milk/tgt.milk*100)):0, wPct=tgt.water>0?Math.min(100,Math.round(water/tgt.water*100)):0;
+      const alertsEl = document.getElementById('homePriorityAlerts');
+      if (alertsEl) {
+        const alertItems = [];
+        // 1. Fever cases (temp >= 37.5°C, active)
+        state.sickness.forEach(s => {
+          const temp = parseFloat(s.temp);
+          if (s.status !== 'Resolved' && !isNaN(temp) && temp >= 37.5) {
+            const mem = getMember(s.memberId);
+            alertItems.push(`<div class="dash-alert-row fever"><div><strong>🌡️ ${t('feverAlert')}: ${mem.emoji} ${esc(mem.name)} (${temp}°C)</strong><div class="log-meta">${esc(s.symptom)}</div></div><button class="btn-secondary" style="color:var(--danger);" onclick="openCaseDetail('${s.id}')">${t('openCase')}</button></div>`);
+          }
+        });
+        // 2. Missed / delayed medicines
+        state.meds.forEach(med => {
+          if (isMedDelayed(med)) {
+            const mem = getMember(med.memberId);
+            alertItems.push(`<div class="dash-alert-row missed"><div><strong>⏰ ${t('delayedMed')}: ${mem.emoji} ${esc(mem.name)} — ${esc(med.name)}</strong><div class="log-meta">${esc(med.time)} · ${esc(med.dose)}</div></div><div class="row-actions"><button class="btn-secondary" onclick="openMedTimeModal('${med.id}')">🕒</button><button class="btn-primary" onclick="toggleMed('${med.id}')">${t('markTakeNow')}</button></div></div>`);
+          }
+        });
+        // 3. Active sickness cases (non-fever)
+        state.sickness.forEach(s => {
+          const temp = parseFloat(s.temp);
+          const isFever = !isNaN(temp) && temp >= 37.5;
+          if (s.status !== 'Resolved' && !isFever) {
+            const mem = getMember(s.memberId);
+            alertItems.push(`<div class="dash-alert-row case"><div><strong>🤒 ${esc(s.symptom)} — ${mem.emoji} ${esc(mem.name)}</strong><div class="log-meta">${esc(s.status)} · ${esc(s.severity)}</div></div><button class="btn-secondary" onclick="openCaseDetail('${s.id}')">${t('openCase')}</button></div>`);
+          }
+        });
+        alertsEl.innerHTML = alertItems.join('') || `<div class="dash-alert-row case"><strong>✨ ${t('allGood')}</strong></div>`;
+      }
+
+      const gridEl = document.getElementById('homeMemberOverviewGrid');
+      if (gridEl) {
+        gridEl.innerHTML = state.members.map(mem => {
+          let mMilk=0, mWater=0;
+          state.daily.forEach(d=>{if(d.memberId===mem.id&&new Date(d.dateTime).toDateString()===todayStr){mMilk+=+d.milkMl||0;mWater+=+d.waterMl||0;}});
+          const mDue=state.meds.filter(x=>x.memberId===mem.id&&!x.taken).length;
+          const mCases=state.sickness.filter(s=>s.memberId===mem.id&&s.status!=='Resolved').length;
+          const cstyle = memberColorStyle(mem);
+          return `<div class="member-info-card ${mem.id===homeMemberId?'active':''}" onclick="selectHomeMember('${mem.id}')" style="border-color: transparent; box-shadow: inset 0 0 0 2px ${resolveMemberColor(mem.color).bg}33;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+              <strong style="display:inline-flex;align-items:center;gap:8px;">${memberAvatarHtml(mem,30)} ${esc(mem.name)}</strong>
+              <span class="status-chip chip-info">${esc(mem.age||'')}</span>
+            </div>
+            <div class="log-meta">🍼 ${mMilk}ml · 💧 ${mWater}ml</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <span class="status-chip ${mDue?'chip-warn':'chip-ok'}">${mDue} ${t('medsDue')}</span>
+              <span class="status-chip chip-info">${mCases} ${t('caseCount')}</span>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      const showMilk=yrs<=3, showWater=yrs>1;
+      const milkBox=`<div class="bottle-box"><div class="bottle-visual-wrap"><div class="bottle-shell"><div class="bottle-fill milk" style="height:${mPct}%;"></div></div><div><div class="log-title">🍼 ${t('milkIntake')}</div><div class="log-meta"><strong>${milk}</strong> / ${tgt.milk} ml (${mPct}%)</div><button class="btn-gold" style="margin-top:6px;" onclick="quickAddLiquid('milk',180)">${t('quickAddMilk')}</button></div></div><div class="mini-bottles">${[0,1,2,3,4].map(i=>`<div class="mini-b milk ${i<Math.round(mPct/20)?'filled':''}"></div>`).join('')}</div></div>`;
+      const waterBox=`<div class="bottle-box"><div class="bottle-visual-wrap"><div class="bottle-shell"><div class="bottle-fill water" style="height:${wPct}%;"></div></div><div><div class="log-title">💧 ${t('waterIntake')}</div><div class="log-meta"><strong>${water}</strong> / ${tgt.water} ml (${wPct}%)</div><button class="btn-secondary" style="margin-top:6px;" onclick="quickAddLiquid('water',250)">${t('quickAddWater')}</button></div></div><div class="mini-bottles">${[0,1,2,3,4].map(i=>`<div class="mini-b water ${i<Math.round(wPct/20)?'filled':''}"></div>`).join('')}</div></div>`;
+      const bPanel=document.getElementById('homeBottlesPanel');
+      bPanel.innerHTML=`<div class="section-head"><h3>${t('bottlesTitle')}</h3></div><div class="bottles-row" style="grid-template-columns:${(showMilk&&showWater)?'repeat(2,minmax(0,1fr))':'1fr'};">${(showMilk?milkBox:'')+(showWater?waterBox:(showMilk?'':`<div class="log-meta">${t('noItems')}</div>`))}</div>`;
+
+      const activeCase=state.sickness.find(s=>s.memberId===homeMemberId&&s.status!=='Resolved')||state.sickness.find(s=>s.status!=='Resolved')||null;
+      const casePanel=document.getElementById('homeCaseRoadmapPanel');
+      if(activeCase){
+        casePanel.innerHTML=`<div class="section-head"><h3>${t('caseRoadmapTitle')}</h3><button class="link-btn" onclick="openCaseDetail('${activeCase.id}')">${t('openCase')}</button></div><div style="margin-top:10px;"><div class="log-title">🤒 ${esc(activeCase.symptom)} ${activeCase.temp?`(${esc(activeCase.temp)}°C)`:''}</div><div class="log-meta">${esc(activeCase.status)} · ${esc(activeCase.severity||'')}</div><div class="progress-track"><div class="progress-fill" style="width:${activeCase.status==='Resolved'?100:(activeCase.status==='Recovering'?70:35)}%;"></div></div></div>`;
+      } else {
+        casePanel.innerHTML=`<div class="empty-state" style="padding:16px;"><div class="es-icon">💚</div><div class="es-title">${t('emptyCasesTitle')}</div><div class="es-sub">${t('emptyCasesSub')}</div></div>`;
+      }
+
+      document.getElementById('homeRecentLogs').innerHTML=events.slice(0,5).map(e=>`<div class="log-row"><div class="log-left"><div><div class="log-title">${e.title}</div><div class="log-meta">${e.meta}</div></div></div><span class="log-meta">${formatDT(e.dateTime)}</span></div>`).join('')||`<div class="empty-state"><div class="es-icon">📝</div><div class="es-title">${t('emptyRecentTitle')}</div><div class="es-sub">${t('emptyRecentSub')}</div><button type="button" class="btn-primary" onclick="openLogSheet('daily')">${t('quickLog')}</button></div>`;
+
+      const days=['S','M','T','W','T','F','S'];
+      document.getElementById('weeklyChart').innerHTML=days.map((lbl,idx)=>{
+        const d=new Date();d.setDate(d.getDate()-(6-idx));const ds=d.toDateString();
+        let mSum=0,wSum=0;
+        state.daily.forEach(x=>{if(new Date(x.dateTime).toDateString()===ds){mSum+=+x.milkMl||0;wSum+=+x.waterMl||0;}});
+        return `<div class="bar-col"><div class="bar-pair"><div class="bar-milk" style="height:${Math.min(100,Math.round(mSum/8))}%;"></div><div class="bar-water" style="height:${Math.min(100,Math.round(wSum/15))}%;"></div></div><span>${lbl}</span></div>`;
+      }).join('');
+      try { renderGrowthTrends(homeMemberId); } catch(e) {}
+      } catch(err){ console.error('renderHomeDashboard', err); }
+    }
+
+    function renderCareList(){
+      document.getElementById('careMemberFilters').innerHTML=`<button class="member-chip ${careMemberFilter==='all'?'active':''}" onclick="careMemberFilter='all';renderCareList()">${t('allMembers')}</button>`+state.members.map(m=>memberChipHtml(m,{active:careMemberFilter===m.id, onclick:`careMemberFilter='${m.id}';renderCareList()`})).join('');
+      const panel=document.getElementById('careListPanel');
+      if(careMode==='daily'){
+        const sortedDaily = state.daily
+          .filter(d=>careMemberFilter==='all'||d.memberId===careMemberFilter)
+          .slice()
+          .sort((a,b)=>new Date(b.dateTime)-new Date(a.dateTime));
+        const rows=sortedDaily.map(d=>{
+          const metaBits=[d.milkMl?`🍼 ${d.milkMl}ml`:'',d.waterMl?`💧 ${d.waterMl}ml`:'',d.meal?esc(d.meal):'',d.bmi?`BMI ${d.bmi}`:'',d.note?esc(d.note):''].filter(Boolean).join(' · ');
+          const tags = d.excretion ? labelsHtml(d.excretion) : '';
+          return `<div class="timeline-item"><span class="timeline-dot"></span><div class="timeline-header"><strong style="font-size:13px;">${getMember(d.memberId).emoji} ${esc(d.type)} · ${esc(getMember(d.memberId).name)}</strong><div style="display:flex;align-items:center;gap:6px;"><span class="timeline-time">${formatDT(d.dateTime)}</span><button class="btn-del" onclick="removeItem('daily','${d.id}')">✕</button></div></div>${metaBits?`<div class="log-meta">${metaBits}</div>`:''}${tags}</div>`;
+        }).join('');
+        panel.innerHTML=`<div class="section-head"><h3>${t('careTimelineTitle')}</h3><button class="btn-primary" onclick="openLogSheet('daily')">＋</button></div><div class="timeline" style="margin-top:12px;">${rows||`<div class="log-meta">${t('noItems')}</div>`}</div>`;
+      }else if(careMode==='meds'){
+        const rows=state.meds.filter(x=>careMemberFilter==='all'||x.memberId===careMemberFilter).map(x=>`<div class="log-row"><div class="log-left"><div style="font-size:20px;">${getMember(x.memberId).emoji}</div><div><div class="log-title">${esc(x.name)} (${esc(x.time)})</div><div class="log-meta">${esc(getMember(x.memberId).name)} · ${esc(x.dose)}</div></div></div><div class="row-actions"><button class="btn-secondary" onclick="openMedTimeModal('${x.id}')">🕒</button><button class="btn-secondary" onclick="toggleMed('${x.id}')">${x.taken?'✓':t('markTakeNow')}</button><button class="btn-del" onclick="removeItem('meds','${x.id}')">✕</button></div></div>`).join('');
+        panel.innerHTML=`<div class="section-head"><h3>${t('todaysMedsTitle')}</h3><button class="btn-secondary" onclick="resetTodayMeds()">${t('resetDay')}</button></div><div class="list-stack">${rows||`<div class="log-meta">${t('noItems')}</div>`}</div>`;
+      }else{
+        const rows=state.sickness.filter(s=>careMemberFilter==='all'||s.memberId===careMemberFilter).map(s=>`<div class="log-row"><div class="log-left"><div style="font-size:20px;">🤒</div><div><div class="log-title">${esc(getMember(s.memberId).name)}</div>${labelsHtml(s.symptom)}<div class="log-meta">${esc(s.status)} · ${formatDT(s.dateTime)}${s.temp?` · ${esc(s.temp)}°C`:''}</div></div></div><div class="row-actions"><button class="btn-primary" onclick="openCaseDetail('${s.id}')">${t('openCase')}</button><button class="btn-del" onclick="removeItem('sickness','${s.id}')">✕</button></div></div>`).join('');
+        panel.innerHTML=`<div class="section-head"><h3>${t('activeCasesTitle')}</h3><button class="btn-primary" onclick="openLogSheet('case')">＋</button></div><div class="list-stack">${rows||`<div class="log-meta">${t('noItems')}</div>`}</div>`;
+      }
+    }
+
+    function renderCaseDetail(){
+      if(!activeCaseId){ switchTab('care'); return; }
+      const s=getCase(activeCaseId); if(!s){ switchTab('care'); return; }
+      const m=getMember(s.memberId), meds=state.meds.filter(x=>x.caseId===s.id);
+      const evs=[{dt:s.dateTime,title:`${t('eventStarted')}: ${esc(s.symptom)}`,meta:esc(s.note||s.severity)}];
+      meds.forEach(lm=>{if(lm.takenAt)evs.push({dt:lm.takenAt,title:`${t('eventMedTaken')}: ${esc(lm.name)}`,meta:esc(lm.dose)});});
+      (s.followups||[]).forEach(f=>evs.push({dt:f.dateTime,title:`${t('eventFollowup')}: ${esc(f.type)}`,meta:esc(f.note)}));
+      evs.sort((a,b)=>new Date(b.dt)-new Date(a.dt));
+      const photoHtml=(s.photos&&s.photos.length)?`<div class="photo-row" style="margin-top:10px;">${s.photos.map(src=>`<img class="photo-thumb" src="${src}" alt="" />`).join('')}</div>`:'';
+      document.getElementById('caseDetailHeader').innerHTML=`<button class="btn-secondary" onclick="viewMemberCases('${s.memberId}')" style="margin-bottom:8px;">${t('backToCases')}</button><h2 style="font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px;">${memberAvatarHtml(m,36)} ${esc(m.name)}</h2>${labelsHtml(s.symptom)}<p class="log-meta">${esc(s.status)}${s.temp?` · ${esc(s.temp)}°C`:''}</p>${photoHtml}`;
+      document.getElementById('caseDetailMeds').innerHTML=`<div class="section-head"><h3>💊 ${t('linkedMeds')}</h3><button class="btn-primary" onclick="openLogSheet('med')">＋</button></div><div class="list-stack">${meds.map(lm=>`<div class="log-row"><div><div class="log-title">${esc(lm.name)}</div><div class="log-meta">${esc(lm.dose)}</div></div><button class="btn-secondary" onclick="toggleMed('${lm.id}')">${lm.taken?'✓':t('markTakeNow')}</button></div>`).join('')||`<div class="log-meta">${t('noItems')}</div>`}</div>`;
+      document.getElementById('caseDetailFollowups').innerHTML=`<div class="section-head"><h3>🕒 ${t('sickTimelineTitle')}</h3><button class="btn-secondary" onclick="openAddFollowupModal('${s.id}')">${t('addFollowup')}</button></div><div class="timeline" style="margin-top:10px;">${evs.map(e=>`<div class="timeline-item"><span class="timeline-dot"></span><div class="timeline-header"><strong style="font-size:13px;">${e.title}</strong><span class="timeline-time">${formatDT(e.dt)}</span></div><div class="log-meta">${e.meta}</div></div>`).join('')}</div>`;
+    }
+
+    function openAddFollowupModal(caseId){const s=getCase(caseId);if(!s)return;openEditModal(t('addFollowup'),`<div class="field"><label>${t('notes')}</label><textarea id="fuNote"></textarea></div>`,()=>{const n=document.getElementById('fuNote').value.trim();if(!n)return;s.followups.unshift({id:'fu'+Date.now(),type:'Follow-up note',note:n,dateTime:nowLocalISO()});closeModal('editModal');saveState();});}
+    function openAddMemberModal(){
+      openEditModal(t('addMemberBtn'), memberFormHtml('am', {role:'Child', sex:'O'}), ()=>{
+        const data=readMemberForm('am');
+        if(!data){ showToast(t('nameRequired')); return; }
+        const id='m'+Date.now();
+        state.members.push(Object.assign({id, isKeyUser:false}, data));
+        createChronicCases(id, data.chronic);
+        if(!homeMemberId) homeMemberId=id;
+        closeModal('editModal'); saveState();
+      });
+    }
+    function openEditMemberModal(id){
+      const m=state.members.find(x=>x.id===id); if(!m) return;
+      openEditModal(t('editMemberTitle'), memberFormHtml('em', m) +
+        (state.members.length>1?`<div style="margin-top:10px;"><button type="button" class="btn-danger-soft" id="emRemoveBtn">🔒 ${t('removeBtn')}</button></div>`:''), ()=>{
+        const data=readMemberForm('em');
+        if(!data){ showToast(t('nameRequired')); return; }
+        Object.assign(m, data);
+        createChronicCases(m.id, data.chronic);
+        closeModal('editModal'); saveState();
+      });
+      setTimeout(()=>{
+        const btn=document.getElementById('emRemoveBtn');
+        if(btn) btn.onclick=()=>requestPinAction(t('confirm'), t('pinDesc'), ()=>{
+          state.members=state.members.filter(x=>x.id!==id);
+          if(homeMemberId===id) homeMemberId=state.members[0]?.id||null;
+          closeModal('editModal'); saveState();
+        });
+      }, 0);
+    }
+    function openMedTimeModal(id){const m=state.meds.find(x=>x.id===id);if(!m)return;editingMedId=id;document.getElementById('medTimeModalDesc').textContent=m.name;document.getElementById('medTakenDateTimeInput').value=m.takenAt||nowLocalISO();document.getElementById('medTimeModal').classList.add('open');}
+    document.getElementById('saveMedTakenTimeBtn').addEventListener('click',()=>{const m=state.meds.find(x=>x.id===editingMedId);if(!m)return;m.taken=true;m.takenAt=document.getElementById('medTakenDateTimeInput').value||nowLocalISO();closeModal('medTimeModal');saveState();});
+    function toggleMed(id){const m=state.meds.find(x=>x.id===id);if(!m)return;m.taken=!m.taken;m.takenAt=m.taken?nowLocalISO():'';saveState();}
+    function resetTodayMeds(){state.meds.forEach(m=>{m.taken=false;m.takenAt='';});saveState();}
+    function removeItem(col,id){requestPinAction(t('confirm'),t('pinDesc'),()=>{const tgt=state[col].find(x=>x.id===id);state[col]=state[col].filter(x=>x.id!==id);if(tgt){state.recycleBin=state.recycleBin||[];state.recycleBin.unshift({id:'rb'+Date.now()+Math.random().toString(36).slice(2,5),col,item:tgt,deletedAt:Date.now()});}saveState();});}
+    function restoreRecycleItem(rbId){state.recycleBin=state.recycleBin||[];const i=state.recycleBin.findIndex(x=>x.id===rbId);if(i===-1)return;const e=state.recycleBin.splice(i,1)[0];if(e&&state[e.col])state[e.col].unshift(e.item);saveState();showToast(t('restoredMsg'));}
+    function purgeRecycleItem(rbId){requestPinAction(t('confirm'),t('pinDesc'),()=>{state.recycleBin=(state.recycleBin||[]).filter(x=>x.id!==rbId);saveState();});}
+
+    function renderHistoryCalendar(events){
+      const panel=document.getElementById('calendarPanel');if(!panel)return;
+      const dots=new Set(events.map(e=>toDateKey(e.dateTime))), first=new Date(calViewYear,calViewMonth,1).getDay(), days=new Date(calViewYear,calViewMonth+1,0).getDate(), todayKey=toDateKey(new Date());
+      const wks=lang==='zh-HK'?['日','一','二','三','四','五','六']:['Su','Mo','Tu','We','Th','Fr','Sa'];
+      let cells='';
+      for(let i=0;i<first;i++)cells+='<div class="cal-cell empty"></div>';
+      for(let d=1;d<=days;d++){const k=`${calViewYear}-${String(calViewMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;cells+=`<button class="cal-cell ${k===todayKey?'today':''} ${k===tlSelectedDate?'selected':''}" onclick="tlSelectedDate=(tlSelectedDate==='${k}'?null:'${k}');renderAll()">${d}${dots.has(k)?'<span class="cal-dot"></span>':''}</button>`;}
+      panel.innerHTML=`<div class="cal-header"><button class="btn-secondary" onclick="calViewMonth--;if(calViewMonth<0){calViewMonth=11;calViewYear--;}renderAll()">‹</button><strong>${calViewYear}-${String(calViewMonth+1).padStart(2,'0')}</strong><button class="btn-secondary" onclick="calViewMonth++;if(calViewMonth>11){calViewMonth=0;calViewYear++;}renderAll()">›</button></div><div class="cal-weekdays">${wks.map(w=>`<span>${w}</span>`).join('')}</div><div class="cal-grid">${cells}</div>${tlSelectedDate?`<div style="margin-top:8px;display:flex;justify-content:space-between;"><span class="log-meta">${t('calendarSelected')}${tlSelectedDate}</span><button class="link-btn" onclick="tlSelectedDate=null;renderAll()">${t('calendarClear')}</button></div>`:''}`;
+    }
+
+    function updateSyncUI(){const b=document.getElementById('syncStatusBadge'),l=document.getElementById('syncLeaveBtn');if(!b||!window.FamCareSync)return;const r=FamCareSync.getRoomCode();b.textContent=r?t('syncSynced')+r:t('syncLocal');if(l)l.style.display=r?'inline-block':'none';}
+    async function handleJoinSyncRoom(){const code=(document.getElementById('syncRoomInput').value||'').trim().toUpperCase();if(!code)return showToast(t('syncEnterCode'));await FamCareSync.connectYjsRoom(code,state,inc=>{state=Object.assign({},state,inc);saveState(true);});updateSyncUI();showToast(t('syncSynced')+code);}
+    function handleLeaveSyncRoom(){requestPinAction(t('confirm'),t('pinDesc'),()=>{FamCareSync.disconnectRoom(true);document.getElementById('syncRoomInput').value='';updateSyncUI();});}
+
+    function renderAll(){
+      try {
+      const boot=document.getElementById('homeBootMsg'); if(boot) boot.style.display='none';
+
+      if(!state || !state.members) state = structuredClone(EMPTY_DATA);
+      if(!homeMemberId && state.members[0]) homeMemberId=state.members[0].id;
+      if(!sheetMemberId && state.members[0]) sheetMemberId=state.members[0].id;
+      const dueBadge=document.getElementById('dueBadge'); if(dueBadge) dueBadge.textContent=state.meds.filter(m=>!m.taken).length;
+      updateDemoBanner();
+      const chipHtml=state.members.length?state.members.map(m=>memberChipHtml(m,{active:m.id===homeMemberId, onclick:`selectHomeMember('${m.id}')`})).join(''):`<span class="log-meta">${t('onboardNoFamilyYet')}</span>`;
+      const topChips=document.getElementById('topMemberChips'); if(topChips) topChips.innerHTML=chipHtml;
+      const sideMem=document.getElementById('sidebarMembers'); if(sideMem) sideMem.innerHTML=state.members.map(m=>`<div class="sidebar-mem-row" onclick="selectHomeMember('${m.id}')">${memberAvatarHtml(m,22)}<span>${esc(m.name)}</span></div>`).join('');
+
+      const evs=buildTimelineEvents();
+      renderHomeDashboard(evs);
+      renderCareList();
+
+      const caseLink=document.getElementById('medCaseLink');
+      if(caseLink)caseLink.innerHTML='<option value="">—</option>'+state.sickness.map(c=>`<option value="${c.id}">${esc(c.symptom)}</option>`).join('');
+
+      const _tmf=document.getElementById('timelineMemberFilters'); if(_tmf) _tmf.innerHTML=`<button class="member-chip ${tlMemberFilter==='all'?'active':''}" onclick="tlMemberFilter='all';renderAll()">${t('allMembers')}</button>`+state.members.map(m=>memberChipHtml(m,{active:tlMemberFilter===m.id, onclick:`tlMemberFilter='${m.id}';renderAll()`})).join('');
+      const _ttf=document.getElementById('timelineTypeFilters'); if(_ttf) _ttf.innerHTML=[['all',t('allTypes')],['daily',t('tabDaily')],['med',t('tabMeds')],['sick',t('tabCases')]].map(([k,l])=>`<button class="filter-chip ${tlTypeFilter===k?'active':''}" onclick="tlTypeFilter='${k}';renderAll()">${l}</button>`).join('');
+      renderHistoryCalendar(evs);
+      const filt=evs.filter(e=>(tlMemberFilter==='all'||e.memberId===tlMemberFilter)&&(tlTypeFilter==='all'||e.kind===tlTypeFilter)&&(!tlSelectedDate||toDateKey(e.dateTime)===tlSelectedDate));
+      const _tc=document.getElementById('timelineContainer'); if(_tc) _tc.innerHTML=`<div class="timeline">${filt.map(e=>`<div class="timeline-item"><span class="timeline-dot"></span><div class="timeline-header"><strong style="font-size:13px;">${e.title}</strong><span class="timeline-time">${formatDT(e.dateTime)}</span></div><div class="log-meta">${e.meta}</div></div>`).join('')||`<div class="log-meta">${tlSelectedDate?t('noRecordsOnDate'):t('noItems')}</div>`}</div>`;
+
+      const _sfl=document.getElementById('settingsFamilyList'); if(_sfl) _sfl.innerHTML=
+        `<div class="member-chips-bar" style="margin-bottom:8px;">${state.members.map(m=>memberChipHtml(m,{onclick:`openEditMemberModal('${m.id}')`, suffix:m.age||''})).join('')}</div>` +
+        `<div class="log-meta">${t('tapToEditMember')}</div>`;
+
+      const pinOn=hasPin();
+      const _psb=document.getElementById('pinStatusBadge'); if(_psb) _psb.textContent=pinOn?t('pinSet'):t('pinOff');
+      const _lnb=document.getElementById('lockNowBtn'); if(_lnb) _lnb.style.display=pinOn?'grid':'none';
+      const _rpb=document.getElementById('removePinBtn'); if(_rpb) _rpb.style.display=pinOn?'inline-block':'none';
+      state.recycleBin=(state.recycleBin||[]).filter(x=>(Date.now()-(x.deletedAt||0))<30*86400000);
+      const rbList=document.getElementById('recycleBinList'),rbBadge=document.getElementById('recycleCountBadge');
+      if(rbBadge)rbBadge.textContent=state.recycleBin.length;
+      if(rbList){rbList.innerHTML=state.recycleBin.length?state.recycleBin.map(entry=>{const dLeft=Math.max(1,Math.ceil(30-(Date.now()-(entry.deletedAt||Date.now()))/86400000));const lbl=entry.item.name||entry.item.symptom||entry.item.type||entry.col;return `<div class="log-row"><div class="log-left"><div><div class="log-title">${esc(lbl)}</div><div class="log-meta">${esc(entry.col)} · ${dLeft}d</div></div></div><div class="row-actions"><button class="btn-secondary" onclick="restoreRecycleItem('${entry.id}')">${t('restoreBtn')}</button><button class="btn-danger-soft" onclick="purgeRecycleItem('${entry.id}')">🔒 ${t('purgeBtn')}</button></div></div>`;}).join(''):`<div class="log-meta">${t('recycleEmpty')}</div>`;}
+      document.getElementById('notifStatusBadge').textContent=('Notification' in window && Notification.permission==='granted')?'On ✓':'Off';
+      updateSyncUI();
+
+      if(activeCaseId&&currentTab==='case-detail')renderCaseDetail();
+      } catch(err){ console.error('renderAll', err); }
+    }
+
+    document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+    const _cpi=document.getElementById('casePhotoInput'); if(_cpi) _cpi.addEventListener('change', onCasePhotoSelected);
+    const _enb=document.getElementById('enableNotifBtn'); if(_enb) _enb.addEventListener('click', enableNotifications);
+    const _tnb=document.getElementById('testNotifBtn'); if(_tnb) _tnb.addEventListener('click', testNotification);
+
+    document.getElementById('dailyForm').addEventListener('submit',(e)=>{
+      e.preventDefault();
+      const entry={id:'d'+Date.now(),memberId:sheetMemberId,type:sheetAct==='milk'?'🍼 Milk':(sheetAct==='water'?'💧 Water':(sheetAct==='meal'?'🍽️ Meal':(sheetAct==='nappy'?'🧷 Nappy':(sheetAct==='vitals'?'⚖️ Vitals':'😊 Mood')))),milkMl:sheetAct==='milk'?milkStep:0,waterMl:sheetAct==='water'?waterStep:0,meal:document.getElementById('dailyMeal').value.trim(),excretion:sheetAct==='nappy'?(selectedNappy.join(', ')||document.getElementById('dailyExcretion').value):'',mood:sheetAct==='mood'?document.getElementById('dailyMood').value:'',weight:document.getElementById('dailyWeight').value.trim(),height:document.getElementById('dailyHeight').value.trim(),bmi:calcBMI(document.getElementById('dailyWeight').value,document.getElementById('dailyHeight').value),bloodSugar:document.getElementById('dailyBloodSugar').value.trim(),bp:document.getElementById('dailyBP').value.trim(),note:document.getElementById('dailyNote').value.trim(),dateTime:document.getElementById('dailyDateTime').value||nowLocalISO()};
+      state.daily.unshift(entry);homeMemberId=sheetMemberId;e.target.reset();resetTagPickers();closeLogSheet();saveState();
+      document.getElementById('savedSummary').textContent=`${getMember(sheetMemberId).name} — ${entry.type}`;document.getElementById('savedModal').classList.add('open');
+    });
+    document.getElementById('medForm').addEventListener('submit',(e)=>{e.preventDefault();state.meds.push({id:'med'+Date.now(),memberId:sheetMemberId,caseId:document.getElementById('medCaseLink').value,name:document.getElementById('medName').value.trim(),dose:document.getElementById('medDose').value.trim(),time:document.getElementById('medTime').value,taken:false,takenAt:''});e.target.reset();closeLogSheet();saveState();document.getElementById('savedModal').classList.add('open');});
+    let sickFormMode = 'new';
+    function populateSickExistingCases() {
+      const sel = document.getElementById('sickExistingSelect');
+      if (!sel) return;
+      const cases = state.sickness.filter(c => c.memberId === sheetMemberId);
+      sel.innerHTML = cases.length
+        ? cases.map(c => `<option value="${c.id}">${esc(c.symptom)} (${esc(c.status)})</option>`).join('')
+        : `<option value="">${t('noActiveCases')}</option>`;
+    }
+    function setSickFormMode(mode) {
+      sickFormMode = mode;
+      document.getElementById('smStandalone').classList.toggle('active', mode === 'standalone');
+      document.getElementById('smExisting').classList.toggle('active', mode === 'existing');
+      document.getElementById('smNew').classList.toggle('active', mode === 'new');
+      document.getElementById('sickExistingWrap').style.display = mode === 'existing' ? 'block' : 'none';
+      document.getElementById('sickSeverityWrap').style.display = mode === 'new' ? 'block' : 'none';
+      document.getElementById('sickStatusWrap').style.display = mode === 'new' ? 'block' : 'none';
+      document.getElementById('sickSymptom').required = false; // multi-tag selection used instead
+      if (mode === 'existing') populateSickExistingCases();
+    }
+    document.getElementById('sickForm').addEventListener('submit',(e)=>{
+      e.preventDefault();
+      const dt = document.getElementById('sickDateTime').value || nowLocalISO();
+      const temp = document.getElementById('sickTemp').value.trim();
+      const symptom = (selectedSymptoms.join(', ') || document.getElementById('sickSymptom').value).trim();
+      const note = document.getElementById('sickNote').value.trim();
+
+      if (sickFormMode === 'standalone') {
+        state.daily.unshift({
+          id:'d'+Date.now(), memberId:sheetMemberId,
+          type: temp ? `🌡️ ${temp}°C` : `🤒 ${symptom || t('tempLogSaved')}`,
+          milkMl:0, waterMl:0, meal:'', excretion:'', mood:'', weight:'', height:'', bmi:null, bloodSugar:'', bp:'',
+          note: [symptom, note].filter(Boolean).join(' · ') || t('tempLogSaved'),
+          dateTime: dt
+        });
+        homeMemberId = sheetMemberId;
+        e.target.reset(); resetTagPickers(); clearDraftPhotos(); closeLogSheet(); saveState();
+        document.getElementById('savedSummary').textContent = `${getMember(sheetMemberId).name} — ${t('tempLogSaved')}`;
+        document.getElementById('savedModal').classList.add('open');
+      } else if (sickFormMode === 'existing') {
+        const caseId = document.getElementById('sickExistingSelect').value;
+        const c = getCase(caseId);
+        if (!c) { showToast(t('noActiveCases')); return; }
+        if (temp) c.temp = temp;
+        c.followups = c.followups || [];
+        c.followups.unshift({
+          id:'fu'+Date.now(),
+          type: temp ? `Temp ${temp}°C` : (symptom || 'Follow-up'),
+          note: [symptom, note].filter(Boolean).join(' · ') || '—',
+          dateTime: dt
+        });
+        homeMemberId = sheetMemberId;
+        e.target.reset(); resetTagPickers(); clearDraftPhotos(); closeLogSheet(); saveState();
+        document.getElementById('savedSummary').textContent = `${getMember(sheetMemberId).name} — ${c.symptom}`;
+        document.getElementById('savedModal').classList.add('open');
+      } else {
+        if(!symptom){ showToast(t('symptomRequired')); return; }
+        const photos = draftCasePhotos.slice(0, 3);
+        state.sickness.unshift({
+          id:'s'+Date.now(), memberId:sheetMemberId,
+          symptom: symptom,
+          temp, severity:document.getElementById('sickSeverity').value,
+          status:document.getElementById('sickStatus').value,
+          note, dateTime: dt, followups:[], photos
+        });
+        homeMemberId = sheetMemberId;
+        e.target.reset(); resetTagPickers(); clearDraftPhotos(); closeLogSheet(); saveState();
+        document.getElementById('savedSummary').textContent = `${getMember(sheetMemberId).name} — ${symptom || 'Symptom'}`;
+        document.getElementById('savedModal').classList.add('open');
+      }
+    });
+    document.getElementById('setPinBtn').addEventListener('click',async()=>{const p=document.getElementById('newPinInput').value.trim();if(!/^\d{6}$/.test(p))return showToast(t('enter6Digits'));SafeStore.set(PIN_STORAGE_KEY,await hashPin(p));document.getElementById('newPinInput').value='';renderAll();});
+    document.getElementById('removePinBtn').addEventListener('click',()=>requestPinAction(t('confirm'),t('pinDesc'),()=>{SafeStore.del(PIN_STORAGE_KEY);renderAll();}));
+    document.getElementById('enableNotifBtn').addEventListener('click',async()=>{if('Notification' in window){await Notification.requestPermission();renderAll();}});
+    document.getElementById('testNotifBtn').addEventListener('click',async()=>{if('Notification' in window&&Notification.permission==='granted'){const r=await navigator.serviceWorker.getRegistration();if(r&&r.showNotification)r.showNotification('FamCare',{body:t('testNotifBody')});}});
+    
+    document.getElementById('clearDataBtn')?.addEventListener('click',()=>{
+      requestPinAction(t('confirm'), t('pinDesc'), ()=>{
+        if(!confirm(t('resetConfirm'))) return;
+        state = structuredClone(EMPTY_DATA);
+        homeMemberId = null; sheetMemberId = null; activeCaseId = null;
+        SafeStore.del(STORAGE_KEY);
+        SafeStore.del(DEMO_MODE_KEY);
+        SafeStore.del(SETUP_DONE_KEY);
+        SafeStore.del(ONBOARD_HIDE_KEY);
+        SafeStore.del(PIN_STORAGE_KEY);
+        saveState(true);
+        updateDemoBanner();
+        openOnboarding();
+        showToast(t('resetDone'));
+      });
+    });
+
+    document.getElementById('exportBtn').addEventListener('click',()=>openBackupPassModal('export'));
+
+    
+    // PWA: service worker + update prompt
+    let deferredInstallPrompt = null;
+    if('serviceWorker' in navigator){
+      window.addEventListener('load', async ()=>{
+        try {
+          const reg = await navigator.serviceWorker.register('./sw.js');
+          reg.addEventListener('updatefound', ()=>{
+            const nw = reg.installing;
+            if(!nw) return;
+            nw.addEventListener('statechange', ()=>{
+              if(nw.state==='installed' && navigator.serviceWorker.controller){
+                document.getElementById('updateBar').classList.add('show');
+              }
+            });
+          });
+        } catch(e){}
+      });
+      navigator.serviceWorker.addEventListener('controllerchange', ()=>{ /* optional auto-reload */ });
+    }
+    document.getElementById('updateNowBtn')?.addEventListener('click', async ()=>{
+      const reg = await navigator.serviceWorker.getRegistration();
+      if(reg?.waiting) reg.waiting.postMessage('SKIP_WAITING');
+      window.location.reload();
+    });
+
+    // Install prompt
+    window.addEventListener('beforeinstallprompt', (e)=>{
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if(!SafeStore.get('famcare_install_dismissed_v1')){
+        document.getElementById('installBanner').classList.add('show');
+      }
+    });
+    document.getElementById('installBtn')?.addEventListener('click', async ()=>{
+      if(!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById('installBanner').classList.remove('show');
+    });
+    document.getElementById('installDismissBtn')?.addEventListener('click', ()=>{
+      SafeStore.set('famcare_install_dismissed_v1','1');
+      document.getElementById('installBanner').classList.remove('show');
+    });
+
+    // Import JSON (Settings)
+    document.getElementById('importBtn')?.addEventListener('click', ()=> openBackupPassModal('import'));
+    document.getElementById('importFileInput')?.addEventListener('change', (ev)=>{
+      const f = ev.target.files?.[0];
+      if(!f) return;
+      const pass = window._importPasscode || '';
+      window._importPasscode = '';
+      const r = new FileReader();
+      r.onload = async ()=>{
+        try {
+          const payload = JSON.parse(r.result);
+          let data;
+          if(payload.format==='famcare-encrypted'){
+            if(!pass){ showToast(t('backupPassRequired')); return; }
+            data = await decryptBackupPayload(payload, pass);
+          } else {
+            showToast(t('backupMustEncrypt')); return;
+          }
+          requestPinAction(t('confirm'), t('importPinDesc'), ()=>{
+            applyImportedState(data);
+            renderAll();
+          });
+        } catch(e) {
+          showToast(e.message==='BAD_PASS'?t('backupBadPass'):t('importFailed'));
+        }
+        ev.target.value = '';
+      };
+      r.readAsText(f);
+    });
+
+
+
+    /* ===== Encryption (AES-GCM + PBKDF2) ===== */
+    function b64encode(buf){ const bytes = buf instanceof ArrayBuffer ? new Uint8Array(buf) : buf; let s=''; for(let i=0;i<bytes.length;i++) s+=String.fromCharCode(bytes[i]); return btoa(s); }
+    function b64decode(str){ const bin=atob(str); const out=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i); return out; }
+    async function deriveBackupKey(passcode, salt){
+      const enc=new TextEncoder();
+      const base=await crypto.subtle.importKey('raw', enc.encode(passcode), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:120000, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+    }
+    async function encryptBackupPayload(obj, passcode){
+      if(!window.crypto||!crypto.subtle) throw new Error('NO_CRYPTO');
+      const salt=crypto.getRandomValues(new Uint8Array(16));
+      const iv=crypto.getRandomValues(new Uint8Array(12));
+      const key=await deriveBackupKey(passcode, salt);
+      const plain=new TextEncoder().encode(JSON.stringify(obj));
+      const cipher=await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, plain);
+      return { v:1, format:'famcare-encrypted', salt:b64encode(salt), iv:b64encode(iv), data:b64encode(cipher) };
+    }
+    async function decryptBackupPayload(payload, passcode){
+      if(!payload || payload.format!=='famcare-encrypted' || !payload.data) throw new Error('NOT_ENCRYPTED');
+      const salt=b64decode(payload.salt), iv=b64decode(payload.iv);
+      const key=await deriveBackupKey(passcode, salt);
+      try{
+        const plain=await crypto.subtle.decrypt({name:'AES-GCM', iv}, key, b64decode(payload.data));
+        return JSON.parse(new TextDecoder().decode(plain));
+      }catch{ throw new Error('BAD_PASS'); }
+    }
+
+    /* ===== Member helpers ===== */
+    const ROLE_OPTIONS = ['Father','Mother','Parent','Grandfather','Grandmother','Child','Baby','Sibling','Caregiver','Other'];
+    const SEX_OPTIONS = [['F','Female'],['M','Male'],['O','Other / prefer not to say']];
+
+    /* Theme color tokens for members (6) */
+    const MEMBER_COLORS = [
+      { id:'cal-green', bg:'#2C4219', fg:'#F8EC99', label:'Green' },
+      { id:'gold', bg:'#DEB938', fg:'#2C4219', label:'Gold' },
+      { id:'olivine', bg:'#A8B774', fg:'#2C4219', label:'Olivine' },
+      { id:'flax', bg:'#F8EC99', fg:'#433A30', label:'Flax' },
+      { id:'taupe', bg:'#433A30', fg:'#F7F5EC', label:'Taupe' },
+      { id:'coral', bg:'#E07A5F', fg:'#FFFFFF', label:'Coral' }
+    ];
+    const EMOJI_PRESETS = ['👶🏻','👧🏻','👦🏻','👩🏻','👨🏻','👵🏻','👴🏻','👪','🧑🏻','👩🏼','👨🏼','🧒','🐻','🐣'];
+
+    function emojiForRole(role, sex){
+      const r=(role||'').toLowerCase();
+      if(r.includes('baby')) return '👶🏻';
+      if(r.includes('child')||r.includes('sibling')||r.includes('kid')) return sex==='F'?'👧🏻':'👦🏻';
+      if(r.includes('mother')||r.includes('grandmother')) return r.includes('grand')?'👵🏻':'👩🏻';
+      if(r.includes('father')||r.includes('grandfather')) return r.includes('grand')?'👴🏻':'👨🏻';
+      return '🧑🏻';
+    }
+    function resolveMemberColor(colorId){
+      return MEMBER_COLORS.find(c=>c.id===(colorId||'cal-green')) || MEMBER_COLORS[0];
+    }
+    function memberColorStyle(m){
+      const c = resolveMemberColor(m && m.color);
+      return `background:${c.bg};color:${c.fg};border-color:${c.bg}`;
+    }
+    function memberAvatarHtml(m, size){
+      const c = resolveMemberColor(m && m.color);
+      const s = size || 28;
+      return `<span class="member-avatar" style="width:${s}px;height:${s}px;font-size:${Math.round(s*0.55)}px;background:${c.bg};color:${c.fg};">${m && m.emoji ? m.emoji : '👤'}</span>`;
+    }
+    function memberChipHtml(m, opts){
+      opts = opts || {};
+      const active = opts.active ? 'active' : '';
+      const cls = opts.sheet ? 'sheet-member-chip' : 'member-chip';
+      const onclick = opts.onclick ? `onclick="${opts.onclick}"` : '';
+      const extra = opts.extraClass || '';
+      return `<button type="button" class="${cls} ${active} ${extra}" style="${memberColorStyle(m)}" ${onclick}>${m.emoji||'👤'} ${esc(m.name||'')}${opts.suffix?` · ${esc(opts.suffix)}`:''}</button>`;
+    }
+
+    function memberFormHtml(prefix, values){
+      const v=values||{};
+      const roles=ROLE_OPTIONS.map(r=>`<option value="${r}" ${v.role===r?'selected':''}>${r}</option>`).join('');
+      const sexes=SEX_OPTIONS.map(([k,l])=>`<option value="${k}" ${v.sex===k?'selected':''}>${l}</option>`).join('');
+      const months=Array.from({length:12},(_,i)=>i+1).map(m=>`<option value="${m}" ${+v.birthMonth===m?'selected':''}>${m}</option>`).join('');
+      const curEmoji = v.emoji || emojiForRole(v.role||'Parent', v.sex||'O');
+      const curColor = v.color || 'cal-green';
+      const emojiBtns = EMOJI_PRESETS.map(em=>`<button type="button" class="emoji-swatch ${em===curEmoji?'selected':''}" data-prefix="${prefix}" data-emoji="${em}" onclick="selectFormEmoji('${prefix}','${em}')">${em}</button>`).join('');
+      const colorBtns = MEMBER_COLORS.map(c=>`<button type="button" class="color-swatch ${c.id===curColor?'selected':''}" title="${c.label}" data-prefix="${prefix}" data-color="${c.id}" style="background:${c.bg}" onclick="selectFormColor('${prefix}','${c.id}')"></button>`).join('');
+      return `<div class="form-grid">
+        <div class="field" style="grid-column:1/-1;"><label>${t('memberNameLabel')} *</label><input id="${prefix}Name" type="text" value="${esc(v.name||'')}" required /></div>
+        <div class="field"><label>${t('memberSexLabel')}</label><select id="${prefix}Sex">${sexes}</select></div>
+        <div class="field"><label>${t('memberRoleLabel')}</label><select id="${prefix}Role">${roles}</select></div>
+        <div class="field"><label>${t('memberBirthMonth')}</label><select id="${prefix}BirthMonth"><option value="">—</option>${months}</select></div>
+        <div class="field"><label>${t('memberBirthYear')}</label><input id="${prefix}BirthYear" type="number" min="1900" max="2100" placeholder="1990" value="${esc(v.birthYear||'')}" /></div>
+        <div class="field" style="grid-column:1/-1;"><label>${t('memberAgeLabel')}</label><input id="${prefix}Age" type="text" placeholder="${t('memberAgeHint')}" value="${esc(v.age||'')}" /></div>
+        <div class="field" style="grid-column:1/-1;"><label>${t('memberEmojiLabel')}</label>
+          <input type="hidden" id="${prefix}Emoji" value="${esc(curEmoji)}" />
+          <div class="emoji-swatch-row">${emojiBtns}</div>
+        </div>
+        <div class="field" style="grid-column:1/-1;"><label>${t('memberColorLabel')}</label>
+          <input type="hidden" id="${prefix}Color" value="${esc(curColor)}" />
+          <div class="color-swatch-row">${colorBtns}</div>
+        </div>
+        <div class="field" style="grid-column:1/-1;"><label>${t('memberAllergies')}</label><input id="${prefix}Allergies" type="text" placeholder="${t('memberAllergiesHint')}" value="${esc(v.allergies||'')}" /></div>
+        <div class="field" style="grid-column:1/-1;"><label>${t('memberChronic')}</label><input id="${prefix}Chronic" type="text" placeholder="${t('memberChronicHint')}" value="${esc(v.chronic||'')}" /></div>
+      </div>`;
+    }
+    function selectFormEmoji(prefix, em){
+      const input = document.getElementById(prefix+'Emoji');
+      if(input) input.value = em;
+      document.querySelectorAll(`.emoji-swatch[data-prefix="${prefix}"]`).forEach(b=>{
+        b.classList.toggle('selected', b.getAttribute('data-emoji')===em);
+      });
+    }
+    function selectFormColor(prefix, colorId){
+      const input = document.getElementById(prefix+'Color');
+      if(input) input.value = colorId;
+      document.querySelectorAll(`.color-swatch[data-prefix="${prefix}"]`).forEach(b=>{
+        b.classList.toggle('selected', b.getAttribute('data-color')===colorId);
+      });
+    }
+    function readMemberForm(prefix){
+      const name=(document.getElementById(prefix+'Name').value||'').trim();
+      if(!name) return null;
+      const birthMonth=document.getElementById(prefix+'BirthMonth').value;
+      const birthYear=document.getElementById(prefix+'BirthYear').value;
+      let age=(document.getElementById(prefix+'Age').value||'').trim();
+      if(!age && birthYear) age=ageFromBirth(birthMonth, birthYear);
+      const role=document.getElementById(prefix+'Role').value||'Other';
+      const sex=document.getElementById(prefix+'Sex').value||'O';
+      const emojiEl=document.getElementById(prefix+'Emoji');
+      const colorEl=document.getElementById(prefix+'Color');
+      const emoji=(emojiEl && emojiEl.value) || emojiForRole(role, sex);
+      const color=(colorEl && colorEl.value) || 'cal-green';
+      return {
+        name, sex, role, birthMonth: birthMonth?+birthMonth:'', birthYear: birthYear?+birthYear:'', age,
+        allergies:(document.getElementById(prefix+'Allergies').value||'').trim(),
+        chronic:(document.getElementById(prefix+'Chronic').value||'').trim(),
+        emoji, color
+      };
+    }
+
+    function parseChronicList(str){
+      return String(str||'').split(/[,;，；]/).map(s=>s.trim()).filter(Boolean);
+    }
+    function createChronicCases(memberId, chronicStr){
+      const items=parseChronicList(chronicStr);
+      const created=[];
+      items.forEach(sym=>{
+        const exists=state.sickness.some(s=>s.memberId===memberId && s.symptom===sym && s.fromChronic);
+        if(exists) return;
+        const id='s'+Date.now()+Math.random().toString(36).slice(2,5);
+        state.sickness.unshift({id, memberId, symptom:sym, temp:'', severity:'Mild', status:'Active', note:t('chronicCaseNote'), dateTime:nowLocalISO(), followups:[], fromChronic:true});
+        created.push(id);
+      });
+      return created;
+    }
+    function hideAllOnboardSteps(){
+      ['onboardWelcomeStep','onboardRestoreStep','onboardAccountStep','onboardKeyUserStep','onboardFamilyStep'].forEach(id=>{
+        const el=document.getElementById(id); if(el) el.style.display='none';
+      });
+    }
+    function showOnboardWelcome(){ hideAllOnboardSteps(); document.getElementById('onboardWelcomeStep').style.display='block'; }
+    function showOnboardRestore(){ hideAllOnboardSteps(); document.getElementById('onboardRestoreStep').style.display='block'; }
+    function closeOnboarding(){ const m=document.getElementById('onboardingModal'); if(m){ m.classList.remove('open'); m.style.display=''; } }
+    function openOnboarding(){ showOnboardWelcome(); document.getElementById('onboardingModal').classList.add('open'); }
+
+    function isDemoMode(){ if(state.meta && state.meta.setupComplete) return false; return !!(state.meta && state.meta.demo) || SafeStore.get(DEMO_MODE_KEY)==='1'; }
+    function updateDemoBanner(){
+      const b=document.getElementById('demoBanner');
+      if(!b) return;
+      if(isDemoMode() && !(state.meta && state.meta.setupComplete)) b.classList.add('show');
+      else b.classList.remove('show');
+    }
+    function startDemoMode(){
+      try {
+        state = buildDemoData();
+        SafeStore.set(DEMO_MODE_KEY,'1');
+        SafeStore.set(ONBOARD_HIDE_KEY,'1');
+        SafeStore.del(SETUP_DONE_KEY);
+        homeMemberId = state.members[0].id;
+        sheetMemberId = homeMemberId;
+        activeCaseId = null;
+        SafeStore.set(STORAGE_KEY, JSON.stringify(state));
+        closeOnboarding();
+        applyStaticTranslations();
+        switchTab('home');
+        renderAll();
+        updateDemoBanner();
+        showToast(t('demoStarted') || 'Demo data loaded');
+      } catch (err) {
+        console.error('startDemoMode failed', err);
+        showToast('Demo failed: ' + (err && err.message ? err.message : err));
+      }
+    }
+    function startAccountSetup(){
+      // clear demo flag intent; fresh account
+      hideAllOnboardSteps();
+      document.getElementById('onboardAccountStep').style.display='block';
+      document.getElementById('onboardingModal').classList.add('open');
+    }
+    function startAccountSetupFromBanner(){
+      startAccountSetup();
+    }
+    function dismissDemoKeepData(){
+      showToast(t('demoKeepHint'));
+    }
+
+    async function goKeyUserStep(skipPin){
+      if(!skipPin){
+        const p=(document.getElementById('wizPinInput').value||'').trim();
+        const c=(document.getElementById('wizPinConfirm').value||'').trim();
+        if(p){
+          if(!/^\d{6}$/.test(p)){ showToast(t('enter6Digits')); return; }
+          if(p!==c){ showToast(t('pinMismatch')); return; }
+          SafeStore.set(PIN_STORAGE_KEY, await hashPin(p));
+        }
+      }
+      // starting real setup: replace demo with empty members if still demo
+      if(isDemoMode() || !state.members.length){
+        state=structuredClone(EMPTY_DATA);
+        homeMemberId=null; sheetMemberId=null;
+      }
+      SafeStore.del(DEMO_MODE_KEY);
+      document.getElementById('keyUserFormFields').innerHTML=memberFormHtml('ku', {role:'Parent', sex:'O'});
+      hideAllOnboardSteps();
+      document.getElementById('onboardKeyUserStep').style.display='block';
+    }
+    function saveKeyUserAndContinue(){
+      const data=readMemberForm('ku');
+      if(!data){ showToast(t('nameRequired')); return; }
+      const id='m'+Date.now();
+      const member=Object.assign({id, isKeyUser:true}, data);
+      state.members=[member];
+      state.targets={}; state.daily=[]; state.meds=[]; state.sickness=[]; state.recycleBin=[];
+      state.meta={ demo:false, setupComplete:false };
+      createChronicCases(id, data.chronic);
+      homeMemberId=id; sheetMemberId=id;
+      saveState(true);
+      renderOnboardFamilyList();
+      hideAllOnboardSteps();
+      document.getElementById('onboardFamilyStep').style.display='block';
+      document.getElementById('onboardFamilyForm').style.display='none';
+    }
+    function renderOnboardFamilyList(){
+      const box=document.getElementById('onboardFamilyList');
+      if(!box) return;
+      const others=state.members.filter(m=>!m.isKeyUser);
+      box.innerHTML = others.length
+        ? others.map(m=>`<div class="log-row"><div class="log-left" style="display:flex;align-items:center;gap:10px;">${memberAvatarHtml(m,32)}<div><div class="log-title">${esc(m.name)}</div><div class="log-meta">${esc(m.role)} · ${esc(m.age||'')}</div></div></div></div>`).join('')
+        : `<div class="log-meta">${t('onboardNoFamilyYet')}</div>`;
+    }
+    function showAddFamilyForm(){
+      const f=document.getElementById('onboardFamilyForm');
+      f.style.display='block';
+      f.innerHTML=memberFormHtml('fm', {role:'Child', sex:'O'})+
+        `<div style="display:flex;gap:8px;margin-top:10px;">
+          <button type="button" class="btn-primary" style="flex:1;" onclick="saveFamilyMemberFromOnboard()">${t('save')}</button>
+          <button type="button" class="btn-secondary" onclick="document.getElementById('onboardFamilyForm').style.display='none'">${t('cancel')}</button>
+        </div>`;
+    }
+    function saveFamilyMemberFromOnboard(){
+      const data=readMemberForm('fm');
+      if(!data){ showToast(t('nameRequired')); return; }
+      const id='m'+Date.now();
+      state.members.push(Object.assign({id, isKeyUser:false}, data));
+      createChronicCases(id, data.chronic);
+      saveState(true);
+      document.getElementById('onboardFamilyForm').style.display='none';
+      renderOnboardFamilyList();
+      showToast(t('memberAdded'));
+    }
+    function finishAccountSetup(){
+      if(!state.members.length){ showToast(t('nameRequired')); return; }
+      state.meta={ demo:false, setupComplete:true };
+      SafeStore.set(SETUP_DONE_KEY,'1');
+      SafeStore.set(ONBOARD_HIDE_KEY,'1');
+      SafeStore.del(DEMO_MODE_KEY);
+      saveState();
+      closeOnboarding();
+      updateDemoBanner();
+      showToast(t('setupCompleteMsg'));
+    }
+
+    function applyImportedState(parsed){
+      if(!parsed || typeof parsed!=='object') throw new Error('bad');
+      if(!Array.isArray(parsed.members)) throw new Error('members');
+      state={
+        members: parsed.members,
+        targets: parsed.targets||{},
+        daily: parsed.daily||[],
+        meds: parsed.meds||[],
+        sickness: (parsed.sickness||[]).map(s=>({...s, followups:s.followups||[], status:s.status||'Active'})),
+        recycleBin: (parsed.recycleBin||[]).filter(x=>(Date.now()-(x.deletedAt||0))<30*86400000),
+        meta: Object.assign({ demo:false, setupComplete:true }, parsed.meta||{}, { demo:false, setupComplete:true })
+      };
+      homeMemberId = state.members[0] ? state.members[0].id : null;
+      sheetMemberId = homeMemberId;
+      SafeStore.set(SETUP_DONE_KEY,'1');
+      SafeStore.set(ONBOARD_HIDE_KEY,'1');
+      SafeStore.del(DEMO_MODE_KEY);
+      saveState();
+      updateDemoBanner();
+      showToast(t('importOk'));
+    }
+
+    async function handleOnboardImport(){
+      const f=document.getElementById('onboardImportFile').files[0];
+      const pass=(document.getElementById('onboardRestorePass').value||'').trim();
+      if(!f){ showToast(t('importPickFile')); return; }
+      if(!pass){ showToast(t('backupPassRequired')); return; }
+      const r=new FileReader();
+      r.onload=async()=>{
+        try{
+          const payload=JSON.parse(r.result);
+          let data;
+          if(payload.format==='famcare-encrypted') data=await decryptBackupPayload(payload, pass);
+          else { showToast(t('backupMustEncrypt')); return; }
+          applyImportedState(data);
+          closeOnboarding();
+          renderAll();
+        }catch(e){
+          showToast(e.message==='BAD_PASS'?t('backupBadPass'):t('importFailed'));
+        }
+      };
+      r.readAsText(f);
+    }
+
+    /* ===== Encrypted export / import (Settings) ===== */
+    function openBackupPassModal(mode){
+      pendingBackupAction=mode;
+      const isExport=mode==='export';
+      document.getElementById('backupPassTitle').textContent=isExport?t('backupExportTitle'):t('backupImportTitle');
+      document.getElementById('backupPassDesc').textContent=isExport?t('backupExportDesc'):t('backupImportDesc');
+      document.getElementById('backupPassInput').value='';
+      document.getElementById('backupPassConfirm').value='';
+      document.getElementById('backupPassConfirmWrap').style.display=isExport?'block':'none';
+      document.getElementById('backupPassModal').classList.add('open');
+      setTimeout(()=>document.getElementById('backupPassInput').focus(),50);
+    }
+    document.getElementById('backupPassConfirmBtn')?.addEventListener('click', async ()=>{
+      const pass=(document.getElementById('backupPassInput').value||'').trim();
+      if(pass.length<4){ showToast(t('backupPassShort')); return; }
+      if(pendingBackupAction==='export'){
+        const conf=(document.getElementById('backupPassConfirm').value||'').trim();
+        if(pass!==conf){ showToast(t('backupPassMismatch')); return; }
+        try{
+          const payload=await encryptBackupPayload(state, pass);
+          const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+          const u=URL.createObjectURL(blob);
+          const a=document.createElement('a'); a.href=u; a.download='famcare-backup-encrypted.json'; a.click(); URL.revokeObjectURL(u);
+          closeModal('backupPassModal'); showToast(t('backupExported'));
+        }catch{ showToast(t('backupExportFailed')); }
+      } else if(pendingBackupAction==='import'){
+        closeModal('backupPassModal');
+        window._importPasscode=pass;
+        document.getElementById('importFileInput').click();
+      }
+      pendingBackupAction=null;
+    });
+
+
+    
+    /* ========== Enhancements: photos, growth, meds notify, share, a11y ========== */
+    let draftCasePhotos = [];
+    let medNotifyTimer = null;
+    const medNotifiedKeys = new Set(); // session: medId+date
+
+    function compressImageFile(file, maxSide, quality){
+      return new Promise((resolve, reject)=>{
+        if(!file || !file.type || !file.type.startsWith('image/')) return reject(new Error('not image'));
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = ()=>{
+          try{
+            let w = img.width, h = img.height;
+            const scale = Math.min(1, maxSide / Math.max(w,h));
+            w = Math.round(w*scale); h = Math.round(h*scale);
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const data = canvas.toDataURL('image/jpeg', quality || 0.72);
+            URL.revokeObjectURL(url);
+            resolve(data);
+          }catch(e){ URL.revokeObjectURL(url); reject(e); }
+        };
+        img.onerror = ()=>{ URL.revokeObjectURL(url); reject(new Error('img load')); };
+        img.src = url;
+      });
+    }
+    function renderDraftPhotos(){
+      const el = document.getElementById('casePhotosPreview');
+      if(!el) return;
+      el.innerHTML = draftCasePhotos.map((src,i)=>`<div class="photo-thumb-wrap"><img class="photo-thumb" src="${src}" alt=""/><button type="button" class="photo-remove" aria-label="Remove photo" onclick="removeDraftPhoto(${i})">×</button></div>`).join('');
+    }
+    function removeDraftPhoto(i){ draftCasePhotos.splice(i,1); renderDraftPhotos(); }
+    async function onCasePhotoSelected(ev){
+      const files = Array.from(ev.target.files||[]);
+      ev.target.value = '';
+      for(const f of files){
+        if(draftCasePhotos.length >= 3){ showToast(t('casePhotosMax')||'Max 3 photos'); break; }
+        try{
+          const data = await compressImageFile(f, 900, 0.7);
+          if(data.length > 900000){ showToast(t('casePhotoTooBig')||'Photo too large'); continue; }
+          draftCasePhotos.push(data);
+        }catch(e){ console.warn(e); showToast(t('casePhotoFail')||'Could not add photo'); }
+      }
+      renderDraftPhotos();
+    }
+    function clearDraftPhotos(){ draftCasePhotos=[]; renderDraftPhotos(); }
+
+    function renderGrowthTrends(memberId){
+      const wEl=document.getElementById('growthWeightChart');
+      const hEl=document.getElementById('growthHeightChart');
+      const mEl=document.getElementById('growthMilkChart');
+      if(!wEl||!hEl||!mEl) return;
+      const days=[];
+      for(let i=29;i>=0;i--){ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-i); days.push(d); }
+      const byDay = days.map(d=>{
+        const key=d.toDateString();
+        const logs=state.daily.filter(x=>x.memberId===memberId && new Date(x.dateTime).toDateString()===key);
+        let weight=null, height=null, milk=0;
+        logs.forEach(l=>{ if(l.weight!=null && l.weight!=='') weight=+l.weight; if(l.height!=null && l.height!=='') height=+l.height; milk+=+l.milkMl||0; });
+        return { label: (d.getMonth()+1)+'/'+d.getDate(), weight, height, milk };
+      });
+      function paint(el, values, color){
+        const nums = values.filter(v=>v!=null && !isNaN(v));
+        const max = nums.length ? Math.max(...nums, 0.01) : 1;
+        el.innerHTML = values.map((v,i)=>{
+          const h = (v==null||isNaN(v)) ? 0 : Math.max(4, Math.round((v/max)*80));
+          const show = i%5===0 || i===values.length-1;
+          return `<div class="growth-bar" title="${v!=null?v:''}"><div class="gb-fill" style="height:${h}px;background:${color};opacity:${v==null?0.15:1}"></div>${show?`<span>${byDay[i].label}</span>`:''}</div>`;
+        }).join('');
+      }
+      paint(wEl, byDay.map(x=>x.weight), '#DEB938');
+      paint(hEl, byDay.map(x=>x.height), '#A8B774');
+      paint(mEl, byDay.map(x=>x.milk||null), '#2C4219');
+    }
+
+    function buildDaySummaryText(){
+      const today=new Date().toDateString();
+      const lines=['FamCare — '+new Date().toLocaleDateString(), ''];
+      state.members.forEach(m=>{
+        const daily=state.daily.filter(d=>d.memberId===m.id && new Date(d.dateTime).toDateString()===today);
+        const meds=state.meds.filter(x=>x.memberId===m.id);
+        const milk=daily.reduce((s,d)=>s+(+d.milkMl||0),0);
+        const water=daily.reduce((s,d)=>s+(+d.waterMl||0),0);
+        const due=meds.filter(x=>!x.taken).length;
+        lines.push(`${m.emoji||''} ${m.name}`);
+        if(milk||water) lines.push(`  Milk ${milk}ml · Water ${water}ml`);
+        if(meds.length) lines.push(`  Meds: ${meds.length-due} taken, ${due} remaining`);
+        if(!daily.length && !meds.length) lines.push('  No logs today');
+        lines.push('');
+      });
+      lines.push(t('shareDisclaimer')||'Personal care log only — not medical advice.');
+      return lines.join('\n');
+    }
+    async function shareDaySummary(){
+      const text = buildDaySummaryText();
+      try{
+        if(navigator.share){ await navigator.share({ title:'FamCare', text }); showToast(t('shareDone')||'Shared'); return; }
+      }catch(e){ if(e && e.name==='AbortError') return; }
+      try{
+        await navigator.clipboard.writeText(text);
+        showToast(t('shareCopied')||'Copied to clipboard');
+      }catch(e){
+        showToast(t('shareFail')||'Could not share');
+      }
+    }
+
+    function checkMedReminders(){
+      if(typeof Notification==='undefined' || Notification.permission!=='granted') return;
+      if(!state || !state.meds) return;
+      const now=new Date();
+      const todayKey=now.toDateString();
+      state.meds.forEach(m=>{
+        if(m.taken) return;
+        const timeStr=m.time || m.schedTime || '';
+        if(!timeStr) return;
+        const parts=String(timeStr).split(':');
+        if(parts.length<2) return;
+        const due=new Date();
+        due.setHours(+parts[0]||0, +parts[1]||0, 0, 0);
+        const diff=now-due;
+        // Notify if within 0–20 minutes after due, once per day per med
+        if(diff>=0 && diff<=20*60*1000){
+          const key=m.id+'|'+todayKey;
+          if(medNotifiedKeys.has(key)) return;
+          medNotifiedKeys.add(key);
+          try{
+            const mem=getMember(m.memberId);
+            const title=t('medReminderTitle')||'Medicine reminder';
+            const body=`${mem.emoji||''} ${mem.name||''}: ${m.name||''} ${m.dose||m.dosage||''}`.trim();
+            new Notification(title, { body, tag: key, silent:false });
+          }catch(e){ console.warn('notif', e); }
+        }
+      });
+    }
+    function startMedReminderLoop(){
+      if(medNotifyTimer) clearInterval(medNotifyTimer);
+      checkMedReminders();
+      medNotifyTimer=setInterval(checkMedReminders, 60000);
+    }
+
+    async function enableNotifications(){
+      if(typeof Notification==='undefined'){ showToast(t('notifUnsupported')||'Notifications not supported'); return; }
+      try{
+        const perm = await Notification.requestPermission();
+        if(perm==='granted'){
+          showToast(t('notifEnabled')||'Notifications enabled');
+          startMedReminderLoop();
+          try{ new Notification(t('testAlertTitle')||'FamCare', { body:t('testAlertBody')||'Test alert' }); }catch(e){}
+        } else {
+          showToast(t('notifDenied')||'Permission denied');
+        }
+      }catch(e){ showToast(t('notifDenied')||'Permission denied'); }
+      renderAll();
+    }
+    function testNotification(){
+      if(typeof Notification==='undefined' || Notification.permission!=='granted'){ enableNotifications(); return; }
+      try{ new Notification(t('testAlertTitle')||'FamCare', { body:t('testAlertBody')||'Test alert' }); }catch(e){}
+    }
+
+    /* Focus trap for open modals */
+    let lastFocusEl = null;
+    function getFocusable(root){
+      return Array.from(root.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
+        .filter(el=>!el.disabled && el.offsetParent!==null);
+    }
+    function trapFocus(e, root){
+      if(e.key!=='Tab') return;
+      const list=getFocusable(root);
+      if(!list.length) return;
+      const first=list[0], last=list[list.length-1];
+      if(e.shiftKey && document.activeElement===first){ e.preventDefault(); last.focus(); }
+      else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); }
+    }
+    function openModalA11y(backdropId){
+      const el=document.getElementById(backdropId);
+      if(!el) return;
+      lastFocusEl=document.activeElement;
+      el.setAttribute('aria-hidden','false');
+      el.classList.add('open');
+      const handler=(e)=>trapFocus(e, el);
+      el._focusTrapHandler=handler;
+      el.addEventListener('keydown', handler);
+      setTimeout(()=>{ const f=getFocusable(el)[0]; if(f) f.focus(); }, 30);
+    }
+    function closeModalA11y(backdropId){
+      const el=document.getElementById(backdropId);
+      if(!el) return;
+      el.classList.remove('open');
+      el.setAttribute('aria-hidden','true');
+      if(el._focusTrapHandler) el.removeEventListener('keydown', el._focusTrapHandler);
+      if(lastFocusEl && lastFocusEl.focus) try{ lastFocusEl.focus(); }catch(e){}
+    }
+
+    async function hydrateFromIndexedDB(){
+      if(!window.FamCareStorage) return false;
+      try{
+        const raw = await FamCareStorage.loadJson(STORAGE_KEY, (k)=>SafeStore.get(k));
+        if(!raw) return false;
+        const p = JSON.parse(raw);
+        if(!p || typeof p!=='object') return false;
+        p.members = Array.isArray(p.members)?p.members:[];
+        p.daily=p.daily||[]; p.meds=p.meds||[]; p.sickness=p.sickness||[];
+        p.targets=p.targets||{}; p.recycleBin=p.recycleBin||[];
+        p.meta=Object.assign({demo:false,setupComplete:false}, p.meta||{});
+        state = p;
+        if(state.members[0]){ homeMemberId=state.members[0].id; sheetMemberId=homeMemberId; }
+        return true;
+      }catch(e){ console.warn('hydrate IDB', e); return false; }
+    }
+
+
+    (async function init(){
+      try {
+        document.documentElement.lang = lang || 'zh-HK';
+        // Ensure translations even if async path fails
+        if (!I18N || !Object.keys(I18N).length) {
+          I18N = (EMBEDDED_LOCALES && (EMBEDDED_LOCALES[lang] || EMBEDDED_LOCALES['zh-HK'] || EMBEDDED_LOCALES['en-GB'])) || {};
+        }
+        try { await loadLocale(lang); } catch(e) { console.warn('loadLocale', e); }
+        applyStaticTranslations();
+
+        if (window.FamCareSync) {
+          try {
+            FamCareSync.init(function(inc){
+              try {
+                state = Object.assign({}, state, inc);
+                state.members = state.members || [];
+                state.daily = state.daily || [];
+                state.meds = state.meds || [];
+                state.sickness = state.sickness || [];
+                state.targets = state.targets || {};
+                state.recycleBin = state.recycleBin || [];
+                state.meta = Object.assign({demo:false, setupComplete:false}, state.meta || {});
+                if (state.members[0] && !homeMemberId) homeMemberId = state.members[0].id;
+                saveState(true);
+              } catch(e) { console.warn('sync callback', e); }
+            });
+          } catch(e) { console.warn('FamCareSync.init', e); }
+        }
+
+        if (SafeStore.get(DEMO_MODE_KEY)==='1' && !(state.meta && state.meta.demo) && !(state.members && state.members.length)) {
+          SafeStore.del(DEMO_MODE_KEY);
+        }
+
+        // Always paint UI
+        try { await hydrateFromIndexedDB(); } catch(e) {}
+        try { switchTab('home'); } catch(e) {}
+        try { renderAll(); } catch(e) { console.error('renderAll boot', e); }
+        try { startMedReminderLoop(); } catch(e) {}
+        try { updateDemoBanner(); } catch(e) {}
+        applyStaticTranslations();
+
+        const setupDone = SafeStore.get(SETUP_DONE_KEY) || (state.meta && state.meta.setupComplete);
+        const needsOnboard = !setupDone && !(state.members && state.members.length);
+        if (hasPin() && state.members && state.members.length) {
+          try { lockApp(); } catch(e) {}
+        } else if (needsOnboard) {
+          try { openOnboarding(); } catch(e) {}
+        }
+      } catch (bootErr) {
+        console.error('FamCare boot failed', bootErr);
+        try { applyStaticTranslations(); } catch(e) {}
+        try { openOnboarding(); } catch(e) {}
+      }
+    })();
+  </script>
+</body>
+</html>
