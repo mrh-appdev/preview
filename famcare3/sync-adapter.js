@@ -39,17 +39,21 @@
   function initBroadcastChannel(callback) {
     if (!('BroadcastChannel' in window)) return;
     if (bc) { try { bc.close(); } catch (e) {} }
-    bc = new BroadcastChannel(CHANNEL_NAME);
-    bc.onmessage = (event) => {
-      if (event.data && event.data.type === 'STATE_UPDATED' && event.data.state) callback(event.data.state, 'tab');
-    };
+    try {
+      bc = new BroadcastChannel(CHANNEL_NAME);
+      bc.onmessage = (event) => {
+        if (event.data && event.data.type === 'STATE_UPDATED' && event.data.state) callback(event.data.state, 'tab');
+      };
+    } catch (e) {
+      bc = null;
+    }
   }
   function broadcastLocalState(state) {
-    if (bc) bc.postMessage({ type: 'STATE_UPDATED', state, ts: Date.now() });
+    if (bc) { try { bc.postMessage({ type: 'STATE_UPDATED', state, ts: Date.now() }); } catch (e) {} }
     if (ydoc) {
       ydoc.transact(() => {
         const root = ydoc.getMap('famcare');
-        COLLECTIONS.forEach((key) => root.set(key, state[key] ?? (key === 'targets' ? {} : [])));
+        COLLECTIONS.forEach((key) => root.set(key, state[key] != null ? state[key] : (key === 'targets' ? {} : [])));
         root.set('updatedAt', Date.now());
       });
     }

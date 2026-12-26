@@ -15,6 +15,7 @@
 
   let dbPromise = null;
   let dbInstance = null;
+  let idbDisabledUntil = 0;
   let writeQueue = Promise.resolve();
   const settingsCache = Object.create(null);
 
@@ -29,15 +30,31 @@
   }
 
   function openDb() {
+    if (dbInstance) return Promise.resolve(dbInstance);
+    if (Date.now() < idbDisabledUntil) return Promise.resolve(null);
     if (dbPromise) return dbPromise;
     dbPromise = new Promise((resolve) => {
-      if (!global.indexedDB) {
-        resolve(null);
+      let settled = false;
+      const done = (val) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (!val) {
+          dbPromise = null;
+          idbDisabledUntil = Date.now() + 30000;
+        }
+        resolve(val);
+      };
+      const timer = setTimeout(() => done(null), 1500);
+      let idb = null;
+      try { idb = global.indexedDB; } catch (e) { idb = null; }
+      if (!idb) {
+        done(null);
         return;
       }
       try {
-        const req = global.indexedDB.open(DB_NAME, DB_VERSION);
-        req.onupgradeneeded = (event) => {
+        const req = idb.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = () => {
           const db = req.result;
           if (!db.objectStoreNames.contains(KV_STORE)) {
             db.createObjectStore(KV_STORE);
@@ -73,12 +90,12 @@
             dbInstance = null;
             dbPromise = null;
           };
-          resolve(dbInstance);
+          done(dbInstance);
         };
-        req.onerror = () => resolve(null);
-        req.onblocked = () => resolve(null);
+        req.onerror = () => done(null);
+        req.onblocked = () => done(null);
       } catch (e) {
-        resolve(null);
+        done(null);
       }
     });
     return dbPromise;
@@ -152,14 +169,18 @@
 
   function normalizeState(raw) {
     const p = raw && typeof raw === 'object' ? raw : {};
-    const members = Array.isArray(p.members) ? p.members : [];
-    const daily = Array.isArray(p.daily) ? p.daily : [];
-    const meds = Array.isArray(p.meds) ? p.meds : [];
+    const members = Array.isArray(p.members) ? p.members.filter((x) => x && typeof x === 'object') : [];
+    const daily = Array.isArray(p.daily) ? p.daily.filter((x) => x && typeof x === 'object') : [];
+    const meds = Array.isArray(p.meds) ? p.meds.filter((x) => x && typeof x === 'object') : [];
     const sickness = Array.isArray(p.sickness)
-      ? p.sickness.map((s) => Object.assign({}, s, { followups: Array.isArray(s.followups) ? s.followups : [], status: s.status || 'Active' }))
+      ? p.sickness.filter((x) => x && typeof x === 'object').map((s) => Object.assign({}, s, {
+          followups: Array.isArray(s.followups) ? s.followups.filter((f) => f && typeof f === 'object') : [],
+          status: s.status || 'Active',
+          consultation: (s.consultation && typeof s.consultation === 'object') ? s.consultation : null
+        }))
       : [];
     const recycleBin = (Array.isArray(p.recycleBin) ? p.recycleBin : []).filter(
-      (x) => x && (Date.now() - (x.deletedAt || 0)) < 30 * 86400000
+      (x) => x && typeof x === 'object' && x.item && (Date.now() - (x.deletedAt || 0)) < 30 * 86400000
     );
     const targets = p.targets && typeof p.targets === 'object' ? p.targets : {};
     const meta = Object.assign({ demo: false, setupComplete: false }, p.meta && typeof p.meta === 'object' ? p.meta : {});

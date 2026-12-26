@@ -295,6 +295,7 @@
     .status-chip { display: inline-block; padding: 3px 9px; border-radius: var(--radius-pill); font-size: 11px; font-weight: 700; }
     .chip-ok { background: var(--olivine); color: var(--cal-green); }
     .chip-warn { background: var(--flax); color: var(--taupe); }
+    .chip-danger { background: var(--danger-soft); color: var(--danger); }
     .chip-info { background: #98C3C7; color: #1B2A31; }
     .btn-del {
       width: 30px; height: 30px; border-radius: 9px;
@@ -314,7 +315,84 @@
     .timeline { position: relative; padding-left: 24px; display: flex; flex-direction: column; gap: 10px; }
     .timeline::before { content: ""; position: absolute; left: 8px; top: 6px; bottom: 6px; width: 3px; background: var(--olivine); border-radius: 3px; }
     .timeline-item { position: relative; background: var(--bg-canvas); border-radius: var(--radius-md); padding: 11px 14px; border: 1px solid var(--border); }
+    .timeline-item.med-missed { border-color: rgba(184, 66, 58, 0.35); background: #FFF8F7; }
+    .timeline-item.med-pending { border-color: rgba(83, 153, 160, 0.35); background: #F5FAFB; }
     .timeline-dot { position: absolute; left: -20px; top: 15px; width: 11px; height: 11px; border-radius: 50%; background: var(--cal-green); border: 2px solid #fff; }
+    .timeline-dot.dot-missed { background: var(--danger); box-shadow: 0 0 0 3px rgba(184, 66, 58, 0.18); }
+    .timeline-dot.dot-pending { background: #5399A0; box-shadow: 0 0 0 3px rgba(83, 153, 160, 0.2); }
+    .timeline-dot.dot-taken { background: var(--cal-green); }
+    .med-filter-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; margin-bottom: 12px; }
+    .med-tl-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+
+    /* Multi-medicine & multi-time batch editor */
+    .med-draft-list { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
+    .med-draft-card {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .med-draft-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--cal-green);
+    }
+    .med-presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .med-preset-btn {
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: #fff;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-2);
+      cursor: pointer;
+    }
+    .med-preset-btn:hover { border-color: var(--cal-green); color: var(--cal-green); background: #F1F4E6; }
+    .med-times-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .med-time-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 6px 4px 8px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .med-time-chip input[type="time"] {
+      border: none;
+      background: transparent;
+      padding: 2px 0;
+      min-height: 28px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      width: auto;
+    }
+    .med-time-rm {
+      width: 22px; height: 22px; border-radius: 50%; border: none;
+      background: var(--bg-soft); color: var(--ink-2);
+      display: inline-grid; place-items: center; cursor: pointer; padding: 0;
+    }
+    .med-time-rm:hover { background: var(--danger-soft); color: var(--danger); }
 
     /* Bottom Slide Sheet (Member Chips / Cards — No Dropdown) */
     .sheet-backdrop { position: fixed; inset: 0; background: rgba(27,42,49,0.45); backdrop-filter: blur(5px); opacity: 0; pointer-events: none; transition: opacity 0.24s ease; z-index: 250; display: flex; align-items: flex-end; justify-content: center; }
@@ -493,7 +571,25 @@
     }
     .dash-alert-row.fever { background: var(--danger-soft); color: var(--danger); border-color: rgba(184, 66, 58, 0.25); }
     .dash-alert-row.missed { background: var(--flax); color: var(--taupe); border-color: rgba(222, 185, 56, 0.45); }
+    .dash-alert-row.pending { background: #F5FAFB; color: #1E545B; border-color: rgba(83, 153, 160, 0.32); }
     .dash-alert-row.case { background: #F1F4E6; color: var(--cal-green); border-color: rgba(44, 66, 25, 0.22); }
+    .dash-alert-row.baby { background: #EEF6F7; color: #1E545B; border-color: rgba(83, 153, 160, 0.28); align-items: flex-start; }
+    .baby-care-stats { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; width: 100%; }
+    .baby-care-pill {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(83, 153, 160, 0.22);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--taupe);
+      line-height: 1.4;
+    }
+    .baby-care-pill .ago { color: var(--muted); font-weight: 500; white-space: nowrap; }
 
     /* Floating Quick Add Button (FAB) */
     .fab-quick-add {
@@ -802,6 +898,49 @@
     }
     .gb-fill { width: 100%; border-radius: 3px 3px 0 0; min-height: 2px; }
     .growth-bar span { font-size: 9px; color: var(--ink-3); margin-top: 3px; white-space: nowrap; }
+
+    /* Doctor Consultation card & form toggle */
+    .consult-section {
+      grid-column: 1 / -1;
+      background: #F4F7EE;
+      border: 1px solid rgba(44, 66, 25, 0.16);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+    .consult-toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      cursor: pointer; user-select: none;
+    }
+    .consult-toggle-title {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-size: 13px; font-weight: 800; color: var(--cal-green);
+    }
+    .consult-fields {
+      margin-top: 10px; padding-top: 10px;
+      border-top: 1px dashed rgba(44, 66, 25, 0.16);
+    }
+    .consult-box {
+      margin-top: 8px; padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: #F2F7F5;
+      border: 1px solid rgba(44, 66, 25, 0.16);
+      font-size: 12px; color: var(--ink);
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .consult-box-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      font-weight: 800; color: var(--cal-green);
+    }
+    .consult-box-head-left { display: inline-flex; align-items: center; gap: 5px; }
+    .consult-row { line-height: 1.4; color: var(--ink-2); }
+    .consult-row strong { color: var(--ink); font-weight: 700; }
+    .consult-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: var(--radius-pill);
+      font-size: 11px; font-weight: 700;
+      background: #E6F1ED; color: #1E4D42;
+      border: 1px solid rgba(30, 77, 66, 0.14);
+    }
   </style>
 </head>
 <body>
@@ -1088,7 +1227,7 @@ Inline SVG icons in this app are original.</pre>
         <div class="greeting">
           <h1 id="pageTitle"></h1>
           <p id="pageDateLabel"></p>
-          <button type="button" class="page-back-btn" id="pageBackBtn" onclick="goBack()"><svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg><span data-i18n="backText">返回</span></button>
+          <button type="button" class="page-back-btn" id="pageBackBtn" style="display:none;" onclick="goBack()"><svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg><span data-i18n="backText">返回</span></button>
         </div>
 
         <div class="topbar-actions">
@@ -1285,7 +1424,7 @@ Inline SVG icons in this app are original.</pre>
           <div class="form-grid" style="margin-top:10px;">
             <div class="field"><label data-i18n="syncRoomLabel"></label><input id="syncRoomInput" type="text" maxlength="6" placeholder="A7K9P2" style="text-transform:uppercase;" /></div>
             <div class="field" style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;">
-              <button class="btn-secondary" type="button" onclick="document.getElementById('syncRoomInput').value = FamCareSync.generateRoomCode()"><svg class="ui-ico" viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg><span data-i18n="syncGenerate"></span></button>
+              <button class="btn-secondary" type="button" onclick="handleGenerateSyncCode()"><svg class="ui-ico" viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg><span data-i18n="syncGenerate"></span></button>
               <button class="btn-primary" type="button" onclick="handleJoinSyncRoom()"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg><span data-i18n="syncJoin"></span></button>
               <button class="btn-danger-soft" type="button" id="syncLeaveBtn" style="display:none;" onclick="handleLeaveSyncRoom()"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg><span data-i18n="syncLeave"></span></button>
             </div>
@@ -1413,14 +1552,15 @@ Inline SVG icons in this app are original.</pre>
           <button class="btn-primary" type="submit" style="width:100%;margin-top:14px;min-height:46px;"><svg class="ui-ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg><span data-i18n="saveEntry"></span></button>
         </form>
 
-        <form id="medForm" style="display:none;">
-          <div class="form-grid">
-            <div class="field" style="grid-column:1/-1;"><label data-i18n="medName"></label><input id="medName" type="text" required /></div>
-            <div class="field"><label data-i18n="dosage"></label><input id="medDose" type="text" required /></div>
-            <div class="field"><label data-i18n="schedTime"></label><input id="medTime" type="time" value="08:30" required /></div>
-            <div class="field" style="grid-column:1/-1;"><label data-i18n="linkCase"></label><select id="medCaseLink"></select></div>
+        <form id="medForm" style="display:none;" novalidate>
+          <p class="tag-hint" style="margin-bottom:8px;" data-i18n="medBatchHint">可一次新增多種藥物及多個服藥時間</p>
+          <div class="field" style="margin-bottom:10px;">
+            <label data-i18n="linkCase"></label>
+            <select id="medCaseLink"></select>
           </div>
-          <button class="btn-primary" type="submit" style="width:100%;margin-top:14px;min-height:46px;"><svg class="ui-ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg><span data-i18n="saveEntry"></span></button>
+          <div class="med-draft-list" id="medDraftList"></div>
+          <button type="button" class="btn-secondary" id="addAnotherMedBtn" onclick="addMedDraftRow()" style="width:100%;margin-top:10px;min-height:40px;"><svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg><span data-i18n="medAddAnotherBtn">新增另一種藥物</span></button>
+          <button class="btn-primary" type="submit" style="width:100%;margin-top:12px;min-height:46px;"><svg class="ui-ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg><span data-i18n="saveEntry"></span></button>
         </form>
 
         <form id="sickForm" style="display:none;">
@@ -1453,6 +1593,24 @@ Inline SVG icons in this app are original.</pre>
             <div class="field" id="sickStatusWrap"><label data-i18n="status"></label><select id="sickStatus"><option value="Active" data-i18n="statusActive">Active</option><option value="Recovering" data-i18n="statusRecovering">Recovering</option><option value="Resolved" data-i18n="statusResolved">Resolved</option></select></div>
             <div class="field"><label data-i18n="dateTime"></label><input id="sickDateTime" type="datetime-local" required /></div>
             <div class="field" style="grid-column:1/-1;"><label data-i18n="notes"></label><textarea id="sickNote"></textarea></div>
+            <div class="consult-section" id="sickConsultSection">
+              <label class="consult-toggle-row">
+                <span class="consult-toggle-title"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M4.5 3v6a4.5 4.5 0 0 0 9 0V3"></path><path d="M9 13.5V16a5 5 0 0 0 10 0v-3"></path><circle cx="19" cy="10.5" r="2.5"></circle></svg><span data-i18n="consultToggleLabel">Include doctor consultation</span></span>
+                <span class="switch">
+                  <input type="checkbox" id="sickHasConsult" onchange="toggleSickConsultFields(this.checked)" />
+                  <span class="switch-slider"></span>
+                </span>
+              </label>
+              <div class="consult-fields" id="sickConsultFields" style="display:none;">
+                <div class="form-grid">
+                  <div class="field" style="grid-column:1/-1;"><label data-i18n="consultClinicLabel"></label><input id="sickConsultClinic" type="text" data-i18n-placeholder="consultClinicPlaceholder" placeholder="Dr. Chan Paediatric Clinic" /></div>
+                  <div class="field"><label data-i18n="consultDateTimeLabel"></label><input id="sickConsultDateTime" type="datetime-local" /></div>
+                  <div class="field"><label data-i18n="consultNextVisitLabel"></label><input id="sickConsultNextVisit" type="date" /></div>
+                  <div class="field" style="grid-column:1/-1;"><label data-i18n="consultDiagnosisLabel"></label><input id="sickConsultDiagnosis" type="text" data-i18n-placeholder="consultDiagnosisPlaceholder" placeholder="Viral URI" /></div>
+                  <div class="field" style="grid-column:1/-1;"><label data-i18n="consultAdviceLabel"></label><textarea id="sickConsultAdvice" data-i18n-placeholder="consultAdvicePlaceholder" placeholder="Rest & fluids"></textarea></div>
+                </div>
+              </div>
+            </div>
             <div class="field" style="grid-column:1/-1;">
               <label data-i18n="casePhotosLabel">個案照片（本機）</label>
               <input type="file" id="casePhotoInput" accept="image/*" capture="environment" multiple style="font-size:12px;" />
@@ -1470,18 +1628,20 @@ Inline SVG icons in this app are original.</pre>
   
   <!-- Yjs CRDT stack (cross-device sync when online; shared single yjs instance) -->
   <script type="module">
-    try {
-      const Y = await import('https://esm.sh/yjs@13.6.18');
-      const { IndexeddbPersistence } = await import('https://esm.sh/y-indexeddb@9.0.12?deps=yjs@13.6.18');
-      const { WebrtcProvider } = await import('https://esm.sh/y-webrtc@10.3.0?deps=yjs@13.6.18');
-      window.Y = Y;
-      window.IndexeddbPersistence = IndexeddbPersistence;
-      window.WebrtcProvider = WebrtcProvider;
-      window.dispatchEvent(new Event('famcare-yjs-ready'));
-      console.info('FamCare: Yjs ready');
-    } catch (e) {
-      console.info('FamCare: Yjs unavailable (offline or blocked CDN) — local sync only');
-    }
+    (async () => {
+      try {
+        const Y = await import('https://esm.sh/yjs@13.6.18');
+        const { IndexeddbPersistence } = await import('https://esm.sh/y-indexeddb@9.0.12?deps=yjs@13.6.18');
+        const { WebrtcProvider } = await import('https://esm.sh/y-webrtc@10.3.0?deps=yjs@13.6.18');
+        window.Y = Y;
+        window.IndexeddbPersistence = IndexeddbPersistence;
+        window.WebrtcProvider = WebrtcProvider;
+        window.dispatchEvent(new Event('famcare-yjs-ready'));
+        console.info('FamCare: Yjs ready');
+      } catch (e) {
+        console.info('FamCare: Yjs unavailable (offline or blocked CDN) — local sync only');
+      }
+    })();
   </script>
   <script src="./storage-idb.js"></script>
   <script src="./sync-adapter.js"></script>
@@ -1493,21 +1653,30 @@ Inline SVG icons in this app are original.</pre>
         window.structuredClone = function(v){ return JSON.parse(JSON.stringify(v)); };
       }
     })();
+    const _memStore = Object.create(null);
     const SafeStore = {
       get(k){
         if (window.FamCareStorage && typeof FamCareStorage.getSetting === 'function') {
-          return FamCareStorage.getSetting(k);
+          const v = FamCareStorage.getSetting(k);
+          if (v !== null && v !== undefined) return v;
         }
-        try { return localStorage.getItem(k); } catch(e){ return null; }
+        try {
+          const lv = localStorage.getItem(k);
+          if (lv !== null) return lv;
+        } catch(e){}
+        return Object.prototype.hasOwnProperty.call(_memStore, k) ? _memStore[k] : null;
       },
       set(k,v){
+        const sv = String(v);
+        _memStore[k] = sv;
         if (window.FamCareStorage && typeof FamCareStorage.setSetting === 'function') {
-          FamCareStorage.setSetting(k, v);
+          FamCareStorage.setSetting(k, sv);
           return true;
         }
-        try { localStorage.setItem(k,v); return true; } catch(e){ return false; }
+        try { localStorage.setItem(k, sv); return true; } catch(e){ return false; }
       },
       del(k){
+        delete _memStore[k];
         if (window.FamCareStorage && typeof FamCareStorage.delSetting === 'function') {
           FamCareStorage.delSetting(k);
           return;
@@ -1523,7 +1692,7 @@ Inline SVG icons in this app are original.</pre>
     const NOTIF_ENABLED_KEY = 'famcare_notif_enabled_v1';
     const LOCALES_CACHE = {}; let I18N = {};
     let lang = SafeStore.get(LANG_STORAGE_KEY) || 'zh-HK';
-    const EMBEDDED_LOCALES = {"zh-HK":{"appTitle":"FamCare — 家庭照護日誌","brandTag":"家庭照護日誌","helloFamily":"你好，一家人！","subtitle":"個人用家庭日常照護記錄工具。","careJourneyTitle":"今日照護旅程","careJourneySub":"點選成員標籤快速記錄日常照護、奶量或體溫。","bottlesTitle":"奶量及飲水量消耗","quickAddMilk":"+180ml 奶","quickAddWater":"+250ml 水","alertsTitle":"待食藥物及提醒","caseRoadmapTitle":"病況跟進進度","recentLogsTitle":"最近活動記錄","intakePatternTitle":"攝取趨勢及健康記錄","navHome":"主頁","navCare":"照護","navTimeline":"時間軸","navSettings":"設定","quickLog":"快速記錄","whoIsThisFor":"這是為哪位成員記錄？","selectActivity":"選擇活動類別","familyTitle":"家庭成員","manageFamily":"管理成員 →","tabDaily":"日常照護","tabMeds":"藥物提醒","tabCases":"病況個案","allMembers":"全部成員","allTypes":"全部類別","member":"家庭成員","dateTime":"日期及時間","primaryType":"類別","milkMl":"奶量 (ml)","waterMl":"飲水量 (ml)","mealLabel":"膳食 / 食物","weightLabel":"體重 (kg)","heightLabel":"身高 (cm)","sugarLabel":"血糖 (mmol/L)","bpLabel":"血壓 (mmHg)","autoBmi":"自動計算 BMI","moodLabel":"情緒","notes":"備註","linkCase":"關聯病況個案（可選）","medName":"藥物 / 補充品名稱","dosage":"劑量 / 指示","schedTime":"預定時間","symptomTitle":"症狀 / 個案標題","tempLabel":"體溫 (°C) — 可選","severity":"嚴重程度","status":"狀態","saveEntry":"儲存照護記錄","save":"儲存","cancel":"取消","confirm":"確定","edit":"編輯","openCase":"開啟個案 →","backToCases":"← 返回個案列表","editTime":"時間","markTaken":"已食","markTakeNow":"標記已食","resetDay":"重設今日藥物","pinTitle":"6 位數 PIN 安全保護","pinDesc":"修改任何記錄毋須 PIN；刪除記錄或重設資料須輸入 6 位數 PIN。","newPinLabel":"新 6 位數 PIN","setPinBtn":"設定 / 更新","removePinBtn":"移除 PIN","pinSet":"已啟用","pinOff":"未設定","alertsSecTitle":"推送提醒與備份","alertsDesc":"瀏覽器通知可能適用於 Android、桌面，以及 iOS/iPadOS 16.4+（加至主畫面）。實際可用性取決於你的瀏覽器及系統設定。","enableAlertsBtn":"啟用通知","testAlertBtn":"測試通知","exportBtn":"加密匯出","resetBtn":"重設資料","addMemberBtn":"新增成員","weeklyActivity":"過去 7 日記錄","disclaimerTitle":"重要提示：","disclaimerText":"FamCare 僅供個人記錄用途，並非醫療儀器、專業醫療服務，亦不提供診斷、治療或醫療建議。如有需要，請尋求合資格專業人士協助。","lockTitle":"FamCare 已鎖定","lockDesc":"請輸入 6 位數 PIN 以解鎖本機照護記錄。","unlockBtn":"解鎖","editMedTimeTitle":"修改服藥時間（可補填舊日期）","takenDateTime":"實際服藥日期及時間","feverAlert":"發燒提醒","delayedMed":"延遲食藥","allGood":"今日暫無緊急提醒，一切正常。","linkedMeds":"相關藥物","addMedToCase":"新增處方藥物","followups":"跟進與備註","addFollowup":"新增跟進","noItems":"暫無記錄。","milkIntake":"奶量","waterIntake":"飲水量","targetMl":"目標:","nappyLabel":"換片 / 大小便情況","caseCount":"宗個案","medsDue":"項待食","medsOk":"藥物正常","langToggle":"繁中 / EN","wrongPin":"PIN 碼不正確","enter6Digits":"請輸入 6 位數字","testNotifBody":"測試提醒成功！","refreshTitle":"重新整理並更新快取","refreshedMsg":"已重新載入最新資料","bmiUnder":"過輕","bmiNormal":"標準","bmiOver":"過重","bmiObese":"肥胖","calendarClear":"顯示全部日期","calendarSelected":"已選日期：","noRecordsOnDate":"當日暫無記錄。","sickTimelineTitle":"跟進時間軸（最新在前）","eventStarted":"個案開始","eventMedTaken":"已記錄服用藥物","eventFollowup":"跟進備註","syncTitle":"家庭同步（房間代碼）","syncDesc":"同一裝置多分頁可離線同步。在另一部裝置輸入相同房間代碼（需連網）即可透過 Yjs 進行可選的跨裝置同步。","syncRoomLabel":"家庭房間代碼","syncGenerate":"隨機產生","syncJoin":"加入房間","syncLeave":"離開房間","syncLocal":"僅本機","syncSynced":"已連接房間：","syncEnterCode":"請輸入房間代碼","legalTitle":"法律聲明與版權","legalBadge":"MIT · 現狀提供","legalBody":"FamCare 為版權持有人獨立開發之個人項目，嚴格按「現狀」(AS IS) 提供，不作任何明示或默示保證。開發者無義務提供維護、除錯、技術支援或更新，亦不就任何損失、資料問題或依賴本軟件所引致之後果承擔責任。本軟件並非醫療產品，請自行承擔使用風險。除非你主動匯出，所有資料僅存於本裝置。","licenseCopyright":"© 2026 FamCare 開發者。於下列 MIT 授權條款下保留權利。","viewLicenseBtn":"查看授權、免責聲明及通告","licenseModalTitle":"授權條款、免責聲明及通告","close":"關閉","savedTitle":"照護記錄已儲存！","savedBackBtn":"返回主頁","dailyTargetNote":"已加入時間軸","allMembersInfoTitle":"家庭成員總覽","editMemberTitle":"編輯家庭成員","memberNameLabel":"姓名","memberAgeLabel":"年齡","memberRoleLabel":"角色","memberEmojiLabel":"頭像表情","milkDirectInput":"直接輸入奶量 (ml)","waterDirectInput":"直接輸入飲水量 (ml)","careTimelineTitle":"照護時間軸（最新優先）","removeBtn":"移除","tapToEditMember":"點選成員標籤可編輯或移除","sickLinkModeLabel":"病況個案連結","sickModeStandalone":"獨立溫度 / 症狀記錄（不建個案）","sickModeExisting":"選擇現有病況個案","sickModeNew":"新增病況個案","selectExistingCase":"選擇病況個案","noActiveCases":"此成員暫無進行中個案","tempLogSaved":"溫度 / 症狀已記錄","recycleTitle":"回收筒","recycleDesc":"項目會保留 30 日。還原無需 PIN；永久刪除需要 6 位 PIN。","restoreBtn":"還原","purgeBtn":"永久刪除","recycleEmpty":"回收筒是空的。已刪除項目會在此保留 30 日。","restoredMsg":"已還原項目","importBtn":"加密匯入","importOk":"已匯入備份","importFailed":"無法匯入此檔案","importPickFile":"請選擇 JSON 檔案","importPinDesc":"匯入會取代此裝置上的現有資料。","pinLocked":"嘗試次數過多 — 請等待 30 秒","installHint":"安裝 FamCare，方便離線快速使用。","installBtn":"安裝","installDismiss":"稍後","updateAvailable":"有新版本可用","updateNow":"重新載入","onboardWelcomeTitle":"歡迎使用 FamCare","onboardWelcomeBody":"個人離線家庭照護記錄。可試用示範資料、建立帳戶，或還原加密備份。","onboardStart":"開始設定","onboardRestore":"還原加密備份","onboardDontShow":"不要再顯示","onboardSkip":"暫時跳過","onboardRestoreTitle":"還原加密備份","onboardRestoreBody":"選擇加密的 FamCare 備份檔，並輸入匯出時使用的密碼。","onboardStep1Title":"新增第一位家人","onboardNext":"繼續","onboardStep2Title":"可選：PIN 保護","onboardPinBody":"6 位 PIN 可鎖定應用程式並保護永久刪除。稍後也可在設定中開啟。","onboardFinish":"完成設定","onboardSkipPin":"暫時略過 PIN","emptyRecentTitle":"尚未有活動","emptyRecentSub":"記錄餵食、飲水或檢查，開始家人照護時間軸。","emptyCasesTitle":"沒有進行中的不適個案","emptyCasesSub":"有人不適時，到「照護 → 個案」開始記錄。","onboardSetupAccount":"建立帳戶","onboardTryDemo":"試用示範資料","onboardAccountTitle":"建立你的帳戶","onboardAccountBody":"設定 6 位數 PIN 以鎖定應用程式及保護敏感操作。可略過，稍後在設定中再設。","onboardKeyUserTitle":"主要使用者（你）","onboardKeyUserBody":"必填：姓名。選填：出生月份與年份或年齡、性別、角色、過敏史、長期病（每項會建立個案；用 , 或 ; 分隔）。","onboardFamilyTitle":"新增家人","onboardFamilyBody":"新增你照顧的家人，欄位與主要使用者相同。可略過，稍後在設定中再加。","onboardNoFamilyYet":"尚未新增家人。","confirmPinLabel":"確認 PIN","pinMismatch":"兩次 PIN 不一致","nameRequired":"請填寫姓名","memberAdded":"已新增成員","setupCompleteMsg":"設定完成，可以開始記錄。","demoBannerText":"你正在瀏覽示範資料。建立帳戶以使用完整功能。","demoSetupBtn":"建立帳戶","demoKeepBtn":"繼續瀏覽","demoStarted":"已載入示範資料","demoKeepHint":"隨時可按「建立帳戶」，用你的資料取代示範內容。","memberSexLabel":"性別","memberBirthMonth":"出生月份","memberBirthYear":"出生年份","memberAgeHint":"或直接輸入年齡，例如 9 個月 / 6 歲","memberAllergies":"過敏史","memberAllergiesHint":"例如：花生、盤尼西林","memberChronic":"長期病","memberChronicHint":"用 , 或 ; 分隔——每項會建立不適個案","chronicCaseNote":"長期病況（來自個人資料）","needOneMember":"請至少保留一位成員","backupFileLabel":"備份檔案","backupPassLabel":"備份密碼","backupPassConfirmLabel":"確認密碼","backupPassRequired":"請輸入備份密碼","backupPassShort":"請至少使用 4 個字元","backupPassMismatch":"兩次密碼不一致","backupExportTitle":"加密並匯出備份","backupExportDesc":"設定密碼以加密此備份。還原時需要同一組密碼。","backupImportTitle":"還原加密備份","backupImportDesc":"輸入匯出備份時使用的密碼，然後選擇檔案。","backupExported":"已下載加密備份","backupExportFailed":"無法加密備份","backupBadPass":"密碼錯誤或檔案損壞","backupMustEncrypt":"此處只接受 FamCare 加密備份","resetConfirm":"此操作會清除本裝置上所有 FamCare 資料及 PIN。確定繼續？","resetDone":"已清除本機資料","tagMultiHint":"可點選多個標籤，亦可自行新增。","tagAdd":"新增","tagNoneSelected":"尚未選擇","symptomCustomPlaceholder":"其他症狀…","nappyCustomPlaceholder":"其他情況…","symptomRequired":"請選擇或新增至少一項症狀","memberColorLabel":"標籤顏色","growthTrendsTitle":"成長與攝取趨勢","growthWeight":"體重","growthHeight":"身高","growthIntake":"奶量平均 (ml)","shareDayBtn":"分享今日摘要","shareDone":"已分享","shareCopied":"已複製到剪貼簿","shareFail":"無法分享","shareDisclaimer":"僅供個人照護記錄，並非醫療建議。","casePhotosLabel":"個案照片（本機）","casePhotosHint":"最多 3 張，只儲存在此裝置。","casePhotosMax":"最多 3 張照片","casePhotoTooBig":"壓縮後仍太大","casePhotoFail":"無法加入照片","medReminderTitle":"用藥提醒","notifEnabled":"已啟用通知","notifDenied":"未獲通知權限","notifUnsupported":"此環境不支援通知","testAlertTitle":"FamCare","testAlertBody":"測試通知 — 提醒將使用此通道。","todaysMedsTitle":"今日藥物","activeCasesTitle":"病況個案","storageEngineLabel":"資料庫","editCaseTitle":"編輯病況個案","editDailyTitle":"編輯日常記錄","editMedTitle":"編輯藥物","milkTargetLabel":"每日奶量目標 (ml)","waterTargetLabel":"每日飲水量目標 (ml)","customLogBtn":"自訂","allergyTag":"過敏","statusActive":"進行中","statusRecovering":"康復中","statusResolved":"已康復","sevMild":"輕微","sevModerate":"中度","sevHigh":"嚴重","recordsCount":"項記錄","updatedMsg":"已更新","backBtn":"← 返回","growthWaterIntake":"飲水量 (ml)","notifToggleLabel":"本機藥物提醒","notifStatusOn":"已開啟","notifStatusOff":"已關閉","notifTurnedOff":"已關閉提醒","notifLocalNoticeTitle":"非真正伺服器推送通知","notifLocalNoticeBody":"FamCare 完全於本機離線運作，沒有後端伺服器。提醒只會在瀏覽器開啟本應用程式期間觸發；若已關閉應用程式或手機休眠，將不會收到通知。","backText":"返回","followupRequired":"請輸入跟進備註或體溫","a2hsTitle":"加至主畫面","a2hsDesc":"將 FamCare 安裝到手機或電腦主畫面，隨時離線全螢幕開啟。","a2hsBtn":"加至主畫面","a2hsReady":"可安裝","a2hsInstalled":"已安裝 ✓","a2hsManual":"安裝步驟","a2hsInstalledMsg":"FamCare 已加至主畫面！","a2hsGuideTitle":"如何將 FamCare 加至主畫面","a2hsGuideIosTitle":"iPhone / iPad (Safari)","a2hsGuideIosStep1":"點按 Safari 工具列的「分享」按鈕（方框加向上箭頭）。","a2hsGuideIosStep2":"向下滑動並選擇「加入主畫面」。","a2hsGuideIosStep3":"點按右上角「新增」即可於主畫面看到 FamCare 圖示。","a2hsGuideAndroidTitle":"Android (Chrome / Edge)","a2hsGuideAndroidStep1":"點按瀏覽器右上角選單（⋮）。","a2hsGuideAndroidStep2":"選擇「加到主畫面」或「安裝應用程式」。","a2hsGuideAndroidStep3":"點按「安裝」或「新增」確認。","a2hsGuideLocalNote":"提示：若從檔案管理器（file:// 或 content://）直接開啟，請改用 HTTPS 網址或本機伺服器（localhost）開啟，瀏覽器才會支援安裝至主畫面。"},"en-GB":{"appTitle":"FamCare — Family Care Log","brandTag":"Family Care Log","helloFamily":"Hello, Family!","subtitle":"A simple personal log for daily family care notes.","careJourneyTitle":"Today's Care Journey & Goals","careJourneySub":"Tap a member chip to log feeds, water, or check-ins.","bottlesTitle":"Milk & Water Bottle Consumption","quickAddMilk":"+180ml Milk","quickAddWater":"+250ml Water","alertsTitle":"Upcoming Medications & Alerts","caseRoadmapTitle":"Sickness Case Roadmap","recentLogsTitle":"Recent Activity Log","intakePatternTitle":"Intake Pattern & Vitals Trends","navHome":"Home","navCare":"Care","navTimeline":"Timeline","navSettings":"Settings","quickLog":"Quick Log","whoIsThisFor":"Who is this for?","selectActivity":"Select Activity","familyTitle":"Family Members","manageFamily":"Manage →","tabDaily":"Daily Care","tabMeds":"Medicines","tabCases":"Sickness Cases","allMembers":"All Members","allTypes":"All Types","member":"Family Member","dateTime":"Date & Time","primaryType":"Type","milkMl":"Milk (ml)","waterMl":"Water (ml)","mealLabel":"Meal / Food","weightLabel":"Weight (kg)","heightLabel":"Height (cm)","sugarLabel":"Blood Sugar (mmol/L)","bpLabel":"Blood Pressure (mmHg)","autoBmi":"Auto-Calculated BMI","moodLabel":"Mood","notes":"Notes","linkCase":"Link Sickness Case (Optional)","medName":"Medicine / Supplement","dosage":"Dosage / Instructions","schedTime":"Scheduled Time","symptomTitle":"Symptom / Case Title","tempLabel":"Temp (°C) — optional","severity":"Severity","status":"Status","saveEntry":"Confirm & Save Entry","save":"Save","cancel":"Cancel","confirm":"Confirm","edit":"Edit","openCase":"Open Case →","backToCases":"← Back to Cases","editTime":"Time","markTaken":"Taken","markTakeNow":"Mark Taken","resetDay":"Reset Today's Meds","pinTitle":"6-Digit PIN Protection","pinDesc":"Post-editing needs no PIN; removing records or resetting data requires your 6-digit PIN.","newPinLabel":"New 6-Digit PIN","setPinBtn":"Set / Update","removePinBtn":"Remove PIN","pinSet":"Protected","pinOff":"Not Set","alertsSecTitle":"Push Alerts & Backup","alertsDesc":"Browser notifications may work on Android, desktop, and iOS/iPadOS 16.4+ (Home Screen). Availability depends on your browser and system settings.","enableAlertsBtn":"Enable Alerts","testAlertBtn":"Test Alert","exportBtn":"Encrypted export","resetBtn":"Reset Data","addMemberBtn":"Add New","weeklyActivity":"Care activities","disclaimerTitle":"Important:","disclaimerText":"FamCare is a personal record-keeping tool only. It is not a medical device, not a professional medical service, and does not provide diagnosis, treatment, or medical advice. Always seek qualified professional care when needed.","lockTitle":"FamCare Locked","lockDesc":"Enter your 6-digit PIN to unlock this device's care records.","unlockBtn":"Unlock","editMedTimeTitle":"Edit Taken Time (Backdate Allowed)","takenDateTime":"Actual Date & Time Taken","feverAlert":"Fever Alert","delayedMed":"Delayed Medicine","allGood":"No urgent alerts today. Everyone looks on track.","linkedMeds":"Linked Medicines","addMedToCase":"Add Medicine","followups":"Follow-ups & notes","addFollowup":"Add Follow-up","noItems":"No records yet.","milkIntake":"Milk Bottle","waterIntake":"Water Bottle","targetMl":"Target:","nappyLabel":"Nappy / Excretion","caseCount":"case(s)","medsDue":"due","medsOk":"Meds OK","langToggle":"EN / 繁中","wrongPin":"Incorrect PIN","enter6Digits":"Enter exactly 6 digits","testNotifBody":"Test notification working!","refreshTitle":"Refresh & update app","refreshedMsg":"App data refreshed","bmiUnder":"Underweight","bmiNormal":"Normal","bmiOver":"Overweight","bmiObese":"Obese","calendarClear":"Show All Dates","calendarSelected":"Selected Date: ","noRecordsOnDate":"No records for this date.","sickTimelineTitle":"Follow-up timeline (newest first)","eventStarted":"Case started","eventMedTaken":"Medicine logged as taken","eventFollowup":"Follow-up note","syncTitle":"Family sync (room code)","syncDesc":"Same-device multi-tab sync works offline. Enter the same room code on another device (with internet) to enable optional P2P sync via Yjs.","syncRoomLabel":"Family Room Code","syncGenerate":"Generate","syncJoin":"Join Room","syncLeave":"Leave","syncLocal":"Local","syncSynced":"Room: ","syncEnterCode":"Enter a room code","legalTitle":"Legal notice & copyright","legalBadge":"MIT · AS IS","legalBody":"FamCare is an independent personal project by the copyright holder. It is provided strictly \"AS IS\", without warranty of any kind, express or implied. The developer accepts no obligation to provide maintenance, bug fixes, support, updates, or liability for any loss, data issue, or reliance on this software. Not a medical product. Use at your own risk. All data stays on your device unless you export it.","licenseCopyright":"© 2026 FamCare Developer. All rights reserved under the MIT Licence terms below.","viewLicenseBtn":"View licence, disclaimer & notices","licenseModalTitle":"Licence, disclaimer & notices","close":"Close","savedTitle":"Care Record Saved!","savedBackBtn":"Back to dashboard","dailyTargetNote":"Added to timeline","allMembersInfoTitle":"All Family Members Overview","editMemberTitle":"Edit Family Member","memberNameLabel":"Name","memberAgeLabel":"Age","memberRoleLabel":"Role","memberEmojiLabel":"Avatar emoji","milkDirectInput":"Direct Milk (ml)","waterDirectInput":"Direct Water (ml)","careTimelineTitle":"Care Timeline (Newest First)","removeBtn":"Remove","tapToEditMember":"Tap a member chip to edit or remove","sickLinkModeLabel":"Sickness Case Link","sickModeStandalone":"Log temp / symptom only (no case)","sickModeExisting":"Link to existing case","sickModeNew":"Create new sickness case","selectExistingCase":"Select existing case","noActiveCases":"No active cases for this member","tempLogSaved":"Temp / symptom logged","recycleTitle":"Recycle Bin","recycleDesc":"Items stay here for 30 days. Restore is free; permanent delete needs your PIN.","restoreBtn":"Restore","purgeBtn":"Delete forever","recycleEmpty":"Bin is empty. Deleted items appear here for 30 days.","restoredMsg":"Item restored","importBtn":"Encrypted import","importOk":"Backup imported","importFailed":"Could not import that file","importPickFile":"Please choose a JSON file","importPinDesc":"Importing will replace current data on this device.","pinLocked":"Too many attempts — wait 30 seconds","installHint":"Install FamCare for quick offline access on this device.","installBtn":"Install","installDismiss":"Not now","updateAvailable":"A new version is ready","updateNow":"Reload","onboardWelcomeTitle":"Welcome to FamCare","onboardWelcomeBody":"Personal offline care notes for your family. Try demo data, set up your account, or restore an encrypted backup.","onboardStart":"Get started","onboardRestore":"Restore encrypted backup","onboardDontShow":"Don't show again","onboardSkip":"Skip for now","onboardRestoreTitle":"Restore encrypted backup","onboardRestoreBody":"Choose your encrypted FamCare backup file and enter the passcode used when exporting.","onboardStep1Title":"Add your first family member","onboardNext":"Continue","onboardStep2Title":"Optional PIN protection","onboardPinBody":"A 6-digit PIN locks the app and protects permanent deletes. You can set this later in Settings.","onboardFinish":"Complete setup","onboardSkipPin":"Skip PIN for now","emptyRecentTitle":"No activity yet","emptyRecentSub":"Log a feed, water, or check-in to start your family care timeline.","emptyCasesTitle":"No active sickness cases","emptyCasesSub":"When someone feels unwell, open Care → Cases to start a case.","onboardSetupAccount":"Set up account","onboardTryDemo":"Try with demo data","onboardAccountTitle":"Create your account","onboardAccountBody":"Set a 6-digit PIN to lock the app and protect sensitive actions. You can skip and set it later in Settings.","onboardKeyUserTitle":"Primary user (you)","onboardKeyUserBody":"Required: name. Optional: birth month & year or age, sex, role, allergies, and long-term conditions (each creates a case; separate with , or ;).","onboardFamilyTitle":"Add family members","onboardFamilyBody":"Add others you care for. Same fields as the primary user. You can skip and add them later in Settings.","onboardNoFamilyYet":"No family members added yet.","confirmPinLabel":"Confirm PIN","pinMismatch":"PINs do not match","nameRequired":"Name is required","memberAdded":"Member added","setupCompleteMsg":"Setup complete — you're ready to log care.","demoBannerText":"You are viewing demo data. Set up your account for the full experience.","demoSetupBtn":"Set up account","demoKeepBtn":"Keep exploring","demoStarted":"Demo data loaded","demoKeepHint":"Tap “Set up account” anytime to replace demo data with your own.","memberSexLabel":"Sex","memberBirthMonth":"Birth month","memberBirthYear":"Birth year","memberAgeHint":"Or type age, e.g. 9 months / 6 yrs","memberAllergies":"Allergies (過敏史)","memberAllergiesHint":"e.g. Peanuts, penicillin","memberChronic":"Long-term conditions (長期病)","memberChronicHint":"Separate with , or ; — each creates a sickness case","chronicCaseNote":"Long-term condition (from profile)","needOneMember":"Keep at least one member","backupFileLabel":"Backup file","backupPassLabel":"Backup passcode","backupPassConfirmLabel":"Confirm passcode","backupPassRequired":"Enter the backup passcode","backupPassShort":"Use at least 4 characters","backupPassMismatch":"Passcodes do not match","backupExportTitle":"Encrypt & export backup","backupExportDesc":"Choose a passcode to encrypt this backup. You will need the same passcode to restore.","backupImportTitle":"Restore encrypted backup","backupImportDesc":"Enter the passcode used when this backup was exported, then choose the file.","backupExported":"Encrypted backup downloaded","backupExportFailed":"Could not encrypt backup","backupBadPass":"Wrong passcode or damaged file","backupMustEncrypt":"Only encrypted FamCare backups can be restored here","resetConfirm":"This will erase all local FamCare data and PIN on this device. Continue?","resetDone":"All local data cleared","tagMultiHint":"Tap one or more tags. You can also add your own.","tagAdd":"Add","tagNoneSelected":"None selected yet","symptomCustomPlaceholder":"Other symptom…","nappyCustomPlaceholder":"Other condition…","symptomRequired":"Select or add at least one symptom","memberColorLabel":"Tag colour","growthTrendsTitle":"Growth & intake trends","growthWeight":"Weight","growthHeight":"Height","growthIntake":"Avg milk (ml)","shareDayBtn":"Share today's summary","shareDone":"Shared","shareCopied":"Copied to clipboard","shareFail":"Could not share","shareDisclaimer":"Personal care log only — not medical advice.","casePhotosLabel":"Case photos (on this device)","casePhotosHint":"Up to 3 photos, stored only on this device.","casePhotosMax":"Maximum 3 photos","casePhotoTooBig":"Photo too large after compress","casePhotoFail":"Could not add photo","medReminderTitle":"Medicine reminder","notifEnabled":"Notifications enabled","notifDenied":"Notification permission denied","notifUnsupported":"Notifications not supported here","testAlertTitle":"FamCare","testAlertBody":"Test alert — reminders will use this channel.","todaysMedsTitle":"Today's Medicines","activeCasesTitle":"Sickness Cases","storageEngineLabel":"Database","editCaseTitle":"Edit Sickness Case","editDailyTitle":"Edit Daily Record","editMedTitle":"Edit Medicine","milkTargetLabel":"Daily Milk Target (ml)","waterTargetLabel":"Daily Water Target (ml)","customLogBtn":"Custom","allergyTag":"Allergies","statusActive":"Active","statusRecovering":"Recovering","statusResolved":"Resolved","sevMild":"Mild","sevModerate":"Moderate","sevHigh":"High","recordsCount":"record(s)","updatedMsg":"Updated","backBtn":"← Back","growthWaterIntake":"Water (ml)","notifToggleLabel":"Local medicine reminders","notifStatusOn":"On","notifStatusOff":"Off","notifTurnedOff":"Reminders turned off","notifLocalNoticeTitle":"Not a server push notification","notifLocalNoticeBody":"FamCare runs 100% locally with no backend server. Reminders only trigger while the app is open in your browser. If the app is closed or suspended by your phone, notifications will not fire.","backText":"Back","followupRequired":"Please enter a note or temperature","a2hsTitle":"Add to Home Screen","a2hsDesc":"Install FamCare on your phone or desktop home screen for instant full-screen offline access.","a2hsBtn":"Add to Home Screen","a2hsReady":"Ready","a2hsInstalled":"Installed ✓","a2hsManual":"How to install","a2hsInstalledMsg":"FamCare is added to your home screen!","a2hsGuideTitle":"How to Add FamCare to Home Screen","a2hsGuideIosTitle":"iPhone / iPad (Safari)","a2hsGuideIosStep1":"Tap the Share button (square with upward arrow) in Safari.","a2hsGuideIosStep2":"Scroll down and tap “Add to Home Screen”.","a2hsGuideIosStep3":"Tap “Add” in the top-right corner to place the FamCare icon on your Home Screen.","a2hsGuideAndroidTitle":"Android (Chrome / Edge)","a2hsGuideAndroidStep1":"Tap the browser menu (⋮) in the top-right corner.","a2hsGuideAndroidStep2":"Tap “Add to Home screen” or “Install app”.","a2hsGuideAndroidStep3":"Tap “Install” or “Add” to confirm.","a2hsGuideLocalNote":"Tip: If opened directly from a file manager (file:// or content://), open FamCare over HTTPS or localhost so your browser enables standalone app installation."}};
+    const EMBEDDED_LOCALES = {"zh-HK":{"appTitle":"FamCare — 家庭照護日誌","brandTag":"家庭照護日誌","helloFamily":"你好，一家人！","subtitle":"個人用家庭日常照護記錄工具。","careJourneyTitle":"今日照護旅程","careJourneySub":"點選成員標籤快速記錄日常照護、奶量或體溫。","bottlesTitle":"奶量及飲水量消耗","quickAddMilk":"+180ml 奶","quickAddWater":"+250ml 水","alertsTitle":"待食藥物及提醒","caseRoadmapTitle":"病況跟進進度","recentLogsTitle":"最近活動記錄","intakePatternTitle":"攝取趨勢及健康記錄","navHome":"主頁","navCare":"照護","navTimeline":"時間軸","navSettings":"設定","quickLog":"快速記錄","whoIsThisFor":"這是為哪位成員記錄？","selectActivity":"選擇活動類別","familyTitle":"家庭成員","manageFamily":"管理成員 →","tabDaily":"日常照護","tabMeds":"藥物提醒","tabCases":"病況個案","allMembers":"全部成員","allTypes":"全部類別","member":"家庭成員","dateTime":"日期及時間","primaryType":"類別","milkMl":"奶量 (ml)","waterMl":"飲水量 (ml)","mealLabel":"膳食 / 食物","weightLabel":"體重 (kg)","heightLabel":"身高 (cm)","sugarLabel":"血糖 (mmol/L)","bpLabel":"血壓 (mmHg)","autoBmi":"自動計算 BMI","moodLabel":"情緒","notes":"備註","linkCase":"關聯病況個案（可選）","medName":"藥物 / 補充品名稱","dosage":"劑量 / 指示","schedTime":"預定時間","symptomTitle":"症狀 / 個案標題","tempLabel":"體溫 (°C) — 可選","severity":"嚴重程度","status":"狀態","saveEntry":"儲存照護記錄","save":"儲存","cancel":"取消","confirm":"確定","edit":"編輯","openCase":"開啟個案 →","backToCases":"← 返回個案列表","editTime":"時間","markTaken":"已食","markTakeNow":"標記已食","resetDay":"重設今日藥物","pinTitle":"6 位數 PIN 安全保護","pinDesc":"修改任何記錄毋須 PIN；刪除記錄或重設資料須輸入 6 位數 PIN。","newPinLabel":"新 6 位數 PIN","setPinBtn":"設定 / 更新","removePinBtn":"移除 PIN","pinSet":"已啟用","pinOff":"未設定","alertsSecTitle":"推送提醒與備份","alertsDesc":"瀏覽器通知可能適用於 Android、桌面，以及 iOS/iPadOS 16.4+（加至主畫面）。實際可用性取決於你的瀏覽器及系統設定。","enableAlertsBtn":"啟用通知","testAlertBtn":"測試通知","exportBtn":"加密匯出","resetBtn":"重設資料","addMemberBtn":"新增成員","weeklyActivity":"過去 7 日記錄","disclaimerTitle":"重要提示：","disclaimerText":"FamCare 僅供個人記錄用途，並非醫療儀器、專業醫療服務，亦不提供診斷、治療或醫療建議。如有需要，請尋求合資格專業人士協助。","lockTitle":"FamCare 已鎖定","lockDesc":"請輸入 6 位數 PIN 以解鎖本機照護記錄。","unlockBtn":"解鎖","editMedTimeTitle":"修改服藥時間（可補填舊日期）","takenDateTime":"實際服藥日期及時間","feverAlert":"發燒提醒","delayedMed":"延遲食藥","allGood":"今日暫無緊急提醒，一切正常。","linkedMeds":"相關藥物","addMedToCase":"新增處方藥物","followups":"跟進與備註","addFollowup":"新增跟進","noItems":"暫無記錄。","milkIntake":"奶量","waterIntake":"飲水量","targetMl":"目標:","nappyLabel":"換片 / 大小便情況","caseCount":"宗個案","medsDue":"項待食","medsOk":"藥物正常","langToggle":"繁中 / EN","wrongPin":"PIN 碼不正確","enter6Digits":"請輸入 6 位數字","testNotifBody":"測試提醒成功！","refreshTitle":"重新整理並更新快取","refreshedMsg":"已重新載入最新資料","bmiUnder":"過輕","bmiNormal":"標準","bmiOver":"過重","bmiObese":"肥胖","calendarClear":"顯示全部日期","calendarSelected":"已選日期：","noRecordsOnDate":"當日暫無記錄。","sickTimelineTitle":"跟進時間軸（最新在前）","eventStarted":"個案開始","eventMedTaken":"已記錄服用藥物","eventFollowup":"跟進備註","syncTitle":"家庭同步（房間代碼）","syncDesc":"同一裝置多分頁可離線同步。在另一部裝置輸入相同房間代碼（需連網）即可透過 Yjs 進行可選的跨裝置同步。","syncRoomLabel":"家庭房間代碼","syncGenerate":"隨機產生","syncJoin":"加入房間","syncLeave":"離開房間","syncLocal":"僅本機","syncSynced":"已連接房間：","syncEnterCode":"請輸入房間代碼","legalTitle":"法律聲明與版權","legalBadge":"MIT · 現狀提供","legalBody":"FamCare 為版權持有人獨立開發之個人項目，嚴格按「現狀」(AS IS) 提供，不作任何明示或默示保證。開發者無義務提供維護、除錯、技術支援或更新，亦不就任何損失、資料問題或依賴本軟件所引致之後果承擔責任。本軟件並非醫療產品，請自行承擔使用風險。除非你主動匯出，所有資料僅存於本裝置。","licenseCopyright":"© 2026 FamCare 開發者。於下列 MIT 授權條款下保留權利。","viewLicenseBtn":"查看授權、免責聲明及通告","licenseModalTitle":"授權條款、免責聲明及通告","close":"關閉","savedTitle":"照護記錄已儲存！","savedBackBtn":"返回主頁","dailyTargetNote":"已加入時間軸","allMembersInfoTitle":"家庭成員總覽","editMemberTitle":"編輯家庭成員","memberNameLabel":"姓名","memberAgeLabel":"年齡","memberRoleLabel":"角色","memberEmojiLabel":"頭像表情","milkDirectInput":"直接輸入奶量 (ml)","waterDirectInput":"直接輸入飲水量 (ml)","careTimelineTitle":"照護時間軸（最新優先）","removeBtn":"移除","tapToEditMember":"點選成員標籤可編輯或移除","sickLinkModeLabel":"病況個案連結","sickModeStandalone":"獨立溫度 / 症狀記錄（不建個案）","sickModeExisting":"選擇現有病況個案","sickModeNew":"新增病況個案","selectExistingCase":"選擇病況個案","noActiveCases":"此成員暫無進行中個案","tempLogSaved":"溫度 / 症狀已記錄","recycleTitle":"回收筒","recycleDesc":"項目會保留 30 日。還原無需 PIN；永久刪除需要 6 位 PIN。","restoreBtn":"還原","purgeBtn":"永久刪除","recycleEmpty":"回收筒是空的。已刪除項目會在此保留 30 日。","restoredMsg":"已還原項目","importBtn":"加密匯入","importOk":"已匯入備份","importFailed":"無法匯入此檔案","importPickFile":"請選擇 JSON 檔案","importPinDesc":"匯入會取代此裝置上的現有資料。","pinLocked":"嘗試次數過多 — 請等待 30 秒","installHint":"安裝 FamCare，方便離線快速使用。","installBtn":"安裝","installDismiss":"稍後","updateAvailable":"有新版本可用","updateNow":"重新載入","onboardWelcomeTitle":"歡迎使用 FamCare","onboardWelcomeBody":"個人離線家庭照護記錄。可試用示範資料、建立帳戶，或還原加密備份。","onboardStart":"開始設定","onboardRestore":"還原加密備份","onboardDontShow":"不要再顯示","onboardSkip":"暫時跳過","onboardRestoreTitle":"還原加密備份","onboardRestoreBody":"選擇加密的 FamCare 備份檔，並輸入匯出時使用的密碼。","onboardStep1Title":"新增第一位家人","onboardNext":"繼續","onboardStep2Title":"可選：PIN 保護","onboardPinBody":"6 位 PIN 可鎖定應用程式並保護永久刪除。稍後也可在設定中開啟。","onboardFinish":"完成設定","onboardSkipPin":"暫時略過 PIN","emptyRecentTitle":"尚未有活動","emptyRecentSub":"記錄餵食、飲水或檢查，開始家人照護時間軸。","emptyCasesTitle":"沒有進行中的不適個案","emptyCasesSub":"有人不適時，到「照護 → 個案」開始記錄。","onboardSetupAccount":"建立帳戶","onboardTryDemo":"試用示範資料","onboardAccountTitle":"建立你的帳戶","onboardAccountBody":"設定 6 位數 PIN 以鎖定應用程式及保護敏感操作。可略過，稍後在設定中再設。","onboardKeyUserTitle":"主要使用者（你）","onboardKeyUserBody":"必填：姓名。選填：出生月份與年份或年齡、性別、角色、過敏史、長期病（每項會建立個案；用 , 或 ; 分隔）。","onboardFamilyTitle":"新增家人","onboardFamilyBody":"新增你照顧的家人，欄位與主要使用者相同。可略過，稍後在設定中再加。","onboardNoFamilyYet":"尚未新增家人。","confirmPinLabel":"確認 PIN","pinMismatch":"兩次 PIN 不一致","nameRequired":"請填寫姓名","memberAdded":"已新增成員","setupCompleteMsg":"設定完成，可以開始記錄。","demoBannerText":"你正在瀏覽示範資料。建立帳戶以使用完整功能。","demoSetupBtn":"建立帳戶","demoKeepBtn":"繼續瀏覽","demoStarted":"已載入示範資料","demoKeepHint":"隨時可按「建立帳戶」，用你的資料取代示範內容。","memberSexLabel":"性別","memberBirthMonth":"出生月份","memberBirthYear":"出生年份","memberAgeHint":"或直接輸入年齡，例如 9 個月 / 6 歲","memberAllergies":"過敏史","memberAllergiesHint":"例如：花生、盤尼西林","memberChronic":"長期病","memberChronicHint":"用 , 或 ; 分隔——每項會建立不適個案","chronicCaseNote":"長期病況（來自個人資料）","needOneMember":"請至少保留一位成員","backupFileLabel":"備份檔案","backupPassLabel":"備份密碼","backupPassConfirmLabel":"確認密碼","backupPassRequired":"請輸入備份密碼","backupPassShort":"請至少使用 4 個字元","backupPassMismatch":"兩次密碼不一致","backupExportTitle":"加密並匯出備份","backupExportDesc":"設定密碼以加密此備份。還原時需要同一組密碼。","backupImportTitle":"還原加密備份","backupImportDesc":"輸入匯出備份時使用的密碼，然後選擇檔案。","backupExported":"已下載加密備份","backupExportFailed":"無法加密備份","backupBadPass":"密碼錯誤或檔案損壞","backupMustEncrypt":"此處只接受 FamCare 加密備份","resetConfirm":"此操作會清除本裝置上所有 FamCare 資料及 PIN。確定繼續？","resetDone":"已清除本機資料","tagMultiHint":"可點選多個標籤，亦可自行新增。","tagAdd":"新增","tagNoneSelected":"尚未選擇","symptomCustomPlaceholder":"其他症狀…","nappyCustomPlaceholder":"其他情況…","symptomRequired":"請選擇或新增至少一項症狀","memberColorLabel":"標籤顏色","growthTrendsTitle":"成長與攝取趨勢","growthWeight":"體重","growthHeight":"身高","growthIntake":"奶量平均 (ml)","shareDayBtn":"分享今日摘要","shareDone":"已分享","shareCopied":"已複製到剪貼簿","shareFail":"無法分享","shareDisclaimer":"僅供個人照護記錄，並非醫療建議。","casePhotosLabel":"個案照片（本機）","casePhotosHint":"最多 3 張，只儲存在此裝置。","casePhotosMax":"最多 3 張照片","casePhotoTooBig":"壓縮後仍太大","casePhotoFail":"無法加入照片","medReminderTitle":"用藥提醒","notifEnabled":"已啟用通知","notifDenied":"未獲通知權限","notifUnsupported":"此環境不支援通知","testAlertTitle":"FamCare","testAlertBody":"測試通知 — 提醒將使用此通道。","todaysMedsTitle":"今日藥物","activeCasesTitle":"病況個案","storageEngineLabel":"資料庫","editCaseTitle":"編輯病況個案","editDailyTitle":"編輯日常記錄","editMedTitle":"編輯藥物","milkTargetLabel":"每日奶量目標 (ml)","waterTargetLabel":"每日飲水量目標 (ml)","customLogBtn":"自訂","allergyTag":"過敏","statusActive":"進行中","statusRecovering":"康復中","statusResolved":"已康復","sevMild":"輕微","sevModerate":"中度","sevHigh":"嚴重","recordsCount":"項記錄","updatedMsg":"已更新","backBtn":"← 返回","growthWaterIntake":"飲水量 (ml)","notifToggleLabel":"本機藥物提醒","notifStatusOn":"已開啟","notifStatusOff":"已關閉","notifTurnedOff":"已關閉提醒","notifLocalNoticeTitle":"非真正伺服器推送通知","notifLocalNoticeBody":"FamCare 完全於本機離線運作，沒有後端伺服器。提醒只會在瀏覽器開啟本應用程式期間觸發；若已關閉應用程式或手機休眠，將不會收到通知。","backText":"返回","followupRequired":"請輸入跟進備註或體溫","a2hsTitle":"加至主畫面","a2hsDesc":"將 FamCare 安裝到手機或電腦主畫面，隨時離線全螢幕開啟。","a2hsBtn":"加至主畫面","a2hsReady":"可安裝","a2hsInstalled":"已安裝 ✓","a2hsManual":"安裝步驟","a2hsInstalledMsg":"FamCare 已加至主畫面！","a2hsGuideTitle":"如何將 FamCare 加至主畫面","a2hsGuideIosTitle":"iPhone / iPad (Safari)","a2hsGuideIosStep1":"點按 Safari 工具列的「分享」按鈕（方框加向上箭頭）。","a2hsGuideIosStep2":"向下滑動並選擇「加入主畫面」。","a2hsGuideIosStep3":"點按右上角「新增」即可於主畫面看到 FamCare 圖示。","a2hsGuideAndroidTitle":"Android (Chrome / Edge)","a2hsGuideAndroidStep1":"點按瀏覽器右上角選單（⋮）。","a2hsGuideAndroidStep2":"選擇「加到主畫面」或「安裝應用程式」。","a2hsGuideAndroidStep3":"點按「安裝」或「新增」確認。","a2hsGuideLocalNote":"提示：若從檔案管理器（file:// 或 content://）直接開啟，請改用 HTTPS 網址或本機伺服器（localhost）開啟，瀏覽器才會支援安裝至主畫面。","consultSectionTitle":"醫生診症資料（可選）","consultToggleLabel":"記錄醫生診症資料","consultClinicLabel":"醫生 / 診所 / 醫院","consultClinicPlaceholder":"例如：陳醫生兒科診所","consultDateTimeLabel":"診症日期及時間","consultDiagnosisLabel":"診斷 / 醫生評估","consultDiagnosisPlaceholder":"例如：上呼吸道感染、輕微發燒","consultAdviceLabel":"醫生建議 / 護理指示","consultAdvicePlaceholder":"例如：多休息補水；若高燒持續須覆診","consultNextVisitLabel":"下次覆診日期（可選）","consultBadge":"醫生診症","consultNextVisitShort":"覆診","editFollowupTitle":"編輯跟進與診症記錄","syncUnavailable":"此模式暫不支援房間同步","babyCareSummaryTitle":"寶寶近況提醒","lastNappyLabel":"上次換片","lastFeedLabel":"上次飲奶／進食","noLogYet":"尚未記錄","justNow":"剛剛","minsAgo":"分鐘前","hoursAgo":"小時前","daysAgo":"天前","actNappy":"換片","actMilk":"飲奶","actMeal":"進食","medBatchHint":"可一次新增多種藥物及多個服藥時間","medTimesLabel":"服藥時間（可多個）","medAddTimeBtn":"新增時間","medAddAnotherBtn":"新增另一種藥物","medPreset1x":"每日1次","medPreset2x":"每日2次","medPreset3x":"每日3次","medPreset4x":"每日4次","medNameRequired":"請至少填寫一種藥物名稱及服藥時間","medBatchSaved":"已儲存 {meds} 種藥物（共 {doses} 個時間）","medStatusPending":"待服","medStatusMissed":"漏服／延遲","medStatusTaken":"已服","medFilterAll":"全部","medUpcomingAlert":"待服藥物","medTimelineHint":"今日所有藥物（最新在前）","medNamePlaceholder":"例如：退燒藥水、維他命D","medDosePlaceholder":"例如：5ml、1粒"},"en-GB":{"appTitle":"FamCare — Family Care Log","brandTag":"Family Care Log","helloFamily":"Hello, Family!","subtitle":"A simple personal log for daily family care notes.","careJourneyTitle":"Today's Care Journey & Goals","careJourneySub":"Tap a member chip to log feeds, water, or check-ins.","bottlesTitle":"Milk & Water Bottle Consumption","quickAddMilk":"+180ml Milk","quickAddWater":"+250ml Water","alertsTitle":"Upcoming Medications & Alerts","caseRoadmapTitle":"Sickness Case Roadmap","recentLogsTitle":"Recent Activity Log","intakePatternTitle":"Intake Pattern & Vitals Trends","navHome":"Home","navCare":"Care","navTimeline":"Timeline","navSettings":"Settings","quickLog":"Quick Log","whoIsThisFor":"Who is this for?","selectActivity":"Select Activity","familyTitle":"Family Members","manageFamily":"Manage →","tabDaily":"Daily Care","tabMeds":"Medicines","tabCases":"Sickness Cases","allMembers":"All Members","allTypes":"All Types","member":"Family Member","dateTime":"Date & Time","primaryType":"Type","milkMl":"Milk (ml)","waterMl":"Water (ml)","mealLabel":"Meal / Food","weightLabel":"Weight (kg)","heightLabel":"Height (cm)","sugarLabel":"Blood Sugar (mmol/L)","bpLabel":"Blood Pressure (mmHg)","autoBmi":"Auto-Calculated BMI","moodLabel":"Mood","notes":"Notes","linkCase":"Link Sickness Case (Optional)","medName":"Medicine / Supplement","dosage":"Dosage / Instructions","schedTime":"Scheduled Time","symptomTitle":"Symptom / Case Title","tempLabel":"Temp (°C) — optional","severity":"Severity","status":"Status","saveEntry":"Confirm & Save Entry","save":"Save","cancel":"Cancel","confirm":"Confirm","edit":"Edit","openCase":"Open Case →","backToCases":"← Back to Cases","editTime":"Time","markTaken":"Taken","markTakeNow":"Mark Taken","resetDay":"Reset Today's Meds","pinTitle":"6-Digit PIN Protection","pinDesc":"Post-editing needs no PIN; removing records or resetting data requires your 6-digit PIN.","newPinLabel":"New 6-Digit PIN","setPinBtn":"Set / Update","removePinBtn":"Remove PIN","pinSet":"Protected","pinOff":"Not Set","alertsSecTitle":"Push Alerts & Backup","alertsDesc":"Browser notifications may work on Android, desktop, and iOS/iPadOS 16.4+ (Home Screen). Availability depends on your browser and system settings.","enableAlertsBtn":"Enable Alerts","testAlertBtn":"Test Alert","exportBtn":"Encrypted export","resetBtn":"Reset Data","addMemberBtn":"Add New","weeklyActivity":"Care activities","disclaimerTitle":"Important:","disclaimerText":"FamCare is a personal record-keeping tool only. It is not a medical device, not a professional medical service, and does not provide diagnosis, treatment, or medical advice. Always seek qualified professional care when needed.","lockTitle":"FamCare Locked","lockDesc":"Enter your 6-digit PIN to unlock this device's care records.","unlockBtn":"Unlock","editMedTimeTitle":"Edit Taken Time (Backdate Allowed)","takenDateTime":"Actual Date & Time Taken","feverAlert":"Fever Alert","delayedMed":"Delayed Medicine","allGood":"No urgent alerts today. Everyone looks on track.","linkedMeds":"Linked Medicines","addMedToCase":"Add Medicine","followups":"Follow-ups & notes","addFollowup":"Add Follow-up","noItems":"No records yet.","milkIntake":"Milk Bottle","waterIntake":"Water Bottle","targetMl":"Target:","nappyLabel":"Nappy / Excretion","caseCount":"case(s)","medsDue":"due","medsOk":"Meds OK","langToggle":"EN / 繁中","wrongPin":"Incorrect PIN","enter6Digits":"Enter exactly 6 digits","testNotifBody":"Test notification working!","refreshTitle":"Refresh & update app","refreshedMsg":"App data refreshed","bmiUnder":"Underweight","bmiNormal":"Normal","bmiOver":"Overweight","bmiObese":"Obese","calendarClear":"Show All Dates","calendarSelected":"Selected Date: ","noRecordsOnDate":"No records for this date.","sickTimelineTitle":"Follow-up timeline (newest first)","eventStarted":"Case started","eventMedTaken":"Medicine logged as taken","eventFollowup":"Follow-up note","syncTitle":"Family sync (room code)","syncDesc":"Same-device multi-tab sync works offline. Enter the same room code on another device (with internet) to enable optional P2P sync via Yjs.","syncRoomLabel":"Family Room Code","syncGenerate":"Generate","syncJoin":"Join Room","syncLeave":"Leave","syncLocal":"Local","syncSynced":"Room: ","syncEnterCode":"Enter a room code","legalTitle":"Legal notice & copyright","legalBadge":"MIT · AS IS","legalBody":"FamCare is an independent personal project by the copyright holder. It is provided strictly \"AS IS\", without warranty of any kind, express or implied. The developer accepts no obligation to provide maintenance, bug fixes, support, updates, or liability for any loss, data issue, or reliance on this software. Not a medical product. Use at your own risk. All data stays on your device unless you export it.","licenseCopyright":"© 2026 FamCare Developer. All rights reserved under the MIT Licence terms below.","viewLicenseBtn":"View licence, disclaimer & notices","licenseModalTitle":"Licence, disclaimer & notices","close":"Close","savedTitle":"Care Record Saved!","savedBackBtn":"Back to dashboard","dailyTargetNote":"Added to timeline","allMembersInfoTitle":"All Family Members Overview","editMemberTitle":"Edit Family Member","memberNameLabel":"Name","memberAgeLabel":"Age","memberRoleLabel":"Role","memberEmojiLabel":"Avatar emoji","milkDirectInput":"Direct Milk (ml)","waterDirectInput":"Direct Water (ml)","careTimelineTitle":"Care Timeline (Newest First)","removeBtn":"Remove","tapToEditMember":"Tap a member chip to edit or remove","sickLinkModeLabel":"Sickness Case Link","sickModeStandalone":"Log temp / symptom only (no case)","sickModeExisting":"Link to existing case","sickModeNew":"Create new sickness case","selectExistingCase":"Select existing case","noActiveCases":"No active cases for this member","tempLogSaved":"Temp / symptom logged","recycleTitle":"Recycle Bin","recycleDesc":"Items stay here for 30 days. Restore is free; permanent delete needs your PIN.","restoreBtn":"Restore","purgeBtn":"Delete forever","recycleEmpty":"Bin is empty. Deleted items appear here for 30 days.","restoredMsg":"Item restored","importBtn":"Encrypted import","importOk":"Backup imported","importFailed":"Could not import that file","importPickFile":"Please choose a JSON file","importPinDesc":"Importing will replace current data on this device.","pinLocked":"Too many attempts — wait 30 seconds","installHint":"Install FamCare for quick offline access on this device.","installBtn":"Install","installDismiss":"Not now","updateAvailable":"A new version is ready","updateNow":"Reload","onboardWelcomeTitle":"Welcome to FamCare","onboardWelcomeBody":"Personal offline care notes for your family. Try demo data, set up your account, or restore an encrypted backup.","onboardStart":"Get started","onboardRestore":"Restore encrypted backup","onboardDontShow":"Don't show again","onboardSkip":"Skip for now","onboardRestoreTitle":"Restore encrypted backup","onboardRestoreBody":"Choose your encrypted FamCare backup file and enter the passcode used when exporting.","onboardStep1Title":"Add your first family member","onboardNext":"Continue","onboardStep2Title":"Optional PIN protection","onboardPinBody":"A 6-digit PIN locks the app and protects permanent deletes. You can set this later in Settings.","onboardFinish":"Complete setup","onboardSkipPin":"Skip PIN for now","emptyRecentTitle":"No activity yet","emptyRecentSub":"Log a feed, water, or check-in to start your family care timeline.","emptyCasesTitle":"No active sickness cases","emptyCasesSub":"When someone feels unwell, open Care → Cases to start a case.","onboardSetupAccount":"Set up account","onboardTryDemo":"Try with demo data","onboardAccountTitle":"Create your account","onboardAccountBody":"Set a 6-digit PIN to lock the app and protect sensitive actions. You can skip and set it later in Settings.","onboardKeyUserTitle":"Primary user (you)","onboardKeyUserBody":"Required: name. Optional: birth month & year or age, sex, role, allergies, and long-term conditions (each creates a case; separate with , or ;).","onboardFamilyTitle":"Add family members","onboardFamilyBody":"Add others you care for. Same fields as the primary user. You can skip and add them later in Settings.","onboardNoFamilyYet":"No family members added yet.","confirmPinLabel":"Confirm PIN","pinMismatch":"PINs do not match","nameRequired":"Name is required","memberAdded":"Member added","setupCompleteMsg":"Setup complete — you're ready to log care.","demoBannerText":"You are viewing demo data. Set up your account for the full experience.","demoSetupBtn":"Set up account","demoKeepBtn":"Keep exploring","demoStarted":"Demo data loaded","demoKeepHint":"Tap “Set up account” anytime to replace demo data with your own.","memberSexLabel":"Sex","memberBirthMonth":"Birth month","memberBirthYear":"Birth year","memberAgeHint":"Or type age, e.g. 9 months / 6 yrs","memberAllergies":"Allergies (過敏史)","memberAllergiesHint":"e.g. Peanuts, penicillin","memberChronic":"Long-term conditions (長期病)","memberChronicHint":"Separate with , or ; — each creates a sickness case","chronicCaseNote":"Long-term condition (from profile)","needOneMember":"Keep at least one member","backupFileLabel":"Backup file","backupPassLabel":"Backup passcode","backupPassConfirmLabel":"Confirm passcode","backupPassRequired":"Enter the backup passcode","backupPassShort":"Use at least 4 characters","backupPassMismatch":"Passcodes do not match","backupExportTitle":"Encrypt & export backup","backupExportDesc":"Choose a passcode to encrypt this backup. You will need the same passcode to restore.","backupImportTitle":"Restore encrypted backup","backupImportDesc":"Enter the passcode used when this backup was exported, then choose the file.","backupExported":"Encrypted backup downloaded","backupExportFailed":"Could not encrypt backup","backupBadPass":"Wrong passcode or damaged file","backupMustEncrypt":"Only encrypted FamCare backups can be restored here","resetConfirm":"This will erase all local FamCare data and PIN on this device. Continue?","resetDone":"All local data cleared","tagMultiHint":"Tap one or more tags. You can also add your own.","tagAdd":"Add","tagNoneSelected":"None selected yet","symptomCustomPlaceholder":"Other symptom…","nappyCustomPlaceholder":"Other condition…","symptomRequired":"Select or add at least one symptom","memberColorLabel":"Tag colour","growthTrendsTitle":"Growth & intake trends","growthWeight":"Weight","growthHeight":"Height","growthIntake":"Avg milk (ml)","shareDayBtn":"Share today's summary","shareDone":"Shared","shareCopied":"Copied to clipboard","shareFail":"Could not share","shareDisclaimer":"Personal care log only — not medical advice.","casePhotosLabel":"Case photos (on this device)","casePhotosHint":"Up to 3 photos, stored only on this device.","casePhotosMax":"Maximum 3 photos","casePhotoTooBig":"Photo too large after compress","casePhotoFail":"Could not add photo","medReminderTitle":"Medicine reminder","notifEnabled":"Notifications enabled","notifDenied":"Notification permission denied","notifUnsupported":"Notifications not supported here","testAlertTitle":"FamCare","testAlertBody":"Test alert — reminders will use this channel.","todaysMedsTitle":"Today's Medicines","activeCasesTitle":"Sickness Cases","storageEngineLabel":"Database","editCaseTitle":"Edit Sickness Case","editDailyTitle":"Edit Daily Record","editMedTitle":"Edit Medicine","milkTargetLabel":"Daily Milk Target (ml)","waterTargetLabel":"Daily Water Target (ml)","customLogBtn":"Custom","allergyTag":"Allergies","statusActive":"Active","statusRecovering":"Recovering","statusResolved":"Resolved","sevMild":"Mild","sevModerate":"Moderate","sevHigh":"High","recordsCount":"record(s)","updatedMsg":"Updated","backBtn":"← Back","growthWaterIntake":"Water (ml)","notifToggleLabel":"Local medicine reminders","notifStatusOn":"On","notifStatusOff":"Off","notifTurnedOff":"Reminders turned off","notifLocalNoticeTitle":"Not a server push notification","notifLocalNoticeBody":"FamCare runs 100% locally with no backend server. Reminders only trigger while the app is open in your browser. If the app is closed or suspended by your phone, notifications will not fire.","backText":"Back","followupRequired":"Please enter a note or temperature","a2hsTitle":"Add to Home Screen","a2hsDesc":"Install FamCare on your phone or desktop home screen for instant full-screen offline access.","a2hsBtn":"Add to Home Screen","a2hsReady":"Ready","a2hsInstalled":"Installed ✓","a2hsManual":"How to install","a2hsInstalledMsg":"FamCare is added to your home screen!","a2hsGuideTitle":"How to Add FamCare to Home Screen","a2hsGuideIosTitle":"iPhone / iPad (Safari)","a2hsGuideIosStep1":"Tap the Share button (square with upward arrow) in Safari.","a2hsGuideIosStep2":"Scroll down and tap “Add to Home Screen”.","a2hsGuideIosStep3":"Tap “Add” in the top-right corner to place the FamCare icon on your Home Screen.","a2hsGuideAndroidTitle":"Android (Chrome / Edge)","a2hsGuideAndroidStep1":"Tap the browser menu (⋮) in the top-right corner.","a2hsGuideAndroidStep2":"Tap “Add to Home screen” or “Install app”.","a2hsGuideAndroidStep3":"Tap “Install” or “Add” to confirm.","a2hsGuideLocalNote":"Tip: If opened directly from a file manager (file:// or content://), open FamCare over HTTPS or localhost so your browser enables standalone app installation.","consultSectionTitle":"Doctor Consultation (Optional)","consultToggleLabel":"Include doctor consultation","consultClinicLabel":"Doctor / Clinic / Hospital","consultClinicPlaceholder":"e.g. Dr. Chan Paediatric Clinic","consultDateTimeLabel":"Consultation Date & Time","consultDiagnosisLabel":"Diagnosis / Assessment","consultDiagnosisPlaceholder":"e.g. Viral URI, mild ear infection","consultAdviceLabel":"Doctor's Advice / Care Plan","consultAdvicePlaceholder":"e.g. Rest & fluids; return if fever persists","consultNextVisitLabel":"Next Follow-up Visit (Optional)","consultBadge":"Doctor Visit","consultNextVisitShort":"Next visit","editFollowupTitle":"Edit Follow-up & Consultation","syncUnavailable":"Room sync is unavailable in this mode","babyCareSummaryTitle":"Baby Care Check","lastNappyLabel":"Last nappy","lastFeedLabel":"Last milk / meal","noLogYet":"Not logged yet","justNow":"just now","minsAgo":"m ago","hoursAgo":"h ago","daysAgo":"d ago","actNappy":"Nappy","actMilk":"Milk","actMeal":"Meal","medBatchHint":"Add multiple medicines and multiple scheduled times in one go","medTimesLabel":"Scheduled Times (Multiple)","medAddTimeBtn":"Add Time","medAddAnotherBtn":"Add Another Medicine","medPreset1x":"1×/day","medPreset2x":"2×/day","medPreset3x":"3×/day","medPreset4x":"4×/day","medNameRequired":"Please enter at least one medicine name and time","medBatchSaved":"Saved {meds} medicine(s) ({doses} scheduled dose(s))","medStatusPending":"Outstanding","medStatusMissed":"Missed / Delayed","medStatusTaken":"Taken","medFilterAll":"All","medUpcomingAlert":"Upcoming Medicine","medTimelineHint":"All today's medicines (newest first)","medNamePlaceholder":"e.g. Paracetamol, Vitamin D","medDosePlaceholder":"e.g. 5ml, 1 tablet"}};
     async function loadLocale(code) {
       if (LOCALES_CACHE[code]) { I18N = LOCALES_CACHE[code]; return I18N; }
       // Prefer embedded locales (works on file:// and content://)
@@ -1566,10 +1735,80 @@ Inline SVG icons in this app are original.</pre>
       back: '<svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>',
       lock: '<svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2.5"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>',
       rotateCcw: '<svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>',
-      sliders: '<svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>'
+      sliders: '<svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>',
+      stethoscope: '<svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><path d="M4.5 3v6a4.5 4.5 0 0 0 9 0V3"></path><path d="M9 13.5V16a5 5 0 0 0 10 0v-3"></path><circle cx="19" cy="10.5" r="2.5"></circle></svg>'
     };
     function cleanArrow(str){ return String(str||'').replace(/^[←→]\s*|\s*[←→]$/g, '').trim(); }
     function tsOf(dt){ if(!dt) return 0; const n = new Date(dt).getTime(); return isNaN(n) ? 0 : n; }
+    function hasConsultationData(c){
+      return Boolean(c && typeof c === 'object' && (c.clinic || c.diagnosis || c.advice || c.nextVisit));
+    }
+    function toggleSickConsultFields(show){
+      const el = document.getElementById('sickConsultFields');
+      if (el) el.style.display = show ? 'block' : 'none';
+      if (show) {
+        const dt = document.getElementById('sickConsultDateTime');
+        if (dt && !dt.value) dt.value = nowLocalISO();
+      }
+    }
+    function resetSickConsultFields(){
+      const chk = document.getElementById('sickHasConsult');
+      if (chk) chk.checked = false;
+      const fields = document.getElementById('sickConsultFields');
+      if (fields) fields.style.display = 'none';
+      ['sickConsultClinic','sickConsultDateTime','sickConsultNextVisit','sickConsultDiagnosis','sickConsultAdvice'].forEach(id=>{
+        const el = document.getElementById(id); if (el) el.value = '';
+      });
+    }
+    function consultationFieldsHtml(prefix, data){
+      const c = (data && typeof data === 'object') ? data : {};
+      const hasC = hasConsultationData(c);
+      const dtVal = c.dateTime ? String(c.dateTime).slice(0,16) : nowLocalISO();
+      return `<div class="consult-section" style="margin-top:4px;">
+        <label class="consult-toggle-row">
+          <span class="consult-toggle-title">${ICONS.stethoscope}<span>${esc(t('consultToggleLabel'))}</span></span>
+          <span class="switch">
+            <input type="checkbox" id="${prefix}HasConsult" ${hasC?'checked':''} onchange="document.getElementById('${prefix}ConsultFields').style.display=this.checked?'block':'none';" />
+            <span class="switch-slider"></span>
+          </span>
+        </label>
+        <div class="consult-fields" id="${prefix}ConsultFields" style="display:${hasC?'block':'none'};">
+          <div class="form-grid">
+            <div class="field" style="grid-column:1/-1;"><label>${esc(t('consultClinicLabel'))}</label><input id="${prefix}ConsultClinic" type="text" placeholder="${esc(t('consultClinicPlaceholder'))}" value="${esc(c.clinic||'')}" /></div>
+            <div class="field"><label>${esc(t('consultDateTimeLabel'))}</label><input id="${prefix}ConsultDateTime" type="datetime-local" value="${esc(dtVal)}" /></div>
+            <div class="field"><label>${esc(t('consultNextVisitLabel'))}</label><input id="${prefix}ConsultNextVisit" type="date" value="${esc(c.nextVisit||'')}" /></div>
+            <div class="field" style="grid-column:1/-1;"><label>${esc(t('consultDiagnosisLabel'))}</label><input id="${prefix}ConsultDiagnosis" type="text" placeholder="${esc(t('consultDiagnosisPlaceholder'))}" value="${esc(c.diagnosis||'')}" /></div>
+            <div class="field" style="grid-column:1/-1;"><label>${esc(t('consultAdviceLabel'))}</label><textarea id="${prefix}ConsultAdvice" placeholder="${esc(t('consultAdvicePlaceholder'))}">${esc(c.advice||'')}</textarea></div>
+          </div>
+        </div>
+      </div>`;
+    }
+    function readConsultationFields(prefix){
+      const chk = document.getElementById(prefix + 'HasConsult');
+      if (chk && !chk.checked) return null;
+      const clinic = (document.getElementById(prefix + 'ConsultClinic')?.value || '').trim();
+      const dateTime = (document.getElementById(prefix + 'ConsultDateTime')?.value || '').trim();
+      const nextVisit = (document.getElementById(prefix + 'ConsultNextVisit')?.value || '').trim();
+      const diagnosis = (document.getElementById(prefix + 'ConsultDiagnosis')?.value || '').trim();
+      const advice = (document.getElementById(prefix + 'ConsultAdvice')?.value || '').trim();
+      if (!clinic && !diagnosis && !advice && !nextVisit) return null;
+      return { consulted: true, clinic, dateTime: dateTime || nowLocalISO(), diagnosis, advice, nextVisit };
+    }
+    function consultationCardHtml(c){
+      if (!hasConsultationData(c)) return '';
+      const rows = [];
+      if (c.clinic) rows.push(`<div class="consult-row"><strong>${esc(t('consultClinicLabel'))}:</strong> ${esc(c.clinic)}</div>`);
+      if (c.diagnosis) rows.push(`<div class="consult-row"><strong>${esc(t('consultDiagnosisLabel'))}:</strong> ${esc(c.diagnosis)}</div>`);
+      if (c.advice) rows.push(`<div class="consult-row"><strong>${esc(t('consultAdviceLabel'))}:</strong> ${esc(c.advice)}</div>`);
+      const nextPill = c.nextVisit ? `<span class="consult-chip">📅 ${esc(t('consultNextVisitShort'))}: ${esc(c.nextVisit)}</span>` : '';
+      return `<div class="consult-box">
+        <div class="consult-box-head">
+          <span class="consult-box-head-left">${ICONS.stethoscope}<span>${esc(t('consultBadge'))}${c.dateTime ? ` · ${formatDT(c.dateTime)}` : ''}</span></span>
+          ${nextPill}
+        </div>
+        ${rows.join('')}
+      </div>`;
+    }
     function t(k) { return (I18N && Object.prototype.hasOwnProperty.call(I18N, k)) ? I18N[k] : k; }
     function updatePageHeader(){
       const titles={home:t('helloFamily'),care:t('navCare'),'case-detail':t('tabCases'),timeline:t('navTimeline'),settings:t('navSettings')};
@@ -1586,6 +1825,7 @@ Inline SVG icons in this app are original.</pre>
       updatePageHeader();
       renderSymptomTags();
       renderNappyTags();
+      if(typeof renderMedDrafts==='function') renderMedDrafts();
       if(typeof renderOnboardFamilyList==='function') renderOnboardFamilyList();
       renderAll();
     }
@@ -1609,6 +1849,31 @@ Inline SVG icons in this app are original.</pre>
     function nowLocalISO() { const d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,16); }
     function isoDaysAgo(days, hhmm) { const d=new Date(); d.setDate(d.getDate()-days); const [h,m]=hhmm.split(':'); d.setHours(+h,+m,0,0); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,16); }
     function formatDT(iso) { if(!iso) return ''; const d=new Date(iso); return isNaN(d)?iso:d.toLocaleString(lang==='zh-HK'?'zh-HK':'en-GB',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}); }
+    function formatShortTime(iso) {
+      if(!iso) return '';
+      const d=new Date(iso);
+      if(isNaN(d)) return iso;
+      const isToday = d.toDateString() === new Date().toDateString();
+      return isToday
+        ? d.toLocaleTimeString(lang==='zh-HK'?'zh-HK':'en-GB',{hour:'2-digit',minute:'2-digit'})
+        : formatDT(iso);
+    }
+    function formatTimeAgo(iso) {
+      if(!iso) return '';
+      const ms = Date.now() - tsOf(iso);
+      if(!isFinite(ms) || ms < 0) return '';
+      const mins = Math.floor(ms / 60000);
+      if(mins < 2) return t('justNow');
+      if(mins < 60) return `${mins}${t('minsAgo')}`;
+      const hrs = Math.floor(mins / 60);
+      const remM = mins % 60;
+      if(hrs < 24) {
+        if (lang === 'zh-HK') return remM ? `${hrs}小時${remM}分鐘前` : `${hrs}${t('hoursAgo')}`;
+        return remM ? `${hrs}h ${remM}m ago` : `${hrs}${t('hoursAgo')}`;
+      }
+      const days = Math.floor(hrs / 24);
+      return `${days}${t('daysAgo')}`;
+    }
     function toDateKey(dt) { const d=dt instanceof Date?dt:new Date(dt); if(isNaN(d)) return ''; return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
     function parseAgeYears(ageStr, role) {
       const r=(role||'').toLowerCase();
@@ -1627,6 +1892,22 @@ Inline SVG icons in this app are original.</pre>
     function showToast(msg){const e=document.getElementById('toast');e.textContent=msg;e.classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(()=>e.classList.remove('show'),2200);}
 
     const EMPTY_DATA = { members:[], targets:{}, daily:[], meds:[], sickness:[], recycleBin:[], meta:{ demo:false, setupComplete:false } };
+    function sanitizeState(raw){
+      const p = (raw && typeof raw === 'object') ? raw : {};
+      return {
+        members: Array.isArray(p.members) ? p.members.filter(x => x && typeof x === 'object') : [],
+        targets: (p.targets && typeof p.targets === 'object') ? p.targets : {},
+        daily: Array.isArray(p.daily) ? p.daily.filter(x => x && typeof x === 'object') : [],
+        meds: Array.isArray(p.meds) ? p.meds.filter(x => x && typeof x === 'object') : [],
+        sickness: Array.isArray(p.sickness) ? p.sickness.filter(x => x && typeof x === 'object').map(s => Object.assign({}, s, {
+          followups: Array.isArray(s.followups) ? s.followups.filter(f => f && typeof f === 'object') : [],
+          status: s.status || 'Active',
+          consultation: (s.consultation && typeof s.consultation === 'object') ? s.consultation : null
+        })) : [],
+        recycleBin: Array.isArray(p.recycleBin) ? p.recycleBin.filter(x => x && typeof x === 'object' && x.item && (Date.now()-(x.deletedAt||0)) < 30*86400000) : [],
+        meta: Object.assign({ demo:false, setupComplete:false }, (p.meta && typeof p.meta === 'object') ? p.meta : {})
+      };
+    }
 
     function buildDemoData(){
       return {
@@ -1638,15 +1919,25 @@ Inline SVG icons in this app are original.</pre>
         ],
         targets:{m1:{milk:750,water:200},m2:{milk:400,water:1200},m3:{milk:250,water:1500},m0:{milk:0,water:2000}},
         daily:[
+          {id:'d4',memberId:'m1',type:'🧷 Nappy',milkMl:0,waterMl:0,meal:'',excretion:'Wet nappy',mood:'',weight:'',height:'',bmi:null,bloodSugar:'',bp:'',note:'',dateTime:isoDaysAgo(0,'09:15')},
           {id:'d1',memberId:'m1',type:'🍼 Milk',milkMl:180,waterMl:0,meal:'',excretion:'',mood:'',weight:'',height:'',bmi:null,bloodSugar:'',bp:'',note:'Morning milk',dateTime:isoDaysAgo(0,'07:30')},
           {id:'d2',memberId:'m2',type:'💧 Water',milkMl:0,waterMl:550,meal:'Congee',excretion:'',mood:'',weight:'20.5',height:'115',bmi:15.5,bloodSugar:'',bp:'',note:'School bottle',dateTime:isoDaysAgo(0,'12:00')},
           {id:'d3',memberId:'m3',type:'💧 Water',milkMl:0,waterMl:450,meal:'',excretion:'',mood:'',weight:'56',height:'158',bmi:22.4,bloodSugar:'5.7',bp:'124/78',note:'Morning check',dateTime:isoDaysAgo(0,'08:00')}
         ],
         sickness:[
-          {id:'s1',memberId:'m1',symptom:'Post-Vaccine Low Fever',temp:'37.9',severity:'Moderate',status:'Active',note:'Monitor every 3h',dateTime:isoDaysAgo(0,'10:00'),followups:[{id:'f1',type:'Follow-up note',note:'Warm sponge bath if ≥38°C',dateTime:isoDaysAgo(0,'10:30')}], fromChronic:false},
-          {id:'s2',memberId:'m3',symptom:'Hypertension',temp:'',severity:'Mild',status:'Active',note:'Long-term condition (demo)',dateTime:isoDaysAgo(30,'09:00'),followups:[], fromChronic:true}
+          {
+            id:'s1',memberId:'m1',symptom:'Post-Vaccine Low Fever',temp:'37.9',severity:'Moderate',status:'Active',note:'Monitor every 3h',dateTime:isoDaysAgo(0,'10:00'),
+            consultation:{consulted:true,clinic:'Dr. Chan Paediatric Clinic',dateTime:isoDaysAgo(0,'10:15'),diagnosis:'Mild post-vaccination reaction',advice:'Hydrate well; give infant syrup if ≥38°C',nextVisit:''},
+            followups:[{id:'f1',type:'Follow-up note',note:'Warm sponge bath if ≥38°C',dateTime:isoDaysAgo(0,'10:30'),consultation:null}],
+            fromChronic:false
+          },
+          {id:'s2',memberId:'m3',symptom:'Hypertension',temp:'',severity:'Mild',status:'Active',note:'Long-term condition (demo)',dateTime:isoDaysAgo(30,'09:00'),consultation:null,followups:[], fromChronic:true}
         ],
-        meds:[{id:'med1',memberId:'m3',caseId:'s2',name:'Blood Pressure Tablet',dose:'5mg after breakfast',time:'08:00',taken:false,takenAt:''},{id:'med2',memberId:'m1',caseId:'s1',name:'Infant Fever Syrup',dose:'2.5ml every 6h',time:'14:30',taken:true,takenAt:isoDaysAgo(0,'14:35')}],
+        meds:[
+          {id:'med1',memberId:'m3',caseId:'s2',name:'Blood Pressure Tablet',dose:'5mg after breakfast',time:'08:00',taken:false,takenAt:''},
+          {id:'med2',memberId:'m1',caseId:'s1',name:'Infant Fever Syrup',dose:'2.5ml every 6h',time:'14:30',taken:true,takenAt:isoDaysAgo(0,'14:35')},
+          {id:'med3',memberId:'m1',caseId:'s1',name:'Infant Fever Syrup',dose:'2.5ml before sleep',time:'23:30',taken:false,takenAt:''}
+        ],
         recycleBin:[],
         meta:{ demo:true, setupComplete:false }
       };
@@ -1660,7 +1951,7 @@ Inline SVG icons in this app are original.</pre>
     let currentTab='home';
     let homeMemberId = null;
     let sheetMemberId = null;
-    let sheetAct='milk', milkStep=180, waterStep=250, careMode='daily', careMemberFilter='all';
+    let sheetAct='milk', milkStep=180, waterStep=250, careMode='daily', careMemberFilter='all', medStatusFilter='all';
     let tlMemberFilter='all', tlTypeFilter='all', tlSelectedDate=null;
     let calViewYear=new Date().getFullYear(), calViewMonth=new Date().getMonth();
     let activeCaseId=null, editingMedId=null, pendingPinCallback=null, editSaveCallback=null, pendingBackupAction=null;
@@ -1739,8 +2030,9 @@ Inline SVG icons in this app are original.</pre>
     function updateBackButton(){
       const btn = document.getElementById('pageBackBtn');
       if (!btn) return;
-      const canGoBack = currentTab !== 'home' || navHistory.length > 1;
-      btn.disabled = !canGoBack;
+      const isHome = currentTab === 'home';
+      btn.style.display = isHome ? 'none' : 'inline-flex';
+      btn.disabled = isHome;
     }
     function goBack(){
       if (navHistory.length > 1) {
@@ -1760,6 +2052,9 @@ Inline SVG icons in this app are original.</pre>
       }
     }
     function switchTab(tab, fromBack=false){
+      if (tab === 'case-detail' && (!activeCaseId || !getCase(activeCaseId))) {
+        tab = 'care';
+      }
       if (!fromBack && tab && navHistory[navHistory.length - 1] !== tab) {
         navHistory.push(tab);
         if (navHistory.length > 30) navHistory.shift();
@@ -1768,6 +2063,9 @@ Inline SVG icons in this app are original.</pre>
       document.querySelectorAll('.view-section').forEach(v=>v.classList.remove('active'));
       const s=document.getElementById(`view-${tab}`);if(s)s.classList.add('active');
       document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab||(tab==='case-detail'&&b.dataset.tab==='care')));
+      if (tab === 'case-detail') {
+        try { renderCaseDetail(); } catch(e) {}
+      }
       updatePageHeader();
       window.scrollTo({top:0,behavior:'smooth'});
     }
@@ -1918,8 +2216,100 @@ Inline SVG icons in this app are original.</pre>
       if(ev.target && ev.target.id==='nappyCustomInput'){ ev.preventDefault(); addCustomNappyTag(); }
     });
 
+    let medDrafts = [{ name: '', dose: '', times: ['08:30'] }];
+    function resetMedDrafts(){
+      medDrafts = [{ name: '', dose: '', times: ['08:30'] }];
+      renderMedDrafts();
+    }
+    function renderMedDrafts(){
+      const list = document.getElementById('medDraftList');
+      if (!list) return;
+      list.innerHTML = medDrafts.map((item, idx) => `
+        <div class="med-draft-card" data-med-idx="${idx}">
+          <div class="med-draft-head">
+            <span>💊 #${idx + 1}</span>
+            ${medDrafts.length > 1 ? `<button type="button" class="btn-del" onclick="removeMedDraftRow(${idx})" aria-label="Remove medicine">${ICONS.close}</button>` : ''}
+          </div>
+          <div class="form-grid">
+            <div class="field" style="grid-column:1/-1;">
+              <label>${esc(t('medName'))}</label>
+              <input type="text" data-med-name="${idx}" value="${esc(item.name)}" placeholder="${esc(t('medNamePlaceholder'))}" oninput="updateMedDraftField(${idx},'name',this.value)" />
+            </div>
+            <div class="field" style="grid-column:1/-1;">
+              <label>${esc(t('dosage'))}</label>
+              <input type="text" data-med-dose="${idx}" value="${esc(item.dose)}" placeholder="${esc(t('medDosePlaceholder'))}" oninput="updateMedDraftField(${idx},'dose',this.value)" />
+            </div>
+          </div>
+          <div>
+            <label style="display:block;font-size:12px;font-weight:700;color:var(--ink-2);margin-bottom:6px;">${esc(t('medTimesLabel'))}</label>
+            <div class="med-presets-row">
+              <button type="button" class="med-preset-btn" onclick="applyMedTimePreset(${idx},1)">${esc(t('medPreset1x'))}</button>
+              <button type="button" class="med-preset-btn" onclick="applyMedTimePreset(${idx},2)">${esc(t('medPreset2x'))}</button>
+              <button type="button" class="med-preset-btn" onclick="applyMedTimePreset(${idx},3)">${esc(t('medPreset3x'))}</button>
+              <button type="button" class="med-preset-btn" onclick="applyMedTimePreset(${idx},4)">${esc(t('medPreset4x'))}</button>
+            </div>
+            <div class="med-times-wrap">
+              ${(item.times || ['08:30']).map((tm, ti) => `
+                <span class="med-time-chip">
+                  <input type="time" data-med-time="${idx}-${ti}" value="${esc(tm)}" onchange="updateMedDraftTime(${idx},${ti},this.value)" oninput="updateMedDraftTime(${idx},${ti},this.value)" />
+                  ${(item.times && item.times.length > 1) ? `<button type="button" class="med-time-rm" onclick="removeMedDraftTime(${idx},${ti})" aria-label="Remove time">${ICONS.close}</button>` : ''}
+                </span>
+              `).join('')}
+              <button type="button" class="btn-secondary" style="min-height:34px;padding:4px 10px;font-size:12px;" onclick="addMedDraftTime(${idx})">${ICONS.plus}<span>${esc(t('medAddTimeBtn'))}</span></button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+    function addMedDraftRow(){
+      medDrafts.push({ name: '', dose: '', times: ['08:30'] });
+      renderMedDrafts();
+    }
+    function removeMedDraftRow(idx){
+      if (medDrafts.length <= 1) return;
+      medDrafts.splice(idx, 1);
+      renderMedDrafts();
+    }
+    function updateMedDraftField(idx, field, val){
+      if (!medDrafts[idx]) return;
+      medDrafts[idx][field] = val;
+    }
+    function addMedDraftTime(idx){
+      if (!medDrafts[idx]) return;
+      const times = medDrafts[idx].times || [];
+      const last = times[times.length - 1] || '08:30';
+      const [h, m] = last.split(':').map(Number);
+      const nextH = ((isNaN(h) ? 8 : h) + 4) % 24;
+      const nextM = isNaN(m) ? 0 : m;
+      times.push(`${String(nextH).padStart(2,'0')}:${String(nextM).padStart(2,'0')}`);
+      medDrafts[idx].times = times;
+      renderMedDrafts();
+    }
+    function removeMedDraftTime(idx, ti){
+      if (!medDrafts[idx] || !medDrafts[idx].times || medDrafts[idx].times.length <= 1) return;
+      medDrafts[idx].times.splice(ti, 1);
+      renderMedDrafts();
+    }
+    function updateMedDraftTime(idx, ti, val){
+      if (!medDrafts[idx] || !medDrafts[idx].times) return;
+      medDrafts[idx].times[ti] = val;
+    }
+    function applyMedTimePreset(idx, freq){
+      if (!medDrafts[idx]) return;
+      const map = {
+        1: ['08:30'],
+        2: ['08:30', '20:30'],
+        3: ['08:30', '13:30', '19:30'],
+        4: ['08:00', '12:00', '16:00', '20:00']
+      };
+      medDrafts[idx].times = (map[freq] || ['08:30']).slice();
+      renderMedDrafts();
+    }
+
     function openLogSheet(mode='daily', act=null, preselectCaseId=null, preselectMemberId=null){
       try{ clearDraftPhotos(); }catch(e){}
+      try{ resetSickConsultFields(); }catch(e){}
+      try{ resetMedDrafts(); }catch(e){}
       if(!state.members.length){ showToast(t('nameRequired')); startAccountSetup(); return; }
       sheetMemberId = (preselectMemberId && state.members.some(m=>m.id===preselectMemberId))
         ? preselectMemberId
@@ -1952,6 +2342,7 @@ Inline SVG icons in this app are original.</pre>
       document.getElementById('medForm').style.display=mode==='med'?'block':'none';
       document.getElementById('sickForm').style.display=mode==='case'?'block':'none';
       document.getElementById('sheetTitle').textContent=mode==='daily'?t('tabDaily'):(mode==='med'?t('tabMeds'):t('tabCases'));
+      if(mode==='med' && typeof renderMedDrafts==='function') renderMedDrafts();
       if(mode==='case' && typeof setSickFormMode==='function') setSickFormMode(sickFormMode || 'new');
     }
 
@@ -1964,6 +2355,23 @@ Inline SVG icons in this app are original.</pre>
     function statusLabel(st){ return st==='Resolved'?t('statusResolved'):(st==='Recovering'?t('statusRecovering'):t('statusActive')); }
     function severityLabel(sv){ return sv==='High'?t('sevHigh'):(sv==='Moderate'?t('sevModerate'):t('sevMild')); }
     function isMedDelayed(med){if(med.taken)return false;const now=new Date(),[h,m]=(med.time||'00:00').split(':').map(Number),s=new Date(now);s.setHours(h,m,0,0);return now>s;}
+    function todayISOForTime(hhmm){
+      const parts = String(hhmm || '00:00').split(':');
+      const h = Math.max(0, Math.min(23, parseInt(parts[0], 10) || 0));
+      const m = Math.max(0, Math.min(59, parseInt(parts[1], 10) || 0));
+      const d = new Date();
+      d.setHours(h, m, 0, 0);
+      d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+      return d.toISOString().slice(0, 16);
+    }
+    function getMedStatus(med){
+      if (med && med.taken) return 'taken';
+      return isMedDelayed(med) ? 'missed' : 'pending';
+    }
+    function medSortISO(med){
+      if (med && med.taken && med.takenAt) return med.takenAt;
+      return todayISOForTime(med && med.time);
+    }
     function setCareMode(m){careMode=m;document.getElementById('careTabDaily').classList.toggle('active',m==='daily');document.getElementById('careTabMeds').classList.toggle('active',m==='meds');document.getElementById('careTabCases').classList.toggle('active',m==='cases');renderCareList();}
     function openCaseDetail(id){activeCaseId=id;renderCaseDetail();switchTab('case-detail');}
     function viewMemberCases(id){careMemberFilter=id;careMode='cases';switchTab('care');setCareMode('cases');}
@@ -1971,8 +2379,45 @@ Inline SVG icons in this app are original.</pre>
     function buildTimelineEvents(){
       const ev=[];
       state.daily.forEach(d=>{const m=getMember(d.memberId);ev.push({kind:'daily',dateTime:d.dateTime||nowLocalISO(),memberId:d.memberId,title:`${esc(d.type)} — ${esc(m.name)}`,meta:esc([d.milkMl?`🍼${d.milkMl}ml`:'',d.waterMl?`💧${d.waterMl}ml`:'',d.meal,d.excretion,d.bmi?`BMI ${d.bmi}`:'',d.note].filter(Boolean).join(' · '))});});
-      state.meds.forEach(x=>{if(!x.takenAt)return;const m=getMember(x.memberId);ev.push({kind:'med',dateTime:x.takenAt,memberId:x.memberId,title:`💊 ${esc(x.name)} — ${esc(m.name)}`,meta:esc(x.dose)});});
-      state.sickness.forEach(s=>{const m=getMember(s.memberId);ev.push({kind:'sick',dateTime:s.dateTime||nowLocalISO(),memberId:s.memberId,title:`🤒 ${esc(s.symptom)} — ${esc(m.name)}`,meta:`${esc(statusLabel(s.status))}${s.temp?` · ${esc(s.temp)}°C`:''}`});});
+      state.meds.forEach(x=>{
+        const m=getMember(x.memberId);
+        const st = getMedStatus(x);
+        const dt = medSortISO(x);
+        const statusTxt = st==='taken' ? `✓ ${t('medStatusTaken')}` : (st==='missed' ? `⏰ ${t('medStatusMissed')}` : `🕒 ${t('medStatusPending')}`);
+        ev.push({
+          kind:'med',
+          medStatus:st,
+          dateTime:dt,
+          memberId:x.memberId,
+          title:`💊 ${esc(x.name)} (${esc(x.time||'')}) — ${esc(m.name)}`,
+          meta:esc([statusTxt, x.dose].filter(Boolean).join(' · '))
+        });
+      });
+      state.sickness.forEach(s=>{
+        const m=getMember(s.memberId);
+        const cBits = hasConsultationData(s.consultation)
+          ? [`🩺 ${s.consultation.clinic || t('consultBadge')}`, s.consultation.diagnosis || ''].filter(Boolean).join(' · ')
+          : '';
+        ev.push({
+          kind:'sick',
+          dateTime:s.dateTime||nowLocalISO(),
+          memberId:s.memberId,
+          title:`🤒 ${esc(s.symptom)} — ${esc(m.name)}`,
+          meta:esc([statusLabel(s.status), s.temp?`${s.temp}°C`:'', cBits].filter(Boolean).join(' · '))
+        });
+        (s.followups||[]).forEach(f=>{
+          if (hasConsultationData(f.consultation)) {
+            const fc = f.consultation;
+            ev.push({
+              kind:'sick',
+              dateTime:fc.dateTime || f.dateTime || nowLocalISO(),
+              memberId:s.memberId,
+              title:`🩺 ${esc(t('consultBadge'))}: ${esc(s.symptom)} — ${esc(m.name)}`,
+              meta:esc([fc.clinic, fc.diagnosis, fc.nextVisit ? `${t('consultNextVisitShort')}: ${fc.nextVisit}` : ''].filter(Boolean).join(' · '))
+            });
+          }
+        });
+      });
       return ev.sort((a,b)=>tsOf(b.dateTime)-tsOf(a.dateTime));
     }
 
@@ -1994,12 +2439,18 @@ Inline SVG icons in this app are original.</pre>
             alertItems.push(`<div class="dash-alert-row fever"><div><strong>🌡️ ${t('feverAlert')}: ${mem.emoji} ${esc(mem.name)} (${temp}°C)</strong><div class="log-meta">${esc(s.symptom)}</div></div><button class="btn-secondary" style="color:var(--danger);" onclick="openCaseDetail('${s.id}')"><span>${esc(openCaseLbl)}</span>${ICONS.chevronRight}</button></div>`);
           }
         });
-        // 2. Missed / delayed medicines
-        state.meds.forEach(med => {
-          if (isMedDelayed(med)) {
-            const mem = getMember(med.memberId);
-            alertItems.push(`<div class="dash-alert-row missed"><div><strong>⏰ ${t('delayedMed')}: ${mem.emoji} ${esc(mem.name)} — ${esc(med.name)}</strong><div class="log-meta">${esc(med.time)} · ${esc(med.dose)}</div></div><div class="row-actions"><button class="btn-icon-sm" onclick="openMedTimeModal('${med.id}')" aria-label="${esc(t('editTime'))}" title="${esc(t('editTime'))}">${ICONS.clock}</button><button class="btn-primary" onclick="toggleMed('${med.id}')">${ICONS.check}<span>${t('markTakeNow')}</span></button></div></div>`);
-          }
+        // 2. Missed / delayed & outstanding medicines (newest scheduled time first)
+        const pendingMeds = state.meds
+          .filter(med => !med.taken)
+          .slice()
+          .sort((a, b) => tsOf(medSortISO(b)) - tsOf(medSortISO(a)));
+        pendingMeds.forEach(med => {
+          const mem = getMember(med.memberId);
+          const missed = isMedDelayed(med);
+          const rowCls = missed ? 'missed' : 'pending';
+          const icon = missed ? '⏰' : '🕒';
+          const lbl = missed ? t('delayedMed') : t('medUpcomingAlert');
+          alertItems.push(`<div class="dash-alert-row ${rowCls}"><div><strong>${icon} ${lbl}: ${mem.emoji} ${esc(mem.name)} — ${esc(med.name)}</strong><div class="log-meta">${esc(med.time)}${med.dose ? ` · ${esc(med.dose)}` : ''}</div></div><div class="row-actions"><button class="btn-icon-sm" onclick="openMedTimeModal('${med.id}')" aria-label="${esc(t('editTime'))}" title="${esc(t('editTime'))}">${ICONS.clock}</button><button class="btn-primary" onclick="toggleMed('${med.id}')">${ICONS.check}<span>${t('markTakeNow')}</span></button></div></div>`);
         });
         // 3. Active sickness cases (non-fever)
         state.sickness.forEach(s => {
@@ -2010,6 +2461,45 @@ Inline SVG icons in this app are original.</pre>
             alertItems.push(`<div class="dash-alert-row case"><div><strong>🤒 ${esc(s.symptom)} — ${mem.emoji} ${esc(mem.name)}</strong><div class="log-meta">${esc(statusLabel(s.status))} · ${esc(severityLabel(s.severity))}</div></div><button class="btn-secondary" onclick="openCaseDetail('${s.id}')"><span>${esc(openCaseLbl)}</span>${ICONS.chevronRight}</button></div>`);
           }
         });
+        // 4. Baby care check (last nappy & last milk/meal) if family has any baby (< 3 yrs)
+        const babies = state.members.filter(mem => parseAgeYears(mem.age, mem.role) < 3);
+        babies.forEach(baby => {
+          const bLogs = state.daily
+            .filter(d => d.memberId === baby.id)
+            .slice()
+            .sort((a, b) => tsOf(b.dateTime) - tsOf(a.dateTime));
+          const lastNappy = bLogs.find(d => Boolean(d.excretion) || String(d.type||'').includes('Nappy') || String(d.type||'').includes('🧷'));
+          const lastFeed = bLogs.find(d => (+d.milkMl || 0) > 0 || Boolean(d.meal) || String(d.type||'').includes('Milk') || String(d.type||'').includes('Meal') || String(d.type||'').includes('🍼') || String(d.type||'').includes('🍽️'));
+
+          const nappyVal = lastNappy
+            ? `${esc(formatShortTime(lastNappy.dateTime))}${formatTimeAgo(lastNappy.dateTime) ? ` <span class="ago">(${esc(formatTimeAgo(lastNappy.dateTime))})</span>` : ''}`
+            : `<span class="ago">${esc(t('noLogYet'))}</span>`;
+          let feedIcon = '🍼';
+          let feedDetail = '';
+          if (lastFeed) {
+            const isMeal = Boolean(lastFeed.meal) && !(+lastFeed.milkMl > 0);
+            feedIcon = isMeal ? '🍽️' : '🍼';
+            feedDetail = (+lastFeed.milkMl > 0) ? ` ${lastFeed.milkMl}ml` : (lastFeed.meal ? ` ${esc(lastFeed.meal)}` : '');
+          }
+          const feedVal = lastFeed
+            ? `${esc(formatShortTime(lastFeed.dateTime))}${feedDetail}${formatTimeAgo(lastFeed.dateTime) ? ` <span class="ago">(${esc(formatTimeAgo(lastFeed.dateTime))})</span>` : ''}`
+            : `<span class="ago">${esc(t('noLogYet'))}</span>`;
+
+          alertItems.push(`<div class="dash-alert-row baby">
+            <div style="flex:1;min-width:200px;">
+              <strong>${baby.emoji || '👶'} ${esc(baby.name)} · ${esc(t('babyCareSummaryTitle'))}</strong>
+              <div class="baby-care-stats">
+                <span class="baby-care-pill">🧷 ${esc(t('lastNappyLabel'))}: ${nappyVal}</span>
+                <span class="baby-care-pill">${feedIcon} ${esc(t('lastFeedLabel'))}: ${feedVal}</span>
+              </div>
+            </div>
+            <div class="row-actions">
+              <button class="btn-secondary" onclick="openLogSheet('daily','nappy',null,'${baby.id}')">🧷 ${esc(t('actNappy'))}</button>
+              <button class="btn-secondary" onclick="openLogSheet('daily','milk',null,'${baby.id}')">🍼 ${esc(t('actMilk'))}</button>
+              <button class="btn-secondary" onclick="openLogSheet('daily','meal',null,'${baby.id}')">🍽️ ${esc(t('actMeal'))}</button>
+            </div>
+          </div>`);
+        });
         alertsEl.innerHTML = alertItems.join('') || `<div class="dash-alert-row case"><strong>✨ ${t('allGood')}</strong></div>`;
       }
 
@@ -2018,6 +2508,13 @@ Inline SVG icons in this app are original.</pre>
         gridEl.innerHTML = state.members.map(mem => {
           let mMilk=0, mWater=0;
           state.daily.forEach(d=>{if(d.memberId===mem.id&&new Date(d.dateTime).toDateString()===todayStr){mMilk+=+d.milkMl||0;mWater+=+d.waterMl||0;}});
+          const mYrs = parseAgeYears(mem.age, mem.role);
+          const mShowMilk = mYrs <= 3;
+          const mShowWater = mYrs > 1;
+          const intakeBits = [];
+          if (mShowMilk) intakeBits.push(`🍼 ${mMilk}ml`);
+          if (mShowWater) intakeBits.push(`💧 ${mWater}ml`);
+          const intakeLine = intakeBits.join(' · ');
           const mDue=state.meds.filter(x=>x.memberId===mem.id&&!x.taken).length;
           const mCases=state.sickness.filter(s=>s.memberId===mem.id&&s.status!=='Resolved').length;
           const isAct = mem.id === homeMemberId;
@@ -2029,7 +2526,7 @@ Inline SVG icons in this app are original.</pre>
             </div>
             <div>
               <div class="mem-card-name">${esc(mem.name)}</div>
-              <div class="log-meta" style="margin-top:2px;">🍼 ${mMilk}ml · 💧 ${mWater}ml</div>
+              <div class="log-meta" style="margin-top:2px;">${intakeLine}</div>
             </div>
             <div class="mem-card-chips">
               <span class="status-chip ${mDue?'chip-warn':'chip-ok'}">${mDue} ${t('medsDue')}</span>
@@ -2118,18 +2615,61 @@ Inline SVG icons in this app are original.</pre>
         }).join('');
         panel.innerHTML=`<div class="section-head"><h3>${t('careTimelineTitle')}</h3><button class="btn-icon-sm primary" onclick="openLogSheet('daily')" aria-label="${esc(t('quickLog'))}">${ICONS.plus}</button></div><div class="timeline" style="margin-top:12px;">${rows||`<div class="log-meta">${t('noItems')}</div>`}</div>`;
       }else if(careMode==='meds'){
-        const rows=state.meds.filter(x=>careMemberFilter==='all'||x.memberId===careMemberFilter).map(x=>{
-          const delayed = isMedDelayed(x);
-          const statusChip = x.taken
-            ? `<span class="status-chip chip-ok">✓ ${t('markTaken')}${x.takenAt?` · ${formatDT(x.takenAt)}`:''}</span>`
-            : (delayed ? `<span class="status-chip chip-warn">⏰ ${t('delayedMed')}</span>` : '');
-          return `<div class="log-row"><div class="log-left"><div style="font-size:20px;">${getMember(x.memberId).emoji}</div><div><div class="log-title">${esc(x.name)} (${esc(x.time)})</div><div class="log-meta">${esc(getMember(x.memberId).name)} · ${esc(x.dose)}</div>${statusChip?`<div style="margin-top:4px;">${statusChip}</div>`:''}</div></div><div class="row-actions"><button class="btn-edit" onclick="openEditMedModal('${x.id}')" aria-label="${esc(t('edit'))}" title="${esc(t('edit'))}">${ICONS.edit}</button><button class="btn-icon-sm" onclick="openMedTimeModal('${x.id}')" aria-label="${esc(t('editTime'))}" title="${esc(t('editTime'))}">${ICONS.clock}</button><button class="${x.taken?'btn-secondary':'btn-primary'}" onclick="toggleMed('${x.id}')">${ICONS.check}${x.taken?`<span>${t('markTaken')}</span>`:`<span>${t('markTakeNow')}</span>`}</button><button class="btn-del" onclick="removeItem('meds','${x.id}')" aria-label="Delete" title="Delete">${ICONS.trash}</button></div></div>`;
+        const memberMeds = state.meds.filter(x=>careMemberFilter==='all'||x.memberId===careMemberFilter);
+        const counts = { all: memberMeds.length, missed: 0, pending: 0, taken: 0 };
+        memberMeds.forEach(x => { counts[getMedStatus(x)]++; });
+        const sortedMeds = memberMeds
+          .filter(x => medStatusFilter === 'all' || getMedStatus(x) === medStatusFilter)
+          .slice()
+          .sort((a, b) => tsOf(medSortISO(b)) - tsOf(medSortISO(a)));
+        const filterChips = [
+          ['all', `${t('medFilterAll')} (${counts.all})`],
+          ['missed', `⏰ ${t('medStatusMissed')} (${counts.missed})`],
+          ['pending', `🕒 ${t('medStatusPending')} (${counts.pending})`],
+          ['taken', `✓ ${t('medStatusTaken')} (${counts.taken})`]
+        ].map(([k, lbl]) => `<button type="button" class="filter-chip ${medStatusFilter===k?'active':''}" onclick="medStatusFilter='${k}';renderCareList()">${lbl}</button>`).join('');
+        const rows = sortedMeds.map(x => {
+          const st = getMedStatus(x);
+          const mem = getMember(x.memberId);
+          const linkedCase = x.caseId ? getCase(x.caseId) : null;
+          const dotCls = st==='missed' ? 'dot-missed' : (st==='pending' ? 'dot-pending' : 'dot-taken');
+          const itemCls = st==='missed' ? 'med-missed' : (st==='pending' ? 'med-pending' : '');
+          const statusChip = st==='taken'
+            ? `<span class="status-chip chip-ok">✓ ${t('medStatusTaken')}${x.takenAt?` · ${formatShortTime(x.takenAt)}`:''}</span>`
+            : (st==='missed'
+              ? `<span class="status-chip chip-danger">⏰ ${t('medStatusMissed')}</span>`
+              : `<span class="status-chip chip-info">🕒 ${t('medStatusPending')}</span>`);
+          const timeLabel = (st==='taken' && x.takenAt) ? formatShortTime(x.takenAt) : (x.time || '—');
+          return `<div class="timeline-item ${itemCls}">
+            <span class="timeline-dot ${dotCls}"></span>
+            <div class="timeline-header">
+              <strong style="font-size:13.5px;">${mem.emoji} ${esc(x.name)}</strong>
+              <div class="timeline-right">
+                <span class="timeline-time">${esc(timeLabel)}</span>
+                <button class="btn-edit" onclick="openEditMedModal('${x.id}')" aria-label="${esc(t('edit'))}" title="${esc(t('edit'))}">${ICONS.edit}</button>
+                <button class="btn-del" onclick="removeItem('meds','${x.id}')" aria-label="Delete" title="Delete">${ICONS.trash}</button>
+              </div>
+            </div>
+            <div class="log-meta">${esc(mem.name)}${x.dose ? ` · ${esc(x.dose)}` : ''}${x.time ? ` · ${esc(t('schedTime'))}: ${esc(x.time)}` : ''}${linkedCase ? ` · 🤒 ${esc(linkedCase.symptom)}` : ''}</div>
+            <div class="med-tl-footer">
+              <div>${statusChip}</div>
+              <div class="row-actions">
+                <button class="btn-icon-sm" onclick="openMedTimeModal('${x.id}')" aria-label="${esc(t('editTime'))}" title="${esc(t('editTime'))}">${ICONS.clock}</button>
+                <button class="${x.taken?'btn-secondary':'btn-primary'}" onclick="toggleMed('${x.id}')">${ICONS.check}${x.taken?`<span>${t('markTaken')}</span>`:`<span>${t('markTakeNow')}</span>`}</button>
+              </div>
+            </div>
+          </div>`;
         }).join('');
-        panel.innerHTML=`<div class="section-head"><h3>${t('todaysMedsTitle')}</h3><div class="row-actions"><button class="btn-secondary" onclick="resetTodayMeds()">${ICONS.rotateCcw}<span>${t('resetDay')}</span></button><button class="btn-icon-sm primary" onclick="openLogSheet('med')" aria-label="${esc(t('addMedToCase'))}">${ICONS.plus}</button></div></div><div class="list-stack">${rows||`<div class="log-meta">${t('noItems')}</div>`}</div>`;
+        panel.innerHTML=`<div class="section-head"><h3>${t('todaysMedsTitle')}</h3><div class="row-actions"><button class="btn-secondary" onclick="resetTodayMeds()">${ICONS.rotateCcw}<span>${t('resetDay')}</span></button><button class="btn-icon-sm primary" onclick="openLogSheet('med')" aria-label="${esc(t('addMedToCase'))}">${ICONS.plus}</button></div></div><p class="log-meta" style="margin-top:4px;">${esc(t('medTimelineHint'))}</p><div class="med-filter-row">${filterChips}</div><div class="timeline">${rows||`<div class="log-meta">${t('noItems')}</div>`}</div>`;
       }else{
         const rows=state.sickness.filter(s=>careMemberFilter==='all'||s.memberId===careMemberFilter).map(s=>{
           const chipCls = s.status==='Resolved'?'chip-ok':(s.status==='Recovering'?'chip-info':'chip-warn');
-          return `<div class="log-row"><div class="log-left"><div style="font-size:20px;">🤒</div><div><div class="log-title">${esc(getMember(s.memberId).name)} <span class="status-chip ${chipCls}" style="margin-left:4px;">${esc(statusLabel(s.status))}</span></div>${labelsHtml(s.symptom)}<div class="log-meta">${esc(severityLabel(s.severity||'Mild'))} · ${formatDT(s.dateTime)}${s.temp?` · ${esc(s.temp)}°C`:''}</div></div></div><div class="row-actions"><button class="btn-edit" onclick="openEditCaseModal('${s.id}')" aria-label="${esc(t('edit'))}" title="${esc(t('edit'))}">${ICONS.edit}</button><button class="btn-primary" onclick="openCaseDetail('${s.id}')"><span>${esc(openCaseLbl)}</span>${ICONS.chevronRight}</button><button class="btn-del" onclick="removeItem('sickness','${s.id}')" aria-label="Delete" title="Delete">${ICONS.trash}</button></div></div>`;
+          const latestFuConsult = (s.followups||[]).map(f=>f.consultation).find(hasConsultationData);
+          const displayConsult = hasConsultationData(s.consultation) ? s.consultation : latestFuConsult;
+          const consultChip = displayConsult
+            ? `<div style="margin-top:5px;"><span class="consult-chip">${ICONS.stethoscope}<span>${esc(displayConsult.clinic || t('consultBadge'))}${displayConsult.nextVisit ? ` · ${esc(t('consultNextVisitShort'))}: ${esc(displayConsult.nextVisit)}` : ''}</span></span></div>`
+            : '';
+          return `<div class="log-row"><div class="log-left"><div style="font-size:20px;">🤒</div><div><div class="log-title">${esc(getMember(s.memberId).name)} <span class="status-chip ${chipCls}" style="margin-left:4px;">${esc(statusLabel(s.status))}</span></div>${labelsHtml(s.symptom)}<div class="log-meta">${esc(severityLabel(s.severity||'Mild'))} · ${formatDT(s.dateTime)}${s.temp?` · ${esc(s.temp)}°C`:''}</div>${consultChip}</div></div><div class="row-actions"><button class="btn-edit" onclick="openEditCaseModal('${s.id}')" aria-label="${esc(t('edit'))}" title="${esc(t('edit'))}">${ICONS.edit}</button><button class="btn-primary" onclick="openCaseDetail('${s.id}')"><span>${esc(openCaseLbl)}</span>${ICONS.chevronRight}</button><button class="btn-del" onclick="removeItem('sickness','${s.id}')" aria-label="Delete" title="Delete">${ICONS.trash}</button></div></div>`;
         }).join('');
         panel.innerHTML=`<div class="section-head"><h3>${t('activeCasesTitle')}</h3><button class="btn-icon-sm primary" onclick="openLogSheet('case')" aria-label="${esc(t('tabCases'))}">${ICONS.plus}</button></div><div class="list-stack">${rows||`<div class="log-meta">${t('noItems')}</div>`}</div>`;
       }
@@ -2141,13 +2681,21 @@ Inline SVG icons in this app are original.</pre>
       const m=getMember(s.memberId), meds=state.meds.filter(x=>x.caseId===s.id);
       const evs=[{dt:s.dateTime,title:`${t('eventStarted')}: ${esc(s.symptom)}`,meta:esc(s.note||severityLabel(s.severity||'Mild'))}];
       meds.forEach(lm=>{if(lm.takenAt)evs.push({dt:lm.takenAt,title:`${t('eventMedTaken')}: ${esc(lm.name)}`,meta:esc(lm.dose)});});
-      (s.followups||[]).forEach(f=>evs.push({dt:f.dateTime,title:`${t('eventFollowup')}: ${esc(f.type)}`,meta:esc(f.note)}));
+      (s.followups||[]).forEach(f=>evs.push({
+        dt:f.dateTime,
+        title:`${t('eventFollowup')}: ${esc(f.type)}`,
+        meta:esc(f.note),
+        fuId:f.id,
+        consultation:f.consultation||null
+      }));
       evs.sort((a,b)=>tsOf(b.dt)-tsOf(a.dt));
       const photoHtml=(s.photos&&s.photos.length)?`<div class="photo-row" style="margin-top:10px;">${s.photos.map(src=>`<img class="photo-thumb" src="${src}" alt="" />`).join('')}</div>`:'';
+      const consultHtml = consultationCardHtml(s.consultation);
       const chipCls = s.status==='Resolved'?'chip-ok':(s.status==='Recovering'?'chip-info':'chip-warn');
-      document.getElementById('caseDetailHeader').innerHTML=`<div class="section-head" style="margin-bottom:8px;"><h2 style="font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">${memberAvatarHtml(m,36)} ${esc(m.name)} <span class="status-chip ${chipCls}">${esc(statusLabel(s.status))}</span></h2><button class="btn-secondary" onclick="openEditCaseModal('${s.id}')">${ICONS.edit}<span>${t('edit')}</span></button></div>${labelsHtml(s.symptom)}<p class="log-meta" style="margin-top:6px;">${esc(severityLabel(s.severity||'Mild'))}${s.temp?` · ${esc(s.temp)}°C`:''}${s.note?` · ${esc(s.note)}`:''}</p>${photoHtml}`;
-      document.getElementById('caseDetailMeds').innerHTML=`<div class="section-head"><h3>💊 ${t('linkedMeds')}</h3><button class="btn-icon-sm primary" onclick="openLogSheet('med', null, '${s.id}', '${s.memberId}')" aria-label="${esc(t('addMedToCase'))}">${ICONS.plus}</button></div><div class="list-stack">${meds.map(lm=>`<div class="log-row"><div><div class="log-title">${esc(lm.name)} (${esc(lm.time||'')})</div><div class="log-meta">${esc(lm.dose)}</div></div><button class="${lm.taken?'btn-secondary':'btn-primary'}" onclick="toggleMed('${lm.id}')">${ICONS.check}${lm.taken?`<span>${t('markTaken')}</span>`:`<span>${t('markTakeNow')}</span>`}</button></div>`).join('')||`<div class="log-meta">${t('noItems')}</div>`}</div>`;
-      document.getElementById('caseDetailFollowups').innerHTML=`<div class="section-head"><h3>🕒 ${t('sickTimelineTitle')}</h3><button class="btn-secondary" onclick="openAddFollowupModal('${s.id}')">${ICONS.plus}<span>${t('addFollowup')}</span></button></div><div class="timeline" style="margin-top:10px;">${evs.map(e=>`<div class="timeline-item"><span class="timeline-dot"></span><div class="timeline-header"><strong style="font-size:13px;">${e.title}</strong><span class="timeline-time">${formatDT(e.dt)}</span></div><div class="log-meta">${e.meta}</div></div>`).join('')}</div>`;
+      document.getElementById('caseDetailHeader').innerHTML=`<div class="section-head" style="margin-bottom:8px;"><h2 style="font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">${memberAvatarHtml(m,36)} ${esc(m.name)} <span class="status-chip ${chipCls}">${esc(statusLabel(s.status))}</span></h2><button class="btn-secondary" onclick="openEditCaseModal('${s.id}')">${ICONS.edit}<span>${t('edit')}</span></button></div>${labelsHtml(s.symptom)}<p class="log-meta" style="margin-top:6px;">${esc(severityLabel(s.severity||'Mild'))}${s.temp?` · ${esc(s.temp)}°C`:''}${s.note?` · ${esc(s.note)}`:''}</p>${consultHtml}${photoHtml}`;
+      const sortedCaseMeds = meds.slice().sort((a,b)=>tsOf(medSortISO(b))-tsOf(medSortISO(a)));
+      document.getElementById('caseDetailMeds').innerHTML=`<div class="section-head"><h3>💊 ${t('linkedMeds')}</h3><button class="btn-icon-sm primary" onclick="openLogSheet('med', null, '${s.id}', '${s.memberId}')" aria-label="${esc(t('addMedToCase'))}">${ICONS.plus}</button></div><div class="timeline" style="margin-top:10px;">${sortedCaseMeds.map(lm=>{const st=getMedStatus(lm);const dotCls=st==='missed'?'dot-missed':(st==='pending'?'dot-pending':'dot-taken');const itemCls=st==='missed'?'med-missed':(st==='pending'?'med-pending':'');const chip=st==='taken'?`<span class="status-chip chip-ok">✓ ${t('medStatusTaken')}${lm.takenAt?` · ${formatShortTime(lm.takenAt)}`:''}</span>`:(st==='missed'?`<span class="status-chip chip-danger">⏰ ${t('medStatusMissed')}</span>`:`<span class="status-chip chip-info">🕒 ${t('medStatusPending')}</span>`);return `<div class="timeline-item ${itemCls}"><span class="timeline-dot ${dotCls}"></span><div class="timeline-header"><strong style="font-size:13px;">${esc(lm.name)}</strong><span class="timeline-time">${esc(lm.time||'')}</span></div><div class="log-meta">${esc(lm.dose)}</div><div class="med-tl-footer"><div>${chip}</div><button class="${lm.taken?'btn-secondary':'btn-primary'}" onclick="toggleMed('${lm.id}')">${ICONS.check}${lm.taken?`<span>${t('markTaken')}</span>`:`<span>${t('markTakeNow')}</span>`}</button></div></div>`;}).join('')||`<div class="log-meta">${t('noItems')}</div>`}</div>`;
+      document.getElementById('caseDetailFollowups').innerHTML=`<div class="section-head"><h3>🕒 ${t('sickTimelineTitle')}</h3><button class="btn-secondary" onclick="openAddFollowupModal('${s.id}')">${ICONS.plus}<span>${t('addFollowup')}</span></button></div><div class="timeline" style="margin-top:10px;">${evs.map(e=>`<div class="timeline-item"><span class="timeline-dot"></span><div class="timeline-header"><strong style="font-size:13px;">${e.title}</strong><div class="timeline-right"><span class="timeline-time">${formatDT(e.dt)}</span>${e.fuId?`<button class="btn-edit" onclick="openEditFollowupModal('${s.id}','${e.fuId}')" aria-label="${esc(t('edit'))}" title="${esc(t('edit'))}">${ICONS.edit}</button>`:''}</div></div>${e.meta?`<div class="log-meta">${e.meta}</div>`:''}${consultationCardHtml(e.consultation)}</div>`).join('')}</div>`;
     }
 
     function openEditDailyModal(id){
@@ -2213,7 +2761,7 @@ Inline SVG icons in this app are original.</pre>
         </select></div>
         <div class="field" style="grid-column:1/-1;"><label>${t('tempLabel')}</label><input id="ecTemp" type="number" step="0.1" value="${esc(s.temp||'')}" placeholder="37.2" /></div>
         <div class="field" style="grid-column:1/-1;"><label>${t('notes')}</label><textarea id="ecNote">${esc(s.note||'')}</textarea></div>
-      </div>`;
+      </div>${consultationFieldsHtml('ec', s.consultation)}`;
       openEditModal(t('editCaseTitle'), html, () => {
         const sym = document.getElementById('ecSymptom').value.trim();
         if (!sym) { showToast(t('symptomRequired')); return; }
@@ -2222,6 +2770,7 @@ Inline SVG icons in this app are original.</pre>
         s.severity = document.getElementById('ecSeverity').value;
         s.temp = document.getElementById('ecTemp').value.trim();
         s.note = document.getElementById('ecNote').value.trim();
+        s.consultation = readConsultationFields('ec');
         closeModal('editModal'); saveState(); showToast(t('updatedMsg'));
       });
     }
@@ -2231,19 +2780,42 @@ Inline SVG icons in this app are original.</pre>
       const html=`<div class="form-grid">
         <div class="field" style="grid-column:1/-1;"><label>${t('tempLabel')}</label><input id="fuTemp" type="number" step="0.1" placeholder="37.2" /></div>
         <div class="field" style="grid-column:1/-1;"><label>${t('notes')}</label><textarea id="fuNote"></textarea></div>
-      </div>`;
+      </div>${consultationFieldsHtml('fu', null)}`;
       openEditModal(t('addFollowup'), html, ()=>{
         const temp=(document.getElementById('fuTemp').value||'').trim();
         const n=(document.getElementById('fuNote').value||'').trim();
-        if(!n && !temp){ showToast(t('followupRequired')); return; }
+        const consult = readConsultationFields('fu');
+        if(!n && !temp && !consult){ showToast(t('followupRequired')); return; }
         if(temp) s.temp = temp;
         s.followups = s.followups || [];
         s.followups.unshift({
           id:'fu'+Date.now(),
-          type: temp ? `🌡️ ${temp}°C` : t('eventFollowup'),
-          note: n || `${temp}°C`,
-          dateTime: nowLocalISO()
+          type: consult ? `🩺 ${t('consultBadge')}` : (temp ? `🌡️ ${temp}°C` : t('eventFollowup')),
+          temp,
+          note: n || (temp ? `${temp}°C` : ''),
+          dateTime: nowLocalISO(),
+          consultation: consult
         });
+        closeModal('editModal'); saveState(); showToast(t('updatedMsg'));
+      });
+    }
+    function openEditFollowupModal(caseId, fuId){
+      const s=getCase(caseId); if(!s) return;
+      const f=(s.followups||[]).find(x=>x.id===fuId); if(!f) return;
+      const html=`<div class="form-grid">
+        <div class="field" style="grid-column:1/-1;"><label>${t('tempLabel')}</label><input id="efuTemp" type="number" step="0.1" value="${esc(f.temp||'')}" placeholder="37.2" /></div>
+        <div class="field" style="grid-column:1/-1;"><label>${t('notes')}</label><textarea id="efuNote">${esc(f.note||'')}</textarea></div>
+      </div>${consultationFieldsHtml('efu', f.consultation)}`;
+      openEditModal(t('editFollowupTitle'), html, ()=>{
+        const temp=(document.getElementById('efuTemp').value||'').trim();
+        const n=(document.getElementById('efuNote').value||'').trim();
+        const consult = readConsultationFields('efu');
+        if(!n && !temp && !consult){ showToast(t('followupRequired')); return; }
+        f.temp = temp;
+        f.note = n || (temp ? `${temp}°C` : '');
+        f.consultation = consult;
+        f.type = consult ? `🩺 ${t('consultBadge')}` : (temp ? `🌡️ ${temp}°C` : t('eventFollowup'));
+        if(temp) s.temp = temp;
         closeModal('editModal'); saveState(); showToast(t('updatedMsg'));
       });
     }
@@ -2315,15 +2887,46 @@ Inline SVG icons in this app are original.</pre>
       panel.innerHTML=`<div class="cal-header"><button class="btn-icon-sm" onclick="calViewMonth--;if(calViewMonth<0){calViewMonth=11;calViewYear--;}renderAll()" aria-label="Previous month">${ICONS.chevronLeft}</button><strong>${calViewYear}-${String(calViewMonth+1).padStart(2,'0')}</strong><button class="btn-icon-sm" onclick="calViewMonth++;if(calViewMonth>11){calViewMonth=0;calViewYear++;}renderAll()" aria-label="Next month">${ICONS.chevronRight}</button></div><div class="cal-weekdays">${wks.map(w=>`<span>${w}</span>`).join('')}</div><div class="cal-grid">${cells}</div>${tlSelectedDate?`<div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;"><span class="log-meta">${t('calendarSelected')}${tlSelectedDate}</span><button class="link-btn" onclick="tlSelectedDate=null;renderAll()">${t('calendarClear')}</button></div>`:''}`;
     }
 
-    function updateSyncUI(){const b=document.getElementById('syncStatusBadge'),l=document.getElementById('syncLeaveBtn');if(!b||!window.FamCareSync)return;const r=FamCareSync.getRoomCode();b.textContent=r?t('syncSynced')+r:t('syncLocal');if(l)l.style.display=r?'inline-flex':'none';}
-    async function handleJoinSyncRoom(){const code=(document.getElementById('syncRoomInput').value||'').trim().toUpperCase();if(!code)return showToast(t('syncEnterCode'));await FamCareSync.connectYjsRoom(code,state,inc=>{state=Object.assign({},state,inc);saveState(true);});updateSyncUI();showToast(t('syncSynced')+code);}
-    function handleLeaveSyncRoom(){requestPinAction(t('confirm'),t('pinDesc'),()=>{FamCareSync.disconnectRoom(true);document.getElementById('syncRoomInput').value='';updateSyncUI();});}
+    function updateSyncUI(){
+      const b=document.getElementById('syncStatusBadge'),l=document.getElementById('syncLeaveBtn');
+      if(!b) return;
+      if(!window.FamCareSync){ b.textContent=t('syncLocal'); if(l)l.style.display='none'; return; }
+      const r=FamCareSync.getRoomCode();
+      b.textContent=r?t('syncSynced')+r:t('syncLocal');
+      if(l)l.style.display=r?'inline-flex':'none';
+    }
+    function handleGenerateSyncCode(){
+      const inp = document.getElementById('syncRoomInput');
+      if(!inp) return;
+      if(window.FamCareSync && typeof FamCareSync.generateRoomCode === 'function'){
+        inp.value = FamCareSync.generateRoomCode();
+        return;
+      }
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for(let i=0;i<6;i++) code += chars[Math.floor(Math.random()*chars.length)];
+      inp.value = code;
+    }
+    async function handleJoinSyncRoom(){
+      if(!window.FamCareSync || typeof FamCareSync.connectYjsRoom !== 'function'){ showToast(t('syncUnavailable')); return; }
+      const code=(document.getElementById('syncRoomInput').value||'').trim().toUpperCase();
+      if(!code) return showToast(t('syncEnterCode'));
+      await FamCareSync.connectYjsRoom(code,state,inc=>{state=sanitizeState(Object.assign({},state,inc));saveState(true);});
+      updateSyncUI();
+      showToast(t('syncSynced')+code);
+    }
+    function handleLeaveSyncRoom(){
+      if(!window.FamCareSync || typeof FamCareSync.disconnectRoom !== 'function'){ showToast(t('syncUnavailable')); return; }
+      requestPinAction(t('confirm'),t('pinDesc'),()=>{FamCareSync.disconnectRoom(true);document.getElementById('syncRoomInput').value='';updateSyncUI();});
+    }
 
     function renderAll(){
       try {
       const boot=document.getElementById('homeBootMsg'); if(boot) boot.style.display='none';
 
-      if(!state || !state.members) state = structuredClone(EMPTY_DATA);
+      if(!state || !Array.isArray(state.members) || !Array.isArray(state.daily) || !Array.isArray(state.meds) || !Array.isArray(state.sickness)) {
+        state = sanitizeState(state || EMPTY_DATA);
+      }
       if((!homeMemberId || !state.members.some(m=>m.id===homeMemberId)) && state.members[0]) homeMemberId=state.members[0].id;
       if((!sheetMemberId || !state.members.some(m=>m.id===sheetMemberId)) && state.members[0]) sheetMemberId=state.members[0].id;
       if(careMemberFilter!=='all' && !state.members.some(m=>m.id===careMemberFilter)) careMemberFilter='all';
@@ -2343,7 +2946,7 @@ Inline SVG icons in this app are original.</pre>
       const _ttf=document.getElementById('timelineTypeFilters'); if(_ttf) _ttf.innerHTML=[['all',t('allTypes')],['daily',t('tabDaily')],['med',t('tabMeds')],['sick',t('tabCases')]].map(([k,l])=>`<button class="filter-chip ${tlTypeFilter===k?'active':''}" onclick="tlTypeFilter='${k}';renderAll()">${l}</button>`).join('');
       renderHistoryCalendar(evs);
       const filt=evs.filter(e=>(tlMemberFilter==='all'||e.memberId===tlMemberFilter)&&(tlTypeFilter==='all'||e.kind===tlTypeFilter)&&(!tlSelectedDate||toDateKey(e.dateTime)===tlSelectedDate));
-      const _tc=document.getElementById('timelineContainer'); if(_tc) _tc.innerHTML=`<div class="section-head" style="margin-bottom:10px;"><h3>${t('navTimeline')}</h3><span class="status-chip chip-info">${filt.length} ${t('recordsCount')}</span></div><div class="timeline">${filt.map(e=>`<div class="timeline-item"><span class="timeline-dot"></span><div class="timeline-header"><strong style="font-size:13px;">${e.title}</strong><span class="timeline-time">${formatDT(e.dateTime)}</span></div><div class="log-meta">${e.meta}</div></div>`).join('')||`<div class="log-meta">${tlSelectedDate?t('noRecordsOnDate'):t('noItems')}</div>`}</div>`;
+      const _tc=document.getElementById('timelineContainer'); if(_tc) _tc.innerHTML=`<div class="section-head" style="margin-bottom:10px;"><h3>${t('navTimeline')}</h3><span class="status-chip chip-info">${filt.length} ${t('recordsCount')}</span></div><div class="timeline">${filt.map(e=>{const dCls=e.medStatus==='missed'?'dot-missed':(e.medStatus==='pending'?'dot-pending':(e.medStatus==='taken'?'dot-taken':''));const iCls=e.medStatus==='missed'?'med-missed':(e.medStatus==='pending'?'med-pending':'');return `<div class="timeline-item ${iCls}"><span class="timeline-dot ${dCls}"></span><div class="timeline-header"><strong style="font-size:13px;">${e.title}</strong><span class="timeline-time">${formatDT(e.dateTime)}</span></div><div class="log-meta">${e.meta}</div></div>`;}).join('')||`<div class="log-meta">${tlSelectedDate?t('noRecordsOnDate'):t('noItems')}</div>`}</div>`;
 
       const _sfl=document.getElementById('settingsFamilyList'); if(_sfl) _sfl.innerHTML=
         `<div class="member-chips-bar" style="margin-bottom:8px;">${state.members.map(m=>memberChipHtml(m,{onclick:`openEditMemberModal('${m.id}')`, suffix:m.age||''})).join('')}</div>` +
@@ -2410,21 +3013,40 @@ Inline SVG icons in this app are original.</pre>
     });
     document.getElementById('medForm').addEventListener('submit',(e)=>{
       e.preventDefault();
-      const medNameVal = document.getElementById('medName').value.trim();
-      state.meds.push({
-        id:'med'+Date.now(),
-        memberId:sheetMemberId,
-        caseId:document.getElementById('medCaseLink').value,
-        name:medNameVal,
-        dose:document.getElementById('medDose').value.trim(),
-        time:document.getElementById('medTime').value,
-        taken:false,
-        takenAt:''
+      const caseId = document.getElementById('medCaseLink')?.value || '';
+      const created = [];
+      let medCount = 0;
+      const baseTs = Date.now();
+      medDrafts.forEach((item, mIdx) => {
+        const name = String(item.name || '').trim();
+        if (!name) return;
+        const dose = String(item.dose || '').trim();
+        const uniqueTimes = [...new Set((item.times || []).map(x => String(x || '').trim()).filter(Boolean))];
+        if (!uniqueTimes.length) return;
+        medCount++;
+        uniqueTimes.forEach((tm, tIdx) => {
+          created.push({
+            id: `med${baseTs}_${mIdx}_${tIdx}`,
+            memberId: sheetMemberId,
+            caseId,
+            name,
+            dose,
+            time: tm,
+            taken: false,
+            takenAt: ''
+          });
+        });
       });
-      e.target.reset();
+      if (!created.length) {
+        showToast(t('medNameRequired'));
+        return;
+      }
+      state.meds.push(...created);
+      resetMedDrafts();
       closeLogSheet();
       saveState();
-      document.getElementById('savedSummary').textContent=`${getMember(sheetMemberId).name} — 💊 ${medNameVal}`;
+      const summaryMsg = t('medBatchSaved').replace('{meds}', String(medCount)).replace('{doses}', String(created.length));
+      document.getElementById('savedSummary').textContent = `${getMember(sheetMemberId).name} — 💊 ${summaryMsg}`;
       openModal('savedModal');
     });
     let sickFormMode = 'new';
@@ -2444,6 +3066,8 @@ Inline SVG icons in this app are original.</pre>
       document.getElementById('sickExistingWrap').style.display = mode === 'existing' ? 'block' : 'none';
       document.getElementById('sickSeverityWrap').style.display = mode === 'new' ? 'block' : 'none';
       document.getElementById('sickStatusWrap').style.display = mode === 'new' ? 'block' : 'none';
+      const consultWrap = document.getElementById('sickConsultSection');
+      if (consultWrap) consultWrap.style.display = mode === 'standalone' ? 'none' : 'block';
       document.getElementById('sickSymptom').required = false; // multi-tag selection used instead
       if (mode === 'existing') populateSickExistingCases();
     }
@@ -2453,6 +3077,7 @@ Inline SVG icons in this app are original.</pre>
       const temp = document.getElementById('sickTemp').value.trim();
       const symptom = (selectedSymptoms.join(', ') || document.getElementById('sickSymptom').value).trim();
       const note = document.getElementById('sickNote').value.trim();
+      const consult = readConsultationFields('sick');
 
       if (sickFormMode === 'standalone') {
         state.daily.unshift({
@@ -2463,23 +3088,26 @@ Inline SVG icons in this app are original.</pre>
           dateTime: dt
         });
         homeMemberId = sheetMemberId;
-        e.target.reset(); resetTagPickers(); clearDraftPhotos(); closeLogSheet(); saveState();
+        e.target.reset(); resetTagPickers(); resetSickConsultFields(); clearDraftPhotos(); closeLogSheet(); saveState();
         document.getElementById('savedSummary').textContent = `${getMember(sheetMemberId).name} — ${t('tempLogSaved')}`;
         document.getElementById('savedModal').classList.add('open'); syncBodyScrollLock();
       } else if (sickFormMode === 'existing') {
         const caseId = document.getElementById('sickExistingSelect').value;
         const c = getCase(caseId);
         if (!c) { showToast(t('noActiveCases')); return; }
+        if (!temp && !symptom && !note && !consult) { showToast(t('followupRequired')); return; }
         if (temp) c.temp = temp;
         c.followups = c.followups || [];
         c.followups.unshift({
           id:'fu'+Date.now(),
-          type: temp ? `Temp ${temp}°C` : (symptom || 'Follow-up'),
-          note: [symptom, note].filter(Boolean).join(' · ') || '—',
-          dateTime: dt
+          type: consult ? `🩺 ${t('consultBadge')}` : (temp ? `🌡️ ${temp}°C` : (symptom || t('eventFollowup'))),
+          temp,
+          note: [symptom, note].filter(Boolean).join(' · ') || (temp ? `${temp}°C` : ''),
+          dateTime: dt,
+          consultation: consult
         });
         homeMemberId = sheetMemberId;
-        e.target.reset(); resetTagPickers(); clearDraftPhotos(); closeLogSheet(); saveState();
+        e.target.reset(); resetTagPickers(); resetSickConsultFields(); clearDraftPhotos(); closeLogSheet(); saveState();
         document.getElementById('savedSummary').textContent = `${getMember(sheetMemberId).name} — ${c.symptom}`;
         document.getElementById('savedModal').classList.add('open'); syncBodyScrollLock();
       } else {
@@ -2490,10 +3118,10 @@ Inline SVG icons in this app are original.</pre>
           symptom: symptom,
           temp, severity:document.getElementById('sickSeverity').value,
           status:document.getElementById('sickStatus').value,
-          note, dateTime: dt, followups:[], photos
+          note, dateTime: dt, consultation: consult, followups:[], photos
         });
         homeMemberId = sheetMemberId;
-        e.target.reset(); resetTagPickers(); clearDraftPhotos(); closeLogSheet(); saveState();
+        e.target.reset(); resetTagPickers(); resetSickConsultFields(); clearDraftPhotos(); closeLogSheet(); saveState();
         document.getElementById('savedSummary').textContent = `${getMember(sheetMemberId).name} — ${symptom || 'Symptom'}`;
         document.getElementById('savedModal').classList.add('open'); syncBodyScrollLock();
       }
@@ -3404,51 +4032,95 @@ Inline SVG icons in this app are original.</pre>
       if (!el) return;
       if (window.FamCareStorage && typeof FamCareStorage.getStats === 'function') {
         try {
-          const stats = await FamCareStorage.getStats();
-          el.textContent = stats.engine || 'IndexedDB';
+          const stats = await Promise.race([
+            FamCareStorage.getStats(),
+            new Promise((resolve) => setTimeout(() => resolve({ engine: 'localStorage' }), 1500))
+          ]);
+          el.textContent = (stats && stats.engine) ? stats.engine : 'IndexedDB';
           return;
         } catch(e) {}
       }
       el.textContent = 'localStorage';
     }
 
-    async function hydrateFromIndexedDB(){
-      if(!window.FamCareStorage) return false;
-      try{
-        await FamCareStorage.loadSettings([
-          LANG_STORAGE_KEY,
-          PIN_STORAGE_KEY,
-          DEMO_MODE_KEY,
-          SETUP_DONE_KEY,
-          ONBOARD_HIDE_KEY,
-          INSTALL_DISMISSED_KEY,
-          NOTIF_ENABLED_KEY,
-          'famcare_sync_room_v1'
-        ]);
+    function hydrateFromLocalFallback(){
+      try {
         const storedLang = SafeStore.get(LANG_STORAGE_KEY);
         if (storedLang) lang = storedLang;
-
-        const loaded = await FamCareStorage.loadState(STORAGE_KEY);
-        if (loaded && typeof loaded === 'object') {
-          state = loaded;
-          homeMemberId = state.members[0] ? state.members[0].id : null;
-          sheetMemberId = homeMemberId;
-          return true;
+        const raw = SafeStore.get(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            state = sanitizeState(parsed);
+            homeMemberId = state.members[0] ? state.members[0].id : null;
+            sheetMemberId = homeMemberId;
+            return true;
+          }
         }
-        return false;
-      }catch(e){ console.warn('hydrate IDB', e); return false; }
+      } catch(e) { console.warn('hydrate local fallback', e); }
+      return false;
+    }
+
+    async function hydrateFromIndexedDB(){
+      if(!window.FamCareStorage) {
+        return hydrateFromLocalFallback();
+      }
+      const idbWork = (async () => {
+        try{
+          await FamCareStorage.loadSettings([
+            LANG_STORAGE_KEY,
+            PIN_STORAGE_KEY,
+            DEMO_MODE_KEY,
+            SETUP_DONE_KEY,
+            ONBOARD_HIDE_KEY,
+            INSTALL_DISMISSED_KEY,
+            NOTIF_ENABLED_KEY,
+            'famcare_sync_room_v1'
+          ]);
+          const storedLang = SafeStore.get(LANG_STORAGE_KEY);
+          if (storedLang) lang = storedLang;
+
+          const loaded = await FamCareStorage.loadState(STORAGE_KEY);
+          if (loaded && typeof loaded === 'object') {
+            state = sanitizeState(loaded);
+            homeMemberId = state.members[0] ? state.members[0].id : null;
+            sheetMemberId = homeMemberId;
+            return true;
+          }
+          return hydrateFromLocalFallback();
+        }catch(e){
+          console.warn('hydrate IDB', e);
+          return hydrateFromLocalFallback();
+        }
+      })();
+      const timeoutGuard = new Promise((resolve) => setTimeout(() => resolve('timeout'), 2000));
+      const res = await Promise.race([idbWork, timeoutGuard]);
+      if (res === 'timeout') {
+        console.warn('IndexedDB hydration timed out; falling back to local storage');
+        return hydrateFromLocalFallback();
+      }
+      return Boolean(res);
     }
 
 
     (async function init(){
       try {
-        // 1. Hydrate settings and structured care records from IndexedDB first
+        // 0. Instant synchronous first paint so the app never stalls on a blank screen
+        document.documentElement.lang = lang || 'zh-HK';
+        if (!I18N || !Object.keys(I18N).length) {
+          I18N = (EMBEDDED_LOCALES && (EMBEDDED_LOCALES[lang] || EMBEDDED_LOCALES['zh-HK'] || EMBEDDED_LOCALES['en-GB'])) || {};
+        }
+        try { applyStaticTranslations(); } catch(e) {}
+        try { renderSymptomTags(); renderNappyTags(); } catch(e) {}
+        try { switchTab('home', true); } catch(e) {}
+        try { renderAll(); } catch(e) { console.error('renderAll instant paint', e); }
+
+        // 1. Hydrate settings and structured care records from IndexedDB (bounded by timeout)
         try { await hydrateFromIndexedDB(); } catch(e) {}
 
         document.documentElement.lang = lang || 'zh-HK';
-        // Ensure translations even if async path fails
-        if (!I18N || !Object.keys(I18N).length) {
-          I18N = (EMBEDDED_LOCALES && (EMBEDDED_LOCALES[lang] || EMBEDDED_LOCALES['zh-HK'] || EMBEDDED_LOCALES['en-GB'])) || {};
+        if (EMBEDDED_LOCALES && EMBEDDED_LOCALES[lang]) {
+          I18N = Object.assign({}, EMBEDDED_LOCALES[lang]);
         }
         try { await loadLocale(lang); } catch(e) { console.warn('loadLocale', e); }
         applyStaticTranslations();
@@ -3458,14 +4130,7 @@ Inline SVG icons in this app are original.</pre>
           try {
             FamCareSync.init(function(inc){
               try {
-                state = Object.assign({}, state, inc);
-                state.members = state.members || [];
-                state.daily = state.daily || [];
-                state.meds = state.meds || [];
-                state.sickness = state.sickness || [];
-                state.targets = state.targets || {};
-                state.recycleBin = state.recycleBin || [];
-                state.meta = Object.assign({demo:false, setupComplete:false}, state.meta || {});
+                state = sanitizeState(Object.assign({}, state, inc));
                 if (state.members[0] && !homeMemberId) homeMemberId = state.members[0].id;
                 saveState(true);
               } catch(e) { console.warn('sync callback', e); }
@@ -3477,26 +4142,26 @@ Inline SVG icons in this app are original.</pre>
           SafeStore.del(DEMO_MODE_KEY);
         }
 
-        // 3. Paint UI & initialize tag pickers
+        // 3. Final hydrated paint & background services
         try { renderSymptomTags(); renderNappyTags(); } catch(e) {}
-        try { switchTab('home', true); } catch(e) {}
+        try { updatePageHeader(); } catch(e) {}
         try { renderAll(); } catch(e) { console.error('renderAll boot', e); }
-        try { await updateDbStatusBadge(); } catch(e) {}
+        try { updateDbStatusBadge().catch(()=>{}); } catch(e) {}
         try { if (isNotifEnabled()) startMedReminderLoop(); } catch(e) {}
         try { updateDemoBanner(); } catch(e) {}
         applyStaticTranslations();
         syncNotificationUI();
 
-        const setupDone = SafeStore.get(SETUP_DONE_KEY) || (state.meta && state.meta.setupComplete);
-        const needsOnboard = !setupDone && !(state.members && state.members.length);
-        if (hasPin() && state.members && state.members.length) {
+        const hasMembers = Boolean(state.members && state.members.length);
+        if (hasPin() && hasMembers) {
           try { lockApp(); } catch(e) {}
-        } else if (needsOnboard) {
+        } else if (!hasMembers) {
           try { openOnboarding(); } catch(e) {}
         }
       } catch (bootErr) {
         console.error('FamCare boot failed', bootErr);
         try { applyStaticTranslations(); } catch(e) {}
+        try { renderAll(); } catch(e) {}
         try { openOnboarding(); } catch(e) {}
       }
     })();
