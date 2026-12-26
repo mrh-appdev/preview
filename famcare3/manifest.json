@@ -1,10 +1,15 @@
 {
+  "id": "./",
   "name": "FamCare — 家庭照護日誌",
   "short_name": "FamCare",
   "description": "Personal offline family care log for daily notes, medicine schedules, and sickness case records. Not a medical product.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "background_color": "#F7F5EC",
   "theme_color": "#2C4219",
   "orientation": "portrait-primary",
@@ -15,28 +20,34 @@
   "lang": "zh-HK",
   "icons": [
     {
-      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='44' fill='%23F98C53'/><text x='50%25' y='56%25' font-size='96' text-anchor='middle' dominant-baseline='middle' fill='white' font-family='sans-serif' font-weight='800'>F</text></svg>",
+      "src": "./icons/icon-192.png",
       "sizes": "192x192",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='44' fill='%23F98C53'/><text x='50%25' y='56%25' font-size='96' text-anchor='middle' dominant-baseline='middle' fill='white' font-family='sans-serif' font-weight='800'>F</text></svg>",
-      "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "maskable"
-    },
-    {
-      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='112' fill='%23F98C53'/><text x='50%25' y='56%25' font-size='260' text-anchor='middle' dominant-baseline='middle' fill='white' font-family='sans-serif' font-weight='800'>F</text></svg>",
+      "src": "./icons/icon-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='112' fill='%23F98C53'/><text x='50%25' y='56%25' font-size='260' text-anchor='middle' dominant-baseline='middle' fill='white' font-family='sans-serif' font-weight='800'>F</text></svg>",
-      "sizes": "512x512",
-      "type": "image/svg+xml",
+      "src": "./icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
       "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
   ]
 }

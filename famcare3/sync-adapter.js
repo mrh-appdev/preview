@@ -10,7 +10,26 @@
 
   let bc = null, ydoc = null, idbProvider = null, webrtcProvider = null;
 
-  function getRoomCode() { return localStorage.getItem(ROOM_STORAGE_KEY) || ''; }
+  function getRoomCode() {
+    if (global.FamCareStorage && typeof global.FamCareStorage.getSetting === 'function') {
+      return global.FamCareStorage.getSetting(ROOM_STORAGE_KEY) || '';
+    }
+    try { return global.localStorage.getItem(ROOM_STORAGE_KEY) || ''; } catch (e) { return ''; }
+  }
+  function setRoomCode(code) {
+    if (global.FamCareStorage && typeof global.FamCareStorage.setSetting === 'function') {
+      global.FamCareStorage.setSetting(ROOM_STORAGE_KEY, code);
+      return;
+    }
+    try { global.localStorage.setItem(ROOM_STORAGE_KEY, code); } catch (e) {}
+  }
+  function clearRoomCode() {
+    if (global.FamCareStorage && typeof global.FamCareStorage.delSetting === 'function') {
+      global.FamCareStorage.delSetting(ROOM_STORAGE_KEY);
+      return;
+    }
+    try { global.localStorage.removeItem(ROOM_STORAGE_KEY); } catch (e) {}
+  }
   function generateRoomCode() {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     let code = '';
@@ -19,6 +38,7 @@
   }
   function initBroadcastChannel(callback) {
     if (!('BroadcastChannel' in window)) return;
+    if (bc) { try { bc.close(); } catch (e) {} }
     bc = new BroadcastChannel(CHANNEL_NAME);
     bc.onmessage = (event) => {
       if (event.data && event.data.type === 'STATE_UPDATED' && event.data.state) callback(event.data.state, 'tab');
@@ -37,7 +57,7 @@
   async function connectYjsRoom(roomCode, currentState, callback) {
     const cleanCode = (roomCode || '').trim().toUpperCase();
     if (!cleanCode) return { ok: false, reason: 'EMPTY_ROOM' };
-    localStorage.setItem(ROOM_STORAGE_KEY, cleanCode);
+    setRoomCode(cleanCode);
     if (!global.Y || !global.IndexeddbPersistence || !global.WebrtcProvider) return { ok: true, mode: 'local-only', roomCode: cleanCode };
     disconnectRoom(false);
     ydoc = new global.Y.Doc();
@@ -57,7 +77,7 @@
     if (webrtcProvider) { webrtcProvider.destroy(); webrtcProvider = null; }
     if (idbProvider) { idbProvider.destroy(); idbProvider = null; }
     if (ydoc) { ydoc.destroy(); ydoc = null; }
-    if (clearStored) localStorage.removeItem(ROOM_STORAGE_KEY);
+    if (clearStored) clearRoomCode();
   }
   function init(callback) {
     initBroadcastChannel(callback);
@@ -72,5 +92,5 @@
       global.addEventListener('famcare-yjs-ready', tryConnect, { once: true });
     }
   }
-  global.FamCareSync = { init, getRoomCode, generateRoomCode, broadcastLocalState, connectYjsRoom, disconnectRoom };
+  global.FamCareSync = { init, getRoomCode, generateRoomCode, broadcastLocalState, connectYjsRoom, disconnectRoom, ROOM_STORAGE_KEY };
 })(window);
