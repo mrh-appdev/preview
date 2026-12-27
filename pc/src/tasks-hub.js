@@ -68,6 +68,8 @@
     task.remindState = 'snoozed';
     task.nextRemindAt = untilISO;
     task.snoozeCount = (Number(task.snoozeCount) || 0) + 1;
+    task.decisionReason = null;
+    if (task.deletedAt) delete task.deletedAt;
     task.fields = Object.assign({}, task.fields, { modified: x.now().replace('T', ' ').slice(0, 16) });
     await x.dbAtomicBatch({
       writes: [
@@ -93,6 +95,7 @@
     task.waitingFor = cleanWho;
     task.followUpAt = /^\d{4}-\d{2}-\d{2}$/.test(cleanFu) ? cleanFu : null;
     task.snoozeUntil = null;
+    task.decisionReason = null;
     task.fields = Object.assign({}, task.fields, {
       status: 'waiting',
       waitingFor: cleanWho,
@@ -112,9 +115,10 @@
     return snap;
   }
 
-  async function rescheduleTask(taskId, dueDate, dueTime) {
+  async function rescheduleTask(taskId, dueDate, dueTime, opts) {
     var x = c();
     var S = x.getState();
+    var o = opts || {};
     var task = (S.allTasks || []).find(function (t) { return t.id === taskId; }) || await x.dbGet('tasks', taskId);
     if (!task) return null;
     x.ensureRemindFields(task);
@@ -126,13 +130,32 @@
       dueTime: tPart,
       modified: x.now().replace('T', ' ').slice(0, 16)
     });
-    task.snoozeUntil = null;
-    task.remindState = dPart ? 'scheduled' : 'none';
-    task.nextRemindAt = x.taskDueISO(task) || null;
+    if (o.followUpAt !== undefined) {
+      task.followUpAt = o.followUpAt ? String(o.followUpAt).slice(0, 10) : null;
+    } else if (x.isWaitingOrDelegated(task) && dPart) {
+      task.followUpAt = dPart;
+    }
+    task.snoozeUntil = o.snoozeUntil || null;
+    if (o.fromSnooze) {
+      task.snoozeCount = (Number(task.snoozeCount) || 0) + 1;
+    }
+    task.decisionReason = null;
+    if (task.deletedAt) delete task.deletedAt;
+    task.remindState = task.snoozeUntil ? 'snoozed' : (dPart ? 'scheduled' : 'none');
+    task.nextRemindAt = task.snoozeUntil || x.taskDueISO(task) || null;
     await x.dbAtomicBatch({
       writes: [
         { store: 'tasks', rec: task },
-        { store: 'task_outbox', rec: makeOutboxOp(taskId, 'reschedule', { dueDate: dPart, dueTime: tPart }) }
+        {
+          store: 'task_outbox',
+          rec: makeOutboxOp(taskId, o.fromSnooze ? 'snooze' : 'reschedule', {
+            dueDate: dPart,
+            dueTime: tPart,
+            followUpAt: task.followUpAt,
+            snoozeUntil: task.snoozeUntil,
+            snoozeCount: task.snoozeCount
+          })
+        }
       ]
     });
     await x.refreshWorkspaceData();
@@ -256,19 +279,13 @@
         upcoming.push({ task: t, due: due });
       }
     }
-    var byDue = function (a, b) {
-      var da = (a.task.fields && a.task.fields.dueDate) || '9999';
-      var db = (b.task.fields && b.task.fields.dueDate) || '9999';
-      if (da !== db) return da.localeCompare(db);
-      if (!!a.task.focus !== !!b.task.focus) return a.task.focus ? -1 : 1;
-      return (a.task.title || '').localeCompare(b.task.title || '');
-    };
+    var byDue = compareByDue;
     overdue.sort(byDue);
     todayDue.sort(byDue);
     todayFocus.sort(byDue);
     todayOther.sort(byDue);
-    waiting.sort(function (a, b) { return (a.follow || '').localeCompare(b.follow || ''); });
-    upcoming.sort(function (a, b) { return (a.due || '').localeCompare(b.due || ''); });
+    waiting.sort(byDue);
+    upcoming.sort(byDue);
     allFocus.sort(byDue);
     suggestions.sort(byDue);
     var focusCap = 5;
@@ -308,7 +325,7 @@
     var total = groups.overdue.length + todayCount + groups.waiting.length + groups.upcoming.length;
     var triageQueue = groups.overdue.concat(groups.todayDue).filter(function (it) {
       return it.kind !== 'flow' && it.task && !x.isTaskDone(it.task);
-    });
+    }).sort(compareByDue);
     return {
       groups: groups,
       overdue: groups.overdue.length,
@@ -405,11 +422,196 @@
     };
   }
 
+  function compareByDue(a, b) {
+    var ta = (a && a.task) || a || {};
+    var tb = (b && b.task) || b || {};
+    var da = ((ta.fields && ta.fields.dueDate) || ta.followUpAt || a.follow || a.due || '9999-99-99').slice(0, 10);
+    var db = ((tb.fields && tb.fields.dueDate) || tb.followUpAt || b.follow || b.due || '9999-99-99').slice(0, 10);
+    if (da !== db) return da.localeCompare(db);
+    var tma = ((ta.fields && ta.fields.dueTime) || '99:99').slice(0, 5);
+    var tmb = ((tb.fields && tb.fields.dueTime) || '99:99').slice(0, 5);
+    if (tma !== tmb) return tma.localeCompare(tmb);
+    var ttl = String(ta.title || '').localeCompare(String(tb.title || ''));
+    if (ttl !== 0) return ttl;
+    return String(ta.id || '').localeCompare(String(tb.id || ''));
+  }
+
+  var CATEGORY_SPECS = [
+    {
+      key: 'report',
+      re: /\b(report|draft|memo|summary|filing|doc|write|policy|brief)\b/i,
+      bg: '#eef4f1',
+      fg: '#255c4e',
+      svg: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>'
+    },
+    {
+      key: 'meeting',
+      re: /\b(meet|meeting|call|sync|interview|walkthrough|standup|1:1|briefing)\b/i,
+      bg: '#eef2fb',
+      fg: '#37519c',
+      svg: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>'
+    },
+    {
+      key: 'fieldwork',
+      re: /\b(field|fieldwork|site|inspect|audit|test|sample|verify|evidence|control)\b/i,
+      bg: '#f0f5ef',
+      fg: '#34633e',
+      svg: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></svg>'
+    },
+    {
+      key: 'review',
+      re: /\b(review|approve|signoff|sign-off|check|qa|assess|validate)\b/i,
+      bg: '#f5f2fb',
+      fg: '#5a3f96',
+      svg: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>'
+    },
+    {
+      key: 'export',
+      re: /\b(export|backup|send|submit|upload|deliver|publish|share|email)\b/i,
+      bg: '#eef6f8',
+      fg: '#1f6173',
+      svg: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>'
+    },
+    {
+      key: 'followup',
+      re: /\b(follow|wait|chase|delegate|vendor|client|reply|ping)\b/i,
+      bg: '#fbf5ec',
+      fg: '#8a5a18',
+      svg: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>'
+    },
+    {
+      key: 'finance',
+      re: /\b(budget|invoice|cost|tax|ledger|payment|expense|billing)\b/i,
+      bg: '#f4f2ee',
+      fg: '#5f4f38',
+      svg: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>'
+    }
+  ];
+
+  function hashId(str) {
+    var s = String(str || 'pc');
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function getCategoryIcon(task) {
+    var t = task || {};
+    var hay = [t.title, t.fields && t.fields.tags, t.fields && t.fields.category].filter(Boolean).join(' ');
+    for (var i = 0; i < CATEGORY_SPECS.length; i++) {
+      if (CATEGORY_SPECS[i].re.test(hay)) return CATEGORY_SPECS[i];
+    }
+    var idx = hashId(t.id || t.title || 'item') % CATEGORY_SPECS.length;
+    return CATEGORY_SPECS[idx];
+  }
+
+  function dockSnoozePresets() {
+    var n = new Date();
+    var pad = function (v) { return String(v).padStart(2, '0'); };
+    var ymd = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+    var eve = new Date(n);
+    eve.setHours(21, 0, 0, 0);
+    if (eve.getTime() <= n.getTime()) eve.setDate(eve.getDate() + 1);
+    var tom = new Date(n);
+    tom.setDate(tom.getDate() + 1);
+    tom.setHours(9, 0, 0, 0);
+    var mon = new Date(n);
+    var day = mon.getDay();
+    var add = day === 0 ? 1 : day === 1 ? 7 : 8 - day;
+    mon.setDate(mon.getDate() + add);
+    mon.setHours(10, 0, 0, 0);
+    return [
+      { id: '21:00', label: 'Today 21:00', date: ymd(eve), time: '21:00', iso: eve.toISOString() },
+      { id: 'tom09', label: 'Tomorrow 09:00', date: ymd(tom), time: '09:00', iso: tom.toISOString() },
+      { id: 'mon10', label: 'Mon 10:00', date: ymd(mon), time: '10:00', iso: mon.toISOString() }
+    ];
+  }
+
+  function insertNowRow(todayItems, nowDate) {
+    var d = nowDate instanceof Date ? nowDate : new Date();
+    var hh = String(d.getHours()).padStart(2, '0');
+    var mm = String(d.getMinutes()).padStart(2, '0');
+    var nowHHMM = hh + ':' + mm;
+    var nowLabel = 'NOW · ' + nowHHMM;
+    var list = Array.isArray(todayItems) ? todayItems.slice().sort(compareByDue) : [];
+    var insertIndex = 0;
+    for (var i = 0; i < list.length; i++) {
+      var tm = ((list[i].task && list[i].task.fields && list[i].task.fields.dueTime) || '').slice(0, 5);
+      if (tm && tm <= nowHHMM) {
+        insertIndex = i + 1;
+      } else if (!tm) {
+        insertIndex = i + 1;
+      }
+    }
+    var out = list.slice();
+    out.splice(insertIndex, 0, { kind: 'now', label: nowLabel, hhmm: nowHHMM });
+    return { items: out, nowLabel: nowLabel, insertIndex: insertIndex };
+  }
+
+  function attachHubSwipe(rowEl, opts) {
+    if (!rowEl || !opts) return;
+    var startX = 0, startY = 0, dx = 0, active = false, locked = false;
+    var reset = function () {
+      active = false;
+      locked = false;
+      dx = 0;
+      rowEl.style.transition = 'transform 160ms ease';
+      rowEl.style.transform = '';
+      rowEl.removeAttribute('data-swipe-dir');
+      setTimeout(function () { rowEl.style.transition = ''; }, 170);
+    };
+    rowEl.addEventListener('touchstart', function (e) {
+      if (!e.touches || e.touches.length !== 1) return;
+      if (e.target.closest('button,input,select,a')) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      dx = 0;
+      active = true;
+      locked = false;
+      rowEl.style.transition = 'none';
+    }, { passive: true });
+    rowEl.addEventListener('touchmove', function (e) {
+      if (!active || !e.touches || e.touches.length !== 1) return;
+      var mx = e.touches[0].clientX - startX;
+      var my = e.touches[0].clientY - startY;
+      if (!locked) {
+        if (Math.abs(my) > Math.abs(mx) && Math.abs(my) > 10) {
+          active = false;
+          rowEl.style.transform = '';
+          return;
+        }
+        if (Math.abs(mx) > 12 && Math.abs(mx) > Math.abs(my) * 1.4) {
+          locked = true;
+        }
+      }
+      if (locked) {
+        dx = Math.max(-110, Math.min(110, mx));
+        rowEl.style.transform = 'translateX(' + dx + 'px)';
+        rowEl.setAttribute('data-swipe-dir', dx > 24 ? 'right' : (dx < -24 ? 'left' : ''));
+      }
+    }, { passive: true });
+    rowEl.addEventListener('touchend', function () {
+      if (!active) return;
+      var finalDx = dx;
+      reset();
+      if (finalDx > 68 && typeof opts.onComplete === 'function') {
+        opts.onComplete();
+      } else if (finalDx < -68 && typeof opts.onDelegate === 'function') {
+        opts.onDelegate();
+      }
+    }, { passive: true });
+    rowEl.addEventListener('touchcancel', reset, { passive: true });
+  }
+
   global.PCTasksHub = {
     init: init,
     getDeviceId: getDeviceId,
     makeOutboxOp: makeOutboxOp,
     snoozePresets: snoozePresets,
+    dockSnoozePresets: dockSnoozePresets,
     snoozeTask: snoozeTask,
     delegateTask: delegateTask,
     rescheduleTask: rescheduleTask,
@@ -418,6 +620,10 @@
     collectHubGroups: collectHubGroups,
     getHomeSummary: getHomeSummary,
     showHubUndoToast: showHubUndoToast,
-    parseQuickAddShorthand: parseQuickAddShorthand
+    parseQuickAddShorthand: parseQuickAddShorthand,
+    compareByDue: compareByDue,
+    getCategoryIcon: getCategoryIcon,
+    insertNowRow: insertNowRow,
+    attachHubSwipe: attachHubSwipe
   };
 })(typeof window !== 'undefined' ? window : globalThis);
