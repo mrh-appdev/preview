@@ -606,6 +606,31 @@
     rowEl.addEventListener('touchcancel', reset, { passive: true });
   }
 
+  function renderTimelineHtml(list, renderCardFn, opts) {
+    var x = c();
+    var o = opts || {};
+    var includeNow = o.includeNow !== false;
+    var items = includeNow ? insertNowRow(list, o.nowDate).items : (Array.isArray(list) ? list.slice().sort(compareByDue) : []);
+    var idx = 0;
+    return '<div class="tl-list">' + items.map(function (entry) {
+      if (entry.kind === 'now') {
+        return '<div class="tl-now-row" role="separator" aria-label="' + x.esc(entry.label) + '"><span>' + x.esc(entry.label) + '</span></div>';
+      }
+      var t = entry.task || {};
+      var tm = ((t.fields && t.fields.dueTime) || '').slice(0, 5);
+      var timeLbl = tm || 'Any';
+      var isOd = !!entry.overdue;
+      var isDel = entry.kind !== 'flow' && x.isWaitingOrDelegated(t);
+      var barCls = isOd ? ' is-od' : (isDel ? ' is-del' : '');
+      var cardHtml = typeof renderCardFn === 'function' ? renderCardFn(entry, idx++) : '';
+      return '<div class="tl-row">' +
+        '<div class="tl-time' + (tm ? '' : ' is-any') + '">' + x.esc(timeLbl) + '</div>' +
+        '<div class="tl-rail" aria-hidden="true"><span class="tl-bar' + barCls + '"></span><span class="tl-line"></span></div>' +
+        '<div class="tl-card-slot">' + cardHtml + '</div>' +
+      '</div>';
+    }).join('') + '</div>';
+  }
+
   global.PCTasksHub = {
     init: init,
     getDeviceId: getDeviceId,
@@ -624,6 +649,7 @@
     compareByDue: compareByDue,
     getCategoryIcon: getCategoryIcon,
     insertNowRow: insertNowRow,
+    renderTimelineHtml: renderTimelineHtml,
     attachHubSwipe: attachHubSwipe
   };
 })(typeof window !== 'undefined' ? window : globalThis);
