@@ -3190,8 +3190,8 @@ function hubRowHtml(it,opts={}){
   return `<div class="${cardCls}" data-hub-id="${esc(t.id)}">
     <div class="rem-hub-row-top">
       ${tileHtml}
-      <div class="rem-hub-main" ${openAttr} tabindex="0" role="button" aria-label="${esc(rowAria)}" ${waitInfo.isWaiting?`title="${esc(waitInfo.label)}"`:''}>
-        <div class="rem-hub-title"><span class="rem-hub-title-txt">${esc(t.title||'Untitled')}</span>${odPill}${delPill}</div>
+      <div class="rem-hub-main" ${openAttr} ${isFlow?'':`data-jump="${esc(t.id)}"`} tabindex="0" role="button" aria-label="${esc(rowAria)}" ${waitInfo.isWaiting?`title="${esc(waitInfo.label)}"`:''}>
+        <div class="rem-hub-title"><span class="rem-hub-title-txt c-title">${esc(t.title||'Untitled')}</span>${odPill}${delPill}</div>
         <div class="rem-hub-meta">${esc(metaBits.join(' · '))}</div>
       </div>
       <div class="rem-hub-actions">
@@ -3328,7 +3328,9 @@ function openHubTriageDock(taskId,opts={}){
         close();
         const snap=await delegateTask(t.id,who,fu);
         showHubUndoToast(`Delegated to ${who}`,snap);
-        await openReminderHub();renderRemBarSummary();
+        if(document.getElementById('global-side-sheet')?.classList.contains('open'))await openReminderHub();
+        renderRemBarSummary();
+        if(S.module==='dashboard')await renderDashboard();
         if(S.module==='workspace')renderWorkspace();
       };
       setTimeout(()=>sheet.querySelector('#rh-dock-assignee')?.focus?.(),20);
@@ -3369,7 +3371,9 @@ function openHubTriageDock(taskId,opts={}){
         close();
         const snap=await rescheduleTask(t.id,selDate,tmVal,{fromSnooze:true,snoozeUntil:iso});
         showHubUndoToast(`Snoozed to ${selDate} ${tmVal}`,snap);
-        await openReminderHub();renderRemBarSummary();
+        if(document.getElementById('global-side-sheet')?.classList.contains('open'))await openReminderHub();
+        renderRemBarSummary();
+        if(S.module==='dashboard')await renderDashboard();
         if(S.module==='workspace')renderWorkspace();
       };
       return;
@@ -3408,7 +3412,9 @@ function openHubTriageDock(taskId,opts={}){
       await refreshWorkspaceData();
       showHubUndoToast(t.focus?'Added to Focus':'Removed from Focus',snap);
       close();
-      await openReminderHub();renderRemBarSummary();
+      if(document.getElementById('global-side-sheet')?.classList.contains('open'))await openReminderHub();
+      renderRemBarSummary();
+      if(S.module==='dashboard')await renderDashboard();
       if(S.module==='workspace')renderWorkspace();
     };
     sheet.querySelector('#rh-dock-done').onclick=async()=>{
@@ -3417,7 +3423,9 @@ function openHubTriageDock(taskId,opts={}){
       close();
       await toggleTaskComplete(t.id,nextDone);
       showHubUndoToast(nextDone?'Completed':'Reopened',snap);
-      await openReminderHub();renderRemBarSummary();
+      if(document.getElementById('global-side-sheet')?.classList.contains('open'))await openReminderHub();
+      renderRemBarSummary();
+      if(S.module==='dashboard')await renderDashboard();
       if(S.module==='workspace')renderWorkspace();
     };
     sheet.querySelector('#rh-dock-delegate').onclick=()=>{activeSub='delegate';paint()};
@@ -3431,7 +3439,9 @@ function openHubTriageDock(taskId,opts={}){
           await dbAtomicBatch({writes:[{store:'task_outbox',rec:makeOutboxOp(t.id,'restore',{binId:res.binId})}]});
         });
       }
-      await openReminderHub();renderRemBarSummary();
+      if(document.getElementById('global-side-sheet')?.classList.contains('open'))await openReminderHub();
+      renderRemBarSummary();
+      if(S.module==='dashboard')await renderDashboard();
       if(S.module==='workspace')renderWorkspace();
     };
   };
@@ -3448,17 +3458,7 @@ async function openReminderHub(){
   const isFolded=(key,def)=>Object.prototype.hasOwnProperty.call(folds,key)?!!folds[key]:def;
   const sortList=arr=>[...arr].sort(hubApi.compareByDue);
 
-  const renderTimelineRows=(list,rowOpts={})=>{
-    const {items}=hubApi.insertNowRow(list);
-    let idx=0;
-    return `<div class="tl-list">${items.map(entry=>{
-      if(entry.kind==='now'){
-        return `<div class="tl-now-row" role="separator" aria-label="${esc(entry.label)}"><span>${esc(entry.label)}</span></div>`;
-      }
-      const card=hubRowHtml(entry,{...rowOpts,index:idx++});
-      return `<div class="tl-row"><div class="tl-rail" aria-hidden="true"><span class="tl-bar"></span><span class="tl-line"></span></div><div class="tl-card-slot">${card}</div></div>`;
-    }).join('')}</div>`;
-  };
+  const renderTimelineRows=(list,rowOpts={})=>hubApi.renderTimelineHtml(list,(entry,idx)=>hubRowHtml(entry,{...rowOpts,index:idx}));
 
   const section=(key,title,items,defFolded,secCls='',iconHtml='',rowOpts={})=>{
     const list=sortList(items);
@@ -3561,7 +3561,7 @@ async function openReminderHub(){
 
   const wasOpen=document.getElementById('global-side-sheet')?.classList.contains('open');
   const prevFocus=wasOpen?null:document.activeElement;
-  const headerHtml=`<span>Reminders</span><span class="rh-badge ${summary.overdue?'':'is-zero'}" id="rh-count-pill" aria-label="${summary.overdue} overdue">${summary.overdue} overdue</span><button type="button" class="pc-btn pc-btn--ghost pc-icon-btn rh-hdr-add" id="rh-hdr-add" title="Quick Add" aria-label="Quick Add reminder">${ico('plus',16)}</button>`;
+  const headerHtml=`<span>Reminders</span><span class="rh-badge ${summary.overdue?'':'is-zero'}" id="rh-count-pill" aria-label="${summary.overdue} overdue">${summary.overdue} overdue</span>`;
   const body=openGlobalSideSheet(headerHtml,html);
   if(!body)return;
   const sheet=document.getElementById('global-side-sheet');
@@ -3571,10 +3571,6 @@ async function openReminderHub(){
     sheet.setAttribute('aria-modal','true');
     sheet.setAttribute('aria-label','Reminders');
   }
-  document.getElementById('rh-hdr-add')?.addEventListener('click',()=>{
-    const inp=body.querySelector('#rh-add-inp');
-    if(inp){inp.scrollIntoView?.({block:'nearest'});inp.focus()}
-  });
   const bd=document.getElementById('global-side-bd');
   const blockBgTouch=(e)=>{if(e.target===bd)e.preventDefault()};
   const focusables=()=>[...body.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(el=>!el.disabled&&el.offsetParent!==null);
@@ -13631,6 +13627,80 @@ function relTime(iso){
   return iso.slice(0,10);
 }
 
+function openQuickCapturePopup(defaultDate){
+  const targetDate=String(defaultDate||now().slice(0,10)).slice(0,10);
+  const projs=S.projects||[];
+  let pickedProj=(S.wsProj&&S.wsProj!=='all'&&S.wsProj!=='projects'&&S.wsProj!=='none'?S.wsProj:(S.project?.id||projs[0]?.id||''))||'';
+  const chipsHtml=`<div class="v95-qc-chips" role="group" aria-label="Project">
+    <button type="button" class="v95-qc-chip ${!pickedProj?'on':''}" data-qc-proj="">None</button>
+    ${projs.slice(0,8).map(p=>`<button type="button" class="v95-qc-chip ${pickedProj===p.id?'on':''}" data-qc-proj="${esc(p.id)}">${esc(p.code||p.title)}</button>`).join('')}
+  </div>`;
+  const body=`<div class="v95-qc-form">
+    <div>
+      <label class="rh-dock-lbl" for="qc-title">Title</label>
+      <input type="text" class="pc-input" id="qc-title" placeholder="What needs doing? (@owner #proj ~3d)" style="width:100%"/>
+    </div>
+    <div>
+      <label class="rh-dock-lbl" for="qc-note">Quick note</label>
+      <textarea class="pc-input" id="qc-note" rows="3" placeholder="Context, link, or next step…" style="width:100%;resize:vertical"></textarea>
+    </div>
+    <div>
+      <span class="rh-dock-lbl">Project</span>
+      ${chipsHtml}
+    </div>
+    <div>
+      <label class="rh-dock-lbl" for="qc-date">Target date</label>
+      <input type="date" class="pc-input" id="qc-date" value="${esc(targetDate)}" style="width:100%"/>
+    </div>
+  </div>`;
+  const {m}=openModal('Quick Capture',body,{
+    saveLabel:'Capture',center:true,
+    onSave:async(modalEl,close)=>{
+      const raw=(modalEl.querySelector('#qc-title')?.value||'').trim();
+      if(!raw){modalEl.querySelector('#qc-title')?.focus();return}
+      const noteTxt=(modalEl.querySelector('#qc-note')?.value||'').trim();
+      const dateVal=(modalEl.querySelector('#qc-date')?.value||targetDate).slice(0,10);
+      const hubApi=ensureTasksHubInit();
+      const parsed=hubApi.parseQuickAddShorthand(raw,S.projects);
+      const pid=parsed.projectId||pickedProj||null;
+      const dueDate=parsed.dueDate||dateVal;
+      const t={
+        id:uid('task'),
+        projectId:pid,
+        title:parsed.title,
+        notes:noteTxt,
+        richHtml:noteTxt?`<p>${esc(noteTxt)}</p>`:'',
+        author:S.settings?.name||'User',
+        assignee:parsed.assignee||'',
+        focus:false,
+        remindState:dueDate?'scheduled':'none',
+        snoozeCount:0,
+        docRefs:[],
+        fields:{status:'01. Todo',dueDate,owner:parsed.assignee||'',category:'Capture',modified:now().replace('T',' ').slice(0,16)}
+      };
+      t.nextRemindAt=taskDueISO(t)||null;
+      close();
+      await dbAtomicBatch({
+        writes:[
+          {store:'tasks',rec:t},
+          {store:'task_outbox',rec:makeOutboxOp(t.id,'create',{title:t.title,projectId:pid,assignee:t.assignee,dueDate})}
+        ]
+      });
+      await refreshWorkspaceData();
+      scheduleReminderScan(true);
+      toast('Captured');
+      renderRemBarSummary();
+      if(S.module==='dashboard')await renderDashboard();
+      if(S.module==='workspace')renderWorkspace();
+    }
+  });
+  m.querySelectorAll('[data-qc-proj]').forEach(b=>b.onclick=()=>{
+    pickedProj=b.dataset.qcProj||'';
+    m.querySelectorAll('[data-qc-proj]').forEach(x=>x.classList.toggle('on',x===b));
+  });
+  setTimeout(()=>m.querySelector('#qc-title')?.focus?.(),30);
+}
+
 async function renderDashboard(){
   const root=document.getElementById('pane-dashboard');
   if(!root)return;
@@ -13639,242 +13709,250 @@ async function renderDashboard(){
   if(prevMain && S.dashScrollTo==null){
     S.dashScrollTop=prevMain.scrollTop;
   }
+  const hubApi=ensureTasksHubInit();
   const tasks=S.allTasks||[];
   const projects=S.projects||[];
   const summary=await getHomeSummary(tasks);
-  const focus=dashFocusItems(tasks);
+  const groups=summary.groups;
   const overdueN=summary.overdue;
   const todayN=summary.today;
   const waitingN=summary.waiting;
-  const snoozed3N=summary.snoozed3;
-  const binN=summary.bin;
-  const weekN=tasksDueWithin(7,tasks).filter(x=>!x.done).length;
-  const openN=tasks.filter(t=>!isTaskDone(t)).length;
-  const sel=dashEnsureDate();
-  const dayItems=dashItemsForDay(tasks,sel);
-  const band=deviceBand();
-  const mobile=window.innerWidth<=960;
-
   const todayYmd=dashTodayStr();
+  const sel=dashEnsureDate();
+  const calMode=S.dashCalMode==='month'?'month':'week';
+  let qTab=S.dashQueueTab||'today';
+  if(!['today','focus','wait','all','date'].includes(qTab))qTab='today';
+  if(qTab==='date'&&sel===todayYmd)qTab='today';
+
   const isDoneStatus=t=>{
     const s=String(t.fields?.status||'');
     return isTaskDone(t)||/done|complete|closed/i.test(s)||s.startsWith('05');
   };
-  const sortByTouch=(a,b)=>String(b.updatedAt||b.fields?.modified||b.createdAt||'').localeCompare(String(a.updatedAt||a.fields?.modified||a.createdAt||''));
   const openTasks=tasks.filter(t=>!isDoneStatus(t));
+  const sortByTouch=(a,b)=>String(b.updatedAt||b.fields?.modified||b.createdAt||'').localeCompare(String(a.updatedAt||a.fields?.modified||a.createdAt||''));
   const resumeId=S.lastActiveId||S.activeId;
-  const resumeTask=resumeId?openTasks.find(t=>t.id===resumeId)||tasks.find(t=>t.id===resumeId&&!isDoneStatus(t)):null;
-  const capturesToday=openTasks.filter(t=>{
-    if(typeof isPhoneCaptureTask==='function'? !isPhoneCaptureTask(t):false)return false;
-    const day=String(t.updatedAt||t.createdAt||t.fields?.modified||'').slice(0,10);
-    return day===todayYmd;
-  }).sort(sortByTouch);
-  const inProg=openTasks.filter(t=>typeof isInProgressTask==='function'&&isInProgressTask(t)).sort(sortByTouch);
-  const overdueItems=focus.filter(x=>x.overdue).map(x=>x.task);
-  const followupN=(typeof countUnfollowedCaptures==='function'?countUnfollowedCaptures():0)+inProg.length;
-
-  // Deduped handoff list: Resume → Overdue → Captured → In progress → due today
-  const seen=new Set();
-  const handoff=[];
-  const pushHo=(task,badge,cls)=>{
-    if(!task||seen.has(task.id))return;
-    seen.add(task.id);
-    handoff.push({task,badge,cls});
-  };
-  if(resumeTask)pushHo(resumeTask,'Resume','');
-  for(const t of overdueItems)pushHo(t,'Overdue','overdue');
-  for(const t of capturesToday)pushHo(t,'Captured','capture');
-  for(const t of inProg)pushHo(t,'In progress','');
-  for(const x of focus.filter(x=>x.dueToday))pushHo(x.task,'Today','');
-  const handoffShow=handoff.slice(0, band==='phone'?6:8);
-
-  // Primary Next recommendation
-  let next={kind:'clear',title:"You're clear for now",meta:band==='phone'?'Capture a field note when something comes up.':band==='tablet'?'Review Follow-up or walk a Flow.':'Open Hubs to plan the next block of work.',cta:'Open Hubs',ctaId:'dash-next-hubs'};
+  let resumeItem=null;
+  const resumeTask=resumeId?openTasks.find(t=>t.id===resumeId):null;
   if(resumeTask){
-    next={kind:'resume',title:resumeTask.title||'Untitled',meta:(resumeTask.fields?.status||'In progress')+' · last touched',cta:'Continue',ctaId:'dash-next-open',taskId:resumeTask.id};
-  }else if(overdueN>0){
-    next={kind:'overdue',title:overdueN+' overdue item'+(overdueN>1?'s':''),meta:'Clear blockers before new work',cta:'Review overdue',ctaId:'dash-next-overdue'};
-  }else if(capturesToday.length|| (typeof countUnfollowedCaptures==='function'&&countUnfollowedCaptures()>0)){
-    const n=Math.max(capturesToday.length, typeof countUnfollowedCaptures==='function'?countUnfollowedCaptures():0);
-    next={kind:'capture',title:n+' capture'+(n>1?'s':'')+' to follow up',meta:'Advance status on tablet or expand on desktop',cta:'Open Follow-up',ctaId:'dash-next-followup'};
-  }else if(todayN>0){
-    next={kind:'today',title:todayN+' due today',meta:"Stay on top of today's deadlines",cta:'Open today',ctaId:'dash-next-today'};
+    resumeItem={kind:resumeTask.isNote?'Note':'Action',task:resumeTask};
+  }else if(summary.nextTriage&&summary.nextTriage.task){
+    resumeItem={kind:summary.nextTriage.kind==='flow'?'Flow':(summary.nextTriage.task.isNote?'Note':'Action'),task:summary.nextTriage.task,node:summary.nextTriage.node,diagram:summary.nextTriage.diagram};
+  }else if(openTasks.length){
+    const topT=[...openTasks].sort(sortByTouch)[0];
+    resumeItem={kind:topT.isNote?'Note':'Action',task:topT};
   }
 
-  const contHint=band==='phone'
-    ?'Capture now — open on tablet or desktop to expand.'
-    :(band==='tablet'?'Review captures, advance status, walk Flows.'
-      :'Deep work: expand notes, analyse tables, draft the report.');
-
-  // Projects needing attention: overdue tasks or due within 3 days, max 3
-  const in3=dayOff(3);
-  const attn=[];
-  for(const p of projects){
-    const st=(p.status||'').toLowerCase();
-    if(st==='closed'||st==='completed')continue;
-    const pts=tasks.filter(t=>t.projectId===p.id&&!isTaskDone(t));
-    const od=pts.filter(t=>{
-      const d=(t.fields?.dueDate||'').slice(0,10);
-      return d&&d<todayYmd;
-    }).length;
-    const soon=pts.filter(t=>{
-      const d=(t.fields?.dueDate||'').slice(0,10);
-      return d&&d>=todayYmd&&d<=in3;
-    }).length;
-    if(od||soon)attn.push({project:p,open:pts.length,od,soon});
+  let nextHtml='';
+  if(resumeItem&&resumeItem.task){
+    const rt=resumeItem.task;
+    const rProj=rt.projectId?projects.find(p=>p.id===rt.projectId):null;
+    const rIdx=Math.max(1,openTasks.findIndex(x=>x.id===rt.id)+1);
+    const rNum='#'+String(rIdx).padStart(2,'0');
+    const rDue=(rt.fields?.dueDate||'').slice(0,10);
+    const rTm=(rt.fields?.dueTime||'').slice(0,5);
+    const rSt=rt.fields?.status||'01. Todo';
+    const rMeta=[rSt,rDue?(rDue===todayYmd?'Today':rDue)+(rTm?' · '+rTm:''):'No due date',rt.assignee||rt.waitingFor?'@'+(rt.assignee||rt.waitingFor):''].filter(Boolean).join(' · ');
+    const isFlowResume=resumeItem.kind==='Flow'&&resumeItem.node;
+    nextHtml=`<section class="dash-next v95-next" id="dash-sec-next" aria-label="Next action">
+      <div class="nx-body">
+        <div class="v95-next-pills">
+          <span class="nx-label">NEXT</span>
+          <span class="v95-pill">${esc(resumeItem.kind)}</span>
+          ${rProj?`<span class="v95-pill v95-pill--proj">${esc(rProj.code||rProj.title)}</span>`:''}
+          <span class="v95-pill v95-pill--num">${esc(rNum)}</span>
+        </div>
+        <div class="nx-title c-title">${esc(rt.title||'Untitled')}</div>
+        <div class="nx-meta">${esc(rMeta)}</div>
+      </div>
+      <div class="nx-actions">
+        <button type="button" class="pc-btn pc-btn--primary" id="dash-next-open" ${isFlowResume?`data-next-flow="${esc(resumeItem.node.projectId||'')}|${esc(resumeItem.node.diagramId||'')}|${esc(rt.id)}"`:`data-next-id="${esc(rt.id)}"`}>Continue</button>
+        <button type="button" class="pc-btn pc-btn--secondary" id="dash-cap-now">${ico('plus',14)} Capture</button>
+      </div>
+    </section>`;
+  }else{
+    nextHtml=`<section class="dash-next v95-next" id="dash-sec-next" aria-label="Next action">
+      <div class="nx-body">
+        <div class="v95-next-pills"><span class="nx-label">NEXT</span></div>
+        <div class="nx-title c-title">You're clear for now</div>
+        <div class="nx-meta">Capture an action or open Hubs to plan your next block.</div>
+      </div>
+      <div class="nx-actions">
+        <button type="button" class="pc-btn pc-btn--primary" id="dash-next-hubs">Open Hubs</button>
+        <button type="button" class="pc-btn pc-btn--secondary" id="dash-cap-now">${ico('plus',14)} Capture</button>
+      </div>
+    </section>`;
   }
-  attn.sort((a,b)=>(b.od-a.od)||(b.soon-a.soon));
-  const attnShow=attn.slice(0,3);
 
-  const remDateOf=t=>(t.fields?.dueDate||t.nextRemindAt||t.snoozeUntil||t.followUpAt||'').slice(0,10);
-  const weekDays=dashWeekDays(sel);
-  const DOW=['Mo','Tu','We','Th','Fr','Sa','Su']; // Monday-start (matches dashWeekDays)
-  const densityWeek={};
-  const end7=dayOff(7);
-  const calItems=[];
+  // Calendar markers map: Overdue (Sakura), Today/Focus (Amber), Delegated (Lavender)
+  const dayMarkers={};
+  const ensureMk=d=>{if(!dayMarkers[d])dayMarkers[d]={od:false,td:false,del:false};return dayMarkers[d]};
   for(const t of openTasks){
-    const d=remDateOf(t);
+    const d=(t.fields?.dueDate||t.followUpAt||'').slice(0,10);
     if(!d)continue;
-    if(weekDays.includes(d))densityWeek[d]=(densityWeek[d]||0)+1;
-    if(d<=end7)calItems.push({t,due:d,overdue:d<todayYmd});
+    const mk=ensureMk(d);
+    if(isWaitingOrDelegated(t))mk.del=true;
+    if(d<todayYmd)mk.od=true;
+    else if(d===todayYmd||t.focus)mk.td=true;
   }
-  calItems.sort((a,b)=>(a.overdue===b.overdue?0:(a.overdue?-1:1))||a.due.localeCompare(b.due)||String(a.t.title||'').localeCompare(String(b.t.title||'')));
-  const calList=S.dashDayFilter?calItems.filter(x=>x.due===sel):calItems;
-  const calOdN=calItems.filter(x=>x.overdue).length;
 
-  const greeterName=(S.settings.name||'there').split(' ')[0];
-  const hour=new Date().getHours();
-  const greet=hour<12?'Good morning':(hour<18?'Good afternoon':'Good evening');
-  const bits=[];
-  if(overdueN)bits.push(overdueN+' overdue');
-  if(capturesToday.length)bits.push(capturesToday.length+' capture'+(capturesToday.length>1?'s':''));
-  else if(todayN)bits.push(todayN+' due today');
-  const summaryLine=bits.length?bits.join(' · ')+'.':(openN?openN+' open actions.':'You are clear for this week.');
-
-  const unfollowed=typeof countUnfollowedCaptures==='function'?countUnfollowedCaptures():0;
-
-  const sideHtml=`<button type="button" class="btn btn-p btn-sm" id="dash-add-btn" style="width:100%;margin-bottom:10px;min-height:36px">${ico('plus',14)} New</button>
-    <div class="dash-side-title">Navigate</div>
-    <button type="button" class="dash-nav-item ${(S.dashSection||'handoff')==='handoff'||(S.dashSection||'')==='focus'?'on':''}" data-ds="handoff">${ico('bell',15)} Handoff <span class="cnt">${handoffShow.length}</span></button>
-    <button type="button" class="dash-nav-item ${S.dashSection==='projects'?'on':''}" data-ds="projects">${ico('hub',15)} Projects <span class="cnt">${attnShow.length||projects.length}</span></button>
-    <button type="button" class="dash-nav-item ${S.dashSection==='calendar'?'on':''}" data-ds="calendar">${ico('cal',15)} This week</button>
-`;
-
-  const handoffHtml=handoffShow.length
-    ?handoffShow.map(({task,badge,cls})=>{
-      const st=task.fields?.status||'01. Todo';
-      const when=String(task.fields?.modified||task.updatedAt||'').replace('T',' ').slice(0,16);
-      return `<button type="button" class="dash-ho-item" data-cont-id="${task.id}">
-        <span class="ho-badge ${cls||''}">${esc(badge)}</span>
-        <span class="ho-body"><span class="ho-title">${esc(task.title||'Untitled')}</span><span class="ho-meta">${esc(st)}${when?' · '+esc(when):''}</span></span>
-        <span class="ho-go">${ico('arrowUpR',14)}</span>
-      </button>`;
-    }).join('')
-    :`<div class="dash-ho-empty">${band==='phone'
-      ?'No open handoffs yet. Use <b>Quick capture</b> to leave a few lines for later.'
-      :'Nothing in the handoff queue. Create a note in Hubs or capture on phone.'}</div>`;
-
-  const attnHtml=attnShow.length
-    ?attnShow.map(a=>`<button type="button" class="dash-attn-proj" data-proj="${a.project.id}">
-        <span class="ap-code">${esc(a.project.code||'PRJ')}</span>
-        <span class="ap-title">${esc(a.project.title||'Project')}</span>
-        <span class="ap-meta">${a.od?a.od+' overdue':''}${a.od&&a.soon?' · ':''}${a.soon?a.soon+' due soon':''} · ${a.open} open</span>
-      </button>`).join('')
-    :`<div class="dash-ho-empty" style="padding:4px 0">No projects need attention right now.</div>`;
-
-  const weekHtml=weekDays.map((ds,i)=>{
+  const selDateObj=dashParseYMD(sel);
+  const DOW=['Mo','Tu','We','Th','Fr','Sa','Su'];
+  let calDays=[];
+  let calHeading='';
+  if(calMode==='month'){
+    const y=selDateObj.getFullYear(),m=selDateObj.getMonth();
+    calHeading=selDateObj.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+    const first=new Date(y,m,1);
+    const startOff=(first.getDay()+6)%7; // Monday-first
+    const daysInMonth=new Date(y,m+1,0).getDate();
+    const pad=v=>String(v).padStart(2,'0');
+    for(let i=0;i<startOff;i++)calDays.push(null);
+    for(let d=1;d<=daysInMonth;d++)calDays.push(`${y}-${pad(m+1)}-${pad(d)}`);
+  }else{
+    calDays=dashWeekDays(sel);
+    const w0=dashParseYMD(calDays[0]),w6=dashParseYMD(calDays[6]);
+    calHeading=w0.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' – '+w6.toLocaleDateString(undefined,{month:'short',day:'numeric'});
+  }
+  const calGridHtml=calDays.map(ds=>{
+    if(!ds)return '<span class="v95-cal-blank"></span>';
     const d=dashParseYMD(ds);
-    d.setHours(12,0,0,0);
     const isSel=ds===sel;
-    const isToday=ds===todayYmd;
-    const n=densityWeek[ds]||0;
-    // Label from the date itself so Tu always means Tuesday
-    const wd=DOW[i]||['Su','Mo','Tu','We','Th','Fr','Sa'][d.getDay()];
-    return `<button type="button" class="dash-week-day ${isSel?'sel':''} ${isToday?'today':''}" data-day="${ds}" title="${isToday?'Today · ':''}${ds} (${wd})" aria-current="${isToday?'date':'false'}">
-      <div class="wd">${wd}</div>
-      <div class="dn">${d.getDate()}</div>
-      ${n?`<div class="dot" title="${n} due"></div>`:''}
+    const isTd=ds===todayYmd;
+    const mk=dayMarkers[ds]||{};
+    const dots=[
+      mk.od?'<span class="v95-mk mk-od" title="Overdue"></span>':'',
+      mk.td?'<span class="v95-mk mk-td" title="Today / Focus"></span>':'',
+      mk.del?'<span class="v95-mk mk-del" title="Delegated"></span>':''
+    ].filter(Boolean).slice(0,3).join('');
+    return `<button type="button" class="v95-cal-day ${isSel?'sel':''} ${isTd?'today':''}" data-day="${ds}" aria-current="${isTd?'date':'false'}" aria-pressed="${isSel?'true':'false'}">
+      <span class="dn">${d.getDate()}</span>
+      <span class="v95-mks">${dots}</span>
     </button>`;
   }).join('');
 
-  root.innerHTML=`<div class="dash-shell">
-    <aside class="dash-side">${sideHtml}</aside>
-    <div class="dash-main dash-v2">
-      <header class="dash-greeting">
-        <div class="dash-greeting-date" style="font-family:var(--font-mono);font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px">${new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}).toUpperCase()}</div>
-        <h1 class="dash-greeting-title" style="margin:0 0 4px;font-family:var(--font-serif);font-weight:500;letter-spacing:-.02em;line-height:1.2;color:var(--text)">${greet}, ${esc(greeterName)}.</h1>
-        <p class="dash-greeting-sub" style="margin:0;line-height:1.45">${esc(summaryLine)}</p>
+  // Build Unified Queue items for active tab
+  const dedupById=arr=>{
+    const seen=new Set();
+    return arr.filter(it=>{const id=it.task?.id;if(!id||seen.has(id))return false;seen.add(id);return true});
+  };
+  const todayItems=dedupById(groups.todayDue.concat(groups.todayFocus).concat(groups.todayOther)).sort(hubApi.compareByDue);
+  const waitItems=dedupById(groups.waiting.concat(groups.overdue.filter(it=>isWaitingOrDelegated(it.task)))).sort(hubApi.compareByDue);
+  const focusItems=dedupById(groups.allFocus).sort(hubApi.compareByDue);
+  const dateItems=openTasks.filter(t=>{
+    const d=(t.fields?.dueDate||t.followUpAt||'').slice(0,10);
+    return d===sel;
+  }).map(t=>({task:t,overdue:sel<todayYmd})).sort(hubApi.compareByDue);
+
+  const renderQueueBody=()=>{
+    if(qTab==='today'){
+      if(!todayItems.length)return `<div class="v95-q-empty">Nothing scheduled for today. Use Quick Add above to plan your day.</div>`;
+      return hubApi.renderTimelineHtml(todayItems,(entry,idx)=>hubRowHtml(entry,{index:idx}),{includeNow:true});
+    }
+    if(qTab==='date'){
+      if(!dateItems.length)return `<div class="v95-q-empty">Nothing scheduled for ${esc(sel)}.</div>`;
+      return hubApi.renderTimelineHtml(dateItems,(entry,idx)=>hubRowHtml(entry,{index:idx}),{includeNow:sel===todayYmd});
+    }
+    if(qTab==='focus'){
+      if(!focusItems.length)return `<div class="v95-q-empty">No focused items yet. Tap the bookmark icon on any card.</div>`;
+      return `<div class="v95-q-list">${focusItems.map((it,i)=>hubRowHtml(it,{index:i})).join('')}</div>`;
+    }
+    if(qTab==='wait'){
+      if(!waitItems.length)return `<div class="v95-q-empty">Nothing waiting or delegated right now.</div>`;
+      return `<div class="v95-q-list">${waitItems.map((it,i)=>hubRowHtml(it,{index:i})).join('')}</div>`;
+    }
+    // 'all': Sakura overdue pinned first, then Today timeline, then Waiting & Upcoming
+    const parts=[];
+    if(groups.overdue.length){
+      parts.push(`<div class="v95-q-sec"><div class="v95-q-sec-hd is-od"><span>Overdue</span><span class="pill pill-n">${groups.overdue.length}</span></div>${groups.overdue.map((it,i)=>hubRowHtml(it,{index:i})).join('')}</div>`);
+    }
+    if(todayItems.length){
+      parts.push(`<div class="v95-q-sec"><div class="v95-q-sec-hd"><span>Today</span><span class="pill pill-n">${todayItems.length}</span></div>${hubApi.renderTimelineHtml(todayItems,(entry,idx)=>hubRowHtml(entry,{index:idx}),{includeNow:true})}</div>`);
+    }
+    if(groups.waiting.length){
+      parts.push(`<div class="v95-q-sec"><div class="v95-q-sec-hd is-del"><span>Waiting</span><span class="pill pill-n">${groups.waiting.length}</span></div>${groups.waiting.map((it,i)=>hubRowHtml(it,{index:i})).join('')}</div>`);
+    }
+    if(groups.upcoming.length){
+      parts.push(`<div class="v95-q-sec"><div class="v95-q-sec-hd"><span>Upcoming 7 Days</span><span class="pill pill-n">${groups.upcoming.length}</span></div>${groups.upcoming.map((it,i)=>hubRowHtml(it,{index:i})).join('')}</div>`);
+    }
+    return parts.join('')||`<div class="v95-q-empty">All clear! No pending reminders.</div>`;
+  };
+
+  const addTargetDate=qTab==='date'?sel:todayYmd;
+  const queueTabs=[
+    ['today',`Today`],
+    ['focus',`Focus`],
+    ['wait',`Waiting`],
+    ['all',`All`]
+  ];
+
+  root.innerHTML=`<div class="dash-shell v95-shell">
+    <div class="dash-main dash-v2 v95-dash-main">
+      <header class="v95-topbar">
+        <div class="v95-top-title-wrap">
+          <h1 class="v95-top-title">PocketCards Dashboard</h1>
+        </div>
+        <button type="button" class="pc-btn pc-btn--primary v95-triage-cta" id="dash-next-triage">Triage Next${summary.triageQueue.length?` (${summary.triageQueue.length})`:''}</button>
       </header>
 
-      <section class="dash-next" id="dash-sec-next" aria-label="Next action">
-        <div class="nx-body">
-          <div class="nx-label">Next</div>
-          <div class="nx-title">${esc(next.title)}</div>
-          <div class="nx-meta">${esc(next.meta)}</div>
-        </div>
-        <div class="nx-actions" style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="btn btn-p" id="${next.ctaId}" ${next.taskId?`data-next-id="${next.taskId}"`:''}>${esc(next.cta)}</button>
-          ${summary.nextTriage?`<button type="button" class="btn btn-s" id="dash-next-triage">Triage Next</button>`:''}
-          ${overdueN>0?`<button type="button" class="btn btn-s" id="dash-next-roll">Roll Overdue (${overdueN})</button>`:''}
-          ${resumeTask?`<button type="button" class="btn btn-s" id="dash-next-resume" data-resume-id="${esc(resumeTask.id)}">Resume Last</button>`:''}
-          ${band==='phone'?`<button type="button" class="btn btn-s" id="dash-cap-now">${ico('plus',14)} Capture</button>`:''}
-        </div>
-      </section>
+      ${nextHtml}
 
-      <div class="dash-signal" id="dash-sec-signals">
-        ${overdueN?`<button type="button" class="dash-signal-chip warn" data-signal="overdue"><span class="sg-n">${overdueN}</span> Overdue</button>`:''}
-        ${todayN?`<button type="button" class="dash-signal-chip hot" data-signal="today"><span class="sg-n">${todayN}</span> Today</button>`:''}
-        ${waitingN?`<button type="button" class="dash-signal-chip" data-signal="waiting"><span class="sg-n">${waitingN}</span> Waiting / Follow-up</button>`:''}
-        ${snoozed3N?`<button type="button" class="dash-signal-chip warn" data-signal="snoozed3"><span class="sg-n">${snoozed3N}</span> Snoozed ×3</button>`:''}
-        ${binN?`<button type="button" class="dash-signal-chip" data-signal="bin"><span class="sg-n">${binN}</span> Bin</button>`:''}
-        ${!overdueN&&!todayN&&!waitingN?`<button type="button" class="dash-signal-chip" data-signal="hubs"><span class="sg-n">${openN}</span> Open</button>`:''}
+      <div class="v95-kpi-strip" id="dash-sec-signals" role="region" aria-label="Summary metrics">
+        <button type="button" class="dash-signal-chip v95-kpi v95-kpi--od ${qTab==='all'?'on':''}" data-signal="overdue">
+          <span class="sg-n">${overdueN}</span>
+          <span class="v95-kpi-lbl">Overdue</span>
+        </button>
+        <button type="button" class="dash-signal-chip v95-kpi v95-kpi--td ${qTab==='today'?'on':''}" data-signal="today">
+          <span class="sg-n">${todayN}</span>
+          <span class="v95-kpi-lbl">Today</span>
+        </button>
+        <button type="button" class="dash-signal-chip v95-kpi v95-kpi--wait ${qTab==='wait'?'on':''}" data-signal="waiting">
+          <span class="sg-n">${waitingN}</span>
+          <span class="v95-kpi-lbl">Waiting</span>
+        </button>
       </div>
 
-      <section class="dash-handoff" id="dash-sec-handoff">
-        <div class="dash-card-h">
-          <h3>Today's handoff</h3>
-          <span style="font-size:11px;color:var(--text3);font-family:var(--font-mono)">${esc(band)} · ${handoffShow.length}</span>
-        </div>
-        <p class="dash-handoff-hint">${esc(contHint)}</p>
-        <div class="dash-ho-list">${handoffHtml}</div>
-        <div class="dash-ho-actions">
-          ${band==='phone'?`<button type="button" class="btn btn-p btn-sm" id="dash-cap-now-2">${ico('plus',13)} Quick capture</button>`:''}
-          <button type="button" class="btn btn-s btn-sm" id="dash-cont-hubs">${ico('hub',13)} Follow-up</button>
-          <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="dash-cont-flows">${ico('flow',14)} Flows</button>
-          ${unfollowed>=3?`<button type="button" class="pc-btn pc-btn--primary pc-btn--sm" id="dash-cont-backup">${ico('download',14)} Backup (${unfollowed})</button>`:''}
-        </div>
-      </section>
-
-      <div class="dash-secondary" id="dash-sec-secondary">
-        <section class="dash-card" id="dash-sec-projects">
-          <div class="dash-card-h">
-            <h3>Needs attention</h3>
-            <button type="button" class="btn btn-s btn-sm" id="dash-manage-projs">${ico('layers',13)} Manage</button>
+      <div class="v95-bento">
+        <section class="v95-panel v95-cal-panel" id="dash-sec-calendar" aria-label="Calendar">
+          <div class="v95-panel-hd">
+            <div class="v95-cal-nav">
+              <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="v95-cal-prev" aria-label="Previous">‹</button>
+              <strong class="v95-cal-lbl">${esc(calHeading)}</strong>
+              <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="v95-cal-next" aria-label="Next">›</button>
+            </div>
+            <div class="v95-cal-ctrls">
+              <div class="seg-sw v95-seg" role="group" aria-label="Calendar view">
+                <button type="button" data-cal-mode="week" class="${calMode==='week'?'on':''}">Week</button>
+                <button type="button" data-cal-mode="month" class="${calMode==='month'?'on':''}">Month</button>
+              </div>
+              <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="v95-cal-today">Today</button>
+            </div>
           </div>
-          <div style="display:flex;flex-direction:column;gap:8px">${attnHtml}</div>
+          <div class="v95-cal-dow">${DOW.map(w=>`<span>${w}</span>`).join('')}</div>
+          <div class="v95-cal-grid ${calMode==='month'?'is-month':''}">${calGridHtml}</div>
+          <div class="v95-cal-legend">
+            <span><i class="v95-mk mk-od"></i>Overdue</span>
+            <span><i class="v95-mk mk-td"></i>Today / Focus</span>
+            <span><i class="v95-mk mk-del"></i>Delegated</span>
+          </div>
         </section>
-        <section class="dash-card" id="dash-sec-calendar">
-          <div class="dash-card-h">
-            <h3>This week</h3>
-            ${S.dashDayFilter
-              ?`<button type="button" class="btn btn-g btn-sm" id="dash-cal-all" style="font-size:11.5px;min-height:24px;padding:0 8px">All 7d + past due (${calItems.length})</button>`
-              :`<span style="font-size:12px;color:var(--text3)">${calOdN?`${calOdN} past due · `:''}${calItems.length} total</span>`}
+
+        <section class="v95-panel v95-queue-panel" id="dash-sec-queue" aria-label="Unified Queue">
+          <div class="v95-panel-hd v95-q-hd">
+            <div class="v95-q-tabs" role="tablist" aria-label="Queue filter">
+              ${queueTabs.map(([k,lbl])=>`<button type="button" role="tab" class="v95-q-tab" data-q-tab="${k}" aria-selected="${qTab===k?'true':'false'}">${lbl}</button>`).join('')}
+            </div>
+            ${qTab==='date'?`<span class="v95-date-chip">${esc(sel)}</span>`:''}
+            <span class="rh-badge ${overdueN?'':'is-zero'}">${overdueN} overdue</span>
           </div>
-          <div class="dash-week-strip">${weekHtml}</div>
-          <div style="margin-top:12px;display:flex;flex-direction:column;gap:4px">
-            ${calList.slice(0,8).map(({t,due,overdue})=>{
-              const lbl=overdue?`! Past due · ${due}`:(due===todayYmd?'Today':due);
-              const clr=overdue?'var(--pc-clay,#D94F45)':(due===todayYmd?'var(--pc-brand)':'var(--text3)');
-              return `<button type="button" class="dash-list-item" data-jump="${t.id}" style="border:none;background:transparent;width:100%;text-align:left;padding:7px 0;cursor:pointer;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px">
-                <span class="li-t" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.title||'Untitled')}</span>
-                <span style="font-size:11px;font-weight:${overdue||due===todayYmd?'700':'500'};color:${clr};flex-shrink:0;white-space:nowrap">${esc(lbl)}</span>
-              </button>`;
-            }).join('')||`<div style="font-size:13px;color:var(--text3);padding:6px 0">${S.dashDayFilter?'Nothing due on this day.':'No past due or upcoming items within 7 days.'}</div>`}
+          <div class="v95-q-add">
+            <input type="text" id="v95-q-add-inp" placeholder="Add to ${addTargetDate===todayYmd?'Today':addTargetDate} (@owner #proj ~3d)…" aria-label="Add task to queue"/>
+            <button type="button" class="pc-btn pc-btn--primary pc-btn--sm" id="v95-q-add-go">Add</button>
+          </div>
+          <div class="v95-q-body" id="v95-q-body">
+            ${renderQueueBody()}
           </div>
         </section>
       </div>
-
-
     </div>
   </div>`;
 
@@ -13890,113 +13968,230 @@ async function renderDashboard(){
     S.module='workspace';S.wsView='all';S.wsStatus='';S.wsProj='all';
     await saveUI();await render();
   };
-  const openFollowup=async()=>{
-    saveDashReturn();
-    S.module='workspace';S.wsView='followup';S.wsStatus='open';S.wsProj='all';S.wsTag='';
-    await saveUI();render();
-  };
-  const openToday=async()=>{
-    saveDashReturn();
-    S.module='workspace';S.wsView='today';S.wsStatus='open';S.wsProj='all';
-    await saveUI();render();
-  };
-  const openOverdue=async()=>{
-    saveDashReturn();
-    S.module='workspace';S.wsView='overdue';S.wsStatus='open';S.wsProj='all';
-    await saveUI();render();
-  };
 
-  root.querySelector('#dash-next-open')?.addEventListener('click',()=>{
-    const id=root.querySelector('#dash-next-open')?.dataset.nextId;
-    openTask(id);
-  });
-  root.querySelector('#dash-next-resume')?.addEventListener('click',e=>{
-    openTask(e.currentTarget.dataset.resumeId);
-  });
-  root.querySelector('#dash-next-triage')?.addEventListener('click',()=>{
-    saveDashReturn();
-    window.__rhTriageOpen=true;window.__rhTriageIdx=0;
-    setRemHubTab('all');openReminderHub();
-  });
-  root.querySelector('#dash-next-roll')?.addEventListener('click',async()=>{
-    const snaps=await rollOverdueTasks();
-    if(snaps.length){
-      showHubUndoToast(`Rolled ${snaps.length} overdue to Today`,async()=>{
-        await dbAtomicBatch({writes:snaps.map(s=>({store:'tasks',rec:s}))});
-      });
-      await renderDashboard();
+  root.querySelector('#dash-next-open')?.addEventListener('click',async e=>{
+    const fl=e.currentTarget.dataset.nextFlow;
+    if(fl){
+      const [pid,did,nid]=fl.split('|');
+      saveDashReturn();
+      await jumpToFlowNode(pid,did,nid);
+      return;
     }
+    const id=e.currentTarget.dataset.nextId;
+    await openTask(id);
   });
   root.querySelector('#dash-next-hubs')?.addEventListener('click',async()=>{
     saveDashReturn();
     S.module='workspace';S.wsView='all';await saveUI();render();
   });
-  root.querySelector('#dash-next-followup')?.addEventListener('click',openFollowup);
-  root.querySelector('#dash-next-today')?.addEventListener('click',openToday);
-  root.querySelector('#dash-next-overdue')?.addEventListener('click',openOverdue);
-
-  root.querySelectorAll('[data-cont-id]').forEach(btn=>{
-    btn.addEventListener('click',()=>openTask(btn.getAttribute('data-cont-id')));
-  });
-  root.querySelectorAll('[data-jump]').forEach(el=>{
-    el.addEventListener('click',async()=>{
-      const t=tasks.find(x=>x.id===el.dataset.jump);
-      if(t){saveDashReturn();await jumpToAction(t)}
-    });
-  });
-  root.querySelectorAll('[data-proj]').forEach(el=>{
-    el.addEventListener('click',async()=>{
-      const proj=projects.find(p=>p.id===el.dataset.proj);
-      if(!proj)return;
+  root.querySelector('#dash-cap-now')?.addEventListener('click',()=>openQuickCapturePopup(addTargetDate));
+  root.querySelector('#dash-next-triage')?.addEventListener('click',()=>{
+    if(summary.triageQueue.length){
+      openHubTriageDock(summary.triageQueue[0].task.id,{queue:summary.triageQueue,queueIdx:0});
+    }else{
       saveDashReturn();
-      S.module='workspace';S.wsProj=proj.id;S.wsView='all';S.wsStatus='open';
-      await saveUI();await render();
-    });
+      setRemHubTab('all');openReminderHub();
+    }
   });
+
+  // KPI strip: Overdue -> all, Today -> today + reset selectedDate, Waiting -> wait
   root.querySelectorAll('[data-signal]').forEach(b=>{
     b.addEventListener('click',()=>{
-      const s=b.dataset.signal;
-      if(s==='overdue')openOverdue();
-      else if(s==='today')openToday();
-      else if(s==='waiting'||s==='followup'){setRemHubTab('all');openReminderHub();}
-      else if(s==='snoozed3'){setRemHubTab('all');openReminderHub();}
-      else if(s==='bin'){openRecycleBinModal();}
-      else if(s==='week'||s==='hubs'){saveDashReturn();S.module='workspace';S.wsView='all';saveUI();render();}
+      const sig=b.dataset.signal;
+      if(sig==='overdue'){S.dashQueueTab='all'}
+      else if(sig==='today'){S.dashDate=todayYmd;S.dashQueueTab='today'}
+      else if(sig==='waiting'){S.dashQueueTab='wait'}
+      renderDashboard();
     });
   });
-  root.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{
-    const d=b.dataset.day;
-    if(d===todayYmd){S.dashDate=d;S.dashDayFilter=false}
-    else if(S.dashDayFilter&&S.dashDate===d){S.dashDayFilter=false}
-    else{S.dashDate=d;S.dashDayFilter=true}
+
+  // Calendar controls
+  root.querySelectorAll('[data-cal-mode]').forEach(b=>b.onclick=()=>{
+    S.dashCalMode=b.dataset.calMode;
     renderDashboard();
   });
-  root.querySelector('#dash-cal-all')?.addEventListener('click',()=>{S.dashDayFilter=false;renderDashboard()});
-  root.querySelector('#dash-cap-now')?.addEventListener('click',()=>openPhoneCaptureSheet());
-  root.querySelector('#dash-cap-now-2')?.addEventListener('click',()=>openPhoneCaptureSheet());
-  root.querySelector('#dash-cont-hubs')?.addEventListener('click',openFollowup);
-  root.querySelector('#dash-cont-flows')?.addEventListener('click',async()=>{S.module='flows';await saveUI();render()});
-  root.querySelector('#dash-cont-backup')?.addEventListener('click',()=>{
-    if(typeof openBackupModal==='function')openBackupModal();
-    else{S.module='settings';S.setSection='backup';saveUI();render()}
+  root.querySelector('#v95-cal-today')?.addEventListener('click',()=>{
+    S.dashDate=todayYmd;
+    S.dashQueueTab='today';
+    renderDashboard();
   });
-  root.querySelector('#dash-manage-projs')?.addEventListener('click',()=>openProjectManager());
-  root.querySelector('#dash-add-btn')?.addEventListener('click',e=>{
-    // reuse existing quick add if present
-    if(typeof openPhoneCaptureSheet==='function'&&isMobile())openPhoneCaptureSheet();
-    else if(typeof quickCreateNote==='function')quickCreateNote({title:'',open:true});
+  const shiftCal=dir=>{
+    const d=dashParseYMD(sel);
+    if(calMode==='month')d.setMonth(d.getMonth()+dir);
+    else d.setDate(d.getDate()+dir*7);
+    const pad=v=>String(v).padStart(2,'0');
+    S.dashDate=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+    renderDashboard();
+  };
+  root.querySelector('#v95-cal-prev')?.addEventListener('click',()=>shiftCal(-1));
+  root.querySelector('#v95-cal-next')?.addEventListener('click',()=>shiftCal(1));
+  root.querySelectorAll('.v95-cal-day[data-day]').forEach(b=>b.onclick=()=>{
+    const d=b.dataset.day;
+    S.dashDate=d;
+    S.dashQueueTab=(d===todayYmd)?'today':'date';
+    renderDashboard();
   });
-  root.querySelectorAll('[data-ds]').forEach(b=>{
-    b.addEventListener('click',()=>{
-      const key=b.dataset.ds||'handoff';
-      S.dashSection=key;
-      const map={handoff:'dash-sec-handoff',projects:'dash-sec-projects',calendar:'dash-sec-calendar'};
-      const el=root.querySelector('#'+(map[key]||'dash-sec-handoff'));
-      const main=root.querySelector('.dash-main');
-      if(main&&el)main.scrollTo({top:Math.max(0,el.offsetTop-12),behavior:'smooth'});
-      root.querySelectorAll('[data-ds]').forEach(x=>x.classList.toggle('on',x.dataset.ds===key));
+
+  // Queue tabs
+  root.querySelectorAll('[data-q-tab]').forEach(b=>b.onclick=()=>{
+    const tab=b.dataset.qTab;
+    if(tab==='today')S.dashDate=todayYmd;
+    S.dashQueueTab=tab;
+    renderDashboard();
+  });
+
+  // Inline Quick Add in Unified Queue
+  const submitQueueAdd=async()=>{
+    const inp=root.querySelector('#v95-q-add-inp');
+    const raw=(inp?.value||'').trim();
+    if(!raw){inp?.focus();return}
+    const parsed=hubApi.parseQuickAddShorthand(raw,S.projects);
+    const dueDate=parsed.dueDate||addTargetDate;
+    const pid=parsed.projectId||((S.wsProj&&S.wsProj!=='all'&&S.wsProj!=='projects'&&S.wsProj!=='none'?S.wsProj:S.project?.id)||projects[0]?.id||null);
+    const t={
+      id:uid('task'),
+      projectId:pid,
+      title:parsed.title,
+      author:S.settings?.name||'User',
+      assignee:parsed.assignee||'',
+      focus:qTab==='focus',
+      remindState:'scheduled',
+      snoozeCount:0,
+      docRefs:[],
+      fields:{status:'01. Todo',dueDate,owner:parsed.assignee||'',category:'Manual',modified:now().replace('T',' ').slice(0,16)}
+    };
+    t.nextRemindAt=taskDueISO(t)||null;
+    await dbAtomicBatch({
+      writes:[
+        {store:'tasks',rec:t},
+        {store:'task_outbox',rec:makeOutboxOp(t.id,'create',{title:t.title,projectId:pid,assignee:t.assignee,dueDate})}
+      ]
     });
-  });
+    await refreshWorkspaceData();
+    scheduleReminderScan(true);
+    toast('Added to queue');
+    renderRemBarSummary();
+    await renderDashboard();
+    root.querySelector('#v95-q-add-inp')?.focus();
+  };
+  root.querySelector('#v95-q-add-go')?.addEventListener('click',submitQueueAdd);
+  root.querySelector('#v95-q-add-inp')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submitQueueAdd()}});
+
+  // Unified Queue card interactions (Complete, Focus, Resume, More -> Triage Dock, Swipe, Open)
+  const qBody=root.querySelector('#v95-q-body');
+  if(qBody){
+    const completeDashRow=async(id,rowEl)=>{
+      const t=tasks.find(x=>x.id===id);
+      const snap=t?JSON.parse(JSON.stringify(t)):null;
+      const nextDone=t?!isTaskDone(t):true;
+      if(rowEl){rowEl.style.opacity='0.35';rowEl.style.pointerEvents='none'}
+      try{
+        await toggleTaskComplete(id,nextDone);
+        showHubUndoToast(nextDone?'Completed':'Reopened',snap);
+        renderRemBarSummary();
+        await renderDashboard();
+      }catch(err){
+        if(rowEl){rowEl.style.opacity='';rowEl.style.pointerEvents=''}
+        toast('Could not update — restored');
+      }
+    };
+    qBody.querySelectorAll('[data-hub-done]').forEach(b=>b.onclick=async e=>{
+      e.stopPropagation();
+      await completeDashRow(b.dataset.hubDone,b.closest('.rem-hub-row'));
+    });
+    qBody.querySelectorAll('.rem-hub-row[data-hub-id]').forEach(rowEl=>{
+      const id=rowEl.dataset.hubId;
+      if(!id||!rowEl.querySelector('[data-hub-more]'))return;
+      hubApi.attachHubSwipe(rowEl,{
+        onComplete:()=>completeDashRow(id,rowEl),
+        onDelegate:()=>openHubTriageDock(id,{sub:'delegate'})
+      });
+    });
+    qBody.querySelectorAll('[data-hub-focus]').forEach(b=>b.onclick=async e=>{
+      e.stopPropagation();
+      const t=tasks.find(x=>x.id===b.dataset.hubFocus);if(!t)return;
+      const snap=JSON.parse(JSON.stringify(t));
+      t.focus=!t.focus;
+      t.fields={...t.fields,focus:t.focus,modified:now().replace('T',' ').slice(0,16)};
+      await dbAtomicBatch({
+        writes:[
+          {store:'tasks',rec:t},
+          {store:'task_outbox',rec:makeOutboxOp(t.id,'focus',{focus:t.focus})}
+        ]
+      });
+      await refreshWorkspaceData();
+      scheduleReminderScan(true);
+      showHubUndoToast(t.focus?'Added to Focus':'Removed from Focus',snap);
+      renderRemBarSummary();
+      await renderDashboard();
+    });
+    qBody.querySelectorAll('[data-hub-flow-focus]').forEach(b=>b.onclick=async e=>{
+      e.stopPropagation();
+      const n=await dbGet('nodes',b.dataset.hubFlowFocus);if(!n)return;
+      n.focus=!n.focus;
+      await dbPut('nodes',n);
+      scheduleReminderScan(true);renderRemBarSummary();await renderDashboard();
+    });
+    qBody.querySelectorAll('[data-hub-resume]').forEach(b=>b.onclick=async e=>{
+      e.stopPropagation();
+      const id=b.dataset.hubResume;
+      const t=tasks.find(x=>x.id===id);if(!t)return;
+      const snap=JSON.parse(JSON.stringify(t));
+      const nextFields={...t.fields,status:'02. In progress',modified:now().replace('T',' ').slice(0,16)};
+      delete nextFields.waitingFor;
+      t.fields=nextFields;t.waitingFor='';t.followUpAt=null;
+      await dbAtomicBatch({
+        writes:[
+          {store:'tasks',rec:t},
+          {store:'task_outbox',rec:makeOutboxOp(id,'resume',{})}
+        ]
+      });
+      await refreshWorkspaceData();
+      scheduleReminderScan(true);
+      showHubUndoToast('Moved to In progress',snap);
+      renderRemBarSummary();
+      await renderDashboard();
+    });
+    qBody.querySelectorAll('[data-hub-more]').forEach(b=>b.onclick=e=>{
+      e.stopPropagation();
+      openHubTriageDock(b.dataset.hubMore,{sub:'main'});
+    });
+    qBody.querySelectorAll('[data-hub-delegate]').forEach(b=>b.onclick=e=>{
+      e.stopPropagation();
+      openHubTriageDock(b.dataset.hubDelegate,{sub:'delegate'});
+    });
+    qBody.querySelectorAll('[data-hub-cancel]').forEach(b=>b.onclick=async e=>{
+      e.stopPropagation();
+      const id=b.dataset.hubCancel;
+      const res=await cancelTaskToBin(id,'cancelled');
+      if(res){
+        showHubUndoToast('Removed to Bin',async()=>{
+          await restoreBin(res.binId);
+          await dbAtomicBatch({writes:[{store:'task_outbox',rec:makeOutboxOp(id,'restore',{binId:res.binId})}]});
+        });
+      }
+      renderRemBarSummary();
+      await renderDashboard();
+    });
+    qBody.querySelectorAll('[data-jump]').forEach(el=>{
+      el.onclick=async()=>{
+        const t=tasks.find(x=>x.id===el.dataset.jump);
+        if(t){saveDashReturn();await jumpToAction(t)}
+      };
+      el.onkeydown=async e=>{
+        if(e.key==='Enter'||e.key===' '){
+          e.preventDefault();
+          const t=tasks.find(x=>x.id===el.dataset.jump);
+          if(t){saveDashReturn();await jumpToAction(t)}
+        }
+      };
+    });
+    qBody.querySelectorAll('[data-hub-flow]').forEach(el=>{
+      const goFlow=()=>{const [pid,did,nid]=String(el.dataset.hubFlow||'').split('|');saveDashReturn();jumpToFlowNode(pid,did,nid)};
+      el.onclick=goFlow;
+      el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goFlow()}};
+    });
+  }
 
   const mainEl=root.querySelector('.dash-main');
   if(mainEl){
@@ -14023,7 +14218,7 @@ async function renderDashboard(){
       </div></div>`;
       root.querySelector('#dash-retry')?.addEventListener('click',()=>renderDashboard());
       root.querySelector('#dash-goto-hubs')?.addEventListener('click',async()=>{S.module='workspace';await saveUI();render()});
-    }catch(e2){console.error(e2)}
+    }catch(_){}
   }
 }
 
