@@ -16,7 +16,7 @@
 
   function truncLabel(str, maxLen) {
     var s = String(str || 'Untitled').trim().replace(/\s+/g, ' ');
-    var lim = maxLen || 24;
+    var lim = Math.min(maxLen || 22, 22);
     if (s.length <= lim) return s;
     return s.slice(0, lim - 1).trim() + '…';
   }
@@ -371,7 +371,7 @@
     }
 
     cy.resize();
-    cy.fit(undefined, 28);
+    cy.fit(undefined, 44);
   }
 
   async function openProjectMap(opts) {
@@ -395,11 +395,11 @@
     var bodyHtml =
       '<div class="pm-map-shell">' +
         '<div class="pm-ctrl-strip" role="toolbar" aria-label="Project Map controls">' +
-          '<div class="seg-sw pm-seg" role="group" aria-label="View mode">' +
+          '<div class="seg-sw pm-seg pm-seg-view" role="group" aria-label="View mode">' +
             '<button type="button" data-pm-view="outline" class="' + (viewMode === 'outline' ? 'on' : '') + '">Outline</button>' +
             '<button type="button" data-pm-view="graph" class="' + (viewMode === 'graph' ? 'on' : '') + '">Graph</button>' +
           '</div>' +
-          '<div class="seg-sw pm-seg" role="group" aria-label="Focus hops">' +
+          '<div class="seg-sw pm-seg pm-seg-hops" role="group" aria-label="Focus hops">' +
             '<button type="button" data-pm-hop="0" class="on">All</button>' +
             '<button type="button" data-pm-hop="1">1-hop</button>' +
             '<button type="button" data-pm-hop="2">2-hop</button>' +
@@ -651,9 +651,11 @@
         cyHost.innerHTML = '<div class="pm-empty">Cytoscape unavailable</div>';
         return;
       }
-      var cs = typeof getComputedStyle === 'function' ? getComputedStyle(document.documentElement) : null;
-      var paperBg = (cs && cs.getPropertyValue('--paper').trim()) || '#FFFFFF';
-      var inkCol = (cs && cs.getPropertyValue('--text').trim()) || '#22252A';
+      var themeAttr = typeof document !== 'undefined' ? (document.documentElement.dataset && document.documentElement.dataset.theme) : '';
+      var isDark = themeAttr === 'dark' || (typeof document !== 'undefined' && document.documentElement.classList.contains('dark')) || (!themeAttr && typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      var surfaceBg = isDark ? '#1c2120' : '#ffffff';
+      var inkCol = isDark ? '#eef3f1' : '#161a18';
+      var borderCol = isDark ? '#35403d' : '#d5dce0';
       var redMotion = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       cy = global.cytoscape({
@@ -665,15 +667,18 @@
             style: {
               'label': 'data(label)',
               'font-size': '10px',
-              'text-wrap': 'wrap',
-              'text-max-width': '104px',
+              'text-wrap': 'ellipsis',
+              'text-max-width': '96px',
               'text-valign': 'bottom',
               'text-halign': 'center',
               'text-margin-y': 6,
-              'text-background-opacity': 0.92,
-              'text-background-color': paperBg,
-              'text-background-padding': '2px',
+              'text-background-opacity': 0.96,
+              'text-background-color': surfaceBg,
+              'text-background-padding': '3px',
               'text-background-shape': 'roundrectangle',
+              'text-border-width': 1,
+              'text-border-opacity': 0.75,
+              'text-border-color': borderCol,
               'background-color': '#0F5B54',
               'color': inkCol,
               'width': 26,
@@ -707,9 +712,13 @@
               'text-opacity': 1,
               'font-size': '9px',
               'color': inkCol,
-              'text-background-opacity': 0.92,
-              'text-background-color': paperBg,
-              'text-background-padding': '2px',
+              'text-background-opacity': 0.96,
+              'text-background-color': surfaceBg,
+              'text-background-padding': '3px',
+              'text-background-shape': 'roundrectangle',
+              'text-border-width': 1,
+              'text-border-opacity': 0.75,
+              'text-border-color': borderCol,
               'line-color': '#0F5B54',
               'target-arrow-color': '#0F5B54',
               'width': 2
@@ -734,13 +743,30 @@
         }
       });
 
-      // Defer resize + tiered layout + fit until modal/container is painted
+      var settleCyFit = function () {
+        if (!cy || cy.destroyed()) return;
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+              if (!cy || cy.destroyed()) return;
+              cy.resize();
+              cy.fit(undefined, 44);
+            });
+          });
+        } else {
+          cy.resize();
+          cy.fit(undefined, 44);
+        }
+      };
+
+      // Defer resize + tiered layout + fit until modal/container is painted, then double-RAF settle
       var doLayout = function () {
         if (!cy || cy.destroyed()) return;
         runTieredLayout(cy, redMotion);
         if (selectedNodeData && focusHops > 0) {
           applyHopFocus(cy, selectedNodeData.id, focusHops);
         }
+        settleCyFit();
       };
       if (typeof requestAnimationFrame === 'function') {
         requestAnimationFrame(function () { setTimeout(doLayout, 30); });
