@@ -5189,6 +5189,7 @@ async function openQuickJump(){
     {key:'act:reminders',group:'action',badge:'Hub',pill:'pill-o',label:'Open Reminder Hub',sub:'Overdue, Today & Waiting',kbd:'',hay:'reminder hub bell notifications waiting follow up',run:async()=>{await openReminderHub()}},
     {key:'act:focus',group:'action',badge:'Focus',pill:'pill-p',label:'Open Focus List',sub:'Reminder Hub · Focus tab',kbd:'',hay:'focus starred priority',run:async()=>{setRemHubTab('focus');await openReminderHub()}},
     {key:'act:switch-project',group:'action',badge:'Project',pill:'pill-b',label:'Switch Project',sub:'Open Project Switcher carousel',kbd:'Ctrl/Cmd+Shift+P',hay:'switch project change workspace carousel',run:async()=>{await openProjectSwitcher()}},
+    {key:'act:project-map',group:'action',badge:'Map',pill:'pill-p',label:'Project Map',sub:'Inspect dependencies & links',kbd:'',hay:'project map graph cytoscape links dependencies',run:async()=>{await openProjectMap()}},
     {key:'act:export',group:'action',badge:'Backup',pill:'pill-n',label:'Export Backup',sub:'Encrypted JSON workspace backup',kbd:'',hay:'export backup save json settings',run:async()=>{S.module='settings';S.setSection='backup';await saveUI();await render();setTimeout(()=>document.getElementById('set-bk-now')?.click(),80)}}
   ];
   const indexed=await getUnifiedElementIndex();
@@ -8867,6 +8868,7 @@ async function renderDetailPane(host,optTaskId){
       <div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:4px">Actions</div>
       <div style="display:grid;gap:4px;min-width:200px">
         ${isSplitSupported()?`<button type="button" class="user-menu-item sl-split-only" id="ma-split">${ico('layers',14)} Open in split</button>`:''}
+        <button type="button" class="user-menu-item" id="ma-map">${ico('flow',14)} Project Map</button>
         <button type="button" class="user-menu-item" id="ma-dup">${ico('copy',14)} Duplicate</button>
         <button type="button" class="user-menu-item" id="ma-cov">${ico('image',14)} ${task.coverImage?'Cover Image':'Add Cover Image'}</button>
         <button type="button" class="user-menu-item" id="ma-hsave">${ico('clock',14)} Save Snapshot</button>
@@ -13382,6 +13384,7 @@ function toggleUserMenu(force){
       <div style="display:flex;gap:6px"><button type="button" class="btn btn-p btn-xs" id="um-nudge-bk">Backup Now</button><button type="button" class="btn btn-g btn-xs" id="um-nudge-dis">Dismiss</button></div>
     </div>`:''}
     <div style="font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);padding:4px 10px 2px">Data &amp; Recovery</div>
+    <button type="button" class="user-menu-item" id="um-map">${ico('flow',14)} Project Map</button>
     <button type="button" class="user-menu-item" id="um-backup">${ico('download',14)} Backup</button>
     <button type="button" class="user-menu-item" id="um-import">${ico('upload',14)} Import Backup</button>
     <button type="button" class="user-menu-item" id="um-bin" style="justify-content:space-between"><span style="display:inline-flex;align-items:center;gap:8px">${ico('trash',14)} Recycle Bin</span><span class="pill pill-n" style="font-size:10.5px">${S.binCount||0}</span></button>
@@ -13396,6 +13399,7 @@ function toggleUserMenu(force){
   um.querySelector('#um-lock-app')?.addEventListener('click',()=>{um.hidden=true;S._resumeModule=S.module;S.unlocked=false;showLock('enter')});
   um.querySelector('#um-nudge-bk')?.addEventListener('click',()=>{um.hidden=true;openBackupModal()});
   um.querySelector('#um-nudge-dis')?.addEventListener('click',async()=>{S.settings.backupNudgeDismissedAt=now();await saveSettings();syncChrome();um.hidden=true});
+  um.querySelector('#um-map').onclick=()=>{um.hidden=true;openProjectMap()};
   um.querySelector('#um-bin').onclick=()=>{um.hidden=true;openRecycleBinModal()};
   um.querySelector('#um-tutorial').onclick=()=>{um.hidden=true;openTutorialModal()};
   um.querySelector('#um-onboard').onclick=()=>{um.hidden=true;showOnboardingWizard()};
