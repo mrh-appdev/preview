@@ -19,6 +19,12 @@ the MIT License. No commercial or proprietary libraries are included.
    Source: https://github.com/ProseMirror
    Copyright (c) 2015-present, Marijn Haverbeke and contributors
    License: MIT
+
+3. Cytoscape.js (v3.30.4)
+   Bundled in: vendor/cytoscape.min.js
+   Source: https://github.com/cytoscape/cytoscape.js
+   Copyright (c) 2016-present, The Cytoscape Consortium
+   License: MIT
 ------------------------------------------------------------------------
 
 MIT License Text:

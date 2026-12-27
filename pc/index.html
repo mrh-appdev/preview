@@ -20,12 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=6.4.49" />
-<script src="./vendor/tiptap-note-editor.js?v=6.4.49" defer></script>
-<script src="./src/ui-components.js?v=6.4.49" defer></script>
-<script src="./src/table-export.js?v=6.4.49" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=6.4.49" />
-<link rel="stylesheet" href="./styles/components.css?v=6.4.49" />
+<link rel="manifest" href="./manifest.webmanifest?v=6.4.50" />
+<script src="./vendor/tiptap-note-editor.js?v=6.4.50" defer></script>
+<script src="./vendor/cytoscape.min.js?v=6.4.50" defer></script>
+<script src="./src/ui-components.js?v=6.4.50" defer></script>
+<script src="./src/tasks-hub.js?v=6.4.50" defer></script>
+<script src="./src/project-map.js?v=6.4.50" defer></script>
+<script src="./src/table-export.js?v=6.4.50" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=6.4.50" />
+<link rel="stylesheet" href="./styles/components.css?v=6.4.50" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -321,47 +324,6 @@ html[data-theme="dark"] .dash-metric .m-ico,html[data-theme="dark"] .dash-metric
 .rem-bar{max-width:min(560px,94vw)}
 .rem-badge{position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--red,#D94F45);color:#fff;font-size:10px;font-weight:700;line-height:16px;text-align:center;pointer-events:none}
 #nav-reminders,#mob-nav-reminders{position:relative}
-.global-side-sheet.rem-hub-sheet{width:min(440px,94vw)}
-.rem-hub-tabs{display:flex;flex-wrap:nowrap;gap:0;border-bottom:1px solid var(--line);margin-bottom:8px}
-.rem-hub-tabs::-webkit-scrollbar{display:none}
-.rem-hub-tab{flex:1 1 0%;min-height:38px;font-size:14px;font-weight:600;padding:0 8px;white-space:nowrap;background:transparent;border:none;border-bottom:2.5px solid transparent;border-radius:8px 8px 0 0;color:var(--text2);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;transition:color .14s,background .14s,border-color .14s}
-.rem-hub-tab:hover{background:color-mix(in srgb,var(--pc-brand) 6%,transparent);color:var(--text)}
-.rem-hub-tab[aria-selected="true"]{color:var(--pc-brand);border-bottom-color:var(--pc-brand)}
-.rem-hub-top-bar{display:flex;align-items:center;gap:6px;margin-bottom:6px}
-.rem-hub-search-wrap{flex:1;min-width:0;display:flex;align-items:center;gap:6px;padding:0 9px;min-height:32px;border:1px solid var(--line);border-radius:999px;background:var(--card2);transition:border-color .14s,background .14s}
-.rem-hub-search-wrap:focus-within{border-color:var(--pc-brand);background:var(--surface)}
-.rem-hub-search-wrap input{flex:1;min-width:0;border:none;outline:none;background:transparent;font-size:12.5px;color:var(--text)}
-.rem-hub-add-wrap{display:flex;flex-direction:column;gap:6px;padding:6px 9px;margin-bottom:6px;border:1px solid var(--line);border-radius:10px;background:var(--card2);transition:border-color .14s,background .14s}
-.rem-hub-add-wrap:focus-within{border-color:var(--pc-brand);background:var(--surface);box-shadow:0 1px 4px color-mix(in srgb,var(--pc-brand) 12%,transparent)}
-.rem-hub-add-row{display:flex;align-items:center;gap:6px}
-.rem-hub-add-row input{flex:1;min-width:0;border:none;outline:none;background:transparent;font-size:13px;font-weight:500;color:var(--text)}
-.rem-hub-add-opts{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding-left:22px}
-.rem-hub-add-chip{min-height:22px;padding:1px 7px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--text2);font-size:11px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:3px}
-.rem-hub-add-chip.on{background:var(--brand-soft);border-color:var(--pc-brand);color:var(--pc-brand)}
-.rem-hub-row{display:flex;flex-direction:column;gap:2px;padding:7px 8px;border-radius:10px;border-bottom:1px solid color-mix(in srgb,var(--line) 65%,transparent);background:transparent;transition:background .12s}
-.rem-hub-row:last-child{border-bottom:none}
-.rem-hub-row--overdue{border-left:3px solid var(--pc-clay,#D94F45);padding-left:10px;border-radius:4px 10px 10px 4px}
-.rem-hub-row-top{display:flex;align-items:flex-start;gap:8px;width:100%;min-width:0}
-.rem-hub-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
-.rem-hub-od-tag{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:700;color:var(--pc-clay,#D94F45);margin-right:5px;flex-shrink:0;vertical-align:baseline}
-.rem-hub-row:focus-within,.rem-hub-row:hover{background:var(--card2)}
-.rem-hub-sec--overdue .rem-hub-hdr{border-left:3px solid var(--pc-clay,#D94F45);padding-left:8px;color:var(--pc-clay,#D94F45)}
-.rem-hub-sec--today .rem-hub-hdr{border-left:3px solid var(--pc-amber,#D97706);padding-left:8px;color:var(--pc-amber,#D97706)}
-.rem-hub-main{flex:1;min-width:0;cursor:pointer;padding:1px 2px;border-radius:6px}
-.rem-hub-main:focus-visible{outline:2px solid var(--pc-brand);outline-offset:2px}
-.rem-hub-title{font-size:13px;font-weight:500;line-height:1.36;color:var(--text);white-space:normal;overflow-wrap:break-word;word-break:normal}
-.rem-hub-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 5px;margin-top:4px;font-size:11px;color:var(--pc-ink-2);line-height:1.3;max-width:100%;overflow:visible}
-.rem-hub-chip{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:6px;background:var(--surface);border:1px solid var(--line);font-size:10.5px;font-weight:500;color:var(--text2);white-space:nowrap;flex:0 1 auto;max-width:100%;min-width:0}
-.rem-hub-chip > span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.rem-hub-chip--od{color:var(--pc-clay,#D94F45);border-color:color-mix(in srgb,var(--pc-clay,#D94F45) 35%,var(--line));background:color-mix(in srgb,var(--pc-clay,#D94F45) 6%,var(--surface))}
-.rem-hub-chip--today{color:var(--pc-brand);border-color:color-mix(in srgb,var(--pc-brand) 35%,var(--line));background:color-mix(in srgb,var(--pc-brand) 6%,var(--surface))}
-.rem-hub-chip svg{flex-shrink:0}
-.rem-hub-chip-txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}
-.rem-hub-focus.on{color:var(--pc-amber,#D97706)}
-.rem-hub .pc-btn{font-size:12.5px;font-weight:600}
-.rem-hub .pc-icon-btn{width:28px;height:28px;min-width:28px}
-.rem-hub .pc-icon-btn::after{width:34px;height:34px;min-width:34px;min-height:34px}
-.rem-hub .rem-hub-hdr{min-height:34px!important;padding:4px 6px;font-size:12.5px!important}
 @media(prefers-reduced-motion:reduce){.global-side-sheet{transition:none}}
 
 .fl-tr-restore{box-shadow:var(--md-elev-2)}
@@ -2125,7 +2087,7 @@ let _db=null;
 function openDB(){
   if(_db) return Promise.resolve(_db);
   return new Promise((res,rej)=>{
-    const req=indexedDB.open(DBN,6);
+    const req=indexedDB.open(DBN,7);
     req.onupgradeneeded=e=>{
       const d=e.target.result;
       const tx=e.target.transaction;
@@ -2151,6 +2113,17 @@ function openDB(){
           add('snoozeUntil','snoozeUntil');
         }
       });
+      /* v7: non-destructive task_outbox store for offline-first mutation audit */
+      let ob;
+      if(!d.objectStoreNames.contains('task_outbox')){
+        ob=d.createObjectStore('task_outbox',{keyPath:'opId'});
+      }else{
+        try{ob=tx.objectStore('task_outbox')}catch{ob=null}
+      }
+      if(ob){
+        try{if(!ob.indexNames.contains('taskId'))ob.createIndex('taskId','taskId',{unique:false})}catch{}
+        try{if(!ob.indexNames.contains('updatedAt'))ob.createIndex('updatedAt','updatedAt',{unique:false})}catch{}
+      }
     };
     req.onsuccess=()=>{
       _db=req.result;
@@ -2313,6 +2286,22 @@ function sanitizeHtmlFragment(html){
   return doc.body.innerHTML;
 }
 
+function ensureTasksHubInit(){
+  if(window.PCTasksHub&&!ensureTasksHubInit._done){
+    ensureTasksHubInit._done=true;
+    window.PCTasksHub.init({
+      getState:()=>S,
+      dbAll,dbGet,dbPut,dbAtomicBatch,openDB,
+      refreshWorkspaceData,scheduleReminderScan,renderRemBarSummary,renderWorkspace,openReminderHub,
+      Status,isTaskDone,isWaitingOrDelegated,taskDueISO,taskEffectiveDueDate,followUpLocalISO,ensureRemindFields,
+      now,dayOff,uid,esc,toast
+    });
+  }
+  return window.PCTasksHub;
+}
+function getDeviceId(){return ensureTasksHubInit().getDeviceId()}
+function makeOutboxOp(taskId,op,payload){return ensureTasksHubInit().makeOutboxOp(taskId,op,payload)}
+
 function dbAtomicBatch({deletes=[],softDeletes=[],writes=[]}={}){
   const stores=new Set();
   deletes.forEach(d=>d&&d.store&&stores.add(d.store));
@@ -2335,7 +2324,11 @@ function dbAtomicBatch({deletes=[],softDeletes=[],writes=[]}={}){
         req.onsuccess=()=>{
           const rec=req.result;
           if(rec){
-            tx.objectStore('bin').put({id:'bin_'+uid('b'),store:sd.store,record:rec,deletedAt:now(),label:(rec.title||rec.label||rec.name||rec.code||sd.store)+'',kind:sd.store});
+            if(sd.reason)rec.decisionReason=sd.reason;
+            const binId=sd.binId||('bin_'+uid('b'));
+            const binRec={id:binId,store:sd.store,record:rec,deletedAt:now(),label:(rec.title||rec.label||rec.name||rec.code||sd.store)+'',kind:sd.store};
+            if(sd.reason)binRec.decisionReason=sd.reason;
+            tx.objectStore('bin').put(binRec);
           }
           st.delete(sd.id);
         };
@@ -2345,9 +2338,17 @@ function dbAtomicBatch({deletes=[],softDeletes=[],writes=[]}={}){
         tx.objectStore(d.store).delete(d.id);
       }
       for(const w of writes){
-        if(!w||!w.store||!w.rec||w.rec.id==null||w.rec.id==='')continue;
-        const rec={...w.rec,updatedAt:w.rec.updatedAt||now(),createdAt:w.rec.createdAt||now()};
-        tx.objectStore(w.store).put(rec);
+        if(!w||!w.store||!w.rec)continue;
+        const isOutbox=w.store==='task_outbox';
+        if(isOutbox){
+          if(w.rec.opId==null||w.rec.opId==='')continue;
+          const rec={...w.rec,updatedAt:w.rec.updatedAt||now()};
+          tx.objectStore(w.store).put(rec);
+        }else{
+          if(w.rec.id==null||w.rec.id==='')continue;
+          const rec={...w.rec,updatedAt:w.rec.updatedAt||now(),createdAt:w.rec.createdAt||now()};
+          tx.objectStore(w.store).put(rec);
+        }
       }
     }catch(err){
       abortErr=err;
@@ -2377,10 +2378,59 @@ async function restoreBin(binId){
   return dbAtomicBatch({writes:[{store:item.store,rec:item.record}],deletes:[{store:'bin',id:binId}]});
 }
 
+async function saveRecoverySnapshot(reason='manual'){
+  try{
+    const [projects,tasks,diagrams,nodes,edges,layers,bin]=await Promise.all([
+      dbAll('projects'),dbAll('tasks'),dbAll('diagrams'),dbAll('nodes'),dbAll('edges'),dbAll('layers'),dbAll('bin')
+    ]);
+    const snap={
+      id:'recovery_snapshot_latest',
+      reason,
+      createdAt:now(),
+      counts:{projects:projects.length,tasks:tasks.length,diagrams:diagrams.length,bin:bin.length},
+      payload:{projects,tasks,diagrams,nodes,edges,layers,bin}
+    };
+    await dbPut('kv',snap);
+    await dbPut('kv',{...snap,id:'recovery_snapshot_'+Date.now()});
+    const allKv=await dbAll('kv');
+    const hist=allKv.filter(x=>/^recovery_snapshot_\d+$/.test(x.id)).sort((a,b)=>b.id.localeCompare(a.id));
+    for(const old of hist.slice(3))await hardDel('kv',old.id);
+    return snap;
+  }catch(err){console.warn('saveRecoverySnapshot',err);return null}
+}
+
 async function emptyBin(){
   const all=await dbAll('bin');
+  if(all.length)await saveRecoverySnapshot('empty_bin');
   return dbAtomicBatch({deletes:all.map(b=>({store:'bin',id:b.id}))});
 }
+
+async function purgeExpiredBin(days=30){
+  try{
+    const cutoff=Date.now()-(Number(days)||30)*86400000;
+    const all=await dbAll('bin');
+    const expired=(all||[]).filter(b=>{
+      const ts=Date.parse(b.deletedAt||'');
+      return Number.isFinite(ts)&&ts<cutoff;
+    });
+    if(!expired.length)return 0;
+    await dbAtomicBatch({deletes:expired.map(b=>({store:'bin',id:b.id}))});
+    return expired.length;
+  }catch(err){console.warn('purgeExpiredBin',err);return 0}
+}
+
+function ensureProjectMapInit(){
+  if(window.PCProjectMap&&!ensureProjectMapInit._done){
+    ensureProjectMapInit._done=true;
+    window.PCProjectMap.init({
+      getState:()=>S,
+      dbAll,dbAtomicBatch,makeOutboxOp,refreshWorkspaceData,showHubUndoToast,
+      openModal,Status,isTaskDone,jumpToAction,jumpToFlowNode,now,esc
+    });
+  }
+  return window.PCProjectMap;
+}
+async function openProjectMap(opts){return ensureProjectMapInit().openProjectMap(opts)}
 
 async function dbClearAll(){
   const db=await openDB();
@@ -2431,7 +2481,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:4,minor:49,build:'20261224.0522'};
+const APP_VER={significant:6,major:4,minor:50,build:'20261224.0522'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -2715,6 +2765,13 @@ function ensureRemindFields(t){
   /* optional fields — never required; old records remain valid */
   if(t.remindState==null)t.remindState='none';
   if(t.focus==null)t.focus=!!(t.fields?.focus||t.fields?.priority==='high');
+  if(typeof t.snoozeCount!=='number'||!Number.isFinite(t.snoozeCount))t.snoozeCount=0;
+  if(t.assignee===undefined)t.assignee='';
+  if(t.followUpAt===undefined)t.followUpAt=null;
+  if(t.decisionReason===undefined)t.decisionReason=null;
+  if(!t.recurrenceMode)t.recurrenceMode='fixed';
+  if(t.parentTaskId===undefined)t.parentTaskId=null;
+  if(!Array.isArray(t.docRefs))t.docRefs=[];
   /* backfill nextRemindAt from snooze, followUpAt (waiting), or dueDate/dueTime when missing and not done */
   if(!t.nextRemindAt && !isTaskDone(t)){
     if(t.snoozeUntil)t.nextRemindAt=t.snoozeUntil;
@@ -2779,10 +2836,17 @@ async function toggleTaskComplete(taskId,done){
       const iso=taskDueISO(task);
       if(iso){task.nextRemindAt=iso;task.remindState='scheduled'}
     }
-    await dbPut('tasks',task);await syncTaskToWalkTodos(task);
+    await dbAtomicBatch({
+      writes:[
+        {store:'tasks',rec:task},
+        {store:'task_outbox',rec:makeOutboxOp(taskId,done?'complete':'reopen',{status:task.fields?.status})}
+      ]
+    });
+    await syncTaskToWalkTodos(task);
     if(done&&task.fields?.recurrence&&task.fields.recurrence!=='none'){
       const parentKey=task.recurrenceParentId||task.id;
-      const nextDue=nextRecurDate(task.fields?.dueDate,task.fields.recurrence,task.fields?.dueTime);
+      const baseDue=task.recurrenceMode==='after_completion'?now().slice(0,10):task.fields?.dueDate;
+      const nextDue=nextRecurDate(baseDue,task.fields.recurrence,task.fields?.dueTime);
       if(nextDue){
         const makeNext=async()=>{
           /* Single-transaction dedupe by recurrenceParentId + dueDate (multi-tab safe within one DB) */
@@ -2914,7 +2978,8 @@ const RemHub={
           if(!nextAt||dueISO<nextAt)nextAt=dueISO;
         }
       }
-      this.unread=dueItems.length;
+      const summary=await getHomeSummary(S.allTasks);
+      this.unread=summary.badgeDue;
       this.updateBadge();
 
       const itemKey=it=>`${it.task.id}|${it.kind}|${it.at||''}`;
@@ -3006,97 +3071,9 @@ function isTaskStarted(t){
   return String(t.fields?.status||'').toLowerCase().includes('in progress');
 }
 
-async function collectHubGroups(taskList){
-  const tasks=(taskList||S.allTasks||[]).filter(t=>!isTaskDone(t));
-  const nowISO=now();
-  const today=nowISO.slice(0,10);
-  const in7=new Date();in7.setDate(in7.getDate()+7);const end7=in7.toISOString().slice(0,10);
-  const overdue=[],todayDue=[],todayFocus=[],todayOther=[],waiting=[],upcoming=[],allFocus=[],suggestions=[];
-  let flowNodes=[],diags=[];
-  try{flowNodes=await dbAll('nodes');diags=await dbAll('diagrams')}catch{}
-  const diagMap=new Map((diags||[]).map(d=>[d.id,d]));
-  for(const n of (flowNodes||[])){
-    if(!n.focus)continue;
-    const dg=diagMap.get(n.diagramId);
-    const item={
-      kind:'flow',
-      node:n,
-      diagram:dg,
-      reason:'flow-focus',
-      task:{id:n.id,title:(n.label||n.kind||'Flow Step').split('\n')[0],focus:true,projectId:n.projectId,fields:{dueDate:'',status:dg?.title||'Flow'}}
-    };
-    todayFocus.push(item);
-    allFocus.push(item);
-  }
-  for(const t of tasks){
-    ensureRemindFields(t);
-    const due=(t.fields?.dueDate||'').slice(0,10);
-    const effDue=taskEffectiveDueDate(t);
-    const snooze=t.snoozeUntil;
-    const followDate=String(t.followUpAt||'').slice(0,10);
-    const snoozeDue=snooze&&snooze<=nowISO;
-    const followDue=!!(followDate&&followDate<=today&&isWaitingOrDelegated(t));
-    const isOd=effDue&&effDue<today;
-    const created=(t.createdAt||'').slice(0,10);
-    if(t.focus)allFocus.push({task:t,reason:isOd?'overdue':(effDue===today?'today':'focus')});
-    if(!t.focus&&(isOd||effDue===today||(created&&created<today&&!isTaskDone(t)))){
-      suggestions.push({task:t,reason:isOd?'overdue':(effDue===today?'today':'planned')});
-    }
-    if(snoozeDue||followDue){
-      if(followDate&&followDate<today&&isWaitingOrDelegated(t))overdue.push({task:t,overdue:true,reason:'followup'});
-      else todayDue.push({task:t,reason:snoozeDue?'snooze':'followup'});
-      continue;
-    }
-    if(isWaitingOrDelegated(t)){
-      waiting.push({task:t,follow:followDate||''});
-      continue;
-    }
-    if(isOd){
-      overdue.push({task:t,overdue:true,reason:'overdue'});
-      continue;
-    }
-    if(due===today||(t.focus&&(!due||due<=end7))){
-      if(t.focus)todayFocus.push({task:t});
-      else todayDue.push({task:t,reason:'today'});
-      continue;
-    }
-    if(due&&due>today&&due<=end7){
-      upcoming.push({task:t,due});
-    }
-  }
-  const byDue=(a,b)=>{
-    const da=a.task.fields?.dueDate||'9999',db=b.task.fields?.dueDate||'9999';
-    if(da!==db)return da.localeCompare(db);
-    if(!!a.task.focus!==!!b.task.focus)return a.task.focus?-1:1;
-    return (a.task.title||'').localeCompare(b.task.title||'');
-  };
-  overdue.sort(byDue);todayDue.sort(byDue);todayFocus.sort(byDue);todayOther.sort(byDue);waiting.sort((a,b)=>(a.follow||'').localeCompare(b.follow||''));upcoming.sort((a,b)=>(a.due||'').localeCompare(b.due||''));allFocus.sort(byDue);
-  suggestions.sort(byDue);
-  /* Today's Focus: top 3–5, rest fold into other */
-  const focusCap=5;
-  let focusTop=todayFocus;
-  let otherToday=todayOther;
-  if(todayFocus.length>focusCap){
-    focusTop=todayFocus.slice(0,focusCap);
-    otherToday=todayFocus.slice(focusCap).concat(todayOther);
-  }
-  const immediate=[...overdue,...todayDue];
-  return {immediate,overdue,todayDue,todayFocus:focusTop,todayOther:otherToday,waiting,upcoming,allFocus,suggestions};
-}
-
-async function snoozeTask(taskId,untilISO){
-  const task=S.allTasks.find(t=>t.id===taskId)||await dbGet('tasks',taskId);if(!task)return null;
-  const snap=JSON.parse(JSON.stringify(task));
-  /* Snooze must NOT change dueDate — only snoozeUntil / nextRemindAt / remindState */
-  task.snoozeUntil=untilISO;
-  task.remindState='snoozed';
-  task.nextRemindAt=untilISO;
-  task.fields={...task.fields,modified:now().replace('T',' ').slice(0,16)};
-  await dbPut('tasks',task);
-  await refreshWorkspaceData();
-  scheduleReminderScan(true);
-  return snap;
-}
+async function collectHubGroups(taskList){return ensureTasksHubInit().collectHubGroups(taskList)}
+async function getHomeSummary(taskList,binList){return ensureTasksHubInit().getHomeSummary(taskList,binList)}
+async function snoozeTask(taskId,untilISO){return ensureTasksHubInit().snoozeTask(taskId,untilISO)}
 function formatSnoozeLabel(iso){
   if(!iso)return '';
   try{
@@ -3106,18 +3083,11 @@ function formatSnoozeLabel(iso){
     return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   }catch{return String(iso).slice(0,16)}
 }
-function snoozePresets(){
-  const n=new Date();
-  const h1=new Date(n.getTime()+60*60*1000);
-  const tom=new Date(n);tom.setDate(tom.getDate()+1);tom.setHours(9,0,0,0);
-  const mon=new Date(n);const day=mon.getDay();const add=day===0?1:(day===1?7:(8-day));
-  mon.setDate(mon.getDate()+add);mon.setHours(9,0,0,0);
-  return [
-    {id:'1h',label:'1 hour',iso:h1.toISOString()},
-    {id:'tom',label:'Tomorrow 09:00',iso:tom.toISOString()},
-    {id:'mon',label:'Next Mon 09:00',iso:mon.toISOString()}
-  ];
-}
+function snoozePresets(){return ensureTasksHubInit().snoozePresets()}
+async function delegateTask(taskId,assignee,followUpAt){return ensureTasksHubInit().delegateTask(taskId,assignee,followUpAt)}
+async function rescheduleTask(taskId,dueDate,dueTime){return ensureTasksHubInit().rescheduleTask(taskId,dueDate,dueTime)}
+async function cancelTaskToBin(taskId,decisionReason='cancelled'){return ensureTasksHubInit().cancelTaskToBin(taskId,decisionReason)}
+async function rollOverdueTasks(targetDate){return ensureTasksHubInit().rollOverdueTasks(targetDate)}
 
 async function batchCompleteOrSnooze(ids,action,untilISO){
   if(!ids?.length)return;
@@ -3224,6 +3194,12 @@ function hubRowHtml(it,opts={}){
     ? `<button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" data-hub-add-focus="${esc(t.id)}" title="Add to Today's Focus" aria-label="Add to Today's Focus" style="flex-shrink:0;white-space:nowrap">+ Focus</button>${moreBtn}`
     : `${resumeBtn}${moreBtn}`;
   const odBadge=isOdRow?`<span class="rem-hub-od-tag" aria-label="Overdue"><span aria-hidden="true">!</span><span>Overdue</span></span>`:'';
+  const snoozeCnt=Number(t.snoozeCount)||0;
+  const escPrompt=(!isFlow&&!isTaskDone(t)&&snoozeCnt>=3)?`<div class="rh-esc-prompt" data-rh-esc="${esc(t.id)}" style="margin-top:6px;padding:6px 10px;border-radius:10px;background:var(--md-secondary-container);color:var(--md-on-secondary-container);display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;font-weight:600">
+    <span>Snoozed ×${snoozeCnt} — Still yours?</span>
+    <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" data-hub-delegate="${esc(t.id)}" style="min-height:26px;padding:0 8px;font-size:11px">Delegate</button>
+    <button type="button" class="pc-btn pc-btn--destructive pc-btn--sm" data-hub-cancel="${esc(t.id)}" style="min-height:26px;padding:0 8px;font-size:11px">Cancel</button>
+  </div>`:'';
   const rowAria=`Open ${t.title||'Untitled'}${isOdRow?' (Overdue)':''}${waitInfo.isWaiting?' · '+waitInfo.label:''}`;
   return `<div class="pc-list-row rem-hub-row ${isOdRow?'rem-hub-row--overdue':''} ${waitInfo.isWaiting?'is-waiting':''}" data-hub-id="${esc(t.id)}">
     <div class="rem-hub-row-top">
@@ -3237,6 +3213,7 @@ function hubRowHtml(it,opts={}){
         ${rightBtns}
       </div>
     </div>
+    ${escPrompt}
   </div>`;
 }
 
@@ -3246,27 +3223,7 @@ function getRemHubFolds(){
 function setRemHubFold(key,folded){
   try{const m=getRemHubFolds();m[key]=!!folded;localStorage.setItem('pc_remhub_folds_v1',JSON.stringify(m))}catch{}
 }
-function showHubUndoToast(msg,snap){
-  const h=document.getElementById('toasts');if(!h)return;
-  const el=document.createElement('div');el.className='toast';
-  el.style.cssText='display:flex;align-items:center;gap:10px';
-  el.innerHTML=`<span>${esc(msg)}</span><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="rh-undo-btn" style="color:#fff;border:1px solid rgba(255,255,255,.35);min-height:28px">Undo</button>`;
-  h.appendChild(el);
-  let done=false;
-  const rm=()=>{if(!done){done=true;el.remove()}};
-  el.querySelector('#rh-undo-btn').onclick=async()=>{
-    rm();
-    if(!snap)return;
-    await dbPut('tasks',snap);
-    await refreshWorkspaceData();
-    scheduleReminderScan(true);
-    renderRemBarSummary();
-    if(document.getElementById('global-side-sheet')?.classList.contains('open'))openReminderHub();
-    if(S.module==='workspace')renderWorkspace();
-    toast('Restored');
-  };
-  setTimeout(rm,5000);
-}
+function showHubUndoToast(msg,undoTarget){return ensureTasksHubInit().showHubUndoToast(msg,undoTarget)}
 
 function getRemHubTab(){
   try{
@@ -3279,11 +3236,12 @@ function setRemHubTab(tab){
 }
 
 async function openReminderHub(){
-  const groups=await collectHubGroups(S.allTasks);
+  const summary=await getHomeSummary(S.allTasks);
+  const groups=summary.groups;
   const rhTab=getRemHubTab();
   const rhSort=window.__rhSort||'due';
   const rhQuery=(window.__rhQuery||'').trim().toLowerCase();
-  const total=groups.overdue.length+groups.todayDue.length+groups.todayFocus.length+groups.todayOther.length+groups.waiting.length+groups.upcoming.length;
+  const total=summary.total;
   const folds=getRemHubFolds();
   const isFolded=(key,def)=>rhQuery?false:(Object.prototype.hasOwnProperty.call(folds,key)?!!folds[key]:def);
   const matchQuery=it=>{
@@ -3321,11 +3279,15 @@ async function openReminderHub(){
     ? PCUI.emptyState({icon:'💡',title:rhQuery?'No matching suggestions':'No suggestions',description:rhQuery?'Try a different search term or clear the filter.':'No overdue, due-today, or planned items to suggest.',actionLabel:rhQuery?'Clear search':'Back to Today',actionId:rhQuery?'rh-clr-search':'rh-go-today'})
     : `<div class="pc-empty" style="padding:24px;text-align:center"><p>${rhQuery?'No matching suggestions':'No suggestions'}</p><button type="button" class="pc-btn pc-btn--primary" id="${rhQuery?'rh-clr-search':'rh-go-today'}">${rhQuery?'Clear search':'Back to Today'}</button></div>`;
   const tabs=[
-    ['focus',`Focus (${groups.allFocus.length})`],
+    ['focus',`Focus (${summary.focus})`],
     ['all',`All (${total})`],
-    ['suggestions',`Suggestions (${groups.suggestions.length})`]
+    ['suggestions',`Suggestions (${summary.suggestions})`]
   ];
   const addDue=window.__rhAddDue||'today';
+  const binCount=summary.bin;
+  const triageQueue=summary.triageQueue;
+  if(window.__rhTriageIdx==null||window.__rhTriageIdx>=triageQueue.length)window.__rhTriageIdx=0;
+  const triageItem=window.__rhTriageOpen&&triageQueue.length?triageQueue[window.__rhTriageIdx]:null;
   let html=`<div class="rem-hub" style="display:flex;flex-direction:column;gap:0;padding-bottom:24px;scroll-padding-top:8px">
     <div class="rem-hub-tabs" role="tablist" aria-label="Reminder Hub views">
       ${tabs.map(([k,lbl])=>`<button type="button" role="tab" class="rem-hub-tab" data-rh-tab="${k}" aria-label="${esc(lbl)}" aria-selected="${rhTab===k?'true':'false'}" tabindex="${rhTab===k?'0':'-1'}">${esc(lbl)}</button>`).join('')}
@@ -3339,6 +3301,26 @@ async function openReminderHub(){
       <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="rh-copy" title="Copy list as text" aria-label="Copy list as text">${ico('copy',15)}</button>
       <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="rh-refresh" title="Refresh" aria-label="Refresh">${ico('refresh',15)}</button>
     </div>
+    <div class="rem-hub-triage-bar" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0 4px">
+      ${triageQueue.length?`<button type="button" class="pc-btn ${window.__rhTriageOpen?'pc-btn--primary':'pc-btn--secondary'} pc-btn--sm" id="rh-triage-btn" style="min-height:28px;font-size:11.5px">Triage Next (${triageQueue.length})</button>`:''}
+      ${groups.overdue.length?`<button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="rh-roll-overdue" style="min-height:28px;font-size:11.5px">Roll Overdue (${groups.overdue.length})</button>`:''}
+      <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="rh-bin-btn" style="margin-left:auto;min-height:28px;font-size:11.5px">${ico('trash',13)} Bin (${binCount})</button>
+    </div>
+    ${triageItem?(()=>{const tt=triageItem.task;return`<div class="pc-card rh-triage-card" id="rh-triage-card" style="padding:10px 12px;margin:6px 0 8px;border:1.5px solid var(--pc-brand);border-radius:12px;background:var(--surface)">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+        <span class="pill pill-b" style="font-size:10px">Triage ${window.__rhTriageIdx+1}/${triageQueue.length}</span>
+        <strong style="font-size:13px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(tt.title||'Untitled')}</strong>
+        <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="rh-triage-close" aria-label="Close Triage" style="min-height:24px;padding:0 6px">✕</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+        <button type="button" class="pc-btn pc-btn--primary pc-btn--sm" id="rh-tr-do" data-tr-id="${esc(tt.id)}" style="min-height:28px;font-size:11.5px">Do</button>
+        <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="rh-tr-del" data-tr-id="${esc(tt.id)}" style="min-height:28px;font-size:11.5px">Delegate</button>
+        <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="rh-tr-res" data-tr-id="${esc(tt.id)}" style="min-height:28px;font-size:11.5px">Reschedule</button>
+        <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="rh-tr-18" data-tr-id="${esc(tt.id)}" style="min-height:28px;font-size:11.5px">18:00</button>
+        <button type="button" class="pc-btn pc-btn--destructive pc-btn--sm" id="rh-tr-can" data-tr-id="${esc(tt.id)}" style="min-height:28px;font-size:11.5px">Cancel</button>
+        <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="rh-tr-skip" style="margin-left:auto;min-height:28px;font-size:11.5px">Skip →</button>
+      </div>
+    </div>`})():''}
     <div class="rem-hub-add-wrap">
       <div class="rem-hub-add-row">
         <span style="color:var(--pc-brand);display:inline-flex;flex-shrink:0">${ico('plus',16)}</span>
@@ -3348,6 +3330,10 @@ async function openReminderHub(){
       <div class="rem-hub-add-opts">
         <button type="button" class="rem-hub-add-chip ${addDue==='today'?'on':''}" data-rh-add-due="today">${ico('cal',11)} Today</button>
         <button type="button" class="rem-hub-add-chip ${addDue==='tomorrow'?'on':''}" data-rh-add-due="tomorrow">${ico('cal',11)} Tomorrow</button>
+        <select class="sel" id="rh-add-proj" aria-label="Quick add project" style="min-height:22px;height:22px;padding:0 6px;font-size:11px;margin-left:auto;max-width:130px">
+          <option value="">No project</option>
+          ${(S.projects||[]).map(p=>`<option value="${esc(p.id)}" ${((S.wsProj&&S.wsProj!=='all'&&S.wsProj!=='projects'&&S.wsProj!=='none'?S.wsProj:S.project?.id)===p.id)?'selected':''}>${esc(p.code||p.title)}</option>`).join('')}
+        </select>
       </div>
     </div>`;
   const renderByDue=(prefix,items,rowOpts={})=>{
@@ -3557,6 +3543,99 @@ async function openReminderHub(){
     renderRemBarSummary();
     if(S.module==='workspace')renderWorkspace();
   });
+  const openHubDelegatePrompt=(id,anchorEl)=>{
+    const t=(S.allTasks||[]).find(x=>x.id===id);if(!t)return;
+    const defFu=String(t.followUpAt||dayOff(2)).slice(0,10);
+    const{m}=openModal('Delegate Task',`<div style="display:flex;flex-direction:column;gap:10px">
+      <div><label for="rh-del-who" style="display:block;font-size:12px;font-weight:700;margin-bottom:4px">Assignee / Waiting for</label>
+      <input type="text" class="pc-input" id="rh-del-who" value="${esc(t.assignee||t.waitingFor||'')}" placeholder="Owner name or team…" style="width:100%"/></div>
+      <div><label for="rh-del-fu" style="display:block;font-size:12px;font-weight:700;margin-bottom:4px">Follow-up date</label>
+      <input type="date" class="pc-input" id="rh-del-fu" value="${esc(defFu)}" style="width:100%"/></div>
+    </div>`,{
+      saveLabel:'Delegate',center:true,
+      onSave:async(modalEl,close)=>{
+        const who=(modalEl.querySelector('#rh-del-who')?.value||'').trim()||'Delegated';
+        const fu=modalEl.querySelector('#rh-del-fu')?.value||defFu;
+        close();
+        const snap=await delegateTask(id,who,fu);
+        showHubUndoToast(`Delegated to ${who}`,snap);
+        await openReminderHub();renderRemBarSummary();
+        if(S.module==='workspace')renderWorkspace();
+      }
+    });
+    setTimeout(()=>m.querySelector('#rh-del-who')?.focus?.(),30);
+  };
+  const openHubCancelPrompt=(id)=>{
+    const t=(S.allTasks||[]).find(x=>x.id===id);if(!t)return;
+    openModal('Cancel Task',`<div style="display:flex;flex-direction:column;gap:8px">
+      <p style="font-size:13px;color:var(--text2);margin:0">Move <b>${esc(t.title||'Untitled')}</b> to Recycle Bin with decision reason:</p>
+      <select class="sel" id="rh-can-reason" style="width:100%">
+        <option value="cancelled">Cancelled (no longer needed)</option>
+        <option value="superseded">Superseded (replaced by newer item)</option>
+        <option value="deferred_scope">Deferred scope (out of current scope)</option>
+      </select>
+    </div>`,{
+      saveLabel:'Move to Bin',center:true,
+      onSave:async(modalEl,close)=>{
+        const reason=modalEl.querySelector('#rh-can-reason')?.value||'cancelled';
+        close();
+        const res=await cancelTaskToBin(id,reason);
+        if(res){
+          showHubUndoToast(`Cancelled (${reason})`,async()=>{
+            await restoreBin(res.binId);
+            await dbAtomicBatch({writes:[{store:'task_outbox',rec:makeOutboxOp(id,'restore',{binId:res.binId})}]});
+          });
+        }
+        await openReminderHub();renderRemBarSummary();
+        if(S.module==='workspace')renderWorkspace();
+      }
+    });
+  };
+  body.querySelectorAll('[data-hub-delegate]').forEach(b=>b.onclick=e=>{e.stopPropagation();openHubDelegatePrompt(b.dataset.hubDelegate,b)});
+  body.querySelectorAll('[data-hub-cancel]').forEach(b=>b.onclick=e=>{e.stopPropagation();openHubCancelPrompt(b.dataset.hubCancel)});
+  body.querySelector('#rh-bin-btn')?.addEventListener('click',()=>{closeGlobalSideSheet();openRecycleBinModal()});
+  body.querySelector('#rh-roll-overdue')?.addEventListener('click',async()=>{
+    const snaps=await rollOverdueTasks();
+    if(snaps.length){
+      showHubUndoToast(`Rolled ${snaps.length} overdue to Today`,async()=>{
+        await dbAtomicBatch({writes:snaps.map(s=>({store:'tasks',rec:s}))});
+      });
+      await openReminderHub();renderRemBarSummary();
+      if(S.module==='workspace')renderWorkspace();
+    }
+  });
+  body.querySelector('#rh-triage-btn')?.addEventListener('click',()=>{window.__rhTriageOpen=!window.__rhTriageOpen;openReminderHub()});
+  body.querySelector('#rh-triage-close')?.addEventListener('click',()=>{window.__rhTriageOpen=false;openReminderHub()});
+  body.querySelector('#rh-tr-skip')?.addEventListener('click',()=>{window.__rhTriageIdx=(window.__rhTriageIdx||0)+1;openReminderHub()});
+  body.querySelector('#rh-tr-do')?.addEventListener('click',async e=>{
+    const id=e.currentTarget.dataset.trId;
+    const t=(S.allTasks||[]).find(x=>x.id===id);const snap=t?JSON.parse(JSON.stringify(t)):null;
+    await toggleTaskComplete(id,true);
+    showHubUndoToast('Completed',snap);
+    await openReminderHub();renderRemBarSummary();
+    if(S.module==='workspace')renderWorkspace();
+  });
+  body.querySelector('#rh-tr-del')?.addEventListener('click',e=>openHubDelegatePrompt(e.currentTarget.dataset.trId,e.currentTarget));
+  body.querySelector('#rh-tr-can')?.addEventListener('click',e=>openHubCancelPrompt(e.currentTarget.dataset.trId));
+  body.querySelector('#rh-tr-18')?.addEventListener('click',async e=>{
+    const id=e.currentTarget.dataset.trId;
+    const p=snoozePresets().find(x=>x.id==='18:00')||snoozePresets()[0];
+    const snap=await snoozeTask(id,p.iso);
+    showHubUndoToast('Snoozed to '+p.label,snap);
+    await openReminderHub();renderRemBarSummary();
+  });
+  body.querySelector('#rh-tr-res')?.addEventListener('click',e=>{
+    const btn=e.currentTarget;const id=btn.dataset.trId;
+    const t=(S.allTasks||[]).find(x=>x.id===id);if(!t)return;
+    openDatePopover(btn,(t.fields?.dueDate||'').trim(),async ds=>{
+      const [dPart,tPart]=String(ds||'').trim().split(/\s+/);
+      const snap=await rescheduleTask(id,dPart||'',tPart||null);
+      showHubUndoToast('Rescheduled',snap);
+      await openReminderHub();renderRemBarSummary();
+      if(S.module==='workspace')renderWorkspace();
+    });
+  });
+
   body.querySelectorAll('[data-hub-more]').forEach(b=>b.onclick=e=>{
     e.stopPropagation();
     const id=b.dataset.hubMore;
@@ -3570,12 +3649,14 @@ async function openReminderHub(){
       <div style="font-size:11px;font-weight:700;color:var(--text2);padding:2px 8px">Snooze</div>
       ${presets.map(p=>`<button type="button" class="user-menu-item" data-sz="${p.id}">${ico('clock',14)} ${p.label}</button>`).join('')}
       <div style="height:1px;background:var(--line);margin:4px 0"></div>
+      <button type="button" class="user-menu-item" id="rh-m-delegate">${ico('user',14)} Delegate…</button>
       <button type="button" class="user-menu-item" id="rh-m-resched">${ico('cal',14)} Reschedule…</button>
+      <button type="button" class="user-menu-item" id="rh-m-cancel" style="color:var(--red)">${ico('trash',14)} Cancel to Bin…</button>
       <button type="button" class="user-menu-item" id="rh-m-copy">${ico('copy',14)} Copy as text</button>`;
     const r=b.getBoundingClientRect();
     pop.hidden=false;
     pop.style.left=Math.min(window.innerWidth-210,Math.max(8,r.right-200))+'px';
-    pop.style.top=Math.max(8,Math.min(window.innerHeight-280,r.bottom+4))+'px';
+    pop.style.top=Math.max(8,Math.min(window.innerHeight-340,r.bottom+4))+'px';
     pop.setAttribute('role','menu');
     pop.querySelectorAll('button').forEach(btn=>btn.setAttribute('role','menuitem'));
     pop.querySelector('#rh-m-open').onclick=()=>{closeInAppPop();openTaskDetail(id)};
@@ -3587,20 +3668,20 @@ async function openReminderHub(){
     pop.querySelectorAll('[data-sz]').forEach(btn=>btn.onclick=async ev=>{
       ev.stopPropagation();closeInAppPop();
       const p=presets.find(x=>x.id===btn.dataset.sz);if(!p)return;
-      await snoozeTask(id,p.iso);
-      toast('Snoozed to '+p.label);
+      const snap=await snoozeTask(id,p.iso);
+      showHubUndoToast('Snoozed to '+p.label,snap);
       openReminderHub();renderRemBarSummary();
     });
+    pop.querySelector('#rh-m-delegate').onclick=ev=>{ev.stopPropagation();closeInAppPop();openHubDelegatePrompt(id,b)};
+    pop.querySelector('#rh-m-cancel').onclick=ev=>{ev.stopPropagation();closeInAppPop();openHubCancelPrompt(id)};
     pop.querySelector('#rh-m-resched').onclick=ev=>{
       ev.stopPropagation();
       if(!t){closeInAppPop();toast('找不到對應項目');return}
       const curDue=(t.fields?.dueDate||'')+(t.fields?.dueTime?' '+t.fields.dueTime.slice(0,5):'');
       openDatePopover(b,curDue.trim(),async ds=>{
         const [dPart,tPart]=String(ds||'').trim().split(/\s+/);
-        t.fields={...t.fields,dueDate:dPart||'',dueTime:tPart?tPart.slice(0,5):null};
-        t.remindState=t.fields.dueDate?'scheduled':'none';
-        t.nextRemindAt=taskDueISO(t)||null;
-        await dbPut('tasks',t);await refreshWorkspaceData();scheduleReminderScan(true);
+        const snap=await rescheduleTask(id,dPart||'',tPart||null);
+        showHubUndoToast('Rescheduled',snap);
         openReminderHub();renderRemBarSummary();
         if(S.module==='workspace')renderWorkspace();
       });
@@ -3625,14 +3706,33 @@ async function openReminderHub(){
   });
   const submitQuickAdd=async()=>{
     const inp=body.querySelector('#rh-add-inp');
-    const title=(inp?.value||'').trim();
-    if(!title){inp?.focus();return}
+    const raw=(inp?.value||'').trim();
+    if(!raw){inp?.focus();return}
+    const parsed=ensureTasksHubInit().parseQuickAddShorthand(raw,S.projects);
     const dueChoice=window.__rhAddDue||'today';
-    const dueDate=dueChoice==='tomorrow'?dayOff(1):now().slice(0,10);
-    const pid=(S.wsProj&&S.wsProj!=='all'&&S.wsProj!=='projects'&&S.wsProj!=='none'?S.wsProj:S.project?.id)||S.projects?.[0]?.id||null;
-    const t={id:uid('task'),projectId:pid,title,author:S.settings?.name||'User',focus:rhTab==='focus',remindState:'scheduled',fields:{status:'01. Todo',dueDate,category:'Manual',modified:now().replace('T',' ').slice(0,16)}};
+    const dueDate=parsed.dueDate||(dueChoice==='tomorrow'?dayOff(1):now().slice(0,10));
+    const selPid=body.querySelector('#rh-add-proj')?.value||'';
+    const fallbackPid=selPid||((S.wsProj&&S.wsProj!=='all'&&S.wsProj!=='projects'&&S.wsProj!=='none'?S.wsProj:S.project?.id)||S.projects?.[0]?.id||null);
+    const pid=parsed.projectId||fallbackPid;
+    const t={
+      id:uid('task'),
+      projectId:pid,
+      title:parsed.title,
+      author:S.settings?.name||'User',
+      assignee:parsed.assignee||'',
+      focus:rhTab==='focus',
+      remindState:'scheduled',
+      snoozeCount:0,
+      docRefs:[],
+      fields:{status:'01. Todo',dueDate,owner:parsed.assignee||'',category:'Manual',modified:now().replace('T',' ').slice(0,16)}
+    };
     t.nextRemindAt=taskDueISO(t)||null;
-    await dbPut('tasks',t);
+    await dbAtomicBatch({
+      writes:[
+        {store:'tasks',rec:t},
+        {store:'task_outbox',rec:makeOutboxOp(t.id,'create',{title:t.title,projectId:pid,assignee:t.assignee,dueDate})}
+      ]
+    });
     await refreshWorkspaceData();
     scheduleReminderScan(true);
     toast('Reminder added');
@@ -3938,6 +4038,7 @@ async function applyImportedData(data,{wipeBeforeImport=false,remapConflicts=fal
     throw new Error('Backup is invalid — '+errors[0]+(errors.length>1?` (+${errors.length-1} more)`:''));
   }
   if(!writes.length)throw new Error('Backup contains no restorable data');
+  await saveRecoverySnapshot('bulk_import');
   let mergeConflicts=0;
   if(!wipeBeforeImport){
     const checkStores=['projects','tasks','diagrams','nodes','edges','layers','attachments'];
@@ -6211,6 +6312,7 @@ async function renderWorkspace(){
           ${S.wsView==='today'?`<span class="sub" style="flex-shrink:0">${esc(todayLabel)}</span>`:''}
           ${S.wsView==='followup'?`<span class="sub" style="flex-shrink:0">Captures + in progress</span>`:''}
           <button type="button" class="sl-proj-pill" id="sl-proj-pill" title="Switch Project (Ctrl/Cmd+Shift+P)" style="margin-left:auto">${ico('folder',12)}<span>${esc(activeProj?activeProj.code:'All Projects')}</span></button>
+          <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm hide-sm" id="sl-map-btn" title="Project Map" style="min-height:28px;padding:0 9px;font-size:11.5px;flex-shrink:0">Map</button>
           ${splitCapable?`<button type="button" class="pc-btn ${splitActive?'pc-btn--primary':'pc-btn--secondary'} pc-btn--sm sl-split-only" id="sl-split-btn" title="Toggle Split Screen (Ctrl/Cmd+\\)" aria-pressed="${splitActive?'true':'false'}" style="min-height:28px;padding:0 9px;font-size:11.5px;flex-shrink:0">Split</button>`:''}
           <button type="button" class="pc-btn ${S.wsFiltersOpen?'pc-btn--primary':'pc-btn--secondary'} pc-icon-btn" id="sl-filters-toggle" aria-expanded="${S.wsFiltersOpen?'true':'false'}" aria-haspopup="true" aria-label="Filters" title="${S.wsFiltersOpen?'Close filters':'Filters & view'}" style="flex-shrink:0;width:30px;height:30px;min-width:30px;position:relative">
             ${filterIco}${hasActiveFilter?'<span style="position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:var(--pc-brand)"></span>':''}
@@ -6319,6 +6421,7 @@ async function renderWorkspace(){
   });
   root.querySelector('#sl-switch-proj')?.addEventListener('click',()=>{S.drawerOpen=false;openProjectSwitcher()});
   root.querySelector('#sl-proj-pill')?.addEventListener('click',()=>openProjectSwitcher());
+  root.querySelector('#sl-map-btn')?.addEventListener('click',()=>openProjectMap());
   root.querySelector('#sl-split-btn')?.addEventListener('click',async()=>{await toggleSplitScreen()});
   root.querySelectorAll('[data-wsp]').forEach(el=>el.onclick=async()=>{
     await flushAllHostEditors();
@@ -6475,6 +6578,7 @@ function noteToolbarHtml(){
       <button type="button" class="tb-btn" data-act="flow" title="Link Flow Step (/step)" aria-label="Flow step">${ico('link',17)}</button>
       <button type="button" class="tb-btn" data-act="att" title="Attach File (/att)" aria-label="Attach">${ico('clip',17)}</button>
       <button type="button" class="tb-btn" data-act="tpl" id="dt-tpl-btn" title="New Note from Template" aria-label="New Note from Template" aria-haspopup="menu">${ico('tpl',17)}</button>
+      <button type="button" class="tb-btn" data-act="promote" title="Promote Checkbox to Task (/promote)" aria-label="Promote Checkbox to Task" style="font-size:11px;padding:0 6px;width:auto">↗ Task</button>
     </span>
     <span class="sep" aria-hidden="true"></span>
     <span class="tb-group">
@@ -7391,6 +7495,76 @@ async function flushHostEditor(host){
   }catch(err){console.warn('flushHostEditor',err)}
 }
 
+async function promoteCheckboxToTask(tip,parentTask){
+  if(!tip||!tip.editor||!parentTask)return null;
+  const ed=tip.editor;
+  const state=ed.state;
+  const $from=state.selection.$from;
+  let tiNode=null;
+  for(let d=$from.depth;d>=0;d--){
+    const n=$from.node(d);
+    if(n&&n.type&&n.type.name==='taskItem'){tiNode=n;break}
+  }
+  if(!tiNode){
+    state.doc.descendants(n=>{
+      if(!tiNode&&n.type&&n.type.name==='taskItem'){tiNode=n;return false}
+    });
+  }
+  if(!tiNode){toast('Place cursor in a checklist item first');return null}
+  const title=(tiNode.textContent||'').trim()||'Promoted Task';
+  const links=[];
+  const docRefs=[{kind:'note',noteId:parentTask.id,title:parentTask.title||'Parent Note'}];
+  tiNode.descendants(n=>{
+    if(n.marks){
+      n.marks.forEach(m=>{
+        if(m.type&&m.type.name==='link'&&m.attrs?.href){
+          links.push(m.attrs.href);
+          docRefs.push({kind:'web',url:m.attrs.href,label:n.textContent||m.attrs.href});
+        }
+      });
+    }
+    const nm=n.type&&n.type.name;
+    if(nm==='webRef'&&n.attrs?.url){
+      links.push(n.attrs.url);
+      docRefs.push({kind:'web',url:n.attrs.url,label:n.attrs.label||n.attrs.url});
+    }else if(nm==='noteRef'&&n.attrs?.noteId){
+      docRefs.push({kind:'note',noteId:n.attrs.noteId,title:n.attrs.label||'Note'});
+    }else if(nm==='flowRef'&&n.attrs?.nodeId){
+      docRefs.push({kind:'flow',diagramId:n.attrs.diagramId||'',nodeId:n.attrs.nodeId,title:n.attrs.label||'Step'});
+    }else if(nm==='attRef'&&n.attrs?.attId){
+      docRefs.push({kind:'att',attId:n.attrs.attId,title:n.attrs.label||'Attachment'});
+    }
+  });
+  const uniqLinks=[...new Set(links)];
+  const newTask={
+    id:uid('task'),
+    projectId:parentTask.projectId||null,
+    parentTaskId:parentTask.id,
+    title,
+    author:S.settings?.name||'User',
+    assignee:parentTask.assignee||'',
+    links:uniqLinks,
+    docRefs,
+    snoozeCount:0,
+    remindState:'scheduled',
+    fields:{status:'01. Todo',dueDate:now().slice(0,10),category:'Promoted',modified:now().replace('T',' ').slice(0,16)}
+  };
+  newTask.nextRemindAt=taskDueISO(newTask)||null;
+  await dbAtomicBatch({
+    writes:[
+      {store:'tasks',rec:newTask},
+      {store:'task_outbox',rec:makeOutboxOp(newTask.id,'promote',{parentTaskId:parentTask.id,links:uniqLinks,docRefs})}
+    ]
+  });
+  if(typeof tip.insertTaskRef==='function'){
+    try{tip.insertTaskRef(newTask.id,newTask.title)}catch{}
+  }
+  await refreshWorkspaceData();
+  scheduleReminderScan(true);
+  toast('Promoted to Task');
+  return newTask;
+}
+
 /* Unified Detail Pane (Merged Action + Note, No 'X' button, Redesigned Function Bar) */
 async function renderDetailPane(host,optTaskId){
   if(!host)return;hideInlinePop();closeInAppPop();
@@ -7437,7 +7611,7 @@ async function renderDetailPane(host,optTaskId){
     <div class="sl-det-top">
       ${isFs
         ? `<button type="button" class="fn-btn danger" id="dt-del" title="Move to Recycle Bin" aria-label="Delete">${ico('trash',15)}</button>`
-        : `<button type="button" class="pc-btn pc-btn--ghost pc-btn--sm sl-det-back" id="dt-back" title="Back to list">${ico('chevL',15)}<span class="sl-det-back-lbl">All Actions</span></button>`}
+        : `<button type="button" class="pc-btn pc-btn--ghost pc-btn--sm sl-det-back" id="dt-back" title="${S.returnTo?.module==='dashboard'?'Back to Home':'Back to list'}" ${S.returnTo?.module==='dashboard'?'style="display:inline-flex"':''}>${ico('chevL',15)}<span class="sl-det-back-lbl">${S.returnTo?.module==='dashboard'?'Home':'All Actions'}</span></button>`}
       ${src==='flows'?`<button type="button" class="btn btn-s btn-sm" id="dt-jump">${ico('flow',14)} Flow Step ↗</button>`:''}
       ${task.parentTaskId?`<button type="button" class="btn btn-s btn-sm" id="dt-parent" title="Jump to parent note">${ico('note',14)} Parent Note ↗</button>`:''}
       ${host.id==='sl-detail'?`<button type="button" class="fn-btn" id="dt-popout" title="Edit in Full Screen" aria-label="Edit in Full Screen">${ico('extWin',15)}</button>`:''}
@@ -7490,6 +7664,17 @@ async function renderDetailPane(host,optTaskId){
         </div>
         ${task.noteMode==='md'?'':noteToolbarHtml()}<div class="note-tiptap-table-bar ${isMobile()?'is-collapsed':''}" id="dt-table-bar" hidden><button type="button" class="tbl-mob-tog" id="dt-tbl-mob-tog" aria-expanded="false">Table ▾</button><button type="button" data-tact="row-before">+ Row ↑</button><button type="button" data-tact="row-after">+ Row ↓</button><button type="button" data-tact="row-del">− Row</button><button type="button" data-tact="col-before">+ Col ←</button><button type="button" data-tact="col-after">+ Col →</button><button type="button" data-tact="col-del">− Col</button><button type="button" data-tact="header">Header</button><button type="button" data-tact="tbl-del">Delete table</button><button type="button" id="dt-tbl-export" aria-haspopup="menu" aria-expanded="false" title="Export table (.xlsx / .ods)">Export ▾</button></div>
         ${atts.length?`<div class="att-bar">${atts.map(a=>`<div class="att-chip">${ico('clip',12)} <span>${esc(a.name)}</span><button type="button" class="pc-inline-icon-btn" data-att-open="${a.id}" aria-label="Open attachment">${ico('arrowUpR',14)}</button><button type="button" class="pc-inline-icon-btn pc-inline-icon-btn--danger" data-att-rm="${a.id}" aria-label="Remove attachment">${ico('x',14)}</button></div>`).join('')}</div>`:''}
+        ${(()=>{
+          const relTasks=(S.allTasks||[]).filter(x=>x.id!==task.id&&(x.parentTaskId===task.id||(Array.isArray(x.docRefs)&&x.docRefs.some(r=>r.noteId===task.id||r.taskId===task.id))));
+          const refFallbacks=(Array.isArray(task.docRefs)?task.docRefs:[]).filter(r=>r.noteId&&r.noteId!==task.id&&!(S.allTasks||[]).some(x=>x.id===r.noteId));
+          const totalRel=relTasks.length+refFallbacks.length;
+          if(!totalRel)return '';
+          return `<div class="dt-related-tasks" id="dt-related-tasks" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 10px;margin-bottom:8px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font-size:11.5px">
+            <span style="font-weight:700;color:var(--text2)">Related Tasks (${totalRel})</span>
+            ${relTasks.map(rt=>`<button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" data-rel-task="${esc(rt.id)}" style="min-height:24px;padding:0 8px;font-size:11px">${isTaskDone(rt)?'✓ ':''}${esc(rt.title||'Untitled')}</button>`).join('')}
+            ${refFallbacks.map(rf=>`<span class="pill pill-n" title="Archived or removed target" style="font-size:10.5px;opacity:.85">Archived: ${esc(rf.title||rf.noteId)}</span>`).join('')}
+          </div>`;
+        })()}
         <input type="file" id="dt-att-in" multiple hidden/>
         <div class="note-editor" id="dt-ed" ${task.noteMode==='md'?'hidden':''} data-placeholder="Write rich notes… Type / for commands (headings, lists, /step, /note, /website, /table…)" data-editor="tiptap"></div>
         <textarea class="note-md-ed" id="dt-md-ed" ${task.noteMode==='md'?'':'hidden'} placeholder="Write Markdown notes… (# Heading, **bold**, - list, - [ ] checkbox, | col |)"></textarea>
@@ -7624,6 +7809,10 @@ async function renderDetailPane(host,optTaskId){
             activeTip.insertNoteRef(nt.id,nt.title||'Untitled');
             sched();
           });return}
+        if(cmd==='promote'){
+          promoteCheckboxToTask(activeTip,task).then(nt=>{if(nt)renderDetailPane(host,taskId)});
+          return;
+        }
       },
       onChipClick:(type,ds)=>{
         if(type==='web'&&ds.webUrl){const u=safeHttpUrl(ds.webUrl);if(u)window.open(u,'_blank','noopener,noreferrer');return}
@@ -7909,7 +8098,12 @@ async function renderDetailPane(host,optTaskId){
     tipBind('[data-act="redo"]',()=>doNoteRedo());
     tipBind('[data-act="flow"]',()=>pickFlowStepForEditor(ed,sched));
     tipBind('[data-act="att"]',()=>host.querySelector('#dt-att-in')?.click());
+    tipBind('[data-act="promote"]',()=>promoteCheckboxToTask(hostTip(),task).then(nt=>{if(nt)renderDetailPane(host,taskId)}));
   }
+  host.querySelectorAll('[data-rel-task]').forEach(b=>b.onclick=()=>{
+    const rt=(S.allTasks||[]).find(x=>x.id===b.dataset.relTask);
+    if(rt)jumpToAction(rt);
+  });
   host.querySelectorAll('[data-act="tpl"]').forEach(btn=>{
     btn.onclick=e=>{
       e.stopPropagation();
@@ -8686,6 +8880,7 @@ async function renderDetailPane(host,optTaskId){
     pop.style.left=Math.min(window.innerWidth-(pop.offsetWidth||216)-8,Math.max(8,r.right-(pop.offsetWidth||216)))+'px';
     pop.style.top=Math.max(8,Math.min(window.innerHeight-280,r.bottom+6))+'px';
     pop.querySelector('#ma-split')?.addEventListener('click',()=>{pop.hidden=true;toggleSplitScreen(taskId)});
+    pop.querySelector('#ma-map')?.addEventListener('click',()=>{pop.hidden=true;openProjectMap({projectId:task.projectId||'all'})});
     pop.querySelector('#ma-dup').onclick=()=>{pop.hidden=true;host.querySelector('#dt-dup')?.click()};
     pop.querySelector('#ma-cov').onclick=()=>{pop.hidden=true;host.querySelector('#dt-cover-btn')?.click()};
     pop.querySelector('#ma-hsave').onclick=()=>{pop.hidden=true;host.querySelector('#dt-hist-save')?.click()};
@@ -9105,10 +9300,16 @@ async function renderDetailPane(host,optTaskId){
     if(parent)await jumpToAction(parent);
     else toast('Parent note not found');
   });
-  host.querySelector('#dt-back')?.addEventListener('click',()=>{
+  host.querySelector('#dt-back')?.addEventListener('click',async()=>{
     if(isFs){
       const modal=host.closest('.modal')||document.querySelector('#dt-fs-title-slot')?.closest('.modal');
       modal?.querySelector('#mx')?.click();
+    }
+    if(S.returnTo&&S.returnTo.module==='dashboard'){
+      const ret=S.returnTo;S.returnTo=null;
+      if(typeof ret.dashScrollTop==='number')S.dashScrollTop=ret.dashScrollTop;
+      S.module='dashboard';await saveUI();render();
+      return;
     }
     S.activeId=null;
     renderWorkspace();
@@ -13388,9 +13589,13 @@ async function renderDashboard(){
   }
   const tasks=S.allTasks||[];
   const projects=S.projects||[];
+  const summary=await getHomeSummary(tasks);
   const focus=dashFocusItems(tasks);
-  const overdueN=focus.filter(x=>x.overdue).length;
-  const todayN=focus.filter(x=>x.dueToday).length;
+  const overdueN=summary.overdue;
+  const todayN=summary.today;
+  const waitingN=summary.waiting;
+  const snoozed3N=summary.snoozed3;
+  const binN=summary.bin;
   const weekN=tasksDueWithin(7,tasks).filter(x=>!x.done).length;
   const openN=tasks.filter(t=>!isTaskDone(t)).length;
   const sel=dashEnsureDate();
@@ -13555,18 +13760,22 @@ async function renderDashboard(){
           <div class="nx-title">${esc(next.title)}</div>
           <div class="nx-meta">${esc(next.meta)}</div>
         </div>
-        <div class="nx-actions">
+        <div class="nx-actions" style="display:flex;gap:8px;flex-wrap:wrap">
           <button type="button" class="btn btn-p" id="${next.ctaId}" ${next.taskId?`data-next-id="${next.taskId}"`:''}>${esc(next.cta)}</button>
+          ${summary.nextTriage?`<button type="button" class="btn btn-s" id="dash-next-triage">Triage Next</button>`:''}
+          ${overdueN>0?`<button type="button" class="btn btn-s" id="dash-next-roll">Roll Overdue (${overdueN})</button>`:''}
+          ${resumeTask?`<button type="button" class="btn btn-s" id="dash-next-resume" data-resume-id="${esc(resumeTask.id)}">Resume Last</button>`:''}
           ${band==='phone'?`<button type="button" class="btn btn-s" id="dash-cap-now">${ico('plus',14)} Capture</button>`:''}
         </div>
       </section>
 
       <div class="dash-signal" id="dash-sec-signals">
         ${overdueN?`<button type="button" class="dash-signal-chip warn" data-signal="overdue"><span class="sg-n">${overdueN}</span> Overdue</button>`:''}
-        ${todayN?`<button type="button" class="dash-signal-chip hot" data-signal="today"><span class="sg-n">${todayN}</span> Due today</button>`:''}
-        ${followupN?`<button type="button" class="dash-signal-chip" data-signal="followup"><span class="sg-n">${followupN}</span> Follow-up</button>`:''}
-        ${weekN&&!todayN?`<button type="button" class="dash-signal-chip" data-signal="week"><span class="sg-n">${weekN}</span> This week</button>`:''}
-        ${!overdueN&&!todayN&&!followupN?`<button type="button" class="dash-signal-chip" data-signal="hubs"><span class="sg-n">${openN}</span> Open</button>`:''}
+        ${todayN?`<button type="button" class="dash-signal-chip hot" data-signal="today"><span class="sg-n">${todayN}</span> Today</button>`:''}
+        ${waitingN?`<button type="button" class="dash-signal-chip" data-signal="waiting"><span class="sg-n">${waitingN}</span> Waiting / Follow-up</button>`:''}
+        ${snoozed3N?`<button type="button" class="dash-signal-chip warn" data-signal="snoozed3"><span class="sg-n">${snoozed3N}</span> Snoozed ×3</button>`:''}
+        ${binN?`<button type="button" class="dash-signal-chip" data-signal="bin"><span class="sg-n">${binN}</span> Bin</button>`:''}
+        ${!overdueN&&!todayN&&!waitingN?`<button type="button" class="dash-signal-chip" data-signal="hubs"><span class="sg-n">${openN}</span> Open</button>`:''}
       </div>
 
       <section class="dash-handoff" id="dash-sec-handoff">
@@ -13617,21 +13826,30 @@ async function renderDashboard(){
     </div>
   </div>`;
 
+  const saveDashReturn=()=>{
+    const m=root.querySelector('.dash-main');
+    if(m)S.dashScrollTop=m.scrollTop;
+    S.returnTo={module:'dashboard',dashScrollTop:S.dashScrollTop||0};
+  };
   const openTask=async id=>{
     if(!id)return;
+    saveDashReturn();
     await touchActiveWork(id);
     S.module='workspace';S.wsView='all';S.wsStatus='';S.wsProj='all';
     await saveUI();await render();
   };
   const openFollowup=async()=>{
+    saveDashReturn();
     S.module='workspace';S.wsView='followup';S.wsStatus='open';S.wsProj='all';S.wsTag='';
     await saveUI();render();
   };
   const openToday=async()=>{
+    saveDashReturn();
     S.module='workspace';S.wsView='today';S.wsStatus='open';S.wsProj='all';
     await saveUI();render();
   };
   const openOverdue=async()=>{
+    saveDashReturn();
     S.module='workspace';S.wsView='overdue';S.wsStatus='open';S.wsProj='all';
     await saveUI();render();
   };
@@ -13640,7 +13858,25 @@ async function renderDashboard(){
     const id=root.querySelector('#dash-next-open')?.dataset.nextId;
     openTask(id);
   });
+  root.querySelector('#dash-next-resume')?.addEventListener('click',e=>{
+    openTask(e.currentTarget.dataset.resumeId);
+  });
+  root.querySelector('#dash-next-triage')?.addEventListener('click',()=>{
+    saveDashReturn();
+    window.__rhTriageOpen=true;window.__rhTriageIdx=0;
+    setRemHubTab('all');openReminderHub();
+  });
+  root.querySelector('#dash-next-roll')?.addEventListener('click',async()=>{
+    const snaps=await rollOverdueTasks();
+    if(snaps.length){
+      showHubUndoToast(`Rolled ${snaps.length} overdue to Today`,async()=>{
+        await dbAtomicBatch({writes:snaps.map(s=>({store:'tasks',rec:s}))});
+      });
+      await renderDashboard();
+    }
+  });
   root.querySelector('#dash-next-hubs')?.addEventListener('click',async()=>{
+    saveDashReturn();
     S.module='workspace';S.wsView='all';await saveUI();render();
   });
   root.querySelector('#dash-next-followup')?.addEventListener('click',openFollowup);
@@ -13653,13 +13889,14 @@ async function renderDashboard(){
   root.querySelectorAll('[data-jump]').forEach(el=>{
     el.addEventListener('click',async()=>{
       const t=tasks.find(x=>x.id===el.dataset.jump);
-      if(t)await jumpToAction(t);
+      if(t){saveDashReturn();await jumpToAction(t)}
     });
   });
   root.querySelectorAll('[data-proj]').forEach(el=>{
     el.addEventListener('click',async()=>{
       const proj=projects.find(p=>p.id===el.dataset.proj);
       if(!proj)return;
+      saveDashReturn();
       S.module='workspace';S.wsProj=proj.id;S.wsView='all';S.wsStatus='open';
       await saveUI();await render();
     });
@@ -13669,8 +13906,10 @@ async function renderDashboard(){
       const s=b.dataset.signal;
       if(s==='overdue')openOverdue();
       else if(s==='today')openToday();
-      else if(s==='followup')openFollowup();
-      else if(s==='week'||s==='hubs'){S.module='workspace';S.wsView='all';saveUI();render();}
+      else if(s==='waiting'||s==='followup'){setRemHubTab('all');openReminderHub();}
+      else if(s==='snoozed3'){setRemHubTab('all');openReminderHub();}
+      else if(s==='bin'){openRecycleBinModal();}
+      else if(s==='week'||s==='hubs'){saveDashReturn();S.module='workspace';S.wsView='all';saveUI();render();}
     });
   });
   root.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{
@@ -13871,7 +14110,20 @@ window.showReminderPanel=showReminderPanel;
 window.scheduleReminderScan=scheduleReminderScan;
 window.toggleTaskComplete=toggleTaskComplete;
 window.snoozeTask=snoozeTask;
+window.snoozePresets=snoozePresets;
+window.delegateTask=delegateTask;
+window.rescheduleTask=rescheduleTask;
+window.cancelTaskToBin=cancelTaskToBin;
+window.rollOverdueTasks=rollOverdueTasks;
+window.restoreBin=restoreBin;
+window.showHubUndoToast=showHubUndoToast;
 window.collectHubGroups=collectHubGroups;
+window.getHomeSummary=getHomeSummary;
+window.promoteCheckboxToTask=promoteCheckboxToTask;
+window.saveRecoverySnapshot=saveRecoverySnapshot;
+window.emptyBin=emptyBin;
+window.purgeExpiredBin=purgeExpiredBin;
+window.openProjectMap=openProjectMap;
 window.undoLastRemBatch=undoLastRemBatch;
 window.closeGlobalSideSheet=closeGlobalSideSheet;
 window.dbAll=dbAll;
