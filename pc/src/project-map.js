@@ -133,19 +133,44 @@
     });
 
     // Tier 3: Flow nodes
+    var FLOW_KIND_LABELS = {
+      manual_file: 'Manual File',
+      doc_multi: 'Documents',
+      doc: 'Document',
+      process: 'Process',
+      control: 'Control',
+      decision: 'Decision',
+      start: 'Start',
+      end: 'End',
+      system: 'System',
+      db: 'Database',
+      sticky: 'Sticky Note',
+      shape: 'Shape',
+      swimlane: 'Swimlane'
+    };
+    var formatFlowKind = function (k) {
+      var raw = String(k || 'step').trim().toLowerCase();
+      if (FLOW_KIND_LABELS[raw]) return FLOW_KIND_LABELS[raw];
+      return raw.replace(/_/g, ' ').replace(/\b\w/g, function (ch) { return ch.toUpperCase(); });
+    };
     (flowNodes || []).forEach(function (n) {
-      if (!n.label && n.kind === 'swimlane') return;
-      var lbl = String(n.label || n.kind || 'Step').split('\n')[0];
+      var rawKind = String(n.kind || 'step').trim().toLowerCase();
+      var isCanvasPrim = rawKind === 'sticky' || rawKind === 'shape' || rawKind === 'swimlane';
+      if (!n.label && rawKind === 'swimlane') return;
+      var kindLabel = formatFlowKind(rawKind);
+      var lbl = String(n.label || kindLabel).split('\n')[0];
       pushNode({
         id: 'f:' + n.id,
         rawId: n.id,
         diagramId: n.diagramId,
         projectId: n.projectId || '',
         kind: 'flow',
+        flowKind: rawKind,
+        isCanvasPrimitive: isCanvasPrim,
         tier: 3,
         label: truncLabel(lbl, 24),
         fullTitle: lbl,
-        status: n.kind || 'step',
+        status: kindLabel,
         assignee: '',
         dueDate: '',
         followUpAt: '',
@@ -556,25 +581,34 @@
         return;
       }
       var selId = selectedNodeData ? selectedNodeData.id : null;
+      var renderRow = function (d) {
+        var isSub = d.kind === 'task' && !!d.parentTaskId;
+        var metaBits = [];
+        if (d.assignee) metaBits.push('@' + d.assignee);
+        if (d.followUpAt) metaBits.push('Follow-up ' + String(d.followUpAt).slice(0, 10));
+        else if (d.dueDate) metaBits.push('Due ' + d.dueDate);
+        return '<div class="pm-out-row' + (isSub ? ' pm-out-row--sub' : '') + (selId === d.id ? ' is-sel' : '') + '" role="button" tabindex="0" data-pm-nid="' + x.esc(d.id) + '">' +
+          '<div class="pm-out-main">' +
+            '<span class="pm-out-title">' + x.esc(d.fullTitle) + '</span>' +
+            (metaBits.length ? '<span class="pm-out-meta">' + x.esc(metaBits.join(' · ')) + '</span>' : '') +
+          '</div>' +
+          '<div class="pm-out-right">' + statusBadgesHtml(d) + '</div>' +
+        '</div>';
+      };
       var html = model.tiers.map(function (grp) {
         if (!grp.nodes.length) return '';
-        var rows = grp.nodes.map(function (d) {
-          var isSub = d.kind === 'task' && !!d.parentTaskId;
-          var metaBits = [];
-          if (d.assignee) metaBits.push('@' + d.assignee);
-          if (d.followUpAt) metaBits.push('Follow-up ' + String(d.followUpAt).slice(0, 10));
-          else if (d.dueDate) metaBits.push('Due ' + d.dueDate);
-          return '<div class="pm-out-row' + (isSub ? ' pm-out-row--sub' : '') + (selId === d.id ? ' is-sel' : '') + '" role="button" tabindex="0" data-pm-nid="' + x.esc(d.id) + '">' +
-            '<div class="pm-out-main">' +
-              '<span class="pm-out-title">' + x.esc(d.fullTitle) + '</span>' +
-              (metaBits.length ? '<span class="pm-out-meta">' + x.esc(metaBits.join(' · ')) + '</span>' : '') +
-            '</div>' +
-            '<div class="pm-out-right">' + statusBadgesHtml(d) + '</div>' +
-          '</div>';
-        }).join('');
+        var primary = grp.tier === 3 ? grp.nodes.filter(function (d) { return !d.isCanvasPrimitive; }) : grp.nodes;
+        var canvasItems = grp.tier === 3 ? grp.nodes.filter(function (d) { return !!d.isCanvasPrimitive; }) : [];
+        var rows = primary.map(renderRow).join('');
+        var canvasHtml = canvasItems.length
+          ? '<details class="pm-tier-sub">' +
+              '<summary class="pm-tier-sub-hd"><span>Canvas items (' + canvasItems.length + ')</span></summary>' +
+              '<div class="pm-tier-list">' + canvasItems.map(renderRow).join('') + '</div>' +
+            '</details>'
+          : '';
         return '<details class="pm-tier-group" open>' +
-          '<summary class="pm-tier-hd"><span>Tier ' + grp.tier + ' · ' + x.esc(grp.title) + '</span><span class="pm-tier-cnt">' + grp.nodes.length + '</span></summary>' +
-          '<div class="pm-tier-list">' + rows + '</div>' +
+          '<summary class="pm-tier-hd"><span>Tier ' + grp.tier + ' · ' + x.esc(grp.title) + '</span><span class="pm-tier-cnt">' + (primary.length || canvasItems.length) + '</span></summary>' +
+          '<div class="pm-tier-list">' + rows + canvasHtml + '</div>' +
         '</details>';
       }).join('');
       outlineHost.innerHTML = html || '<div class="pm-empty">No matching nodes in current scope</div>';
@@ -605,7 +639,10 @@
 
     function mountCytoscape(model) {
       if (cy) { try { cy.destroy(); } catch (_) {} cy = null; }
-      if (!model || !model.nodes.length) {
+      var cyNodes = model && model.nodes ? model.nodes.filter(function (n) { return !(n.data && n.data.isCanvasPrimitive); }) : [];
+      var cyNodeIds = new Set(cyNodes.map(function (n) { return n.data.id; }));
+      var cyEdges = model && model.edges ? model.edges.filter(function (e) { return cyNodeIds.has(e.data.source) && cyNodeIds.has(e.data.target); }) : [];
+      if (!cyNodes.length) {
         cyHost.innerHTML = '<div class="pm-empty">No tasks or flow nodes in this project yet</div>';
         return;
       }
@@ -621,7 +658,7 @@
 
       cy = global.cytoscape({
         container: cyHost,
-        elements: model.nodes.concat(model.edges),
+        elements: cyNodes.concat(cyEdges),
         style: [
           {
             selector: 'node',
