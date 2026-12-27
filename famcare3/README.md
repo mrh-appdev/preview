@@ -1,19 +1,20 @@
-# FamCare PWA (v36)
+# FamCare PWA (v41)
 
-Personal offline family care log — family profile, daily intake, sleep & mood notes, batch medicine schedules & timelines, sickness case notes, doctor consultations, trend insights, and activity history.  
+Personal offline family care log — family profile, daily intake, sleep & mood notes, batch medicine schedules & historical consumption logs, sickness cases with separated titles & symptoms, doctor consultations, trend insights, activity history, one-hand mobile UX (Bottom Sheet, Swipe-to-Edit/Clone, Undo Toast, Steppers & Quick Time), and eye-friendly Night Dark Mode.  
 Languages: Hong Kong Chinese (zh-HK) and UK English (en-GB).
 
 **Not a medical product.** FamCare is a private record-keeping tool only. It does not diagnose, treat, or provide medical advice.
 
 ## Features
 
+- **Mobile-first One-Hand UX & Eye-Friendly Dark Mode (v41)** — redesigned structured Sickness Case cards (fixing `.log-left` icon flex stretching, with member avatars, fever highlights, follow-up/med counts & clear footer actions), extra mobile bottom clearance above FAB & nav bar, instant top scroll on tab switch, compact `<= 480px` Header with `⋯` More menu, responsive `auto-fit` summary grids, mobile Bottom Sheet drawers (`88dvh`, iOS safe-area, background scroll lock), one-tap Sun/Moon Dark Mode (`#121418` / `#1C1F26` / `#E2E8F0`, zero `#000000`, `localStorage` persisted + `theme-color` synced), `100dvh` viewport & 250ms keyboard focus auto-scroll, native Touch Swipe-Left on Timeline cards for Edit & 1-tap Clone, safe Delete inside Edit Drawers with bottom **Undo Toast**, `-10 / +10` liquid steppers with `120 / 150 / 180 ml` & `現在 / -15m / -30m` quick pills, and dismissible mobile A2HS install banner
 - Family profile — set your family name, icon, and household/clinic notes in both the **Onboarding Setup Wizard** and **Settings** (persisted in IndexedDB, synced, and included in encrypted backups)
-- Home overview — alerts (missed & upcoming medicines with Edit/Delete/Skip/Taken, baby last nappy & milk/meal check), member overview cards, member-dependent **Daily Summary** (featuring the visualised Milk & Water bottle consumption meter, Sleep Today with time range, **Mood Today**, Meds Today, Nappies/Meals, and **Insight Summary** entry button), member-bound active sickness cases roadmap, recent activity with inline Edit/Delete
+- Home overview — alerts (**expired/overdue medicines first**, then **upcoming medicines coming soon first** with Edit/Skip/Taken; baby care check showing last nappy, milk/meal, recent awake time & recent sleep duration), member overview cards (including latest temperature), member-dependent **Daily Summary** (featuring the visualised Milk & Water bottle consumption meter, Sleep Today with time range, Mood Today, Meds Today, Nappies/Meals, and **Insight Summary** entry button), member-bound active sickness cases roadmap, **Recent Activity showing only incurred or completed items** with inline Edit
 - Insight Summary — dedicated member-dependent trends page with key averages strip, **7D Intake Pattern & Health Records**, **14D Sleep Trends**, **14D Mood Trends** (mood frequency breakdown & 14-day emoji calendar strip with 1-tap mood logging), and **30D Growth & Intake Trends**
-- Care hub & Quick Add — 12 expressive bilingual moods picker, member-filtered sickness case dropdowns, sleep start/end times with live duration calculation, batch multi-medicine scheduler (with start/end dates & multiple times) & newest-first medicine timeline (missed, outstanding, taken, skipped), sickness cases with doctor consultation details & follow-ups
-- Full post-editing & deletion — edit or delete any daily log, medicine, sickness case, case photo, follow-up, or family member directly from Dashboard, Care, Case Detail, or Timeline, with 30-day Recycle Bin recovery
-- Timeline — calendar and filterable history with inline Edit/Delete for all record types (daily logs, medicines, sickness cases, and follow-ups)
-- Recycle bin — 30-day soft delete (including sickness follow-ups); permanent removal strictly requires a 6-digit PIN
+- Care hub & Quick Add — 12 expressive bilingual moods picker, active-only member-filtered sickness case dropdowns (displaying case title only), separated **Case Title** and **Symptoms** fields for sickness cases, sleep start/end times with live duration calculation, batch multi-medicine scheduler (with start/end dates & multiple times), **chronological oldest-first medicine timeline with daily frequency badges**, date switcher & per-medicine 14-day consumption history modal to view and update historical medicine records, sickness cases with doctor consultation details & follow-ups
+- Full post-editing & deletion — edit or delete any daily log, medicine, historical medicine consumption entry, sickness case, case photo, follow-up, or family member directly from Dashboard, Care, Case Detail, or Timeline, with 30-day Recycle Bin recovery
+- Timeline — calendar and filterable history with native Swipe-Left (Edit / Clone) for all record types (daily logs, current & historical medicines, sickness cases, and follow-ups)
+- Recycle bin — 30-day soft delete (including sickness follow-ups) with instant Undo Toast; permanent removal strictly requires a 6-digit PIN
 - Optional 6-digit PIN lock (device-local only)
 - Onboarding wizard and encrypted JSON backup export/import
 - Same-device multi-tab sync (BroadcastChannel); optional cross-device P2P via Yjs room codes (online)
@@ -22,7 +23,7 @@ Languages: Hong Kong Chinese (zh-HK) and UK English (en-GB).
 ## Important
 
 Do **not** open `index.html` directly from Files / `content://` / `file://` if you want full PWA installation and persistent IndexedDB storage.  
-Android WebViews often block external scripts, storage, and network in that mode (v36 includes built-in fallbacks so the UI still renders instead of staying blank).
+Android WebViews often block external scripts, storage, and network in that mode (v41 includes built-in fallbacks so the UI still renders instead of staying blank).
 
 **Recommended:** serve the folder over HTTP:
 
@@ -57,7 +58,7 @@ Source is offered under the **MIT Licence** (see `LICENSE`). Third-party notes: 
 
 ## Cache
 
-Service worker cache name: `famcare-v36`.
+Service worker cache name: `famcare-v41`.
 
 
 ## Storage & enhancements (v35)

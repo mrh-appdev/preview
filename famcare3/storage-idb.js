@@ -172,17 +172,25 @@
     const members = Array.isArray(p.members) ? p.members.filter((x) => x && typeof x === 'object') : [];
     const daily = Array.isArray(p.daily) ? p.daily.filter((x) => x && typeof x === 'object') : [];
     const meds = Array.isArray(p.meds)
-      ? p.meds.filter((x) => x && typeof x === 'object').map((m) => Object.assign({}, m, {
-          taken: Boolean(m.taken),
-          takenAt: m.takenAt || '',
-          skipped: Boolean(m.skipped),
-          skippedAt: m.skippedAt || '',
-          startDate: m.startDate || '',
-          endDate: m.endDate || ''
-        }))
+      ? p.meds.filter((x) => x && typeof x === 'object').map((m) => {
+          const hist = (m.history && typeof m.history === 'object' && !Array.isArray(m.history))
+            ? Object.assign({}, m.history)
+            : {};
+          return Object.assign({}, m, {
+            taken: Boolean(m.taken),
+            takenAt: m.takenAt || '',
+            skipped: Boolean(m.skipped),
+            skippedAt: m.skippedAt || '',
+            startDate: m.startDate || '',
+            endDate: m.endDate || '',
+            history: hist
+          });
+        })
       : [];
     const sickness = Array.isArray(p.sickness)
       ? p.sickness.filter((x) => x && typeof x === 'object').map((s) => Object.assign({}, s, {
+          title: String(s.title || s.symptom || '').trim(),
+          symptom: String(s.symptom || '').trim(),
           followups: Array.isArray(s.followups)
             ? s.followups.filter((f) => f && typeof f === 'object').map((f, idx) => (f.id ? f : Object.assign({ id: `fu_${s.id || 'c'}_${idx}` }, f)))
             : [],
@@ -194,8 +202,14 @@
       (x) => x && typeof x === 'object' && x.item && (Date.now() - (x.deletedAt || 0)) < 30 * 86400000
     );
     const targets = p.targets && typeof p.targets === 'object' ? p.targets : {};
+    const rawFam = p.family && typeof p.family === 'object' ? p.family : {};
+    const family = {
+      name: String(rawFam.name || '').trim(),
+      emoji: String(rawFam.emoji || '🏡').trim() || '🏡',
+      note: String(rawFam.note || '').trim()
+    };
     const meta = Object.assign({ demo: false, setupComplete: false }, p.meta && typeof p.meta === 'object' ? p.meta : {});
-    return { members, targets, daily, meds, sickness, recycleBin, meta };
+    return { family, members, targets, daily, meds, sickness, recycleBin, meta };
   }
 
   function ensureId(item, prefix, idx) {
@@ -227,6 +241,7 @@
             });
           });
           const kv = tx.objectStore(KV_STORE);
+          kv.put(snapshot.family, 'family');
           kv.put(snapshot.targets, 'targets');
           kv.put(snapshot.meta, 'meta');
           kv.put(order, ORDER_KEY);
@@ -258,10 +273,11 @@
     try {
       const tx = db.transaction(ALL_STORES, 'readonly');
       const kv = tx.objectStore(KV_STORE);
-      const [schemaReady, order, targets, meta, legacyIdbRaw, members, daily, meds, sickness, recycleBin] =
+      const [schemaReady, order, family, targets, meta, legacyIdbRaw, members, daily, meds, sickness, recycleBin] =
         await Promise.all([
           reqToPromise(kv.get(SCHEMA_READY_KEY)),
           reqToPromise(kv.get(ORDER_KEY)),
+          reqToPromise(kv.get('family')),
           reqToPromise(kv.get('targets')),
           reqToPromise(kv.get('meta')),
           legacyStorageKey ? reqToPromise(kv.get(legacyStorageKey)) : Promise.resolve(undefined),
@@ -274,6 +290,7 @@
 
       if (schemaReady) {
         return normalizeState({
+          family: family || { name: '', emoji: '🏡', note: '' },
           members: applyOrder(members, order && order.members),
           daily: applyOrder(daily, order && order.daily),
           meds: applyOrder(meds, order && order.meds),
