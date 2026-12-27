@@ -903,13 +903,17 @@
   @media (max-width: 767px){
     .backdrop.center .sheet.pm-map-sheet{width:min(100vw,100%);max-width:100vw;max-height:92dvh;border-radius:20px 20px 0 0}
     .pm-map-sheet .sheet-b{padding:10px 12px}
-    .pm-map-sheet .sheet-f{display:none}
+    .backdrop.center .sheet.pm-map-sheet .sheet-f{display:none!important}
     .pm-hdr-proj{max-width:136px}
     .pm-ctrl-strip{flex-wrap:wrap;overflow-x:visible;gap:6px;padding-bottom:0}
+    .pm-seg-view{order:1}
+    #pm-docs-toggle{order:2}
+    #pm-edit-toggle{order:3}
+    .pm-seg-hops{order:4}
     .pm-seg button{padding:3px 7px;font-size:11px}
     .pm-ctrl-btn{min-height:28px;padding:0 8px;font-size:11px}
     .pm-workspace{grid-template-columns:minmax(0,1fr);gap:8px}
-    .pm-outline-host,.pm-cy-host{height:min(52vh,390px)}
+    .pm-outline-host,.pm-cy-host{height:100%;min-height:clamp(260px,54dvh,460px)}
     .pm-inspector{padding:8px 10px;gap:6px}
     .pm-insp-head{flex-direction:row;align-items:center;gap:6px;flex-wrap:nowrap}
     .pm-insp-title{flex:1;min-width:0;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
