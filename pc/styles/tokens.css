@@ -192,6 +192,13 @@
     --radius-md: var(--pc-radius-md);
     --radius-lg: var(--pc-radius-lg);
     --radius-xl: var(--pc-radius-xl);
+    /* Optional Glass Chrome tokens (chrome-only; never applied to content cards) */
+    --pc-glass-bg: color-mix(in srgb, var(--pc-surface) 78%, transparent);
+    --pc-glass-bg-strong: color-mix(in srgb, var(--pc-surface) 88%, transparent);
+    --pc-glass-border: color-mix(in srgb, white 74%, var(--pc-line-strong));
+    --pc-glass-specular: inset 0 1px 0.5px rgba(255, 255, 255, 0.86), inset 0 -1px 0 rgba(255, 255, 255, 0.18);
+    --pc-glass-shadow: 0 10px 26px color-mix(in oklch, var(--pc-ink) 9%, transparent), 0 2px 6px color-mix(in oklch, var(--pc-ink) 4%, transparent), var(--pc-glass-specular);
+    --pc-glass-blur: blur(18px) saturate(165%);
   }
 
   /* Night mode via explicit toggle OR system preference when not overridden */
@@ -228,6 +235,12 @@
     --pc-shadow-3: 0 12px 32px oklch(5% 0 0 / 0.6), 0 0 0 1px oklch(100% 0 0 / 0.07);
     --pc-shadow-pop: 0 16px 46px oklch(5% 0 0 / 0.68);
 
+    --pc-glass-bg: color-mix(in srgb, var(--pc-surface) 74%, transparent);
+    --pc-glass-bg-strong: color-mix(in srgb, var(--pc-surface) 84%, transparent);
+    --pc-glass-border: color-mix(in srgb, white 16%, var(--pc-line));
+    --pc-glass-specular: inset 0 1px 0.5px rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+    --pc-glass-shadow: 0 14px 34px oklch(5% 0 0 / 0.48), var(--pc-glass-specular);
+
     --md-inverse-surface: oklch(94% 0.008 162);
     --md-inverse-on-surface: oklch(17% 0.008 162);
     --hover: color-mix(in oklch, var(--pc-brand) 13%, transparent);
@@ -263,7 +276,149 @@
       --pc-shadow-2: 0 4px 14px oklch(5% 0 0 / 0.48);
       --pc-shadow-3: 0 10px 30px oklch(5% 0 0 / 0.56);
       --pc-shadow-pop: 0 14px 44px oklch(5% 0 0 / 0.65);
+      --pc-glass-bg: color-mix(in srgb, var(--pc-surface) 74%, transparent);
+      --pc-glass-bg-strong: color-mix(in srgb, var(--pc-surface) 84%, transparent);
+      --pc-glass-border: color-mix(in srgb, white 16%, var(--pc-line));
+      --pc-glass-specular: inset 0 1px 0.5px rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+      --pc-glass-shadow: 0 14px 34px oklch(5% 0 0 / 0.48), var(--pc-glass-specular);
     }
+  }
+
+  /* Optional Accent Palettes (CoreUI Liquid Glass inspired, AA >= 4.5:1 verified) */
+  html[data-palette="indigo"] {
+    --pc-brand: #4A4B9D;
+    --pc-brand-hover: color-mix(in oklch, var(--pc-brand) 88%, black);
+    --pc-brand-soft: color-mix(in oklch, var(--pc-brand) 10%, var(--pc-surface));
+    --pc-on-brand: #FFFFFF;
+    --pc-on-brand-soft: #2E2F6E;
+    --pc-sage: #1E7A54;
+    --pc-sage-soft: color-mix(in oklch, var(--pc-sage) 10%, var(--pc-surface));
+    --pc-clay: #C23B34;
+    --pc-clay-soft: color-mix(in oklch, var(--pc-clay) 10%, var(--pc-surface));
+    --pc-amber: #9A4A06;
+    --pc-amber-soft: color-mix(in oklch, var(--pc-amber) 11%, var(--pc-surface));
+    --pc-iris: #524598;
+    --pc-iris-soft: color-mix(in oklch, var(--pc-iris) 10%, var(--pc-surface));
+    --pc-focus-ring: 0 0 0 3px color-mix(in oklch, var(--pc-brand) 28%, transparent);
+    --hover: color-mix(in oklch, var(--pc-brand) 7%, transparent);
+  }
+  html[data-theme="dark"][data-palette="indigo"] {
+    --pc-brand: #8D8FEF;
+    --pc-brand-hover: color-mix(in oklch, var(--pc-brand) 88%, white);
+    --pc-brand-soft: color-mix(in oklch, var(--pc-brand) 16%, var(--pc-surface));
+    --pc-on-brand: #0E0E16;
+    --pc-on-brand-soft: #E2E3FC;
+    --pc-sage: #66CA9E;
+    --pc-sage-soft: color-mix(in oklch, var(--pc-sage) 18%, var(--pc-surface));
+    --pc-clay: #F2827D;
+    --pc-clay-soft: color-mix(in oklch, var(--pc-clay) 18%, var(--pc-surface));
+    --pc-amber: #F3B842;
+    --pc-amber-soft: color-mix(in oklch, var(--pc-amber) 18%, var(--pc-surface));
+    --pc-iris: #B8B0F5;
+    --pc-iris-soft: color-mix(in oklch, var(--pc-iris) 18%, var(--pc-surface));
+    --hover: color-mix(in oklch, var(--pc-brand) 13%, transparent);
+  }
+
+  html[data-palette="slate"] {
+    --pc-brand: #3C4654;
+    --pc-brand-hover: color-mix(in oklch, var(--pc-brand) 88%, black);
+    --pc-brand-soft: color-mix(in oklch, var(--pc-brand) 10%, var(--pc-surface));
+    --pc-on-brand: #FFFFFF;
+    --pc-on-brand-soft: #26303C;
+    --pc-sage: #2D6D71;
+    --pc-sage-soft: color-mix(in oklch, var(--pc-sage) 10%, var(--pc-surface));
+    --pc-clay: #81492C;
+    --pc-clay-soft: color-mix(in oklch, var(--pc-clay) 10%, var(--pc-surface));
+    --pc-amber: #845908;
+    --pc-amber-soft: color-mix(in oklch, var(--pc-amber) 11%, var(--pc-surface));
+    --pc-iris: #4A547A;
+    --pc-iris-soft: color-mix(in oklch, var(--pc-iris) 10%, var(--pc-surface));
+    --pc-focus-ring: 0 0 0 3px color-mix(in oklch, var(--pc-brand) 28%, transparent);
+    --hover: color-mix(in oklch, var(--pc-brand) 7%, transparent);
+  }
+  html[data-theme="dark"][data-palette="slate"] {
+    --pc-brand: #7DB0C4;
+    --pc-brand-hover: color-mix(in oklch, var(--pc-brand) 88%, white);
+    --pc-brand-soft: color-mix(in oklch, var(--pc-brand) 16%, var(--pc-surface));
+    --pc-on-brand: #0E151A;
+    --pc-on-brand-soft: #D9EEF5;
+    --pc-sage: #72B9BD;
+    --pc-sage-soft: color-mix(in oklch, var(--pc-sage) 18%, var(--pc-surface));
+    --pc-clay: #DE8F68;
+    --pc-clay-soft: color-mix(in oklch, var(--pc-clay) 18%, var(--pc-surface));
+    --pc-amber: #E1C86A;
+    --pc-amber-soft: color-mix(in oklch, var(--pc-amber) 18%, var(--pc-surface));
+    --pc-iris: #9EAAC9;
+    --pc-iris-soft: color-mix(in oklch, var(--pc-iris) 18%, var(--pc-surface));
+    --hover: color-mix(in oklch, var(--pc-brand) 13%, transparent);
+  }
+
+  html[data-palette="moss"] {
+    --pc-brand: #4B6308;
+    --pc-brand-hover: color-mix(in oklch, var(--pc-brand) 88%, black);
+    --pc-brand-soft: color-mix(in oklch, var(--pc-brand) 10%, var(--pc-surface));
+    --pc-on-brand: #FFFFFF;
+    --pc-on-brand-soft: #2F3F04;
+    --pc-sage: #3F691A;
+    --pc-sage-soft: color-mix(in oklch, var(--pc-sage) 10%, var(--pc-surface));
+    --pc-clay: #B44318;
+    --pc-clay-soft: color-mix(in oklch, var(--pc-clay) 10%, var(--pc-surface));
+    --pc-amber: #875705;
+    --pc-amber-soft: color-mix(in oklch, var(--pc-amber) 11%, var(--pc-surface));
+    --pc-iris: #594C7C;
+    --pc-iris-soft: color-mix(in oklch, var(--pc-iris) 10%, var(--pc-surface));
+    --pc-focus-ring: 0 0 0 3px color-mix(in oklch, var(--pc-brand) 28%, transparent);
+    --hover: color-mix(in oklch, var(--pc-brand) 7%, transparent);
+  }
+  html[data-theme="dark"][data-palette="moss"] {
+    --pc-brand: #C1DE3A;
+    --pc-brand-hover: color-mix(in oklch, var(--pc-brand) 88%, white);
+    --pc-brand-soft: color-mix(in oklch, var(--pc-brand) 16%, var(--pc-surface));
+    --pc-on-brand: #182006;
+    --pc-on-brand-soft: #E8F4AD;
+    --pc-sage: #9FD455;
+    --pc-sage-soft: color-mix(in oklch, var(--pc-sage) 18%, var(--pc-surface));
+    --pc-clay: #F08860;
+    --pc-clay-soft: color-mix(in oklch, var(--pc-clay) 18%, var(--pc-surface));
+    --pc-amber: #E3B94F;
+    --pc-amber-soft: color-mix(in oklch, var(--pc-amber) 18%, var(--pc-surface));
+    --pc-iris: #B5A8DA;
+    --pc-iris-soft: color-mix(in oklch, var(--pc-iris) 18%, var(--pc-surface));
+    --hover: color-mix(in oklch, var(--pc-brand) 13%, transparent);
+  }
+
+  html[data-palette="rouge"] {
+    --pc-brand: #9A3F6D;
+    --pc-brand-hover: color-mix(in oklch, var(--pc-brand) 88%, black);
+    --pc-brand-soft: color-mix(in oklch, var(--pc-brand) 10%, var(--pc-surface));
+    --pc-on-brand: #FFFFFF;
+    --pc-on-brand-soft: #6A2549;
+    --pc-sage: #2F6C5A;
+    --pc-sage-soft: color-mix(in oklch, var(--pc-sage) 10%, var(--pc-surface));
+    --pc-clay: #B93A2A;
+    --pc-clay-soft: color-mix(in oklch, var(--pc-clay) 10%, var(--pc-surface));
+    --pc-amber: #8A5409;
+    --pc-amber-soft: color-mix(in oklch, var(--pc-amber) 11%, var(--pc-surface));
+    --pc-iris: #67467B;
+    --pc-iris-soft: color-mix(in oklch, var(--pc-iris) 10%, var(--pc-surface));
+    --pc-focus-ring: 0 0 0 3px color-mix(in oklch, var(--pc-brand) 28%, transparent);
+    --hover: color-mix(in oklch, var(--pc-brand) 7%, transparent);
+  }
+  html[data-theme="dark"][data-palette="rouge"] {
+    --pc-brand: #E08AB5;
+    --pc-brand-hover: color-mix(in oklch, var(--pc-brand) 88%, white);
+    --pc-brand-soft: color-mix(in oklch, var(--pc-brand) 16%, var(--pc-surface));
+    --pc-on-brand: #181114;
+    --pc-on-brand-soft: #F8DCE9;
+    --pc-sage: #73B8A2;
+    --pc-sage-soft: color-mix(in oklch, var(--pc-sage) 18%, var(--pc-surface));
+    --pc-clay: #EE7E6E;
+    --pc-clay-soft: color-mix(in oklch, var(--pc-clay) 18%, var(--pc-surface));
+    --pc-amber: #E6B75A;
+    --pc-amber-soft: color-mix(in oklch, var(--pc-amber) 18%, var(--pc-surface));
+    --pc-iris: #C19ED6;
+    --pc-iris-soft: color-mix(in oklch, var(--pc-iris) 18%, var(--pc-surface));
+    --hover: color-mix(in oklch, var(--pc-brand) 13%, transparent);
   }
 
   @media (prefers-contrast: more) {
@@ -272,6 +427,12 @@
       --pc-line-strong: color-mix(in oklch, var(--pc-ink) 55%, transparent);
       --pc-ink-2: var(--pc-ink);
       --pc-ink-3: color-mix(in oklch, var(--pc-ink) 78%, transparent);
+      --pc-glass-bg: var(--pc-surface);
+      --pc-glass-bg-strong: var(--pc-surface);
+      --pc-glass-border: var(--pc-line-strong);
+      --pc-glass-specular: none;
+      --pc-glass-shadow: var(--pc-shadow-2);
+      --pc-glass-blur: none;
     }
   }
 
@@ -280,6 +441,11 @@
       --pc-dur-fast: 0.01ms;
       --pc-dur-med: 0.01ms;
       --pc-dur-slow: 0.01ms;
+      --pc-glass-bg: var(--pc-surface);
+      --pc-glass-bg-strong: var(--pc-surface);
+      --pc-glass-specular: none;
+      --pc-glass-shadow: var(--pc-shadow-2);
+      --pc-glass-blur: none;
     }
   }
 
@@ -287,5 +453,10 @@
     --pc-dur-fast: 0.01ms;
     --pc-dur-med: 0.01ms;
     --pc-dur-slow: 0.01ms;
+    --pc-glass-bg: var(--pc-surface);
+    --pc-glass-bg-strong: var(--pc-surface);
+    --pc-glass-specular: none;
+    --pc-glass-shadow: var(--pc-shadow-2);
+    --pc-glass-blur: none;
   }
 }
