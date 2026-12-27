@@ -136,7 +136,8 @@ const SLASH_ITEMS = [
   { title: 'Table', cmd: 'table', desc: '3×3 table', cat: 'Blocks' },
   { title: 'Divider', cmd: 'line', desc: 'Horizontal rule', cat: 'Blocks' },
   { title: 'Flow step', cmd: 'step', desc: 'Link flow step', cat: 'Links', host: true },
-  { title: 'Note link', cmd: 'note', desc: 'Link another note', cat: 'Links', host: true }
+  { title: 'Note link', cmd: 'note', desc: 'Link another note', cat: 'Links', host: true },
+  { title: 'Promote to Task', cmd: 'promote', desc: 'Promote checklist item to task', cat: 'Links', host: true }
 ];
 
 function applyLocalSlash(editor, cmd) {
