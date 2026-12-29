@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0A9B8E"/>
+      <stop offset="100%" stop-color="#006B63"/>
+    </linearGradient>
+    <linearGradient id="pocketGrad" x1="0.3" y1="0" x2="0.7" y2="1">
+      <stop offset="0%" stop-color="#C8EDE8"/>
+      <stop offset="100%" stop-color="#9ED9D1"/>
+    </linearGradient>
+    <filter id="soft" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#003D38" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+
+  <!-- Full-bleed square background — no white margins (maskable-safe) -->
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <!-- Soft rounded inset for visual depth without transparent corners -->
+  <rect x="18" y="18" width="476" height="476" rx="96" fill="url(#bg)" opacity="0.35"/>
+
+  <!-- Pocket body -->
+  <g filter="url(#soft)">
+    <path d="M118 235
+             C118 215 132 200 155 200
+             L357 200
+             C380 200 394 215 394 235
+             L394 385
+             C394 415 376 435 346 435
+             L166 435
+             C136 435 118 415 118 385
+             Z" fill="url(#pocketGrad)"/>
+    <path d="M140 228
+             C140 218 148 210 162 210
+             L350 210
+             C364 210 372 218 372 228
+             L372 265
+             C372 275 364 282 350 282
+             L162 282
+             C148 282 140 275 140 265
+             Z" fill="#7EC4BB" opacity="0.9"/>
+  </g>
+
+  <!-- Dashed stitching -->
+  <path d="M155 248 Q256 242 357 248" fill="none" stroke="#006B63" stroke-width="3.5" stroke-dasharray="7 6" stroke-linecap="round" opacity="0.4"/>
+  <path d="M140 300 L140 400" fill="none" stroke="#006B63" stroke-width="2.8" stroke-dasharray="5 5" opacity="0.28"/>
+  <path d="M372 300 L372 400" fill="none" stroke="#006B63" stroke-width="2.8" stroke-dasharray="5 5" opacity="0.28"/>
+  <path d="M160 420 Q256 428 352 420" fill="none" stroke="#006B63" stroke-width="2.8" stroke-dasharray="5 5" opacity="0.25"/>
+
+  <!-- Back card (slightly tilted) — no pure white -->
+  <g transform="rotate(-7 230 180)">
+    <rect x="155" y="115" width="145" height="175" rx="14" fill="#B8E4DE"/>
+    <line x1="175" y1="150" x2="280" y2="150" stroke="#5BA89F" stroke-width="7" stroke-linecap="round" opacity="0.55"/>
+    <line x1="175" y1="175" x2="265" y2="175" stroke="#5BA89F" stroke-width="7" stroke-linecap="round" opacity="0.4"/>
+    <line x1="175" y1="200" x2="250" y2="200" stroke="#5BA89F" stroke-width="7" stroke-linecap="round" opacity="0.3"/>
+    <circle cx="190" cy="235" r="10" fill="none" stroke="#2E8B8B" stroke-width="3"/>
+    <path d="M184 235l5 5 10-11" fill="none" stroke="#2E8B8B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Front card — mint paper, not white -->
+  <g transform="rotate(5 290 195)">
+    <rect x="210" y="130" width="155" height="185" rx="14" fill="#D2EFEB"/>
+    <circle cx="250" cy="175" r="12" fill="#E05A4E"/>
+    <circle cx="295" cy="210" r="12" fill="#2E8B8B"/>
+    <circle cx="250" cy="250" r="12" fill="#E8A838"/>
+    <path d="M250 187 C250 200 295 195 295 198" fill="none" stroke="#2E8B8B" stroke-width="4" stroke-linecap="round"/>
+    <path d="M295 222 C280 235 260 235 250 238" fill="none" stroke="#2E8B8B" stroke-width="4" stroke-linecap="round"/>
+    <line x1="320" y1="165" x2="350" y2="165" stroke="#5BA89F" stroke-width="5" stroke-linecap="round"/>
+    <line x1="320" y1="185" x2="345" y2="185" stroke="#5BA89F" stroke-width="5" stroke-linecap="round"/>
+    <g transform="translate(330 240) rotate(35)">
+      <rect x="0" y="0" width="8" height="28" rx="2" fill="#5BA89F"/>
+      <polygon points="0,28 8,28 4,36" fill="#E8A838"/>
+    </g>
+  </g>
+</svg>

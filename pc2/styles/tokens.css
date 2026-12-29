@@ -1,0 +1,160 @@
+/* ==========================================================================
+   PocketCards — Design Tokens (Modern Precision, 2026)
+   OKLCH-first color system with color-mix(), @layer cascade, and dark mode
+   ========================================================================== */
+
+@layer tokens, base, shell, components, views, utilities;
+
+@layer tokens {
+  :root {
+    color-scheme: light;
+
+    /* ── Typography ─────────────────────────────────────────────────────── */
+    --font-sans: "Inter", "Plus Jakarta Sans", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    --text-xs: 0.75rem;      /* 12px */
+    --text-sm: 0.8125rem;    /* 13px */
+    --text-base: 0.9375rem;  /* 15px */
+    --text-md: 1rem;         /* 16px */
+    --text-lg: 1.1875rem;    /* 19px */
+    --text-xl: 1.5rem;       /* 24px */
+    --text-2xl: 1.875rem;    /* 30px */
+
+    --leading-tight: 1.25;
+    --leading-snug: 1.4;
+    --leading-normal: 1.55;
+    --leading-relaxed: 1.65;
+
+    --tracking-tight: -0.022em;
+    --tracking-normal: -0.006em;
+    --tracking-wide: 0.04em;
+
+    /* ── Brand Accent (Deep Teal / Forest) ──────────────────────────────── */
+    --brand-h: 172;
+    --brand-50:  oklch(0.97 0.015 var(--brand-h));
+    --brand-100: oklch(0.93 0.032 var(--brand-h));
+    --brand-200: oklch(0.86 0.058 var(--brand-h));
+    --brand-500: oklch(0.52 0.105 var(--brand-h));
+    --brand-600: oklch(0.45 0.102 var(--brand-h));
+    --brand-700: oklch(0.38 0.090 var(--brand-h));
+
+    --accent: var(--brand-600);
+    --accent-hover: var(--brand-700);
+    --accent-contrast: oklch(0.99 0.003 var(--brand-h));
+    --accent-soft: color-mix(in oklch, var(--accent) 10%, transparent);
+    --accent-soft-strong: color-mix(in oklch, var(--accent) 16%, transparent);
+
+    /* ── Surfaces (Warm Paper Canvas + Pure White) ──────────────────────── */
+    --canvas: oklch(0.978 0.004 85);          /* Warm off-white paper */
+    --surface: oklch(1 0 0);                  /* Pure white card/pane */
+    --surface-subtle: oklch(0.964 0.004 85);  /* Muted inset / hover */
+    --surface-elevated: oklch(1 0 0);         /* Popover / modal */
+    --surface-sunken: oklch(0.952 0.005 85);  /* Track / input bg */
+
+    /* ── Text Hierarchy ─────────────────────────────────────────────────── */
+    --text-1: oklch(0.20 0.012 75);           /* Primary ink */
+    --text-2: oklch(0.44 0.012 75);           /* Secondary */
+    --text-3: oklch(0.60 0.010 75);           /* Muted / metadata */
+    --text-4: oklch(0.72 0.008 75);           /* Placeholder */
+
+    /* ── Borders & Dividers ─────────────────────────────────────────────── */
+    --border: oklch(0.905 0.006 80);
+    --border-strong: oklch(0.835 0.008 80);
+    --border-subtle: color-mix(in oklch, var(--border) 60%, transparent);
+
+    /* ── Semantic Status ────────────────────────────────────────────────── */
+    --status-todo: oklch(0.58 0.02 250);
+    --status-doing: oklch(0.56 0.14 245);
+    --status-waiting: oklch(0.64 0.14 75);
+    --status-done: oklch(0.54 0.13 158);
+    --status-overdue: oklch(0.57 0.19 25);
+
+    --status-todo-bg: color-mix(in oklch, var(--status-todo) 11%, transparent);
+    --status-doing-bg: color-mix(in oklch, var(--status-doing) 12%, transparent);
+    --status-waiting-bg: color-mix(in oklch, var(--status-waiting) 14%, transparent);
+    --status-done-bg: color-mix(in oklch, var(--status-done) 12%, transparent);
+    --status-overdue-bg: color-mix(in oklch, var(--status-overdue) 12%, transparent);
+
+    /* ── Spacing Scale ──────────────────────────────────────────────────── */
+    --space-1: 0.25rem;   /* 4px */
+    --space-2: 0.5rem;    /* 8px */
+    --space-3: 0.75rem;   /* 12px */
+    --space-4: 1rem;      /* 16px */
+    --space-5: 1.25rem;   /* 20px */
+    --space-6: 1.5rem;    /* 24px */
+    --space-8: 2rem;      /* 32px */
+    --space-10: 2.5rem;   /* 40px */
+
+    /* ── Radii (Restrained 10–14px) ─────────────────────────────────────── */
+    --radius-xs: 6px;
+    --radius-sm: 8px;
+    --radius-md: 10px;
+    --radius-lg: 12px;
+    --radius-xl: 14px;
+    --radius-pill: 9999px;
+
+    /* ── Elevation & Shadows (Subtle, crisp) ────────────────────────────── */
+    --shadow-xs: 0 1px 2px oklch(0.18 0.01 75 / 0.04);
+    --shadow-sm: 0 1px 3px oklch(0.18 0.01 75 / 0.05), 0 1px 2px oklch(0.18 0.01 75 / 0.03);
+    --shadow-md: 0 6px 20px oklch(0.18 0.01 75 / 0.07), 0 2px 6px oklch(0.18 0.01 75 / 0.04);
+    --shadow-lg: 0 18px 44px oklch(0.15 0.01 75 / 0.12), 0 4px 12px oklch(0.15 0.01 75 / 0.05);
+
+    /* ── Layout Dimensions ──────────────────────────────────────────────── */
+    --nav-width: 228px;
+    --topbar-height: 54px;
+    --mobile-nav-height: 62px;
+
+    /* ── Motion ─────────────────────────────────────────────────────────── */
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --dur-fast: 120ms;
+    --dur-normal: 180ms;
+
+    /* ── Legacy / Vendor Bridge Variables (for Tiptap inline-pop) ───────── */
+    --bg: var(--canvas);
+    --card: var(--surface);
+    --text: var(--text-1);
+    --text2: var(--text-2);
+    --text3: var(--text-3);
+    --line: var(--border);
+    --pc-brand: var(--accent);
+    --brand-soft: var(--accent-soft);
+  }
+
+  /* ── Dark Mode (First-class, warm slate/charcoal, not harsh #000) ──── */
+  [data-theme="dark"] {
+    color-scheme: dark;
+
+    --canvas: oklch(0.165 0.008 245);
+    --surface: oklch(0.205 0.009 245);
+    --surface-subtle: oklch(0.238 0.010 245);
+    --surface-elevated: oklch(0.230 0.010 245);
+    --surface-sunken: oklch(0.145 0.007 245);
+
+    --accent: oklch(0.66 0.115 var(--brand-h));
+    --accent-hover: oklch(0.72 0.120 var(--brand-h));
+    --accent-contrast: oklch(0.14 0.015 var(--brand-h));
+    --accent-soft: color-mix(in oklch, var(--accent) 16%, transparent);
+    --accent-soft-strong: color-mix(in oklch, var(--accent) 24%, transparent);
+
+    --text-1: oklch(0.94 0.006 85);
+    --text-2: oklch(0.74 0.008 245);
+    --text-3: oklch(0.56 0.008 245);
+    --text-4: oklch(0.44 0.008 245);
+
+    --border: oklch(0.295 0.010 245);
+    --border-strong: oklch(0.365 0.012 245);
+    --border-subtle: color-mix(in oklch, var(--border) 65%, transparent);
+
+    --status-todo: oklch(0.70 0.02 250);
+    --status-doing: oklch(0.70 0.13 245);
+    --status-waiting: oklch(0.75 0.13 75);
+    --status-done: oklch(0.68 0.13 158);
+    --status-overdue: oklch(0.69 0.17 25);
+
+    --shadow-xs: 0 1px 2px oklch(0.05 0.01 245 / 0.28);
+    --shadow-sm: 0 2px 6px oklch(0.05 0.01 245 / 0.32);
+    --shadow-md: 0 8px 24px oklch(0.05 0.01 245 / 0.42);
+    --shadow-lg: 0 20px 50px oklch(0.04 0.01 245 / 0.56);
+  }
+}
