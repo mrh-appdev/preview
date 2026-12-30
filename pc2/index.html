@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=6.5.69" />
-<script src="./vendor/tiptap-note-editor.js?v=6.5.69" defer></script>
-<script src="./vendor/cytoscape.min.js?v=6.5.69" defer></script>
-<script src="./src/ui-components.js?v=6.5.69" defer></script>
-<script src="./src/tasks-hub.js?v=6.5.69" defer></script>
-<script src="./src/project-map.js?v=6.5.69" defer></script>
-<script src="./src/table-export.js?v=6.5.69" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=6.5.69" />
-<link rel="stylesheet" href="./styles/components.css?v=6.5.69" />
+<link rel="manifest" href="./manifest.webmanifest?v=6.5.70" />
+<script src="./vendor/tiptap-note-editor.js?v=6.5.70" defer></script>
+<script src="./vendor/cytoscape.min.js?v=6.5.70" defer></script>
+<script src="./src/ui-components.js?v=6.5.70" defer></script>
+<script src="./src/tasks-hub.js?v=6.5.70" defer></script>
+<script src="./src/project-map.js?v=6.5.70" defer></script>
+<script src="./src/table-export.js?v=6.5.70" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=6.5.70" />
+<link rel="stylesheet" href="./styles/components.css?v=6.5.70" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -618,7 +618,7 @@ html[data-theme="dark"] .sl-side{
   background:color-mix(in srgb, var(--pc-paper) 92%, transparent);
 }
 
-/* ===== Unified Task Card (.pc-task-card) — v6.5.69 ===== */
+/* ===== Unified Task Card (.pc-task-card) — v6.5.70 ===== */
 .pc-task-card{
   display:flex;align-items:flex-start;gap:12px;
   padding:14px 16px;margin-bottom:8px;
@@ -2566,7 +2566,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:5,minor:69,build:'20261231.0007'};
+const APP_VER={significant:6,major:5,minor:70,build:'20261231.0053'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -3717,7 +3717,7 @@ function openHubTriageDock(taskId,opts={}){
 }
 
 async function openReminderHub(){
-  const hubApi=ensureTasksHubInit();
+  const hubApi=ensureTasksHubInit()||{compareByDue:(a,b)=>0,renderTimelineHtml:()=>'',refreshQueue:()=>{}};
   const summary=await getHomeSummary(S.allTasks);
   const groups=summary.groups;
   const rhTab=getRemHubTab();
@@ -14951,7 +14951,7 @@ async function renderDashboard(){
   if(prevMain && S.dashScrollTo==null){
     S.dashScrollTop=prevMain.scrollTop;
   }
-  const hubApi=ensureTasksHubInit();
+  const hubApi=ensureTasksHubInit()||{compareByDue:(a,b)=>{const da=(a.task?.fields?.dueDate||'').slice(0,10);const db=(b.task?.fields?.dueDate||'').slice(0,10);return da.localeCompare(db)}};
   const tasks=S.allTasks||[];
   const projects=S.projects||[];
   const summary=await getHomeSummary(tasks);
