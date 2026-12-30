@@ -89,7 +89,7 @@
     --pc-ink-3: oklch(47% 0.014 162);       /* #5B635F (>= 4.5:1 AA) */
     --pc-text-primary: var(--pc-ink);
     --pc-text-secondary: var(--pc-ink-2);
-    --pc-paper: oklch(96.0% 0.025 72);      /* 米紙色 rice paper */
+    --pc-paper: oklch(97.6% 0.014 80);      /* 月白 moon white */
     --pc-surface: oklch(100% 0 0);          /* #FFFFFF card */
     --pc-surface-med: oklch(95.8% 0.004 110); /* #F2F2EE subtle surface */
     --pc-surface-high: oklch(93.2% 0.005 110);
