@@ -1,3 +1,14 @@
+## [7.3.8] — 2027-01-01
+
+### Changed
+- **Left menu** (Workspace and Flows): All Flows, Projects, Reminder, Flow's Notes, Tasks, Notes.
+- **Flows rail**: After the shared items, a divider and the selected project's flow list. Switch Project button removed.
+- **Help & Tutorial**: Includes the shortcuts and hotkeys list.
+- **Search**: New Flow, New Project, Go to Home / Workspace / Flows, Add task in Reminder, and each Settings item.
+- **Project Health**: Each card shows the project status.
+
+---
+
 ## [7.3.7] — 2027-01-01
 
 ### Fixed

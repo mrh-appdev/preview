@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=7.3.7" />
-<script src="./vendor/tiptap-note-editor.js?v=7.3.7" defer></script>
-<script src="./vendor/cytoscape.min.js?v=7.3.7" defer></script>
-<script src="./src/ui-components.js?v=7.3.7" defer></script>
-<script src="./src/tasks-hub.js?v=7.3.7" defer></script>
-<script src="./src/project-map.js?v=7.3.7" defer></script>
-<script src="./src/table-export.js?v=7.3.7" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=7.3.7" />
-<link rel="stylesheet" href="./styles/components.css?v=7.3.7" />
+<link rel="manifest" href="./manifest.webmanifest?v=7.3.8" />
+<script src="./vendor/tiptap-note-editor.js?v=7.3.8" defer></script>
+<script src="./vendor/cytoscape.min.js?v=7.3.8" defer></script>
+<script src="./src/ui-components.js?v=7.3.8" defer></script>
+<script src="./src/tasks-hub.js?v=7.3.8" defer></script>
+<script src="./src/project-map.js?v=7.3.8" defer></script>
+<script src="./src/table-export.js?v=7.3.8" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=7.3.8" />
+<link rel="stylesheet" href="./styles/components.css?v=7.3.8" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2668,7 +2668,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:7,major:3,minor:7,build:'20270101.0035'};
+const APP_VER={significant:7,major:3,minor:8,build:'20270101.0035'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -5654,6 +5654,13 @@ async function openQuickJump(){
   let grpFilter='all';
   const actions=[
     {key:'act:new-action',group:'action',badge:'Action',pill:'pill-b',label:'New Action',sub:'Create action in Workspace',kbd:'N',hay:'new action create task add todo',run:async()=>{await quickCreateAction()}},
+    {key:'act:new-flow',group:'action',badge:'Flow',pill:'pill-b',label:'New Flow',sub:'Create a walkthrough in the current project',kbd:'',hay:'new flow create walkthrough diagram',run:async()=>{S.module='flows';await render();document.getElementById('fl-left-new-flow')?.click()}},
+    {key:'act:new-project',group:'action',badge:'Project',pill:'pill-b',label:'New Project',sub:'Open Project Manager to add a project',kbd:'',hay:'new project create',run:async()=>{openProjectManager()}},
+    {key:'act:go-home',group:'action',badge:'Go',pill:'pill-n',label:'Go to Home',sub:'Open the dashboard',kbd:'1',hay:'go home dashboard',run:async()=>{S.module='dashboard';await render()}},
+    {key:'act:go-workspace',group:'action',badge:'Go',pill:'pill-n',label:'Go to Workspace',sub:'Open the task list',kbd:'2',hay:'go workspace tasks',run:async()=>{S.module='workspace';await render()}},
+    {key:'act:go-flows',group:'action',badge:'Go',pill:'pill-n',label:'Go to Flows',sub:'Open the flow canvas',kbd:'3',hay:'go flows whiteboard',run:async()=>{S.module='flows';await render()}},
+    {key:'act:add-reminder',group:'action',badge:'Reminder',pill:'pill-o',label:'Add task in Reminder',sub:'Capture a due-today item',kbd:'',hay:'add task reminder quick add',run:async()=>{await quickCreateNote({title:'',due:now().slice(0,10)})}},
+    ...['profile','appearance','security','milestones','statuses','tags','templates','backup','data','updates','legal'].map(id=>({key:'set:'+id,group:'action',badge:'Settings',pill:'pill-n',label:'Settings · '+id[0].toUpperCase()+id.slice(1),sub:'Open this settings item',kbd:'',hay:'settings '+id+' go to',run:async()=>{S.module='settings';S.setSection=id;S.setMobileDetail=true;await render()}})),
     {key:'act:new-note',group:'action',badge:'Note',pill:'pill-g',label:'New Note',sub:'Create rich note',kbd:'',hay:'new note create memo doc',run:async()=>{await quickCreateNote({title:'Untitled note'})}},
     {key:'act:today',group:'action',badge:'View',pill:'pill-n',label:'Go to Today',sub:'Open Workspace Today stream',kbd:'',hay:'today view schedule hubs',run:async()=>{S.module='workspace';S.wsView='today';S.wsProj='all';await saveUI();await render()}},
     {key:'act:reminders',group:'action',badge:'Hub',pill:'pill-o',label:'Open Reminder Hub',sub:'Overdue, Today & Waiting',kbd:'',hay:'reminder hub bell notifications waiting follow up',run:async()=>{await openReminderHub()}},
@@ -7650,7 +7657,7 @@ async function renderWorkspace(){
   if(!isMobile()&&(!S.activeId||!S.allTasks.some(t=>t.id===S.activeId)))S.activeId=items[0]?items[0].t.id:null;
   if(isMobile()&&S.activeId&&!S.allTasks.some(t=>t.id===S.activeId))S.activeId=null;
 
-  const viewTitles={today:'Today',all:'All Actions',overdue:'Overdue',tasks:'Tasks',flows:'From Flows',memos:'Notes',followup:'Follow-up'};
+  const viewTitles={today:'Today',all:'All Actions',overdue:'Overdue',tasks:'Tasks',flows:"Flow's Notes",memos:'Notes',followup:'Follow-up'};
   const todayLabel=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'});
   const useRatio=window.innerWidth>760&&typeof S.detailRatio==='number'&&Number.isFinite(S.detailRatio);
   const detStyle=useRatio?`style="width:${(S.detailRatio*100).toFixed(2)}vw"`:(window.innerWidth>760&&S.detailWidth?`style="width:${S.detailWidth}px"`:'');
@@ -7713,15 +7720,12 @@ async function renderWorkspace(){
     <aside class="sl-side ${S.railPinned?'pinned':''} ${S.drawerOpen?'open':''}">
       <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="sl-side-close" title="Close drawer" aria-label="Close drawer" style="display:none;align-self:flex-end;margin-bottom:4px">${ico('x',16)}</button>
       <div class="nav-sec-lbl sl-rail-hide">Workspace</div>
-      <div class="sl-nav-item ${S.wsView==='all'&&!S.railCol?'on':''}" data-wsv="all" title="All Actions" role="button" tabindex="0">${ico('checkSq',16)}<span class="sl-nav-txt">All Actions</span></div>
+      <div class="sl-nav-item" data-go="flows" title="All Flows" role="button" tabindex="0">${ico('flow',16)}<span class="sl-nav-txt">All Flows</span></div>
       <div class="sl-nav-item pc-rail-opens ${S.railCol==='projects'?'on':''}" data-rail="projects" title="Projects" role="button" tabindex="0">${ico('folder',16)}<span class="sl-nav-txt">Projects</span><span class="pc-rail-chev" aria-hidden="true">›</span></div>
       <div class="sl-nav-item pc-rail-opens ${S.railCol==='reminder'?'on':''}" data-rail="reminder" title="Reminder" role="button" tabindex="0">${ico('bell',16)}<span class="sl-nav-txt">Reminder</span><span class="pc-rail-chev" aria-hidden="true">›</span></div>
-      <div class="sl-nav-item ${S.wsView==='flows'?'on':''}" data-wsv="flows" title="From Flows" role="button" tabindex="0">${ico('flow',16)}<span class="sl-nav-txt">From Flows</span></div>
+      <div class="sl-nav-item ${S.wsView==='flows'?'on':''}" data-wsv="flows" title="Flow's Notes" role="button" tabindex="0">${ico('note',16)}<span class="sl-nav-txt">Flow's Notes</span></div>
       <div class="sl-nav-item ${S.wsView==='tasks'?'on':''}" data-wsv="tasks" title="Tasks" role="button" tabindex="0">${ico('checkSq',16)}<span class="sl-nav-txt">Tasks</span></div>
       <div class="sl-nav-item ${S.wsView==='memos'?'on':''}" data-wsv="memos" title="Notes" role="button" tabindex="0">${ico('note',16)}<span class="sl-nav-txt">Notes</span></div>
-      <div class="sl-nav-item pc-rail-opens pc-rail-wide-only ${S.railCol==='tags'?'on':''}" data-rail="tags" title="Tags" role="button" tabindex="0">${ico('tag',16)}<span class="sl-nav-txt">Tags</span><span class="pc-rail-chev" aria-hidden="true">›</span></div>
-      <div class="pc-rail-sep" aria-hidden="true"></div>
-      <div class="sl-nav-item pc-rail-opens pc-rail-wide-only ${S.railCol==='pin'?'on':''}" data-rail="pin" title="Pin" role="button" tabindex="0">${ico('pin',16)}<span class="sl-nav-txt">Pin</span><span class="pc-rail-chev" aria-hidden="true">›</span></div>
       <button type="button" class="pc-device-tip" id="pc-device-tip-btn" title="點擊命名此裝置" aria-label="Name this device">
         <span class="pc-device-dot"></span>
         <span class="sl-nav-txt">${typeof getDeviceLabel==='function'?esc(getDeviceLabel()):'Device'}</span>
@@ -7875,6 +7879,7 @@ async function renderWorkspace(){
   root.querySelector('#sl-switch-proj')?.addEventListener('click',()=>{S.drawerOpen=false;openProjectManager()});
   try{wireHubPinsNav(root)}catch(_){}
   try{wireRailColumn(root)}catch(_){}
+  root.querySelectorAll('[data-go="flows"]').forEach(el=>el.onclick=()=>{S.module='flows';S.drawerOpen=false;render()});
   root.querySelector('#sl-map-btn')?.addEventListener('click',()=>openProjectMap());
   root.querySelectorAll('[data-wsp]').forEach(el=>el.onclick=async()=>{
     await flushAllHostEditors();
@@ -12608,20 +12613,13 @@ function renderFlows(){
       <div class="sl-nav-item" id="fl-all-flows-btn" title="All Flows" role="button" tabindex="0">${ico('flow',16)}<span class="sl-nav-txt">All Flows</span></div>
       <div class="sl-nav-item pc-rail-opens ${S.railCol==='projects'?'on':''}" data-rail="projects" title="Projects">${ico('folder',16)}<span class="sl-nav-txt">Projects</span><span class="pc-rail-chev">›</span></div>
       <div class="sl-nav-item pc-rail-opens ${S.railCol==='reminder'?'on':''}" data-rail="reminder" title="Reminder">${ico('bell',16)}<span class="sl-nav-txt">Reminder</span><span class="pc-rail-chev">›</span></div>
-      <div class="sl-nav-item" data-wsv="flows" title="From Flows">${ico('flow',16)}<span class="sl-nav-txt">From Flows</span></div>
+      <div class="sl-nav-item" data-wsv="flows" title="Flow's Notes">${ico('note',16)}<span class="sl-nav-txt">Flow's Notes</span></div>
       <div class="sl-nav-item" data-wsv="tasks" title="Tasks">${ico('checkSq',16)}<span class="sl-nav-txt">Tasks</span></div>
       <div class="sl-nav-item" data-wsv="memos" title="Notes">${ico('note',16)}<span class="sl-nav-txt">Notes</span></div>
-      <div class="sl-nav-item pc-rail-opens pc-rail-wide-only ${S.railCol==='tags'?'on':''}" data-rail="tags" title="Tags">${ico('tag',16)}<span class="sl-nav-txt">Tags</span><span class="pc-rail-chev">›</span></div>
       <div class="pc-rail-sep"></div>
-      <div class="sl-nav-item pc-rail-opens pc-rail-wide-only ${S.railCol==='pin'?'on':''}" data-rail="pin" title="Pin">${ico('pin',16)}<span class="sl-nav-txt">Pin</span><span class="pc-rail-chev">›</span></div>
-      <div class="m3-split sl-rail-hide" id="fl-all-split" style="width:100%;margin-bottom:4px">
-        <button type="button" class="m3-split-main on" id="fl-all-flows-btn" title="All Flows by Project">${ico('flow',15)}<span class="sl-nav-txt">All Flows</span></button>
-        <span class="m3-split-sep"></span>
-        <button type="button" class="m3-split-more" id="fl-all-add" title="Add Flow, Note, or Project" aria-label="Add Flow, Note, or Project" style="padding:6px 10px">${ico('plus',14)}</button>
-      </div>
-      <div class="sl-sec sl-rail-hide"><span>Flows (${esc(S.project.code)})</span><button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="fl-left-new-flow" style="min-height:22px;padding:0 7px;font-size:10.5px">${ico('plus',11)} Flow</button></div>
-      ${(S.diagrams||[]).length?(S.diagrams||[]).map(d=>`<div class="sl-nav-item sl-rail-hide ${S.diagram?.id===d.id?'on':''}" data-fl-sw="${d.id}" title="${esc(d.title||'Walkthrough')}">${ico('flow',14)}<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(d.title||'Walkthrough')}</span><button type="button" class="pc-inline-icon-btn" data-fl-ren="${d.id}" title="Rename flow" aria-label="Rename">✎</button><button type="button" class="pc-inline-icon-btn pc-inline-icon-btn--danger" data-fl-del="${d.id}" title="Move flow to Recycle Bin" aria-label="Delete flow">${ico('x',14)}</button></div>`).join(''):'<div class="sc-empty sl-rail-hide" style="padding:4px 10px;font-size:11px;color:var(--text3)">No flows yet — click +</div>'}
-      <button type="button" class="sl-switch-btn" id="fl-switch-proj" title="Projects (Ctrl/Cmd+Shift+P)" aria-label="Switch Project">${ico('folder',15)}<span class="sl-nav-txt">Switch Project</span><span class="sl-switch-code">${esc(S.project?.code||'PRJ')}</span></button>
+      <div class="sl-sec"><span>${esc(S.project?.code||'Project')}</span><button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="fl-left-new-flow" style="min-height:22px;padding:0 7px;font-size:10.5px">${ico('plus',11)} Flow</button></div>
+      ${(S.diagrams||[]).length?(S.diagrams||[]).map(d=>`<div class="sl-nav-item ${S.diagram?.id===d.id?'on':''}" data-fl-sw="${d.id}" title="${esc(d.title||'Walkthrough')}">${ico('flow',14)}<span class="sl-nav-txt" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(d.title||'Walkthrough')}</span></div>`).join(''):'<div class="sc-empty" style="padding:4px 10px;font-size:11px;color:var(--text3)">No flows yet</div>'}
+
       ${typeof renderHubPinsNavHtml==='function'?renderHubPinsNavHtml('flows'):''}
 
     </aside>
@@ -15157,6 +15155,18 @@ function openTutorialModal(){
         <div>Create a flow with <b>+ New Flow</b> or <b>Import MD</b>. On mobile, toolbars start hidden — tap to show them. Lock a flow to prevent accidental edits. Use quick-connect handles, snap guides, node finder, and restore from <b>Snapshots</b>. Linked flow steps appear as clickable references in notes.</div>
       </div>
       <div class="set-card" style="padding:12px 14px">
+        <div style="font-weight:800;color:var(--text);margin-bottom:4px">Shortcuts & Hotkeys</div>
+        <div class="layer-row"><span style="flex:1">Search</span><span><span class="kbd">Ctrl/⌘ + K</span> <span class="kbd">/</span></span></div>
+        <div class="layer-row"><span style="flex:1">Home / Workspace / Flows / Comments / Reminders / Settings</span><span><span class="kbd">1</span> <span class="kbd">2</span> <span class="kbd">3</span> <span class="kbd">4</span> <span class="kbd">5</span> <span class="kbd">6</span></span></div>
+        <div class="layer-row"><span style="flex:1">Shortcuts / Close</span><span><span class="kbd">?</span> <span class="kbd">Esc</span></span></div>
+        <div class="layer-row"><span style="flex:1">New action / note</span><span class="kbd">N</span></div>
+        <div class="layer-row"><span style="flex:1">List up / down / complete</span><span><span class="kbd">↑</span> <span class="kbd">↓</span> <span class="kbd">X</span></span></div>
+        <div class="layer-row"><span style="flex:1">Comments</span><span class="kbd">C</span></div>
+        <div class="layer-row"><span style="flex:1">Undo / Redo</span><span><span class="kbd">⌘Z</span> <span class="kbd">⌘Y</span></span></div>
+        <div class="layer-row"><span style="flex:1">Copy / Paste / Duplicate / Delete</span><span><span class="kbd">⌘C</span> <span class="kbd">⌘V</span> <span class="kbd">⌘D</span> <span class="kbd">Del</span></span></div>
+        <div class="layer-row"><span style="flex:1">Pan / Select / Fit / Toolbars</span><span><span class="kbd">H</span> <span class="kbd">V</span> <span class="kbd">0</span> <span class="kbd">T</span></span></div>
+      </div>
+      <div class="set-card" style="padding:12px 14px">
         <div style="font-weight:800;color:var(--text);margin-bottom:4px">5. Settings, Security & Updates</div>
         <div>All data stays local. Configure <b>PIN Lock</b>, <b>notifications</b>, <b>backup reminders</b>, and <b>update policy</b> (Prompt / Manual / Stay on current build) in Settings. The status bar shows key settings at a glance. Deleted items go to the <b>Recycle Bin</b>. Export encrypted backups from the user menu.</div>
       </div>
@@ -15725,7 +15735,7 @@ async function renderDashboard(){
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px">
         ${projHealth.map(({p,open,nextDue,owners})=>`
           <button type="button" class="dash-proj-card" data-open-proj="${esc(p.id)}" style="text-align:left;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface);cursor:pointer">
-            <div style="font-size:11px;font-weight:700;color:var(--brand);margin-bottom:2px">${esc(p.code||'')}</div>
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px"><span style="font-size:11px;font-weight:700;color:var(--brand)">${esc(p.code||'')}</span><span class="pc-soft-chip" style="margin-left:auto;font-size:10px">${esc((p.status||'active').replace('-',' '))}</span></div>
             <div style="font-weight:650;font-size:14px;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.title||'Untitled')}</div>
             <div style="font-size:12px;color:var(--text2);display:flex;flex-wrap:wrap;gap:6px">
               <span>${open} open</span>
