@@ -3979,3 +3979,29 @@ button.pc-btn,
   .v95-cal-switch { margin: 0; width: auto; }
   .v95-cal-ctrls { display: flex; align-items: center; gap: 8px; }
 }
+
+/* ===== v7.2.0 月白 / 黛藍 + menu + status filter ===== */
+@layer components {
+  .pc-plus-menu {
+    z-index: 600;
+    background: var(--pc-surface);
+    border: 1px solid color-mix(in oklch, var(--pc-ink) 10%, transparent);
+    box-shadow: 0 8px 24px color-mix(in oklch, var(--pc-ink) 12%, transparent);
+  }
+  .pc-plus-menu .pc-menu-item:hover,
+  .pc-plus-menu [role="menuitem"]:hover {
+    background: color-mix(in oklch, var(--pc-brand) 10%, var(--pc-paper));
+  }
+  .pc-status-filter { margin: 0 0 10px; }
+  .pc-status-filter .pc-capsule { min-height: 34px; padding: 0 12px; font-size: 13px; }
+  .pc-btn:hover:not(:disabled),
+  .pc-capsule:hover {
+    background: color-mix(in oklch, var(--pc-brand) 10%, var(--pc-surface));
+  }
+  .pc-capsule.is-selected,
+  .pc-float-dock .pc-capsule.is-selected,
+  .float-nav button.on,
+  .bnav button.on {
+    color: var(--pc-brand);
+  }
+}

@@ -89,7 +89,7 @@
     --pc-ink-3: oklch(47% 0.014 162);       /* #5B635F (>= 4.5:1 AA) */
     --pc-text-primary: var(--pc-ink);
     --pc-text-secondary: var(--pc-ink-2);
-    --pc-paper: oklch(96.8% 0.022 85);      /* Warm Paper #FAF5EB */
+    --pc-paper: #E8E6D9;                   /* 月白 */
     --pc-surface: oklch(100% 0 0);          /* #FFFFFF card */
     --pc-surface-med: oklch(95.8% 0.004 110); /* #F2F2EE subtle surface */
     --pc-surface-high: oklch(93.2% 0.005 110);
@@ -98,7 +98,7 @@
     --pc-chip-bg: oklch(95.4% 0.004 162);   /* desaturated non-semantic chip */
     --pc-chip-fg: var(--pc-ink-2);
 
-    --pc-brand: oklch(38% 0.12 275);        /* Indigo #4A4B9D */
+    --pc-brand: #2A3F5F;                   /* 黛藍 */
     --pc-brand-hover: color-mix(in oklch, var(--pc-brand) 88%, black);
     --pc-brand-soft: color-mix(in oklch, var(--pc-brand) 9.5%, var(--pc-surface));
     --pc-on-brand: oklch(99% 0.003 178);
@@ -223,7 +223,7 @@
     --pc-chip-bg: oklch(26.5% 0.01 162);
     --pc-chip-fg: var(--pc-ink-2);
 
-    --pc-brand: oklch(78% 0.095 178);
+    --pc-brand: #8FA4C4;
     --pc-brand-hover: color-mix(in oklch, var(--pc-brand) 88%, white);
     --pc-brand-soft: color-mix(in oklch, var(--pc-brand) 16%, var(--pc-surface));
     --pc-on-brand: oklch(17% 0.03 178);
@@ -267,7 +267,7 @@
       --pc-line-strong: color-mix(in oklch, var(--pc-ink) 26%, transparent);
       --pc-chip-bg: oklch(26.5% 0.01 162);
       --pc-chip-fg: var(--pc-ink-2);
-      --pc-brand: oklch(78% 0.095 178);
+      --pc-brand: #8FA4C4;
       --pc-brand-hover: color-mix(in oklch, var(--pc-brand) 88%, white);
       --pc-brand-soft: color-mix(in oklch, var(--pc-brand) 16%, var(--pc-surface));
       --pc-on-brand: oklch(17% 0.03 178);
@@ -294,7 +294,7 @@
 
   /* Optional Accent Palettes (CoreUI Liquid Glass inspired, AA >= 4.5:1 verified) */
   html[data-palette="indigo"] {
-    --pc-brand: #4A4B9D;
+    --pc-brand: #2A3F5F;
     --pc-brand-hover: color-mix(in oklch, var(--pc-brand) 88%, black);
     --pc-brand-soft: color-mix(in oklch, var(--pc-brand) 10%, var(--pc-surface));
     --pc-on-brand: #FFFFFF;
