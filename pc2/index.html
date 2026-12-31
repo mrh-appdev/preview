@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=6.5.81" />
-<script src="./vendor/tiptap-note-editor.js?v=6.5.81" defer></script>
-<script src="./vendor/cytoscape.min.js?v=6.5.81" defer></script>
-<script src="./src/ui-components.js?v=6.5.81" defer></script>
-<script src="./src/tasks-hub.js?v=6.5.81" defer></script>
-<script src="./src/project-map.js?v=6.5.81" defer></script>
-<script src="./src/table-export.js?v=6.5.81" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=6.5.81" />
-<link rel="stylesheet" href="./styles/components.css?v=6.5.81" />
+<link rel="manifest" href="./manifest.webmanifest?v=7.0.5" />
+<script src="./vendor/tiptap-note-editor.js?v=7.0.5" defer></script>
+<script src="./vendor/cytoscape.min.js?v=7.0.5" defer></script>
+<script src="./src/ui-components.js?v=7.0.5" defer></script>
+<script src="./src/tasks-hub.js?v=7.0.5" defer></script>
+<script src="./src/project-map.js?v=7.0.5" defer></script>
+<script src="./src/table-export.js?v=7.0.5" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=7.0.5" />
+<link rel="stylesheet" href="./styles/components.css?v=7.0.5" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -620,7 +620,7 @@ html[data-theme="dark"] .sl-side{
   background:color-mix(in srgb, var(--pc-paper) 92%, transparent);
 }
 
-/* ===== Unified Task Card (.pc-task-card) — v6.5.81 ===== */
+/* ===== Unified Task Card (.pc-task-card) — v6.5.82 ===== */
 .pc-task-card{
   display:flex;align-items:flex-start;gap:12px;
   padding:14px 16px;margin-bottom:8px;
@@ -2449,6 +2449,8 @@ async function hardDel(store,id){
 }
 
 async function restoreBin(binId){
+  try{await saveRecoverySnapshot('還原前保底');}catch(e){console.warn('pre-restore snapshot',e);}
+
   const item=await dbGet('bin',binId);
   if(!item)return;
   // Whole flow package: restore diagram + nodes/edges/layers/snapshots in one click
@@ -2469,24 +2471,103 @@ async function restoreBin(binId){
 
 async function saveRecoverySnapshot(reason='manual'){
   try{
-    const [projects,tasks,diagrams,nodes,edges,layers,bin]=await Promise.all([
-      dbAll('projects'),dbAll('tasks'),dbAll('diagrams'),dbAll('nodes'),dbAll('edges'),dbAll('layers'),dbAll('bin')
+    const [projects,tasks,notes,diagrams,nodes,edges,layers,bin]=await Promise.all([
+      dbAll('projects'),dbAll('tasks'),dbAll('notes'),dbAll('diagrams'),dbAll('nodes'),dbAll('edges'),dbAll('layers'),dbAll('bin')
     ]);
+    const snapshotId='recovery_snapshot_'+Date.now();
     const snap={
       id:'recovery_snapshot_latest',
-      reason,
+      snapshotId,
+      reason:reason||'manual',
       createdAt:now(),
-      counts:{projects:projects.length,tasks:tasks.length,diagrams:diagrams.length,bin:bin.length},
-      payload:{projects,tasks,diagrams,nodes,edges,layers,bin}
+      ts:Date.now(),
+      counts:{projects:projects.length,tasks:tasks.length,notes:notes.length,diagrams:diagrams.length,bin:bin.length},
+      payload:{projects,tasks,notes,diagrams,nodes,edges,layers,bin}
     };
     await dbPut('kv',snap);
-    await dbPut('kv',{...snap,id:'recovery_snapshot_'+Date.now()});
+    await dbPut('kv',{...snap,id:snapshotId});
+    // Keep max 5 historical full-state snapshots (FIFO ring)
     const allKv=await dbAll('kv');
-    const hist=allKv.filter(x=>/^recovery_snapshot_\d+$/.test(x.id)).sort((a,b)=>b.id.localeCompare(a.id));
-    for(const old of hist.slice(3))await hardDel('kv',old.id);
+    const hist=allKv.filter(x=>/^recovery_snapshot_\d+$/.test(x.id)).sort((a,b)=> (b.ts||0)-(a.ts||0) || b.id.localeCompare(a.id));
+    for(const old of hist.slice(5))await hardDel('kv',old.id);
     return snap;
   }catch(err){console.warn('saveRecoverySnapshot',err);return null}
 }
+
+// Gentle device label (non-blocking)
+function getOrCreateDeviceId(){
+  try{
+    let id=localStorage.getItem('pc_device_id_v1');
+    if(!id){id='dev_'+uid('d');localStorage.setItem('pc_device_id_v1',id);}
+    return id;
+  }catch(_){return 'dev_local';}
+}
+function getDeviceLabel(){
+  try{
+    let lab=localStorage.getItem('pc_device_label_v1');
+    if(!lab){
+      const w=window.innerWidth||0;
+      lab=w>=1024?'Desktop':(w>=768?'iPad':'Phone');
+      localStorage.setItem('pc_device_label_v1',lab);
+    }
+    return lab;
+  }catch(_){return 'Device';}
+}
+function setDeviceLabel(lab){
+  try{localStorage.setItem('pc_device_label_v1',String(lab||'').trim()||getDeviceLabel());}catch(_){}
+}
+// v7 Draft Buffer (local recovery for TipTap / comments)
+const DRAFT_PREFIX='pc_draft_v7_';
+function saveDraft(key, content){
+  try{
+    if(!key)return;
+    const rec={content, ts:Date.now(), deviceId:getOrCreateDeviceId()};
+    localStorage.setItem(DRAFT_PREFIX+key, JSON.stringify(rec));
+  }catch(_){}
+}
+function loadDraft(key){
+  try{
+    const raw=localStorage.getItem(DRAFT_PREFIX+key);
+    return raw?JSON.parse(raw):null;
+  }catch(_){return null}
+}
+function clearDraft(key){
+  try{localStorage.removeItem(DRAFT_PREFIX+key);}catch(_){}
+}
+function showDraftRecoveryBar(key, onRestore, onDiscard){
+  const existing=document.getElementById('draft-recovery-bar');
+  if(existing)existing.remove();
+  const bar=document.createElement('div');
+  bar.id='draft-recovery-bar';
+  bar.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:var(--pc-z-toast,400);background:var(--pc-surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:var(--pc-elev-chrome);display:flex;gap:8px;align-items:center;font-size:13px;';
+  bar.innerHTML='<span style="flex:1">偵測到未儲存的草稿，是否還原？</span><button type="button" class="pc-btn pc-btn--primary" id="draft-restore">還原</button><button type="button" class="pc-btn pc-btn--ghost" id="draft-discard">捨棄</button>';
+  document.body.appendChild(bar);
+  bar.querySelector('#draft-restore').onclick=()=>{onRestore&&onRestore(loadDraft(key));bar.remove();};
+  bar.querySelector('#draft-discard').onclick=()=>{clearDraft(key);onDiscard&&onDiscard();bar.remove();};
+}
+
+// v7.0.4 Comment Draft Buffer — per-entity, debounced
+function bindCommentDraft(inputEl, entityId){
+  if(!inputEl||!entityId||inputEl._draftBound)return;
+  inputEl._draftBound=true;
+  const key='cmt_'+entityId;
+  const draft=loadDraft(key);
+  if(draft&&draft.content&&!inputEl.value){
+    showDraftRecoveryBar(key, (d)=>{
+      if(d&&d.content){inputEl.value=d.content;inputEl.focus();}
+    }, ()=>{});
+  }
+  let tm=null;
+  inputEl.addEventListener('input', ()=>{
+    clearTimeout(tm);
+    tm=setTimeout(()=>{
+      const v=inputEl.value||'';
+      if(v.trim())saveDraft(key, v); else clearDraft(key);
+    }, 400);
+  });
+  inputEl.addEventListener('change', ()=>{ if(!(inputEl.value||'').trim()) clearDraft(key); });
+}
+
 
 async function emptyBin(){
   const all=await dbAll('bin');
@@ -2570,7 +2651,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:5,minor:81,build:'20261231.1231'};
+const APP_VER={significant:7,major:0,minor:5,build:'20261231.1700'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -3018,8 +3099,8 @@ async function toggleTaskComplete(taskId,done){
     }
     await dbAtomicBatch({
       writes:[
-        {store:'tasks',rec:task},
-        {store:'task_outbox',rec:makeOutboxOp(taskId,done?'complete':'reopen',{status:task.fields?.status})}
+        {store:'task_outbox',rec:makeOutboxOp(taskId,done?'complete':'reopen',{status:task.fields?.status})},
+        {store:'tasks',rec:task}
       ]
     });
     await syncTaskToWalkTodos(task);
@@ -3677,8 +3758,8 @@ function openHubTriageDock(taskId,opts={}){
       t.fields={...t.fields,focus:t.focus,modified:now().replace('T',' ').slice(0,16)};
       await dbAtomicBatch({
         writes:[
-          {store:'tasks',rec:t},
-          {store:'task_outbox',rec:makeOutboxOp(t.id,'focus',{focus:t.focus})}
+          {store:'task_outbox',rec:makeOutboxOp(t.id,'focus',{focus:t.focus})},
+        {store:'tasks',rec:t}
         ]
       });
       await refreshWorkspaceData();
@@ -3935,8 +4016,8 @@ async function openReminderHub(){
       }
       await dbAtomicBatch({
         writes:[
-          {store:'tasks',rec:t},
-          {store:'task_outbox',rec:makeOutboxOp(id,'resume',{})}
+          {store:'task_outbox',rec:makeOutboxOp(id,'resume',{})},
+        {store:'tasks',rec:t}
         ]
       });
       await refreshWorkspaceData();
@@ -4259,7 +4340,11 @@ async function openBackupModal(defaultProjId='',defaultFlowId=''){
       const payload=await buildBackupPayload(scope,targetId);
       const out=enc?await encryptBackupPayload(payload,pin,{scope,projectCode:payload.projectCode||null,diagramTitle:payload.diagramTitle||null}):payload;
       const slug=scope==='flow'?(payload.diagramTitle||'flow').replace(/[^a-zA-Z0-9_-]/g,'_'):(scope==='project'&&payload.projectCode?payload.projectCode.replace(/[^a-zA-Z0-9_-]/g,'_'):'all');
-      const fname=`PocketCards-${slug}-${enc?'enc-':''}${now().slice(0,10)}.json`;
+      const d=new Date();
+      const ymd=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+      const hm=String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0');
+      const lab=(getDeviceLabel()||'Device').replace(/[^a-zA-Z0-9_-]/g,'_');
+      const fname=`PC_備份_${ymd}_${hm}_${lab}.pcx`;
       const u=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download=fname;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);
       S.settings.lastBackup=now();S.settings.backupDismissed=false;await saveSettings();
       cl();toast(enc?'Encrypted 256-bit backup downloaded':'Backup downloaded');
@@ -4311,6 +4396,67 @@ function buildImportPlan(data){
   return{errors,writes};
 }
 
+
+// v7.0.4 Single-user handoff compare & Conflict Copy
+async function compareHandoff(data){
+  const incoming = data||{};
+  const inDev = incoming.deviceId || incoming.meta?.deviceId || '';
+  const inTs = Date.parse(incoming.exportedAt || incoming.meta?.exportedAt || '') || 0;
+  const localDev = (typeof getOrCreateDeviceId==='function'?getOrCreateDeviceId():'');
+  const localLatest = (S.allTasks||[]).reduce((m,t)=>Math.max(m, Date.parse(t.updatedAt||t.fields?.modified||0)||0), 0);
+  const warnings = [];
+  if(inTs && localLatest && inTs < localLatest - 86400000){
+    warnings.push('呢份備份似乎係舊裝置／較舊版本。建議先保留而家嘅快照再決定。');
+  }
+  if(inDev && localDev && inDev !== localDev && inTs && localLatest && Math.abs(inTs-localLatest)<3600000*6){
+    warnings.push('偵測到兩部裝置可能同時有改動。');
+  }
+  return {warnings, inDev, inTs, localDev, localLatest};
+}
+async function resolveHandoffConflicts(data){
+  const tasks = data.tasks || [];
+  const notes = data.notes || [];
+  const localTasks = new Map((S.allTasks||[]).map(t=>[t.id, t]));
+  const choices = {useIncoming:new Set(), keepLocal:new Set(), conflictCopies:[]};
+  for(const it of tasks){
+    const loc = localTasks.get(it.id);
+    if(!loc) continue;
+    const locTs = Date.parse(loc.updatedAt||loc.fields?.modified||0)||0;
+    const inTs = Date.parse(it.updatedAt||it.fields?.modified||0)||0;
+    const locRev = loc.rev||0, inRev = it.rev||0;
+    if(inTs<=locTs && inRev<=locRev) continue;
+    if(locTs && inTs && Math.abs(inTs-locTs)<86400000 && (loc.fields?.status!==it.fields?.status || loc.title!==it.title)){
+      const keep = await new Promise(res=>{
+        openModal('版本衝突', `<p style="margin:0 0 8px">「${esc(it.title||'項目')}」喺兩部機都有改動。</p><p style="margin:0;color:var(--text2);font-size:13px">想保留邊一份？</p>`, {
+          saveLabel:'保留呢部機', cancelLabel:'用返匯入嗰份', center:true,
+          onSave:(m,cl)=>{res(true);cl();},
+          onCancel:()=>{res(false);}
+        });
+      });
+      if(keep) choices.keepLocal.add(it.id); else choices.useIncoming.add(it.id);
+    }
+  }
+  for(const nt of notes){
+    const loc = localTasks.get(nt.id) || (await dbGet('notes', nt.id));
+    if(!loc) continue;
+    const locBody = loc.richHtml || loc.content || '';
+    const inBody = nt.richHtml || nt.content || '';
+    if(locBody && inBody && locBody !== inBody){
+      choices.conflictCopies.push({
+        id: uid('conflict'),
+        projectId: nt.projectId || loc.projectId || '',
+        title: (nt.title||loc.title||'Note') + ' (Conflict Copy)',
+        isNote: true,
+        richHtml: inBody,
+        comments: [],
+        fields: {status:'01. Todo', category:'Note', notes:'Conflict Copy from handoff', modified:now().replace('T',' ').slice(0,16)},
+        conflictOf: nt.id,
+        createdAt: now()
+      });
+    }
+  }
+  return choices;
+}
 async function applyImportedData(data,{wipeBeforeImport=false,remapConflicts=false,onProgress=null,signal=null}={}){
   const{errors,writes}=buildImportPlan(data);
   if(errors.length){
@@ -4319,6 +4465,32 @@ async function applyImportedData(data,{wipeBeforeImport=false,remapConflicts=fal
   }
   if(!writes.length)throw new Error('Backup contains no restorable data');
   await saveRecoverySnapshot('bulk_import');
+  try{
+    const cmp = await compareHandoff(data);
+    if(cmp.warnings.length){
+      const proceed = await new Promise(res=>{
+        openModal('交接提示', `<div style="display:grid;gap:8px">${cmp.warnings.map(w=>'<p style="margin:0">'+esc(w)+'</p>').join('')}<p style="margin:0;color:var(--text2);font-size:13px">已自動保留而家狀態嘅快照。</p></div>`, {
+          saveLabel:'繼續匯入', cancelLabel:'取消', center:true,
+          onSave:(m,cl)=>{res(true);cl();},
+          onCancel:()=>{res(false);}
+        });
+      });
+      if(!proceed) throw new Error('匯入已取消 — 原有工作區未有改動');
+    }
+    const conf = await resolveHandoffConflicts(data);
+    if(conf.conflictCopies.length){
+      for(const cc of conf.conflictCopies){
+        writes.push({store:'tasks', rec:cc});
+      }
+    }
+    if(conf.keepLocal.size){
+      for(let i=writes.length-1;i>=0;i--){
+        const w=writes[i];
+        if(w.store==='tasks' && conf.keepLocal.has(w.rec?.id)) writes.splice(i,1);
+      }
+    }
+  }catch(e){ if(String(e.message||e).includes('取消')) throw e; console.warn('handoff compare', e); }
+
   let mergeConflicts=0;
   if(!wipeBeforeImport){
     const checkStores=['projects','tasks','diagrams','nodes','edges','layers','attachments'];
@@ -4814,11 +4986,11 @@ async function refreshFlow(targetDiagId){
   }
 }
 
-function openModal(title,body,{onSave,onCancel,saveLabel='Save',hideSave=false,center=false}={}){
+function openModal(title,body,{onSave,onCancel,saveLabel='Save',cancelLabel='Cancel',hideSave=false,center=false}={}){
   const prevFocus=document.activeElement;
   const m=document.getElementById('modal');
   m.classList.toggle('center',!!center);
-  m.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pc-modal-title" tabindex="-1"><div class="sheet-h"><h3 id="pc-modal-title">${esc(title)}</h3><button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="mx" aria-label="Close">${ico('x',16)}</button></div><div class="sheet-b">${body}</div><div class="sheet-f"><button type="button" class="pc-btn pc-btn--secondary" id="mc">Cancel</button>${hideSave?'':`<button type="button" class="pc-btn pc-btn--primary pc-btn--lg" id="ms">${esc(saveLabel)}</button>`}</div></div>`;
+  m.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pc-modal-title" tabindex="-1"><div class="sheet-h"><h3 id="pc-modal-title">${esc(title)}</h3><button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="mx" aria-label="Close">${ico('x',16)}</button></div><div class="sheet-b">${body}</div><div class="sheet-f"><button type="button" class="pc-btn pc-btn--secondary" id="mc">${esc(cancelLabel||'Cancel')}</button>${hideSave?'':`<button type="button" class="pc-btn pc-btn--primary pc-btn--lg" id="ms">${esc(saveLabel)}</button>`}</div></div>`;
   m.hidden=false;
   const sheet=m.querySelector('.sheet');
   let saved=false;
@@ -6566,8 +6738,8 @@ async function createQuickAddTask(opts={}){
   t.nextRemindAt=(typeof taskDueISO==='function'?taskDueISO(t):null)||null;
   await dbAtomicBatch({
     writes:[
-      {store:'tasks',rec:t},
-      {store:'task_outbox',rec:makeOutboxOp(t.id,'create',{title:t.title,projectId:pid,assignee:t.assignee,dueDate})}
+      {store:'task_outbox',rec:makeOutboxOp(t.id,'create',{title:t.title,projectId:pid,assignee:t.assignee,dueDate})},
+        {store:'tasks',rec:t}
     ]
   });
   await refreshWorkspaceData();
@@ -6694,8 +6866,8 @@ async function toggleTaskFocus(taskId,{removeRowIfUnfocused=false,rowEl=null}={}
   try{
     await dbAtomicBatch({
       writes:[
-        {store:'tasks',rec:t},
-        {store:'task_outbox',rec:makeOutboxOp(t.id,'update',{focus:t.focus})}
+        {store:'task_outbox',rec:makeOutboxOp(t.id,'update',{focus:t.focus})},
+        {store:'tasks',rec:t}
       ]
     });
   }catch(_){
@@ -7317,6 +7489,11 @@ async function renderWorkspace(){
       ${typeof renderHubPinsNavHtml==='function'?renderHubPinsNavHtml('hubs'):''}
       <div class="sl-sec sl-rail-hide" id="sl-tags-toggle" style="cursor:pointer" title="Collapse/Expand Tags"><span style="display:inline-flex;align-items:center;gap:5px">${S.tagsCollapsed?'▸':'▾'} ${ico('tag',13)} Tags</span></div>
       ${S.tagsCollapsed?'':(topTags.length?`<div class="tag-cloud sl-rail-hide">${topTags.map(([tg,cnt])=>{const sz=Math.min(14,11+Math.floor(cnt/2));return`<button type="button" class="tag-cloud-item ${S.wsTag===tg?'on':''}" data-ws-tag="${esc(tg)}" style="font-size:${sz}px" title="#${esc(tg)} (${cnt})">#${esc(tg)}</button>`}).join('')}</div>`:'<div class="sc-empty sl-rail-hide" style="padding:4px 10px;font-size:11px;color:var(--text3)">No tags yet</div>')}
+    
+      <div class="pc-device-tip" title="此裝置" aria-label="Device label">
+        <span class="pc-device-dot"></span>
+        <span class="sl-nav-txt">${typeof getDeviceLabel==='function'?esc(getDeviceLabel()):'Device'}</span>
+      </div>
     </aside>
 
     <section class="sl-list-pane">
@@ -7354,6 +7531,12 @@ async function renderWorkspace(){
       </div>
       <div class="sl-list-body">
         ${projSummaryHtml}
+        <div class="pc-capsule-row" role="toolbar" aria-label="Workspace filters">
+          <button type="button" class="pc-capsule ${S.wsView==='today'?'is-selected':''}" data-cap="today" aria-label="Today" title="Today">${ico('calendar',15)}<span class="pc-capsule-label">Today</span></button>
+          <button type="button" class="pc-capsule ${S.wsView==='overdue'?'is-selected':''}" data-cap="overdue" aria-label="Overdue" title="Overdue">${ico('alert',15)}<span class="pc-capsule-label">Overdue</span></button>
+          <button type="button" class="pc-capsule ${S.wsView==='focus'?'is-selected':''}" data-cap="focus" aria-label="Focus" title="Focus">${ico('star',15)}<span class="pc-capsule-label">Focus</span></button>
+          <button type="button" class="pc-capsule ${S.wsStatus==='open'&&S.wsView==='all'?'is-selected':''}" data-cap="open" aria-label="In Progress" title="In Progress">${ico('openCircle',15)}<span class="pc-capsule-label">In Progress</span></button>
+        </div>
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:nowrap;width:100%">
           <div class="sl-add-bar" id="sl-add-bar" style="flex:1 1 0%;min-width:0;overflow:hidden;margin-bottom:0">
             <span style="color:var(--accent);flex-shrink:0">${ico('plus',16)}</span>
@@ -7428,6 +7611,15 @@ async function renderWorkspace(){
     if(el.dataset.wsv==='all'){S.wsProj='all';S.wsStatus='open'} // All Actions: open/active only by default
     if(el.dataset.wsv==='tasks'){S.wsProj='all';S.wsStatus='open';S.wsTag=''} // unassigned reminder tasks
     if(el.dataset.wsv==='followup'){S.wsStatus='open';S.wsProj='all';S.wsTag=''}
+    await saveUI();renderWorkspace();
+  });
+  root.querySelectorAll('[data-cap]').forEach(el=>el.onclick=async()=>{
+    const cap=el.dataset.cap;
+    if(cap==='today'){S.wsView='today';S.wsStatus='open'}
+    else if(cap==='overdue'){S.wsView='overdue';S.wsStatus='open'}
+    else if(cap==='focus'){S.wsView='focus';S.wsStatus='open'}
+    else if(cap==='open'){S.wsView='all';S.wsStatus='open'}
+    S.activeId=null;S.drawerOpen=false;
     await saveUI();renderWorkspace();
   });
   root.querySelector('#sl-switch-proj')?.addEventListener('click',()=>{S.drawerOpen=false;openProjectManager()});
@@ -8643,8 +8835,8 @@ async function promoteCheckboxToTask(tip,parentTask){
   newTask.nextRemindAt=taskDueISO(newTask)||null;
   await dbAtomicBatch({
     writes:[
-      {store:'tasks',rec:newTask},
-      {store:'task_outbox',rec:makeOutboxOp(newTask.id,'promote',{parentTaskId:parentTask.id,links:uniqLinks,docRefs})}
+      {store:'task_outbox',rec:makeOutboxOp(newTask.id,'promote',{parentTaskId:parentTask.id,links:uniqLinks,docRefs})},
+        {store:'tasks',rec:newTask}
     ]
   });
   if(typeof tip.insertTaskRef==='function'){
@@ -8874,7 +9066,12 @@ async function renderDetailPane(host,optTaskId){
       content:'<p></p>',
       placeholder:ed.getAttribute('data-placeholder')||'Write rich notes… Type / for commands',
       editable:!isReadOnly,
-      onUpdate:()=>{},
+      onUpdate:(json,html)=>{
+        try{
+          const key='note_'+ (task.id||S.activeId||'anon');
+          saveDraft(key, html||json);
+        }catch(_){}
+      },
       onSlashHost:(cmd,{editor:tipEd})=>{
         const activeTip=host._tipTapNote||S._tipTapNote;if(!activeTip)return;
         if(cmd==='website'){
@@ -8990,6 +9187,17 @@ async function renderDetailPane(host,optTaskId){
       tip.editor.setEditable(true);
     }
     host._tipTapNote=tip;
+
+    try{
+      const dkey='note_'+(task.id||S.activeId||'anon');
+      const draft=loadDraft(dkey);
+      if(draft && draft.content && draft.ts && (Date.now()-draft.ts)<86400000*3){
+        showDraftRecoveryBar(dkey, (d)=>{
+          try{ if(d&&d.content&&tip.setContent) tip.setContent(d.content); else if(d&&d.content) tip.commands.setContent(d.content); }catch(_){}
+          clearDraft(dkey);
+        }, ()=>clearDraft(dkey));
+      }
+    }catch(_){}
     host._tipTapTaskId=taskId;
     if(host.id==='sl-detail'){
       S._tipTapNote=tip;
@@ -9768,7 +9976,7 @@ async function renderDetailPane(host,optTaskId){
           pop.hidden=false;
           if(typeof positionInlinePop==='function')positionInlinePop(pop,r,292,175);
           else{pop.style.left=Math.min(window.innerWidth-300,Math.max(8,r.left))+'px';pop.style.top=Math.max(8,Math.min(window.innerHeight-180,r.bottom+6))+'px'}
-          const ta=pop.querySelector('#nc-txt');ta?.focus();
+          const ta=pop.querySelector('#nc-txt');ta?.focus(); try{bindCommentDraft(ta, task.id||S.activeId||'note');}catch(_){}
           const close=()=>{pop.hidden=true};
           pop.querySelector('#nc-cancel').onclick=ev=>{ev.stopPropagation();close()};
           const submit=async()=>{
@@ -11342,7 +11550,7 @@ function addCommentFromSelection(task,ed,saveTask,anchorRect){
     </div>`;
   pop.hidden=false;
   positionInlinePop(pop,anchorRect,292,175);
-  const ta=pop.querySelector('#nc-txt');ta?.focus();
+  const ta=pop.querySelector('#nc-txt');ta?.focus(); try{bindCommentDraft(ta, task.id||S.activeId||'note');}catch(_){}
   const close=()=>{pop.hidden=true};
   pop.querySelector('#nc-x').onclick=e=>{e.stopPropagation();close()};
   pop.querySelector('#nc-cancel').onclick=e=>{e.stopPropagation();close()};
@@ -11433,7 +11641,7 @@ function addCommentToFlowNode(node,anchorEl){
     </div>`;
   pop.hidden=false;
   positionInlinePop(pop,r,292,165);
-  const ta=pop.querySelector('#fc-txt');ta?.focus();
+  const ta=pop.querySelector('#fc-txt');ta?.focus(); try{bindCommentDraft(ta, node.id||'flow');}catch(_){}
   const close=()=>{pop.hidden=true};
   pop.querySelector('#fc-x').onclick=e=>{e.stopPropagation();close()};
   pop.querySelector('#fc-cancel').onclick=e=>{e.stopPropagation();close()};
@@ -14934,8 +15142,8 @@ function openQuickCapturePopup(defaultDate){
       close();
       await dbAtomicBatch({
         writes:[
-          {store:'tasks',rec:t},
-          {store:'task_outbox',rec:makeOutboxOp(t.id,'create',{title:t.title,projectId:pid,assignee:t.assignee,dueDate})}
+          {store:'task_outbox',rec:makeOutboxOp(t.id,'create',{title:t.title,projectId:pid,assignee:t.assignee,dueDate})},
+        {store:'tasks',rec:t}
         ]
       });
       await refreshWorkspaceData();
@@ -14962,7 +15170,17 @@ async function renderDashboard(){
   if(prevMain && S.dashScrollTo==null){
     S.dashScrollTop=prevMain.scrollTop;
   }
-  const hubApi=ensureTasksHubInit()||{compareByDue:(a,b)=>{const da=(a.task?.fields?.dueDate||'').slice(0,10);const db=(b.task?.fields?.dueDate||'').slice(0,10);return da.localeCompare(db)}};
+  const hubApi=ensureTasksHubInit()||{
+    compareByDue:(a,b)=>{const da=(a.task?.fields?.dueDate||'').slice(0,10);const db=(b.task?.fields?.dueDate||'').slice(0,10);return da.localeCompare(db)},
+    renderTimelineHtml:(list,rowFn)=>list.map((e,i)=>rowFn(e,i)).join(''),
+    scheduleRender:()=>{},
+    refreshQueue:()=>{},
+    attachHubSwipe:()=>{},
+    startTimelineClock:()=>{},
+    parseQuickAddShorthand:s=>({title:s,projectId:null,assignee:'',dueDate:'',dueTime:'',recurrence:''}),
+    getCategoryIcon:()=>'checkSq',
+    dockSnoozePresets:()=>[]
+  };
   const tasks=S.allTasks||[];
   const projects=S.projects||[];
   const summary=await getHomeSummary(tasks);
@@ -15512,8 +15730,8 @@ async function renderDashboard(){
       t.fields=nextFields;t.waitingFor='';t.followUpAt=null;
       await dbAtomicBatch({
         writes:[
-          {store:'tasks',rec:t},
-          {store:'task_outbox',rec:makeOutboxOp(id,'resume',{})}
+          {store:'task_outbox',rec:makeOutboxOp(id,'resume',{})},
+        {store:'tasks',rec:t}
         ]
       });
       await refreshWorkspaceData();
@@ -15615,6 +15833,18 @@ async function render(){
   }
 }
 async function bootApp(){
+  try{await saveRecoverySnapshot('開機自動備份');}catch(e){console.warn('startup snapshot',e);}
+  try{
+    getOrCreateDeviceId();
+    const lab=getDeviceLabel();
+    if(!localStorage.getItem('pc_device_tip_dismissed')){
+      setTimeout(()=>{
+        if(typeof toast==='function')toast('建議為此裝置命名（例如：辦公室PC / 個人iPad），方便換機時識別版本');
+        localStorage.setItem('pc_device_tip_dismissed','1');
+      }, 1800);
+    }
+  }catch(e){console.warn('device init',e);}
+
   try{
     await openDB();
     await ensureSeed();
