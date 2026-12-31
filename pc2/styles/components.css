@@ -3895,3 +3895,87 @@ button.pc-btn,
     box-shadow: 0 1px 2px color-mix(in oklch, var(--pc-ink) 4%, transparent);
   }
 }
+
+/* ===== v7.1.3 Flow chip clip + cleaner switchers ===== */
+@layer components {
+  .proj-sum-links {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    max-width: 100%;
+    overflow: hidden;
+  }
+  .proj-flow-chip {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    max-width: 100%;
+    min-width: 0;
+    border-radius: 999px;
+    background: var(--pc-brand-soft);
+    padding: 2px 4px 2px 2px;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+  .proj-flow-open {
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: flex-start;
+    overflow: hidden;
+  }
+  .proj-flow-name {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .proj-flow-del { flex: 0 0 auto; color: var(--pc-clay); }
+
+  /* Single surface switcher — no double border */
+  .pc-float-dock {
+    background: color-mix(in oklch, var(--pc-ink) 4%, var(--pc-surface));
+    border: 1px solid color-mix(in oklch, var(--pc-ink) 8%, transparent);
+    box-shadow: none;
+    padding: 4px;
+    border-radius: 14px;
+  }
+  .pc-float-dock .seg-tabs,
+  .pc-float-dock .rem-hub-tabs,
+  .pc-float-dock .v95-q-tabs,
+  .pc-float-dock .pc-capsule-row {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    width: 100%;
+    gap: 2px;
+  }
+  .pc-float-dock .rem-hub-tab,
+  .pc-float-dock .v95-q-tab,
+  .pc-float-dock .seg-tabs button {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 36px;
+    min-height: 36px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 650;
+    color: var(--text2);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pc-float-dock .rem-hub-tab[aria-selected="true"],
+  .pc-float-dock .v95-q-tab[aria-selected="true"],
+  .pc-float-dock .seg-tabs button.on,
+  .pc-float-dock .seg-tabs button[aria-selected="true"],
+  .pc-float-dock .pc-capsule.is-selected {
+    background: var(--pc-surface);
+    color: var(--pc-brand);
+    box-shadow: 0 1px 2px color-mix(in oklch, var(--pc-ink) 8%, transparent);
+    border-color: transparent;
+  }
+  .v95-cal-switch { margin: 0; width: auto; }
+  .v95-cal-ctrls { display: flex; align-items: center; gap: 8px; }
+}
