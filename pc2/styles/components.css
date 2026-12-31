@@ -4005,3 +4005,32 @@ button.pc-btn,
     color: var(--pc-brand);
   }
 }
+
+/* ===== v7.2.1 One switcher + one filter ===== */
+@layer components {
+  .pc-ws-controls {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    min-width: 0;
+  }
+  .pc-ws-controls .pc-float-dock { margin: 0; flex: 0 0 auto; }
+  .pc-ws-controls .pc-status-filter {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .pc-ws-controls .pc-status-filter::-webkit-scrollbar { display: none; }
+  .pc-ws-controls .pc-capsule-row { width: max-content; min-width: 100%; }
+  .pc-status-filter .pc-capsule {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 8px;
+    font-size: 13px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
