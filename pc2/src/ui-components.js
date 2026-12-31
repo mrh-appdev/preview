@@ -193,7 +193,50 @@
 
   applyDeviceCapabilities();
 
-  global.PCUI = {
+
+  /* v7.0.7 — 4-set responsive UI (local preference only, never mutates IDB entities) */
+  var UI_SET_KEY = 'pc_ui_set_v1';
+  function computeUiSet(w, h) {
+    w = w || window.innerWidth || 0;
+    h = h || window.innerHeight || 0;
+    var portrait = h > w;
+    if (w <= 599) return 'compact';
+    if (w <= 959) return 'folio-sm';
+    if (w <= 1199) return 'folio-lg';
+    return 'desk';
+  }
+  function getUiSetOverride() {
+    try { return localStorage.getItem(UI_SET_KEY) || ''; } catch (_) { return ''; }
+  }
+  function setUiSetOverride(set) {
+    try {
+      if (!set) localStorage.removeItem(UI_SET_KEY);
+      else localStorage.setItem(UI_SET_KEY, set);
+    } catch (_) {}
+  }
+  function syncUiSet() {
+    var override = getUiSetOverride();
+    var set = override || computeUiSet();
+    var root = document.documentElement;
+    if (root.getAttribute('data-ui-set') !== set) {
+      root.setAttribute('data-ui-set', set);
+    }
+    root.setAttribute('data-ui-auto', override ? '0' : '1');
+    return set;
+  }
+  var _uiSetTimer = null;
+  function bindUiSetSync() {
+    if (bindUiSetSync._bound) return;
+    bindUiSetSync._bound = true;
+    var kick = function () {
+      clearTimeout(_uiSetTimer);
+      _uiSetTimer = setTimeout(function () { syncUiSet(); }, 120);
+    };
+    window.addEventListener('resize', kick, { passive: true });
+    window.addEventListener('orientationchange', kick, { passive: true });
+  }
+
+    global.PCUI = {
     escHtml: escHtml,
     isLowEndDevice: isLowEndDevice,
     applyDeviceCapabilities: applyDeviceCapabilities,
@@ -206,6 +249,11 @@
     errorState: errorState,
     inlineHint: inlineHint,
     progressState: progressState,
-    offlineQueue: offlineQueue
+    offlineQueue: offlineQueue,
+    computeUiSet: computeUiSet,
+    getUiSetOverride: getUiSetOverride,
+    setUiSetOverride: setUiSetOverride,
+    syncUiSet: syncUiSet,
+    bindUiSetSync: bindUiSetSync
   };
 })(window);
