@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=7.1.2" />
-<script src="./vendor/tiptap-note-editor.js?v=7.1.2" defer></script>
-<script src="./vendor/cytoscape.min.js?v=7.1.2" defer></script>
-<script src="./src/ui-components.js?v=7.1.2" defer></script>
-<script src="./src/tasks-hub.js?v=7.1.2" defer></script>
-<script src="./src/project-map.js?v=7.1.2" defer></script>
-<script src="./src/table-export.js?v=7.1.2" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=7.1.2" />
-<link rel="stylesheet" href="./styles/components.css?v=7.1.2" />
+<link rel="manifest" href="./manifest.webmanifest?v=7.1.3" />
+<script src="./vendor/tiptap-note-editor.js?v=7.1.3" defer></script>
+<script src="./vendor/cytoscape.min.js?v=7.1.3" defer></script>
+<script src="./src/ui-components.js?v=7.1.3" defer></script>
+<script src="./src/tasks-hub.js?v=7.1.3" defer></script>
+<script src="./src/project-map.js?v=7.1.3" defer></script>
+<script src="./src/table-export.js?v=7.1.3" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=7.1.3" />
+<link rel="stylesheet" href="./styles/components.css?v=7.1.3" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2669,7 +2669,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:7,major:1,minor:2,build:'20261231.1700'};
+const APP_VER={significant:7,major:1,minor:3,build:'20261231.1700'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -7488,7 +7488,7 @@ async function renderWorkspace(){
       </div>
       <div class="proj-sum-links">
         <span style="font-size:11px;font-weight:700;color:var(--text3)">FLOWS (${pDiags.length}):</span>
-        ${pDiags.map(d=>`<span style="display:inline-flex;align-items:center;gap:2px;background:var(--md-secondary-container);border-radius:9999px;padding-right:4px"><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" data-ps-flow="${d.id}">${ico('flow',14)} ${esc(d.title)}</button><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm pc-icon-btn" data-ps-flow-del="${d.id}" title="Remove flow" aria-label="Remove flow" style="color:var(--red)">${ico('x',14)}</button></span>`).join('')||`<button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="ps-new-audit-flow">${ico('plus',14)} Audit Flow</button>`}
+        ${pDiags.map(d=>`<span class="proj-flow-chip" title="${esc(d.title)}"><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm proj-flow-open" data-ps-flow="${d.id}">${ico('flow',14)} <span class="proj-flow-name">${esc(d.title)}</span></button><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm pc-icon-btn proj-flow-del" data-ps-flow-del="${d.id}" title="Remove flow" aria-label="Remove flow">${ico('x',14)}</button></span>`).join('')||`<button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="ps-new-audit-flow">${ico('plus',14)} Audit Flow</button>`}
         <span style="margin-left:auto;font-size:11px;color:var(--text2)"><b>${pTasks.filter(t=>!isTaskDone(t)).length}</b> open · <b>${pTasks.filter(isTaskDone).length}</b> done</span>
       </div>
     </div>`;
@@ -15541,11 +15541,13 @@ async function renderDashboard(){
               <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="v95-cal-next" aria-label="Next">›</button>
             </div>
             <div class="v95-cal-ctrls">
-              <div class="seg-sw v95-seg seg-tabs" role="group" aria-label="Calendar view">
-                <button type="button" data-cal-mode="week" class="${calMode==='week'?'on':''}">Week</button>
-                <button type="button" data-cal-mode="month" class="${calMode==='month'?'on':''}">Month</button>
+              <div class="pc-float-dock v95-cal-switch">
+                <div class="seg-sw v95-seg seg-tabs pc-capsule-row" role="group" aria-label="Calendar view">
+                  <button type="button" data-cal-mode="week" class="${calMode==='week'?'on':''}">Week</button>
+                  <button type="button" data-cal-mode="month" class="${calMode==='month'?'on':''}">Month</button>
+                  <button type="button" id="v95-cal-today">Today</button>
+                </div>
               </div>
-              <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm v95-ghost-btn" id="v95-cal-today">Today</button>
             </div>
           </div>
           <div class="v95-cal-dow">${DOW.map(w=>`<span>${w}</span>`).join('')}</div>
