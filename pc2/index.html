@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=6.5.70" />
-<script src="./vendor/tiptap-note-editor.js?v=6.5.70" defer></script>
-<script src="./vendor/cytoscape.min.js?v=6.5.70" defer></script>
-<script src="./src/ui-components.js?v=6.5.70" defer></script>
-<script src="./src/tasks-hub.js?v=6.5.70" defer></script>
-<script src="./src/project-map.js?v=6.5.70" defer></script>
-<script src="./src/table-export.js?v=6.5.70" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=6.5.70" />
-<link rel="stylesheet" href="./styles/components.css?v=6.5.70" />
+<link rel="manifest" href="./manifest.webmanifest?v=6.5.71" />
+<script src="./vendor/tiptap-note-editor.js?v=6.5.71" defer></script>
+<script src="./vendor/cytoscape.min.js?v=6.5.71" defer></script>
+<script src="./src/ui-components.js?v=6.5.71" defer></script>
+<script src="./src/tasks-hub.js?v=6.5.71" defer></script>
+<script src="./src/project-map.js?v=6.5.71" defer></script>
+<script src="./src/table-export.js?v=6.5.71" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=6.5.71" />
+<link rel="stylesheet" href="./styles/components.css?v=6.5.71" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -618,7 +618,7 @@ html[data-theme="dark"] .sl-side{
   background:color-mix(in srgb, var(--pc-paper) 92%, transparent);
 }
 
-/* ===== Unified Task Card (.pc-task-card) — v6.5.70 ===== */
+/* ===== Unified Task Card (.pc-task-card) — v6.5.71 ===== */
 .pc-task-card{
   display:flex;align-items:flex-start;gap:12px;
   padding:14px 16px;margin-bottom:8px;
@@ -979,7 +979,7 @@ body.kb-open .sl-detail{bottom:0!important}
   .sl-side{position:absolute;top:0;bottom:0;left:0;width:min(300px,86vw);z-index:65;transform:translateX(-105%);border-radius:0 24px 24px 0;box-shadow:var(--md-elev-3);align-items:stretch;padding:12px 12px max(24px, env(safe-area-inset-bottom,0px));transition:transform .22s var(--ease);-webkit-overflow-scrolling:touch}
   .sl-side.open{transform:translateX(0)}
   #sl-side-close{display:inline-flex!important}
-  .sl-side-backdrop.show{display:block;position:absolute;top:0;bottom:0;left:0;right:0;background:rgba(19,28,28,.36);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:64}
+  .sl-side-backdrop.show{display:block;position:absolute;top:0;bottom:0;left:0;right:0;background:rgba(19,28,28,.28);z-index:64}
   .sl-resizer{display:none}
   .sl-detail{position:absolute;top:0;bottom:0;left:0;right:0;width:100%!important;max-width:100%!important;z-index:45;background:var(--surface)}
   .sl-detail.empty{display:none}
@@ -1177,8 +1177,9 @@ body.kb-open .sl-detail{bottom:0!important}
 
 .fl-dock-add-main{display:none}
 @media(max-width:767px){
-  .fl-dock-add-main{display:inline-flex;width:36px;min-width:36px;padding:0}
-  .fl-dock-add-group{display:none}
+  .fl-dock-add-main{display:none}
+  .fl-dock-add-group{display:contents}
+  .fl-dock-add-group .pc-btn{min-width:36px}
 }
 @media(min-width:768px){
   .fl-dock-add-main{display:none!important}
@@ -2566,7 +2567,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:5,minor:70,build:'20261231.0053'};
+const APP_VER={significant:6,major:5,minor:71,build:'20261231.1059'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
