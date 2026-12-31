@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=6.5.78" />
-<script src="./vendor/tiptap-note-editor.js?v=6.5.78" defer></script>
-<script src="./vendor/cytoscape.min.js?v=6.5.78" defer></script>
-<script src="./src/ui-components.js?v=6.5.78" defer></script>
-<script src="./src/tasks-hub.js?v=6.5.78" defer></script>
-<script src="./src/project-map.js?v=6.5.78" defer></script>
-<script src="./src/table-export.js?v=6.5.78" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=6.5.78" />
-<link rel="stylesheet" href="./styles/components.css?v=6.5.78" />
+<link rel="manifest" href="./manifest.webmanifest?v=6.5.79" />
+<script src="./vendor/tiptap-note-editor.js?v=6.5.79" defer></script>
+<script src="./vendor/cytoscape.min.js?v=6.5.79" defer></script>
+<script src="./src/ui-components.js?v=6.5.79" defer></script>
+<script src="./src/tasks-hub.js?v=6.5.79" defer></script>
+<script src="./src/project-map.js?v=6.5.79" defer></script>
+<script src="./src/table-export.js?v=6.5.79" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=6.5.79" />
+<link rel="stylesheet" href="./styles/components.css?v=6.5.79" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -620,7 +620,7 @@ html[data-theme="dark"] .sl-side{
   background:color-mix(in srgb, var(--pc-paper) 92%, transparent);
 }
 
-/* ===== Unified Task Card (.pc-task-card) — v6.5.78 ===== */
+/* ===== Unified Task Card (.pc-task-card) — v6.5.79 ===== */
 .pc-task-card{
   display:flex;align-items:flex-start;gap:12px;
   padding:14px 16px;margin-bottom:8px;
@@ -2570,7 +2570,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:5,minor:78,build:'20261231.1132'};
+const APP_VER={significant:6,major:5,minor:79,build:'20261231.1139'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -4720,7 +4720,7 @@ function openTemplateManagerModal(onChanged=null){
 }
 async function loadSettings(){
   const s=await dbGet('kv','settings');
-  if(s)S.settings={name:s.name||'User',avatar:s.avatar||'a1',avatarEmoji:s.avatarEmoji||'🧭',avatarBg:s.avatarBg||'#006A6A',theme:s.theme||'light',palette:PC_PALETTES.some(p=>p.id===s.palette)?s.palette:'default',chrome:s.chrome==='glass'?'glass':'standard',version:APP_VERSION,pinHash:s.pinHash||'',pinSalt:s.pinSalt||'',backupEveryDays:s.backupEveryDays??7,autoSaveMins:s.autoSaveMins??10,lastBackup:s.lastBackup||null,backupDismissed:!!s.backupDismissed,onboarded:!!s.onboarded,demoMode:!!s.demoMode,shortcuts:Array.isArray(s.shortcuts)?s.shortcuts:[],hubPins:Array.isArray(s.hubPins)?s.hubPins.slice(0,5):[],defaultMilestoneStages:Array.isArray(s.defaultMilestoneStages)&&s.defaultMilestoneStages.length?s.defaultMilestoneStages:['Engagement','Planning','Fieldwork','Reporting'],noteStatuses:Array.isArray(s.noteStatuses)&&s.noteStatuses.length?s.noteStatuses:[...DEFAULT_NOTE_STATUSES],noteTemplates:normalizeNoteTemplates(s.noteTemplates),updatePolicy:['prompt','manual','stay'].includes(s.updatePolicy)?s.updatePolicy:'prompt',dismissedUpdateVersion:s.dismissedUpdateVersion||null,applyUpdateOnNextStart:!!s.applyUpdateOnNextStart,launchModule:['dashboard','workspace','flows'].includes(s.launchModule)?s.launchModule:'dashboard',notificationsEnabled:s.notificationsEnabled!==false};
+  if(s)S.settings={name:s.name||'User',avatar:s.avatar||'a1',avatarEmoji:s.avatarEmoji||'🧭',avatarBg:s.avatarBg||'#006A6A',theme:s.theme||'light',palette:PC_PALETTES.some(p=>p.id===s.palette)?s.palette:'default',chrome:s.chrome==='glass'?'glass':'standard',version:APP_VERSION,pinHash:s.pinHash||'',pinSalt:s.pinSalt||'',backupEveryDays:s.backupEveryDays??7,autoSaveMins:s.autoSaveMins??10,lastBackup:s.lastBackup||null,backupDismissed:!!s.backupDismissed,onboarded:!!s.onboarded,demoMode:!!s.demoMode,shortcuts:Array.isArray(s.shortcuts)?s.shortcuts:[],hubPins:Array.isArray(s.hubPins)?s.hubPins.slice(0,5):[],defaultMilestoneStages:Array.isArray(s.defaultMilestoneStages)&&s.defaultMilestoneStages.length?s.defaultMilestoneStages:['Engagement','Planning','Fieldwork','Reporting'],noteStatuses:Array.isArray(s.noteStatuses)&&s.noteStatuses.length?s.noteStatuses:[...DEFAULT_NOTE_STATUSES],noteTemplates:normalizeNoteTemplates(s.noteTemplates),updatePolicy:['prompt','manual','stay'].includes(s.updatePolicy)?s.updatePolicy:'prompt',dismissedUpdateVersion:s.dismissedUpdateVersion||null,applyUpdateOnNextStart:!!s.applyUpdateOnNextStart,launchModule:['dashboard','workspace','flows'].includes(s.launchModule)?s.launchModule:'dashboard',notificationsEnabled:s.notificationsEnabled!==false,inAppRemindersEnabled:s.inAppRemindersEnabled!==false};
   else S.settings.noteTemplates=normalizeNoteTemplates(S.settings.noteTemplates);
   applyAppearance(S.settings.palette,S.settings.chrome);
   applyTheme(S.settings.theme);
