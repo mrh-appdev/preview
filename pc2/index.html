@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=7.0.9" />
-<script src="./vendor/tiptap-note-editor.js?v=7.0.9" defer></script>
-<script src="./vendor/cytoscape.min.js?v=7.0.9" defer></script>
-<script src="./src/ui-components.js?v=7.0.9" defer></script>
-<script src="./src/tasks-hub.js?v=7.0.9" defer></script>
-<script src="./src/project-map.js?v=7.0.9" defer></script>
-<script src="./src/table-export.js?v=7.0.9" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=7.0.9" />
-<link rel="stylesheet" href="./styles/components.css?v=7.0.9" />
+<link rel="manifest" href="./manifest.webmanifest?v=7.1.2" />
+<script src="./vendor/tiptap-note-editor.js?v=7.1.2" defer></script>
+<script src="./vendor/cytoscape.min.js?v=7.1.2" defer></script>
+<script src="./src/ui-components.js?v=7.1.2" defer></script>
+<script src="./src/tasks-hub.js?v=7.1.2" defer></script>
+<script src="./src/project-map.js?v=7.1.2" defer></script>
+<script src="./src/table-export.js?v=7.1.2" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=7.1.2" />
+<link rel="stylesheet" href="./styles/components.css?v=7.1.2" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2669,7 +2669,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:7,major:0,minor:9,build:'20261231.1700'};
+const APP_VER={significant:7,major:1,minor:2,build:'20261231.1700'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -2754,14 +2754,14 @@ function openDatePopover(anchorEl,curVal,onPick,opts){
         ${selRec?`<div class="cal-recur-hint">${recDetail?esc(recDetail)+' · ':''}Next after complete: <strong>${esc(nextHint)}</strong>${selTime?' · '+esc(selTime):''}</div>`:''}
       </div>`:'';
     pop.innerHTML=`
-      <div class="cal-hd"><button type="button" class="btn btn-g btn-sm" id="cp-prev">‹</button><span>${mName}</span><button type="button" class="btn btn-g btn-sm" id="cp-next">›</button></div>
+      <div class="cal-hd"><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="cp-prev">‹</button><span>${mName}</span><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="cp-next">›</button></div>
       <div class="cal-grid">${cells}</div>
       <div class="cal-time-row" role="group" aria-label="Time">
         <select class="sel cal-time-sel" id="cp-hh" aria-label="Hour">${hhOpts}</select>
         <span class="cal-time-colon" aria-hidden="true">:</span>
         <select class="sel cal-time-sel" id="cp-mm" aria-label="Minute">${mmOpts}</select>
-        ${selTime?`<button type="button" class="btn btn-g btn-sm" id="cp-clr-time" title="Clear time">✕</button>`:''}
-        ${selDate?`<button type="button" class="btn btn-p btn-sm" id="cp-apply">Set</button>`:''}
+        ${selTime?`<button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="cp-clr-time" title="Clear time">✕</button>`:''}
+        ${selDate?`<button type="button" class="pc-btn pc-btn--primary pc-btn--sm" id="cp-apply">Set</button>`:''}
       </div>
       ${recRow}
       <div class="cal-quick">
@@ -2828,7 +2828,7 @@ function openColorPopover(anchorEl,curVal,onPick){
   pop.innerHTML=`
     <div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:6px">Pick Color</div>
     <div class="pop-swatches"><button type="button" class="color-swatch trans ${curVal==='transparent'?'on':''}" data-pc="transparent" title="Transparent"></button>${COLOR_SWATCHES.map(c=>`<button type="button" class="pop-sw" data-pc="${c}" style="background:${c}"></button>`).join('')}</div>
-    <div style="display:flex;gap:6px;align-items:center"><input class="inp" id="cp-hex" value="${esc(curVal&&curVal!=='transparent'?curVal:'var(--brand)')}" style="min-height:28px;font-size:12px;flex:1" placeholder="#HEX"/><button type="button" class="btn btn-p btn-sm" id="cp-apply">Apply</button></div>`;
+    <div style="display:flex;gap:6px;align-items:center"><input class="inp" id="cp-hex" value="${esc(curVal&&curVal!=='transparent'?curVal:'var(--brand)')}" style="min-height:28px;font-size:12px;flex:1" placeholder="#HEX"/><button type="button" class="pc-btn pc-btn--primary pc-btn--sm" id="cp-apply">Apply</button></div>`;
   const r=anchorEl.getBoundingClientRect();
   pop.style.left=Math.min(window.innerWidth-250,Math.max(8,r.left))+'px';
   pop.style.top=Math.max(8,Math.min(window.innerHeight-200,r.bottom+6))+'px';
@@ -3478,9 +3478,9 @@ function hubRowHtml(it,opts={}){
     <button type="button" class="pc-btn pc-btn--destructive pc-btn--sm" data-hub-cancel="${esc(t.id)}" style="min-height:26px;padding:0 8px;font-size:11px">Cancel</button>
   </div>`:'';
   const rowAria=`Open ${t.title||'Untitled'}${isOdRow?' (Overdue)':''}${waitInfo.isWaiting?' · '+waitInfo.label:''}`;
-  const cardCls=`pc-list-row rem-hub-row${isOdRow?' rem-hub-row--overdue is-overdue':''}${waitInfo.isWaiting?' is-waiting':''}${isOdRow&&waitInfo.isWaiting?' rem-hub-row--del-od':''}`;
+  const cardCls=`pc-list-row rem-hub-row pc-task-card${isOdRow?' rem-hub-row--overdue is-overdue':''}${waitInfo.isWaiting?' is-waiting':''}${isOdRow&&waitInfo.isWaiting?' rem-hub-row--del-od':''}`;
   return `<div class="${cardCls}" data-hub-id="${esc(t.id)}">
-    <div class="rem-hub-row-top">
+    <div class="rem-hub-row pc-task-card-top">
       ${tileHtml}
       <div class="rem-hub-main c-main" ${openAttr} ${isFlow?'':`data-jump="${esc(t.id)}"`} tabindex="0" role="button" aria-label="${esc(rowAria)}" ${waitInfo.isWaiting?`title="${esc(waitInfo.label)}"`:''}>
         <div class="c-main-open">
@@ -3865,9 +3865,9 @@ async function openReminderHub(){
   const addDue=window.__rhAddDue||'today';
   const triageQueue=summary.triageQueue;
   let html=`<div class="rem-hub">
-    <div class="rem-hub-tabs seg-tabs" role="tablist" aria-label="Reminder Hub views">
+    <div class="pc-float-dock" role="region" aria-label="Reminder views"><div class="rem-hub-tabs seg-tabs pc-capsule-row" role="tablist" aria-label="Reminder Hub views">
       ${tabs.map(([k,lbl])=>`<button type="button" role="tab" class="rem-hub-tab" data-rh-tab="${k}" aria-label="${esc(lbl)}" aria-selected="${rhTab===k?'true':'false'}" tabindex="${rhTab===k?'0':'-1'}">${esc(lbl)}</button>`).join('')}
-    </div>
+    </div></div>
     ${typeof renderQuickAddHtml==='function'?renderQuickAddHtml({idPrefix:'rh-add',placeholder:'Add a reminder (@owner #proj ~monday weekly)…',ariaLabel:'Add a reminder',dueDefault:(window.__rhAddDue||'today'),projects:S.projects||[]}):''}
     <div class="rem-hub-scroll">`;
   /* Unified: Overdue → Today → Tomorrow → Waiting → Upcoming 7 Days → Remaining scheduled */
@@ -5097,9 +5097,9 @@ function showLock(mode='enter',onVerified=null){
     <h1>PocketCards</h1><p>${titles[mode]||titles.enter}</p>
     <div class="pin-row">${[0,1,2,3,4,5].map(i=>`<input type="password" inputmode="numeric" maxlength="1" data-i="${i}" />`).join('')}</div>
     <div id="pin-err" style="color:var(--red);font-size:13px;min-height:20px;margin-bottom:6px"></div>
-    <button type="button" class="btn btn-p" style="width:100%" id="pin-go">${btnLbl[mode]||'Unlock'}</button>
-    ${canCancel?`<button type="button" class="btn btn-g btn-sm" style="width:100%;margin-top:8px" id="pin-cancel">Cancel</button>`:''}
-    ${mode==='enter'?`<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><button type="button" class="btn btn-g btn-sm" id="pin-forgot" style="color:var(--text2)">Forgot PIN? Reset Data &amp; Restore</button></div>`:''}
+    <button type="button" class="pc-btn pc-btn--primary" style="width:100%" id="pin-go">${btnLbl[mode]||'Unlock'}</button>
+    ${canCancel?`<button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" style="width:100%;margin-top:8px" id="pin-cancel">Cancel</button>`:''}
+    ${mode==='enter'?`<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="pin-forgot" style="color:var(--text2)">Forgot PIN? Reset Data &amp; Restore</button></div>`:''}
   </div>`;
   const inputs=[...el.querySelectorAll('input')];
   inputs.forEach((inp,i)=>{inp.addEventListener('input',()=>{inp.value=inp.value.replace(/\D/g,'').slice(0,1);if(inp.value&&i<5)inputs[i+1].focus()});inp.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!inp.value&&i>0)inputs[i-1].focus();if(e.key==='Enter')el.querySelector('#pin-go').click()})});
@@ -5109,8 +5109,8 @@ function showLock(mode='enter',onVerified=null){
     openModal('Forgot PIN — Reset Data',`
       <p style="margin:0 0 12px;font-size:13px;color:var(--text2)">For your security, PocketCards cannot recover a forgotten PIN. You can <strong>erase all local data</strong> to start fresh or restore from a backup file.</p>
       <div style="display:flex;flex-direction:column;gap:10px;margin-top:14px">
-        <label class="btn btn-p" style="cursor:pointer">${ico('upload',14)} Reset Data &amp; Restore Backup<input type="file" id="fp-restore" accept=".json,application/json" hidden /></label>
-        <button type="button" class="btn btn-d" id="fp-wipe">${ico('trash',14)} Erase All Local Data &amp; Start Fresh</button>
+        <label class="pc-btn pc-btn--primary" style="cursor:pointer">${ico('upload',14)} Reset Data &amp; Restore Backup<input type="file" id="fp-restore" accept=".json,application/json" hidden /></label>
+        <button type="button" class="pc-btn pc-btn--destructive" id="fp-wipe">${ico('trash',14)} Erase All Local Data &amp; Start Fresh</button>
       </div>
     `,{hideSave:true});
     document.getElementById('fp-wipe').onclick=()=>confirmAction('Erase All Local Data','Erase ALL local data and reset PocketCards? This cannot be undone.',async()=>{await dbClearAll();location.reload()},'Erase All');
@@ -5172,7 +5172,7 @@ function showOnboardingWizard(opts={}){
 
   const paint=()=>{
     const stepChip=window.PCUI?PCUI.statusChip({tone:'brand',label:`Step ${step} of 3`}):`<span>Step ${step} of 3</span>`;
-    const skipBtn=window.PCUI?PCUI.button({id:'onb-skip',label:'Skip',variant:'ghost',size:'sm'}):`<button type="button" class="btn btn-g btn-sm" id="onb-skip">Skip</button>`;
+    const skipBtn=window.PCUI?PCUI.button({id:'onb-skip',label:'Skip',variant:'ghost',size:'sm'}):`<button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="onb-skip">Skip</button>`;
 
     host.innerHTML=`<div class="pc-onb-card" role="dialog" aria-modal="true" aria-labelledby="onb-title">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
@@ -5189,7 +5189,7 @@ function showOnboardingWizard(opts={}){
           <input class="pc-input" id="onb-proj-title" value="Q4 Control Review" placeholder="e.g. Q4 Control Review" />
         </div>
         <div style="display:flex;flex-direction:column;gap:8px">
-          ${window.PCUI?PCUI.button({id:'onb-step1-go',label:'Create Project & Continue',variant:'primary'}):'<button type="button" class="btn btn-p" id="onb-step1-go">Create Project &amp; Continue</button>'}
+          ${window.PCUI?PCUI.button({id:'onb-step1-go',label:'Create Project & Continue',variant:'primary'}):'<button type="button" class="pc-btn pc-btn--primary" id="onb-step1-go">Create Project &amp; Continue</button>'}
           <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;padding-top:4px">
             <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="onb-demo">Try Demo Data</button>
             <label class="pc-btn pc-btn--ghost pc-btn--sm" style="cursor:pointer">Restore Backup<input type="file" id="onb-imp" accept=".json,application/json" hidden /></label>
@@ -5205,7 +5205,7 @@ function showOnboardingWizard(opts={}){
           <input class="pc-input" id="onb-act-title" value="Review access control evidence" placeholder="What needs to be done today?" />
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px">
-          ${window.PCUI?PCUI.button({id:'onb-step2-go',label:'Add Action & Continue',variant:'primary'}):'<button type="button" class="btn btn-p" id="onb-step2-go">Add Action &amp; Continue</button>'}
+          ${window.PCUI?PCUI.button({id:'onb-step2-go',label:'Add Action & Continue',variant:'primary'}):'<button type="button" class="pc-btn pc-btn--primary" id="onb-step2-go">Add Action &amp; Continue</button>'}
         </div>
       `:`
         <div>
@@ -5217,7 +5217,7 @@ function showOnboardingWizard(opts={}){
           <textarea class="pc-input" id="onb-note-body" rows="3" placeholder="Write a quick kickoff note...">Initial evidence request sent to system owner.</textarea>
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px">
-          ${window.PCUI?PCUI.button({id:'onb-step3-go',label:'Save & Open Today',variant:'primary'}):'<button type="button" class="btn btn-p" id="onb-step3-go">Save &amp; Open Today</button>'}
+          ${window.PCUI?PCUI.button({id:'onb-step3-go',label:'Save & Open Today',variant:'primary'}):'<button type="button" class="pc-btn pc-btn--primary" id="onb-step3-go">Save &amp; Open Today</button>'}
         </div>
       `}
     </div>`;
@@ -5351,14 +5351,14 @@ async function openRecycleBinModal(){
   const{m,close}=openModal(`Recycle Bin (${items.length})`,`
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
       <input class="inp" id="rb-search" placeholder="Search deleted items by name, type, or project…" style="flex:1;min-width:180px;min-height:34px"/>
-      <button type="button" class="btn btn-d btn-sm" id="rb-empty" ${items.length?'':'disabled'}>Empty Bin</button>
+      <button type="button" class="pc-btn pc-btn--destructive pc-btn--sm" id="rb-empty" ${items.length?'':'disabled'}>Empty Bin</button>
     </div>
     <div id="rb-bulk-bar" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 10px;border-radius:12px;background:var(--md-surface-low);border:1px solid var(--line);margin-bottom:10px">
       <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;cursor:pointer"><input type="checkbox" id="rb-sel-all"/> Select all</label>
       <span id="rb-sel-cnt" style="font-size:12px;color:var(--text3)">0 selected</span>
       <div style="margin-left:auto;display:flex;gap:6px">
-        <button type="button" class="btn btn-s btn-sm" id="rb-bulk-res" disabled>Restore Selected</button>
-        <button type="button" class="btn btn-d btn-sm" id="rb-bulk-del" disabled>Delete Selected</button>
+        <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="rb-bulk-res" disabled>Restore Selected</button>
+        <button type="button" class="pc-btn pc-btn--destructive pc-btn--sm" id="rb-bulk-del" disabled>Delete Selected</button>
       </div>
     </div>
     <div id="rb-list" style="max-height:54vh;overflow:auto;display:flex;flex-direction:column;gap:4px"></div>
@@ -5405,8 +5405,8 @@ async function openRecycleBinModal(){
             </div>
             <span style="font-size:11.5px;color:var(--text3)">Deleted ${esc((b.deletedAt||'').replace('T',' ').slice(0,16))}${b.kind==='flow_package'&&b.data?.counts?` · ${b.data.counts.nodes||0} nodes · ${b.data.counts.edges||0} edges · ${b.data.counts.layers||0} layers`:det?` · ${esc(det)}`:''}</span>
           </div>
-          <button type="button" class="btn btn-s btn-sm" data-restore="${b.id}">Restore</button>
-          <button type="button" class="btn btn-d btn-sm" data-purge="${b.id}">Delete</button>
+          <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" data-restore="${b.id}">Restore</button>
+          <button type="button" class="pc-btn pc-btn--destructive pc-btn--sm" data-purge="${b.id}">Delete</button>
         </div>`;
       }).join('')}`).join(''):`<p style="color:var(--text3);text-align:center;padding:28px">${items.length?'No matching deleted items':'Recycle Bin is empty'}</p>`;
 
@@ -5689,7 +5689,7 @@ async function openQuickJump(){
     filtered=sections.flatMap(s=>s.items);
     if(idx>=filtered.length)idx=Math.max(0,filtered.length-1);
     const chips=`<div style="display:flex;gap:4px;padding:6px 10px;border-bottom:1px solid var(--line);background:var(--md-surface-low);flex-wrap:wrap">
-      ${[['all','All'],['action','Actions'],['object','Objects'],['element','Elements'],['project','Projects']].map(([k,l])=>`<button type="button" class="btn ${grpFilter===k?'btn-p':'btn-g'} btn-sm" data-qj-f="${k}" style="min-height:28px;padding:0 10px;font-size:11.5px">${l}</button>`).join('')}
+      ${[['all','All'],['action','Actions'],['object','Objects'],['element','Elements'],['project','Projects']].map(([k,l])=>`<button type="button" class="pc-btn pc-btn--secondary pc-btn--sm ${grpFilter===k?'btn-p':'btn-g'}" data-qj-f="${k}" style="min-height:28px;padding:0 10px;font-size:11.5px">${l}</button>`).join('')}
     </div>`;
     let flatIdx=0;
     const bodyHtml=sections.length?sections.map(sec=>{
@@ -5771,7 +5771,7 @@ async function switchToProjectById(pid,opts={}){
   if(S.module==='flows'&&p){
     S.project=p;S.diagram=null;S.activeDiagramId=null;
     paintProjectCode(p.code||'');
-    S.drawerOpen=true;
+    S.drawerOpen=false;
     renderFlows();
     await saveUI();await refreshFlow();await refreshSnapshots();renderFlows();
     return;
@@ -6102,10 +6102,10 @@ function openProjectManager(){
         if(stayInFlows){S.diagram=null;S.activeDiagramId=null;paintProjectCode(proj?.code||'')}
         else{S.module='workspace';S.wsView='all'}
         close();
-        if(stayInFlows){S.drawerOpen=true;renderFlows()}
+        if(stayInFlows){S.drawerOpen=false;renderFlows()}
         refreshFlow().then(()=>{
           if(stayInFlows){
-            S.drawerOpen=true;
+            S.drawerOpen=false;
             renderFlows();
           } else renderWorkspace();
         });
@@ -6120,9 +6120,9 @@ function openProjectManager(){
       if(stayInFlows){S.diagram=null;S.activeDiagramId=null;paintProjectCode(proj?.code||'')}
       else{S.module='workspace';S.wsView='all'}
       close();
-      if(stayInFlows){S.drawerOpen=true;renderFlows()}
+      if(stayInFlows){S.drawerOpen=false;renderFlows()}
       refreshFlow().then(()=>{
-        if(stayInFlows){S.drawerOpen=true;renderFlows();}
+        if(stayInFlows){S.drawerOpen=false;renderFlows();}
         else renderWorkspace();
       });
       toast('Opened '+(proj?.code||proj?.title||'project'));
@@ -6505,7 +6505,7 @@ function openAllProjectsModal(){
         <button type="button" data-apf="not-started">Not Started</button>
         <button type="button" data-apf="completed">Completed</button>
       </div>
-      <button type="button" class="btn btn-p btn-sm" id="ap-new">${ico('plus',13)} New Project</button>
+      <button type="button" class="pc-btn pc-btn--primary pc-btn--sm" id="ap-new">${ico('plus',13)} New Project</button>
     </div>
     <div id="ap-list"></div>
   `,{center:true,hideSave:true});
@@ -7240,7 +7240,7 @@ function paintHubListRows(listHost){
   if(remaining>0){
     const moreWrap=document.createElement('div');
     moreWrap.style.cssText='display:flex;justify-content:center;padding:12px 0';
-    moreWrap.innerHTML=window.PCUI?PCUI.button({id:'sl-load-more',label:`Show 100 more (${remaining} remaining)`,variant:'secondary'}):`<button type="button" class="btn btn-s" id="sl-load-more">Show 100 more (${remaining} remaining)</button>`;
+    moreWrap.innerHTML=window.PCUI?PCUI.button({id:'sl-load-more',label:`Show 100 more (${remaining} remaining)`,variant:'secondary'}):`<button type="button" class="pc-btn pc-btn--secondary" id="sl-load-more">Show 100 more (${remaining} remaining)</button>`;
     listHost.appendChild(moreWrap);
     listHost.querySelector('#sl-load-more')?.addEventListener('click',()=>{S._hubPageLimit=pageLimit+100;paintHubListRows(listHost)});
   }
@@ -7394,8 +7394,8 @@ function openPhoneCaptureSheet(opts={}){
         <input class="inp" id="cap-tag" placeholder="e.g. meeting, evidence, follow-up" value="capture" style="min-height:36px"/>
       </label>
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px">
-        <button type="button" class="btn btn-p" id="cap-save" style="flex:1;min-height:42px">Save &amp; continue</button>
-        <button type="button" class="btn btn-s" id="cap-open" style="flex:1;min-height:42px">Save &amp; open</button>
+        <button type="button" class="pc-btn pc-btn--primary" id="cap-save" style="flex:1;min-height:42px">Save &amp; continue</button>
+        <button type="button" class="pc-btn pc-btn--secondary" id="cap-open" style="flex:1;min-height:42px">Save &amp; open</button>
       </div>
     </div>`,{hideSave:true,center:isMobile()});
   const titleEl=m.querySelector('#cap-title');
@@ -7477,7 +7477,7 @@ async function renderWorkspace(){
         </div>
         ${activeProj.targetDate?`<span class="pill pill-n">${ico('cal',11)} Target: ${esc(activeProj.targetDate)}</span>`:''}
         <span class="pill pill-b">${esc(projectLatestStage(activeProj))}</span>
-        <button type="button" class="btn btn-s btn-sm" id="ps-edit-ms">Edit Milestones</button>
+        <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="ps-edit-ms">Edit Milestones</button>
       </div>
       <div class="timeline">
         ${ms.map((m,i)=>`<div class="tl-step ${m.done?'done':(i===curIdx?'cur':'')}" data-tl-ms="${m.id}" title="Click to toggle stage">
@@ -7565,11 +7565,13 @@ async function renderWorkspace(){
       </div>
       <div class="sl-list-body">
         ${projSummaryHtml}
+        <div class="pc-float-dock" role="region" aria-label="Workspace views">
         <div class="pc-capsule-row" role="toolbar" aria-label="Workspace filters">
           <button type="button" class="pc-capsule ${S.wsView==='today'?'is-selected':''}" data-cap="today" aria-label="Today" title="Today">${ico('cal',15)}<span class="pc-capsule-label">Today</span></button>
           <button type="button" class="pc-capsule ${S.wsView==='overdue'?'is-selected':''}" data-cap="overdue" aria-label="Overdue" title="Overdue">${ico('clock',15)}<span class="pc-capsule-label">Overdue</span></button>
           <button type="button" class="pc-capsule ${S.wsView==='focus'?'is-selected':''}" data-cap="focus" aria-label="Focus" title="Focus">${ico('star',15)}<span class="pc-capsule-label">Focus</span></button>
           <button type="button" class="pc-capsule ${S.wsStatus==='open'&&S.wsView==='all'?'is-selected':''}" data-cap="open" aria-label="In Progress" title="In Progress">${ico('openCircle',15)}<span class="pc-capsule-label">In Progress</span></button>
+        </div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:nowrap;width:100%">
           <div class="sl-add-bar" id="sl-add-bar" style="flex:1 1 0%;min-width:0;overflow:hidden;margin-bottom:0">
@@ -7584,10 +7586,10 @@ async function renderWorkspace(){
         </div>
         ${(S.wsTag||(S.wsProj!=='all'&&S.wsProj!=='projects')||(ps&&ps!=='all'))?`<div class="sl-active-filters" id="sl-active-filters">
           <span style="font-size:11px;font-weight:700;color:var(--text3)">Filters:</span>
-          ${S.wsTag?`<button type="button" class="sl-af-chip" data-af-clr="tag">#${esc(S.wsTag)} ✕</button>`:''}
-          ${S.wsProj!=='all'&&activeProj?`<button type="button" class="sl-af-chip" data-af-clr="proj">${ico('folder',11)} ${esc(activeProj.code)} ✕</button>`:''}
-          ${(S.wsProj==='all'||S.wsProj==='projects')&&ps&&ps!=='all'?`<button type="button" class="sl-af-chip" data-af-clr="ps">Status: ${esc(ps)} ✕</button>`:''}
-          <button type="button" class="btn btn-g btn-xs" id="sl-af-clr-all" style="margin-left:auto;font-size:11px">Clear all</button>
+          ${S.wsTag?`<button type="button" class="sl-af-chip pc-soft-chip" data-af-clr="tag">#${esc(S.wsTag)} ✕</button>`:''}
+          ${S.wsProj!=='all'&&activeProj?`<button type="button" class="sl-af-chip pc-soft-chip" data-af-clr="proj">${ico('folder',11)} ${esc(activeProj.code)} ✕</button>`:''}
+          ${(S.wsProj==='all'||S.wsProj==='projects')&&ps&&ps!=='all'?`<button type="button" class="sl-af-chip pc-soft-chip" data-af-clr="ps">Status: ${esc(ps)} ✕</button>`:''}
+          <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="sl-af-clr-all" style="margin-left:auto;font-size:11px">Clear all</button>
         </div>`:''}
         <div id="sl-rows-host"></div>
       </div>
@@ -8269,7 +8271,7 @@ function wireNoteToolbar(host,ed,sched,{onFlow,onAtt,onTask,onUndo,onRedo}){
 function buildNoteTimelineHtml(labels=['Start','In Progress','Done']){
   const clean=labels.map(x=>x.trim()).filter(Boolean);
   const steps=(clean.length?clean:['Start','In Progress','Done']).map((lbl,i)=>`<div class="note-tl-step" data-ntl-step="${i}"><div class="note-tl-dot">${i+1}</div><div class="note-tl-lbl">${esc(lbl)}</div></div>`).join('');
-  return`<div class="note-timeline" contenteditable="false"><div class="note-tl-hd"><span>Timeline</span><button type="button" class="btn btn-g btn-xs" data-ntl-edit style="min-height:20px;font-size:10.5px;padding:0 6px">Edit</button></div><div class="note-tl-steps">${steps}</div></div>`;
+  return`<div class="note-timeline" contenteditable="false"><div class="note-tl-hd"><span>Timeline</span><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" data-ntl-edit style="min-height:20px;font-size:10.5px;padding:0 6px">Edit</button></div><div class="note-tl-steps">${steps}</div></div>`;
 }
 function wireNoteTimelines(ed,sched){
   ed.querySelectorAll('.note-timeline').forEach(tl=>{
@@ -8578,8 +8580,8 @@ function wireInlineShortcuts(ed,onTagAdded,sched,onCheckbox,onSubTaskAdded){
             <input id="ip-web-nm" class="ch-field" placeholder="Website name (e.g. PocketCards Docs)"/>
             <input id="ip-web-url" class="ch-field" placeholder="URL (https://example.com)"/>
             <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:2px">
-              <button type="button" class="btn btn-s btn-xs" id="ip-web-cancel">Cancel</button>
-              <button type="button" class="btn btn-p btn-xs" id="ip-web-ok">Insert</button>
+              <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="ip-web-cancel">Cancel</button>
+              <button type="button" class="pc-btn pc-btn--primary pc-btn--sm" id="ip-web-ok">Insert</button>
             </div>
           </div>`;
           ip.hidden=false;
@@ -8949,8 +8951,8 @@ async function renderDetailPane(host,optTaskId){
       ${isFs
         ? `<button type="button" class="fn-btn danger" id="dt-del" title="Move to Recycle Bin" aria-label="Delete">${ico('trash',15)}</button>`
         : `<button type="button" class="pc-btn pc-btn--ghost pc-btn--sm sl-det-back" id="dt-back" title="${S.returnTo?.module==='dashboard'?'Back to Home':'Back to Workspace'}" style="display:inline-flex">${ico('chevL',15)}<span class="sl-det-back-lbl">${S.returnTo?.module==='dashboard'?'Home':'Workspace'}</span></button>`}
-      ${src==='flows'?`<button type="button" class="btn btn-s btn-sm" id="dt-jump">${ico('flow',14)} Flow Step ↗</button>`:''}
-      ${task.parentTaskId?`<button type="button" class="btn btn-s btn-sm" id="dt-parent" title="Jump to parent note">${ico('note',14)} Parent Note ↗</button>`:''}
+      ${src==='flows'?`<button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="dt-jump">${ico('flow',14)} Flow Step ↗</button>`:''}
+      ${task.parentTaskId?`<button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="dt-parent" title="Jump to parent note">${ico('note',14)} Parent Note ↗</button>`:''}
       ${host.id==='sl-detail'?`<button type="button" class="fn-btn" id="dt-popout" title="Edit in Full Screen" aria-label="Edit in Full Screen">${ico('extWin',15)}</button>`:''}
             <div class="fn-group" style="margin-left:auto">
         <button type="button" class="fn-btn" id="dt-dup" title="Duplicate">${ico('copy',14)} Duplicate</button>
@@ -8965,7 +8967,7 @@ async function renderDetailPane(host,optTaskId){
     </div>
     <div class="sl-det-body" id="dt-scroll-body">
       <input type="file" id="dt-cover-in" accept="image/*" hidden/>
-      ${task.coverImage?`<div class="note-cover-wrap" id="dt-cover-wrap"><img id="dt-cover-img" src="${task.coverImage}" alt="Cover" style="object-position:center ${task.coverPos??50}%"/><div class="note-cover-hint" id="dt-cover-hint" hidden>Drag vertically to reposition</div><div class="note-cover-actions"><button type="button" class="btn btn-s btn-sm" id="dt-cover-pos">Reposition</button><button type="button" class="btn btn-s btn-sm" id="dt-cover-chg">Change</button><button type="button" class="btn btn-d btn-sm" id="dt-cover-rm">Remove</button></div></div>`:''}
+      ${task.coverImage?`<div class="note-cover-wrap" id="dt-cover-wrap"><img id="dt-cover-img" src="${task.coverImage}" alt="Cover" style="object-position:center ${task.coverPos??50}%"/><div class="note-cover-hint" id="dt-cover-hint" hidden>Drag vertically to reposition</div><div class="note-cover-actions"><button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="dt-cover-pos">Reposition</button><button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="dt-cover-chg">Change</button><button type="button" class="pc-btn pc-btn--destructive pc-btn--sm" id="dt-cover-rm">Remove</button></div></div>`:''}
       <div class="sl-det-inner">
         <div class="sl-det-title-row">
           <div class="sl-chk ${done?'done':''}" id="dt-chk" role="checkbox" tabindex="0" aria-checked="${done?'true':'false'}" aria-label="Mark complete" style="margin-top:5px">${done?ico('check',12):''}</div>
@@ -8993,7 +8995,7 @@ async function renderDetailPane(host,optTaskId){
         </div>
         <div class="dt-meta-panel" id="dt-meta-panel">
           <div class="sl-meta-group" id="dt-people-tags">
-            ${owners.map((o,i)=>`<span class="owner-chip pc-rounded-field">${ico('user',14)} ${esc(o)}<button type="button" class="pc-inline-icon-btn pc-inline-icon-btn--danger" data-rm-own="${i}" title="Remove" aria-label="Remove owner">${ico('x',14)}</button></span>`).join('')}
+            ${owners.map((o,i)=>`<span class="owner-chip pc-soft-chip pc-rounded-field">${ico('user',14)} ${esc(o)}<button type="button" class="pc-inline-icon-btn pc-inline-icon-btn--danger" data-rm-own="${i}" title="Remove" aria-label="Remove owner">${ico('x',14)}</button></span>`).join('')}
             <input class="sl-chip pc-rounded-field" id="dt-own-in" placeholder="+ owner (A; B)" title="Separate multiple owners with ;"/>
             <span class="dt-meta-sep" aria-hidden="true"></span>
             ${tags.map((tg,i)=>{const c=getTagColor(tg);return`<span class="pill pc-rounded-field" style="background:${c}22;color:${c}">#${esc(tg)} <button type="button" class="pc-inline-icon-btn pc-inline-icon-btn--danger" data-rm-tg="${i}" aria-label="Remove tag">${ico('x',14)}</button></span>`}).join('')}
@@ -9158,7 +9160,7 @@ async function renderDetailPane(host,optTaskId){
         if(cmd==='step'){
           (async()=>{
             const allNodes=await dbAll('nodes');
-            const opts=allNodes.filter(n=>n.label).map(n=>`<button type="button" class="btn btn-s" data-pick-node="${n.id}" style="width:100%;margin-bottom:6px;justify-content:flex-start">◈ ${esc(n.label)} <span class="pill pill-n" style="margin-left:auto">${esc(n.kind)}</span></button>`).join('')||'<p style="color:var(--text3)">No flow nodes yet</p>';
+            const opts=allNodes.filter(n=>n.label).map(n=>`<button type="button" class="pc-btn pc-btn--secondary" data-pick-node="${n.id}" style="width:100%;margin-bottom:6px;justify-content:flex-start">◈ ${esc(n.label)} <span class="pill pill-n" style="margin-left:auto">${esc(n.kind)}</span></button>`).join('')||'<p style="color:var(--text3)">No flow nodes yet</p>';
             const{m,close}=openModal('Link Flow Step',opts,{hideSave:true});
             m.querySelectorAll('[data-pick-node]').forEach(b=>b.onclick=()=>{
               const nd=allNodes.find(x=>x.id===b.dataset.pickNode);if(!nd)return;close();
@@ -9168,7 +9170,7 @@ async function renderDetailPane(host,optTaskId){
           })();return}
         if(cmd==='note'){
           const notes=(S.allTasks||[]).filter(t=>t.id!==task.id);
-          const opts=notes.map(t=>{const p=S.projects.find(x=>x.id===t.projectId);return`<button type="button" class="btn btn-s" data-pick-note="${t.id}" style="width:100%;margin-bottom:6px;justify-content:flex-start;text-align:left">📝 ${esc(t.title||'Untitled')} <span class="pill pill-n" style="margin-left:auto">${esc(p?.code||'N/A')}</span></button>`}).join('')||'<p style="color:var(--text3)">No other notes yet</p>';
+          const opts=notes.map(t=>{const p=S.projects.find(x=>x.id===t.projectId);return`<button type="button" class="pc-btn pc-btn--secondary" data-pick-note="${t.id}" style="width:100%;margin-bottom:6px;justify-content:flex-start;text-align:left">📝 ${esc(t.title||'Untitled')} <span class="pill pill-n" style="margin-left:auto">${esc(p?.code||'N/A')}</span></button>`}).join('')||'<p style="color:var(--text3)">No other notes yet</p>';
           const{m,close}=openModal('Link Note',opts,{hideSave:true});
           m.querySelectorAll('[data-pick-note]').forEach(b=>b.onclick=()=>{
             const nt=notes.find(x=>x.id===b.dataset.pickNote);if(!nt)return;close();
@@ -9409,7 +9411,7 @@ async function renderDetailPane(host,optTaskId){
         if(ownIn){
           curOwners.forEach((o,i)=>{
             const sp=document.createElement('span');
-            sp.className='owner-chip';
+            sp.className='owner-chip pc-soft-chip';
             sp.innerHTML=`${ico('user',14)} ${esc(o)}<button type="button" class="pc-inline-icon-btn pc-inline-icon-btn--danger" data-rm-own="${i}" title="Remove" aria-label="Remove owner">${ico('x',14)}</button>`;
             sp.querySelector('[data-rm-own]').onclick=async()=>{
               const fresh=parseOwners(task.fields?.owner);
@@ -9859,7 +9861,7 @@ async function renderDetailPane(host,optTaskId){
       if(pop){
         pop.innerHTML=`<div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:8px">Font color</div>
           <div class="pop-swatches" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">${sw.map(c=>`<button type="button" class="tb-dot" data-pc="${c}" aria-label="Font color ${c}" aria-pressed="false" style="width:26px;height:26px;background:${c}"></button>`).join('')}<button type="button" class="tb-dot trans" data-pc="transparent" title="Clear" aria-label="Clear font color" aria-pressed="false" style="width:26px;height:26px;background:conic-gradient(#ccc 0 25%,#fff 0 50%,#ccc 0 75%,#fff 0)"></button></div>
-          <div style="display:flex;gap:6px"><input class="inp" id="cp-hex" value="var(--text)" style="min-height:28px;font-size:12px;flex:1"/><button type="button" class="btn btn-p btn-sm" id="cp-apply">Apply</button></div>`;
+          <div style="display:flex;gap:6px"><input class="inp" id="cp-hex" value="var(--text)" style="min-height:28px;font-size:12px;flex:1"/><button type="button" class="pc-btn pc-btn--primary pc-btn--sm" id="cp-apply">Apply</button></div>`;
         const anchor=host.querySelector('[data-fg-menu]')||host.querySelector('[data-fg-pop]')||host;
         const r=anchor.getBoundingClientRect();
         pop.style.left=Math.min(window.innerWidth-280,Math.max(8,r.left))+'px';
@@ -9876,7 +9878,7 @@ async function renderDetailPane(host,optTaskId){
       if(!pop)return;
       pop.innerHTML=`<div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:8px">Highlight</div>
         <div class="pop-swatches" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">${sw.map(c=>`<button type="button" class="tb-dot" data-pc="${c}" aria-label="Highlight color ${c}" aria-pressed="false" style="width:26px;height:26px;background:${c}"></button>`).join('')}<button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" data-pc="transparent">Clear</button></div>
-        <div style="display:flex;gap:6px"><input class="inp" id="cp-hex" value="#FEF08A" style="min-height:28px;font-size:12px;flex:1"/><button type="button" class="btn btn-p btn-sm" id="cp-apply">Apply</button></div>`;
+        <div style="display:flex;gap:6px"><input class="inp" id="cp-hex" value="#FEF08A" style="min-height:28px;font-size:12px;flex:1"/><button type="button" class="pc-btn pc-btn--primary pc-btn--sm" id="cp-apply">Apply</button></div>`;
       const anchor=host.querySelector('[data-hl-menu]')||host.querySelector('[data-hl-pop]')||host;
       const r=anchor.getBoundingClientRect();
       pop.style.left=Math.min(window.innerWidth-280,Math.max(8,r.left))+'px';
@@ -9968,7 +9970,7 @@ async function renderDetailPane(host,optTaskId){
           pop.innerHTML=`<div style="width:min(280px,82vw);display:grid;gap:7px">
             <div style="font-size:11.5px;font-weight:700;color:var(--text2)">${ico('checkSq',12)} Add Sub-task</div>
             <input class="ch-field" id="ns-txt" value="${esc(title)}" placeholder="Sub-task title…"/>
-            <div style="display:flex;gap:6px"><input type="datetime-local" class="ch-field" id="ns-due" style="flex:1;font-size:11.5px"/><button type="button" class="btn btn-p btn-sm" id="ns-add">Add</button></div>
+            <div style="display:flex;gap:6px"><input type="datetime-local" class="ch-field" id="ns-due" style="flex:1;font-size:11.5px"/><button type="button" class="pc-btn pc-btn--primary pc-btn--sm" id="ns-add">Add</button></div>
           </div>`;
           const r=selBubble.getBoundingClientRect();
           pop.hidden=false;
@@ -10005,7 +10007,7 @@ async function renderDetailPane(host,optTaskId){
             <div style="font-size:11.5px;font-weight:700;color:var(--text2)">${ico('comment',12)} Add Comment</div>
             <div class="cmt-quote" style="margin:0;max-height:48px;overflow:hidden;text-overflow:ellipsis">“${esc(quote)}”</div>
             <textarea class="ch-field" id="nc-txt" rows="2" placeholder="Write a comment… (Enter to post)"></textarea>
-            <div style="display:flex;justify-content:flex-end;gap:6px"><button type="button" class="btn btn-s btn-sm" id="nc-cancel">Cancel</button><button type="button" class="btn btn-p btn-sm" id="nc-post">Post</button></div>
+            <div style="display:flex;justify-content:flex-end;gap:6px"><button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="nc-cancel">Cancel</button><button type="button" class="pc-btn pc-btn--primary pc-btn--sm" id="nc-post">Post</button></div>
           </div>`;
           const r=selBubble.getBoundingClientRect();
           pop.hidden=false;
@@ -10159,8 +10161,8 @@ async function renderDetailPane(host,optTaskId){
         <div style="max-height:260px;overflow:auto;min-width:250px;display:grid;gap:5px">
           ${vers.length?vers.map(v=>`<div class="layer-row" style="margin:0;padding:6px 8px;gap:6px">
             <div style="flex:1;min-width:0"><strong style="font-size:11.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(v.label||'Snapshot')}</strong><span style="font-size:10px;color:var(--text3)">${esc((v.savedAt||'').slice(0,16).replace('T',' '))}</span></div>
-            <button type="button" class="btn btn-s btn-xs" data-hp-res="${v.id}">Restore</button>
-            <button type="button" class="btn btn-g btn-xs" data-hp-del="${v.id}" style="color:var(--red)">✕</button>
+            <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" data-hp-res="${v.id}">Restore</button>
+            <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" data-hp-del="${v.id}" style="color:var(--red)">✕</button>
           </div>`).join(''):`<div style="font-size:12px;color:var(--text3);padding:8px 4px">No saved history yet.</div>`}
         </div>`;
       pop.querySelectorAll('[data-hp-res]').forEach(b=>b.onclick=async ev=>{
@@ -10333,7 +10335,7 @@ async function renderDetailPane(host,optTaskId){
     pop.innerHTML=`
       <div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:6px">Note Emoji</div>
       <div class="emoji-grid" style="margin-bottom:8px;max-width:240px">${noteEmojis.map(em=>`<button type="button" class="emoji-opt ${em===task.emoji?'on':''}" data-nem="${em}">${em}</button>`).join('')}</div>
-      <div style="display:flex;gap:6px;align-items:center"><input class="inp" id="nem-in" value="${esc(task.emoji||'')}" maxlength="4" placeholder="Emoji" style="width:68px;min-height:28px;text-align:center;font-size:16px"/><button type="button" class="btn btn-p btn-sm" id="nem-set">Set</button>${task.emoji?`<button type="button" class="btn btn-g btn-sm" id="nem-clr" style="color:var(--red)">Clear</button>`:''}</div>`;
+      <div style="display:flex;gap:6px;align-items:center"><input class="inp" id="nem-in" value="${esc(task.emoji||'')}" maxlength="4" placeholder="Emoji" style="width:68px;min-height:28px;text-align:center;font-size:16px"/><button type="button" class="pc-btn pc-btn--primary pc-btn--sm" id="nem-set">Set</button>${task.emoji?`<button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="nem-clr" style="color:var(--red)">Clear</button>`:''}</div>`;
     const r=e.currentTarget.getBoundingClientRect();
     pop.style.left=Math.min(window.innerWidth-260,Math.max(8,r.left))+'px';
     pop.style.top=Math.max(8,Math.min(window.innerHeight-240,r.bottom+6))+'px';
@@ -10736,7 +10738,7 @@ async function renderDetailPane(host,optTaskId){
     const img=e.target.closest('img');if(!img||!ed.contains(img))return;
     e.stopPropagation();
     const pop=document.getElementById('inapp-pop');
-    pop.innerHTML=`<div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:4px">Image Width</div><div style="display:flex;gap:4px">${[['25%','S'],['50%','M'],['75%','L'],['100%','Full']].map(([w,l])=>`<button type="button" class="btn btn-s btn-xs" data-iw="${w}">${l} (${w})</button>`).join('')}</div>`;
+    pop.innerHTML=`<div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:4px">Image Width</div><div style="display:flex;gap:4px">${[['25%','S'],['50%','M'],['75%','L'],['100%','Full']].map(([w,l])=>`<button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" data-iw="${w}">${l} (${w})</button>`).join('')}</div>`;
     const r=img.getBoundingClientRect();
     pop.style.left=Math.min(window.innerWidth-240,Math.max(8,r.left))+'px';
     pop.style.top=Math.max(8,Math.min(window.innerHeight-90,r.top+6))+'px';
@@ -10873,10 +10875,10 @@ function openNoteHistoryModal(task,ed,saveTask){
   const renderHtml=()=>{
     const list=[...task.versions].reverse().map(v=>`<div class="layer-row" style="margin-bottom:6px">
       <div style="flex:1;min-width:0"><strong style="font-size:12.5px">${esc(v.label||'Snapshot')}</strong><div style="font-size:11px;color:var(--text3)">${esc((v.savedAt||'').slice(0,16).replace('T',' '))}</div></div>
-      <button type="button" class="btn btn-s btn-sm" data-nh-res="${v.id}">Restore</button>
-      <button type="button" class="btn btn-d btn-sm" data-nh-del="${v.id}">Delete</button>
+      <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" data-nh-res="${v.id}">Restore</button>
+      <button type="button" class="pc-btn pc-btn--destructive pc-btn--sm" data-nh-del="${v.id}">Delete</button>
     </div>`).join('')||`<p style="color:var(--text3);font-size:12px">No saved versions yet${mins>0?` (auto-saves every ${mins} minutes)`:''}.</p>`;
-    return`<div style="display:flex;gap:8px;margin-bottom:12px"><input class="inp" id="nh-lbl" placeholder="Version label (e.g. Sign-off v1)" style="flex:1;min-height:34px"/><button type="button" class="btn btn-p btn-sm" id="nh-save">+ Save Version</button></div><div id="nh-list" style="max-height:280px;overflow:auto">${list}</div>`;
+    return`<div style="display:flex;gap:8px;margin-bottom:12px"><input class="inp" id="nh-lbl" placeholder="Version label (e.g. Sign-off v1)" style="flex:1;min-height:34px"/><button type="button" class="pc-btn pc-btn--primary pc-btn--sm" id="nh-save">+ Save Version</button></div><div id="nh-list" style="max-height:280px;overflow:auto">${list}</div>`;
   };
   const{m,close}=openModal('Note Version History',renderHtml(),{hideSave:true});
   const wire=()=>{
@@ -11077,8 +11079,8 @@ function enhanceNoteDatabaseBlocks(ed,sched){
           <input class="ch-field" id="ndb-eopts" value="${esc(optsStr)}" placeholder="Todo, In Progress, Done"/>
         </div>
         <div style="display:flex;gap:6px;justify-content:space-between;margin-top:2px">
-          ${(!isNew&&state.cols.length>1)?`<button type="button" class="btn btn-d btn-xs" id="ndb-edel">Delete</button>`:'<span></span>'}
-          <button type="button" class="btn btn-p btn-xs" id="ndb-esave">${isNew?'Add':'Save'}</button>
+          ${(!isNew&&state.cols.length>1)?`<button type="button" class="pc-btn pc-btn--destructive pc-btn--sm" id="ndb-edel">Delete</button>`:'<span></span>'}
+          <button type="button" class="pc-btn pc-btn--primary pc-btn--sm" id="ndb-esave">${isNew?'Add':'Save'}</button>
         </div>
       </div>`;
       const r=anchorEl.getBoundingClientRect();
@@ -11184,10 +11186,10 @@ function enhanceNoteDatabaseBlocks(ed,sched){
         </div>
         <div class="ndb-bar">
           <input class="inp ndb-filter" data-ndb-q placeholder="Filter…" value="${esc(filterQ)}" aria-label="Filter rows"/>
-          <button type="button" class="btn btn-s btn-xs" data-ndb-addrow>+ Row</button>
-          <button type="button" class="btn btn-s btn-xs" data-ndb-addcol>+ Col</button>
-          <button type="button" class="btn btn-g btn-xs ndb-export" data-ndb-csv title="Export CSV">CSV</button>
-          <button type="button" class="btn btn-g btn-xs ndb-export" data-ndb-ods title="Export ODS / Excel">ODS</button>
+          <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" data-ndb-addrow>+ Row</button>
+          <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" data-ndb-addcol>+ Col</button>
+          <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm ndb-export" data-ndb-csv title="Export CSV">CSV</button>
+          <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm ndb-export" data-ndb-ods title="Export ODS / Excel">ODS</button>
         </div>
         ${viewHtml}`;
 
@@ -11339,7 +11341,7 @@ function enhanceNoteTables(ed,sched){
       if(!tbl.closest('.note-ntbl-wrap')){
         const wrap=document.createElement('div');wrap.className='note-ntbl-wrap';
         const acts=document.createElement('div');acts.className='note-ntbl-actions';acts.setAttribute('contenteditable','false');
-        acts.innerHTML=`<button type="button" class="btn btn-g btn-xs" data-nt-row>+ Row</button><button type="button" class="btn btn-g btn-xs" data-nt-col>+ Col</button>`;
+        acts.innerHTML=`<button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" data-nt-row>+ Row</button><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" data-nt-col>+ Col</button>`;
         tbl.parentNode.insertBefore(wrap,tbl);
         wrap.appendChild(tbl);wrap.appendChild(acts);
         acts.querySelector('[data-nt-row]').onclick=()=>{const tb=tbl.tBodies[0]||tbl,cols=(tbl.rows[0]?.cells.length)||3,tr=document.createElement('tr');for(let i=0;i<cols;i++)tr.appendChild(document.createElement('td'));tb.appendChild(tr);sched()};
@@ -11371,20 +11373,20 @@ function enhanceNoteTables(ed,sched){
       <div class="note-tbl-bar-primary">
         <select class="inp" data-tcol title="Filter or sort column"></select>
         <input type="text" class="inp" data-tq placeholder="Filter…" title="Filter rows"/>
-        <button type="button" class="btn btn-g btn-xs" data-tsort title="Sort">Sort ↕</button>
-        <button type="button" class="btn btn-g btn-xs" data-trow title="Add row">+ Row</button>
-        <button type="button" class="btn btn-g btn-xs" data-taddcol title="Add column">+ Col</button>
-        <button type="button" class="btn btn-g btn-xs tbl-sec ${tbl.dataset.stickyHd==='1'?'on':''}" data-thd title="Freeze header row">Sticky Hd</button>
-        <button type="button" class="btn btn-g btn-xs tbl-sec ${tbl.dataset.stickyCol==='1'?'on':''}" data-tsc title="Freeze first column">Sticky Col</button>
-        <button type="button" class="btn btn-g btn-xs tbl-sec" data-tdelrow title="Delete active row" style="color:var(--red)">− Row</button>
-        <button type="button" class="btn btn-g btn-xs tbl-sec" data-tdelcol title="Delete active column" style="color:var(--red)">− Col</button>
-        <button type="button" class="btn btn-g btn-xs tbl-sec" data-trclr title="Color active row">Row Color</button>
-        <button type="button" class="btn btn-g btn-xs tbl-sec" data-tcclr title="Color active column">Col Color</button>
-        <button type="button" class="btn btn-g btn-xs tbl-sec" data-tcsv title="Export CSV">CSV</button>
-        <button type="button" class="btn btn-g btn-xs tbl-sec" data-tods title="Export ODS / Excel">ODS</button>
+        <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" data-tsort title="Sort">Sort ↕</button>
+        <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" data-trow title="Add row">+ Row</button>
+        <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" data-taddcol title="Add column">+ Col</button>
+        <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm tbl-sec ${tbl.dataset.stickyHd==='1'?'on':''}" data-thd title="Freeze header row">Sticky Hd</button>
+        <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm tbl-sec ${tbl.dataset.stickyCol==='1'?'on':''}" data-tsc title="Freeze first column">Sticky Col</button>
+        <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm tbl-sec" data-tdelrow title="Delete active row" style="color:var(--red)">− Row</button>
+        <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm tbl-sec" data-tdelcol title="Delete active column" style="color:var(--red)">− Col</button>
+        <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm tbl-sec" data-trclr title="Color active row">Row Color</button>
+        <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm tbl-sec" data-tcclr title="Color active column">Col Color</button>
+        <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm tbl-sec" data-tcsv title="Export CSV">CSV</button>
+        <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm tbl-sec" data-tods title="Export ODS / Excel">ODS</button>
       </div>
       <div class="note-tbl-bar-more">
-        <button type="button" class="btn btn-g btn-xs" data-tmore title="More table tools" aria-haspopup="true" aria-expanded="false">More ▾</button>
+        <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" data-tmore title="More table tools" aria-haspopup="true" aria-expanded="false">More ▾</button>
         <div class="note-tbl-more-menu" data-tmore-menu hidden>
           <button type="button" class="${tbl.dataset.stickyHd==='1'?'on':''}" data-thd>Sticky header</button>
           <button type="button" class="${tbl.dataset.stickyCol==='1'?'on':''}" data-tsc>Sticky first column</button>
@@ -11574,13 +11576,13 @@ function addCommentFromSelection(task,ed,saveTask,anchorRect){
     <div style="width:min(280px,82vw);display:grid;gap:7px">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
         <span style="font-size:11.5px;font-weight:700;color:var(--text2)">${ico('comment',12)} Add Comment</span>
-        <button type="button" class="btn btn-g btn-sm" id="nc-x" style="min-height:22px;padding:0 5px">✕</button>
+        <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="nc-x" style="min-height:22px;padding:0 5px">✕</button>
       </div>
       ${quote?`<div class="cmt-quote" style="margin:0;max-height:48px;overflow:hidden;text-overflow:ellipsis">“${esc(quote)}”</div>`:''}
       <textarea class="ch-field" id="nc-txt" rows="2" placeholder="Write a comment… (Enter to post)"></textarea>
       <div style="display:flex;justify-content:flex-end;gap:6px">
-        <button type="button" class="btn btn-s btn-sm" id="nc-cancel">Cancel</button>
-        <button type="button" class="btn btn-p btn-sm" id="nc-post">Post</button>
+        <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="nc-cancel">Cancel</button>
+        <button type="button" class="pc-btn pc-btn--primary pc-btn--sm" id="nc-post">Post</button>
       </div>
     </div>`;
   pop.hidden=false;
@@ -11624,12 +11626,12 @@ function addSubTaskFromSelection(task,ed,saveTask,anchorRect){
     <div style="width:min(280px,82vw);display:grid;gap:7px">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
         <span style="font-size:11.5px;font-weight:700;color:var(--text2)">${ico('checkSq',12)} Add Sub-task</span>
-        <button type="button" class="btn btn-g btn-sm" id="ns-x" style="min-height:22px;padding:0 5px">✕</button>
+        <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="ns-x" style="min-height:22px;padding:0 5px">✕</button>
       </div>
       <input class="ch-field" id="ns-txt" value="${esc(quote)}" placeholder="Sub-task title…"/>
       <div style="display:flex;gap:6px;align-items:center">
         <input type="datetime-local" class="ch-field" id="ns-due" style="padding:5px 8px;font-size:11.5px;flex:1"/>
-        <button type="button" class="btn btn-p btn-sm" id="ns-add">Add</button>
+        <button type="button" class="pc-btn pc-btn--primary pc-btn--sm" id="ns-add">Add</button>
       </div>
     </div>`;
   pop.hidden=false;
@@ -11666,12 +11668,12 @@ function addCommentToFlowNode(node,anchorEl){
     <div style="width:min(280px,82vw);display:grid;gap:7px">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
         <span style="font-size:11.5px;font-weight:700;color:var(--text2)">${ico('comment',12)} Comment on ${esc((node.label||node.kind||'Element').split('\n')[0])}</span>
-        <button type="button" class="btn btn-g btn-sm" id="fc-x" style="min-height:22px;padding:0 5px">✕</button>
+        <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="fc-x" style="min-height:22px;padding:0 5px">✕</button>
       </div>
       <textarea class="ch-field" id="fc-txt" rows="2" placeholder="Write a comment… (Enter to post)"></textarea>
       <div style="display:flex;justify-content:flex-end;gap:6px">
-        <button type="button" class="btn btn-s btn-sm" id="fc-cancel">Cancel</button>
-        <button type="button" class="btn btn-p btn-sm" id="fc-post">Post</button>
+        <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="fc-cancel">Cancel</button>
+        <button type="button" class="pc-btn pc-btn--primary pc-btn--sm" id="fc-post">Post</button>
       </div>
     </div>`;
   pop.hidden=false;
@@ -11703,12 +11705,12 @@ function addSubTaskToFlowNode(node,anchorEl){
     <div style="width:min(280px,82vw);display:grid;gap:7px">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
         <span style="font-size:11.5px;font-weight:700;color:var(--text2)">${ico('checkSq',12)} Sub-task on ${esc((node.label||node.kind||'Element').split('\n')[0])}</span>
-        <button type="button" class="btn btn-g btn-sm" id="fs-x" style="min-height:22px;padding:0 5px">✕</button>
+        <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="fs-x" style="min-height:22px;padding:0 5px">✕</button>
       </div>
       <input class="ch-field" id="fs-txt" placeholder="Sub-task title…"/>
       <div style="display:flex;gap:6px;align-items:center">
         <input type="datetime-local" class="ch-field" id="fs-due" style="padding:5px 8px;font-size:11.5px;flex:1"/>
-        <button type="button" class="btn btn-p btn-sm" id="fs-add">Add</button>
+        <button type="button" class="pc-btn pc-btn--primary pc-btn--sm" id="fs-add">Add</button>
       </div>
     </div>`;
   pop.hidden=false;
@@ -11806,7 +11808,7 @@ async function renderCommentsHub(){
         <div class="ch-label" style="margin-bottom:6px"><span>${esc(canAddTarget)}</span><span class="pill ${activeNode?'pill-p':'pill-b'}">${activeNode?'Flow Element':'Note'}</span></div>
         <div style="display:flex;gap:6px">
           <input class="ch-field" id="ch-quick-in" placeholder="Write a comment…"/>
-          <button type="button" class="btn btn-p btn-sm" id="ch-quick-add">${ico('plus',13)} Add</button>
+          <button type="button" class="pc-btn pc-btn--primary pc-btn--sm" id="ch-quick-add">${ico('plus',13)} Add</button>
         </div>
       </div>`:''}
       ${filtered.length?filtered.map(it=>{
@@ -11824,16 +11826,16 @@ async function renderCommentsHub(){
           ${isEd?`<div style="display:grid;gap:6px;margin:6px 0">
             <textarea class="ch-field" id="ch-edit-ta" rows="2">${esc(c.text||'')}</textarea>
             <div style="display:flex;gap:6px;justify-content:flex-end">
-              <button type="button" class="btn btn-s btn-sm" data-ch-cancel="${esc(c.id)}">Cancel</button>
-              <button type="button" class="btn btn-p btn-sm" data-ch-save="${esc(c.id)}">Save</button>
+              <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" data-ch-cancel="${esc(c.id)}">Cancel</button>
+              <button type="button" class="pc-btn pc-btn--primary pc-btn--sm" data-ch-save="${esc(c.id)}">Save</button>
             </div>
           </div>`:`<div style="font-size:13px;font-weight:500;line-height:1.45;margin-bottom:6px">${esc(c.text)}</div>`}
           <div class="ch-label">
             <span style="font-weight:500">${esc(c.author||'User')} · ${esc(c.createdAt||'')}</span>
             <span style="display:inline-flex;gap:2px">
-              <button type="button" class="btn btn-g btn-sm" data-ch-archive="${esc(c.id)}" style="min-height:22px;padding:0 7px;font-size:11px">${it.archived?'Restore':'Archive'}</button>
-              <button type="button" class="btn btn-g btn-sm" data-ch-edit="${esc(c.id)}" style="min-height:22px;padding:0 7px;font-size:11px">Edit</button>
-              <button type="button" class="btn btn-g btn-sm" data-ch-del="${esc(c.id)}" style="min-height:22px;padding:0 7px;font-size:11px;color:var(--red)">Delete</button>
+              <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" data-ch-archive="${esc(c.id)}" style="min-height:22px;padding:0 7px;font-size:11px">${it.archived?'Restore':'Archive'}</button>
+              <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" data-ch-edit="${esc(c.id)}" style="min-height:22px;padding:0 7px;font-size:11px">Edit</button>
+              <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" data-ch-del="${esc(c.id)}" style="min-height:22px;padding:0 7px;font-size:11px;color:var(--red)">Delete</button>
             </span>
           </div>
           ${(c.replies||[]).map((r,ri)=>{
@@ -11841,20 +11843,20 @@ async function renderCommentsHub(){
             return`<div class="cmt-reply" style="display:grid;gap:4px">
               ${isRepEd?`<input class="ch-field" id="ch-rep-edit-in" value="${esc(r.text||'')}" style="padding:4px 8px;font-size:11.5px"/>
                 <div style="display:flex;gap:4px;justify-content:flex-end">
-                  <button type="button" class="btn btn-s btn-sm" data-ch-rep-cancel="${esc(rk)}" style="min-height:22px;padding:0 8px;font-size:11px">Cancel</button>
-                  <button type="button" class="btn btn-p btn-sm" data-ch-rep-save="${esc(rk)}" style="min-height:22px;padding:0 8px;font-size:11px">Save</button>
+                  <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" data-ch-rep-cancel="${esc(rk)}" style="min-height:22px;padding:0 8px;font-size:11px">Cancel</button>
+                  <button type="button" class="pc-btn pc-btn--primary pc-btn--sm" data-ch-rep-save="${esc(rk)}" style="min-height:22px;padding:0 8px;font-size:11px">Save</button>
                 </div>`:`<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:6px">
                 <span style="flex:1;min-width:0;overflow-wrap:anywhere"><b>${esc(r.author||'User')}:</b> ${esc(r.text)}</span>
                 <span style="display:inline-flex;gap:2px;flex-shrink:0">
-                  <button type="button" class="btn btn-g btn-sm" data-ch-rep-edit="${esc(rk)}" style="min-height:20px;padding:0 5px;font-size:10.5px">Edit</button>
-                  <button type="button" class="btn btn-g btn-sm" data-ch-rep-del="${esc(rk)}" style="min-height:20px;padding:0 5px;font-size:10.5px;color:var(--red)">Delete</button>
+                  <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" data-ch-rep-edit="${esc(rk)}" style="min-height:20px;padding:0 5px;font-size:10.5px">Edit</button>
+                  <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" data-ch-rep-del="${esc(rk)}" style="min-height:20px;padding:0 5px;font-size:10.5px;color:var(--red)">Delete</button>
                 </span>
               </div>`}
             </div>`;
           }).join('')}
           <div style="display:flex;gap:6px;margin-top:8px">
             <input class="ch-field" data-ch-repin="${esc(c.id)}" placeholder="Sub-comment / Reply…" style="padding:5px 10px;font-size:11.5px"/>
-            <button type="button" class="btn btn-s btn-sm" data-ch-repsend="${esc(c.id)}">Reply</button>
+            <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" data-ch-repsend="${esc(c.id)}">Reply</button>
           </div>
         </div>`;
       }).join(''):`<div style="text-align:center;padding:28px 12px;color:var(--text3);font-size:12.5px">${archFilter==='archived'?'No archived comments.':'No active comments found.<br/>Select text in a Note or select a Flow element to add comments.'}</div>`}
@@ -11987,7 +11989,7 @@ function openMilestonesModal(proj){
       <input type="checkbox" data-ms-done="${i}" ${x.done?'checked':''}/>
       <input class="inp" data-ms-name="${i}" value="${esc(x.name)}" style="flex:1;min-height:30px;font-size:12px"/>
       <input type="date" class="inp" data-ms-dt="${i}" value="${esc(x.date||'')}" style="width:130px;min-height:30px;font-size:12px"/>
-      <button type="button" class="btn btn-d btn-sm" data-ms-rm="${i}">✕</button>
+      <button type="button" class="pc-btn pc-btn--destructive pc-btn--sm" data-ms-rm="${i}">✕</button>
     </div>`).join('');
     m.querySelectorAll('[data-ms-done]').forEach(c=>c.onchange=()=>{ms[+c.dataset.msDone].done=c.checked});
     m.querySelectorAll('[data-ms-name]').forEach(inp=>inp.oninput=()=>{ms[+inp.dataset.msName].name=inp.value});
@@ -11997,7 +11999,7 @@ function openMilestonesModal(proj){
   const{m}=openModal('Project Milestones & Timeline',`
     <div class="field"><label>Project Target Date</label><input type="date" class="inp" id="ms-target" value="${esc(proj.targetDate||'')}"/></div>
     <div id="ms-list"></div>
-    <button type="button" class="btn btn-s btn-sm" id="ms-add" style="margin-top:8px">+ Add Milestone</button>
+    <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="ms-add" style="margin-top:8px">+ Add Milestone</button>
   `,{onSave:async(modal,cl)=>{
     proj.targetDate=modal.querySelector('#ms-target').value;
     proj.milestones=ms.filter(x=>x.name.trim());
@@ -12010,7 +12012,7 @@ function openMilestonesModal(proj){
 function wirePaste(ed,sched){ed.addEventListener('paste',e=>{e.preventDefault();const html=e.clipboardData?.getData('text/html');if(html){edInsertHtml(ed,sanitizeHtmlFragment(html))}else edInsertText(ed,e.clipboardData?.getData('text/plain')||'');sched()})}
 function wireFlowRefClicks(ed){ed.querySelectorAll('.note-flow-ref').forEach(el=>{if(el._w)return;el._w=true;el.onclick=()=>jumpToFlowNode(S.project?.id,el.dataset.diagramId,el.dataset.nodeId)})}
 function wireNoteRefClicks(ed){ed.querySelectorAll('.note-link-ref').forEach(el=>{if(el._w)return;el._w=true;el.onclick=e=>{e.preventDefault();e.stopPropagation();const t=S.allTasks.find(x=>x.id===el.dataset.noteId);if(!t){toast('Linked note not found');return}if(S.wsProj!=='all'&&S.wsProj!=='projects'&&S.wsProj!==t.projectId){S.wsProj=t.projectId||'all';S.project=S.projects.find(p=>p.id===t.projectId)||S.project}S.wsView='all';S.wsTag='';S.activeId=t.id;renderWorkspace()}})}
-async function pickFlowStepForEditor(ed,sched){const allNodes=await dbAll('nodes');const opts=allNodes.filter(n=>n.label).map(n=>`<button type="button" class="btn btn-s" data-pick-node="${n.id}" style="width:100%;margin-bottom:6px;justify-content:flex-start">◈ ${esc(n.label)} <span class="pill pill-n" style="margin-left:auto">${esc(n.kind)}</span></button>`).join('')||'<p style="color:var(--text3)">No flow nodes yet</p>';const{m,close}=openModal('Link Flow Step',opts,{hideSave:true});m.querySelectorAll('[data-pick-node]').forEach(b=>b.onclick=()=>{const nd=allNodes.find(x=>x.id===b.dataset.pickNode);if(!nd)return;close();if(S._tipTapNote){S._tipTapNote.insertFlowRef(nd.diagramId,nd.id,nd.label||'Step')}else{ed.focus();edInsertHtml(ed,`<span class="note-flow-ref" contenteditable="false" data-diagram-id="${esc(nd.diagramId)}" data-node-id="${esc(nd.id)}">◈ ${esc(nd.label)}</span>&nbsp;`);wireFlowRefClicks(ed)}sched()})}
+async function pickFlowStepForEditor(ed,sched){const allNodes=await dbAll('nodes');const opts=allNodes.filter(n=>n.label).map(n=>`<button type="button" class="pc-btn pc-btn--secondary" data-pick-node="${n.id}" style="width:100%;margin-bottom:6px;justify-content:flex-start">◈ ${esc(n.label)} <span class="pill pill-n" style="margin-left:auto">${esc(n.kind)}</span></button>`).join('')||'<p style="color:var(--text3)">No flow nodes yet</p>';const{m,close}=openModal('Link Flow Step',opts,{hideSave:true});m.querySelectorAll('[data-pick-node]').forEach(b=>b.onclick=()=>{const nd=allNodes.find(x=>x.id===b.dataset.pickNode);if(!nd)return;close();if(S._tipTapNote){S._tipTapNote.insertFlowRef(nd.diagramId,nd.id,nd.label||'Step')}else{ed.focus();edInsertHtml(ed,`<span class="note-flow-ref" contenteditable="false" data-diagram-id="${esc(nd.diagramId)}" data-node-id="${esc(nd.id)}">◈ ${esc(nd.label)}</span>&nbsp;`);wireFlowRefClicks(ed)}sched()})}
 
 /* ==================== FLOWS MODULE ==================== */
 function pushUndo(){S.undo.push(JSON.stringify({nodes:S.nodes,edges:S.edges}));if(S.undo.length>40)S.undo.shift();S.redo=[]}
@@ -12395,7 +12397,7 @@ function renderFlows(){
         <span class="m3-split-sep"></span>
         <button type="button" class="m3-split-more" id="fl-all-add" title="Add Flow, Note, or Project" aria-label="Add Flow, Note, or Project" style="padding:6px 10px">${ico('plus',14)}</button>
       </div>
-      <div class="sl-sec sl-rail-hide"><span>Flows (${esc(S.project.code)})</span><button type="button" class="btn btn-s btn-xs" id="fl-left-new-flow" style="min-height:22px;padding:0 7px;font-size:10.5px">${ico('plus',11)} Flow</button></div>
+      <div class="sl-sec sl-rail-hide"><span>Flows (${esc(S.project.code)})</span><button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="fl-left-new-flow" style="min-height:22px;padding:0 7px;font-size:10.5px">${ico('plus',11)} Flow</button></div>
       ${(S.diagrams||[]).length?(S.diagrams||[]).map(d=>`<div class="sl-nav-item sl-rail-hide ${S.diagram?.id===d.id?'on':''}" data-fl-sw="${d.id}" title="${esc(d.title||'Walkthrough')}">${ico('flow',14)}<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(d.title||'Walkthrough')}</span><button type="button" class="pc-inline-icon-btn" data-fl-ren="${d.id}" title="Rename flow" aria-label="Rename">✎</button><button type="button" class="pc-inline-icon-btn pc-inline-icon-btn--danger" data-fl-del="${d.id}" title="Move flow to Recycle Bin" aria-label="Delete flow">${ico('x',14)}</button></div>`).join(''):'<div class="sc-empty sl-rail-hide" style="padding:4px 10px;font-size:11px;color:var(--text3)">No flows yet — click +</div>'}
       <button type="button" class="sl-switch-btn" id="fl-switch-proj" title="Projects (Ctrl/Cmd+Shift+P)" aria-label="Switch Project">${ico('folder',15)}<span class="sl-nav-txt">Switch Project</span><span class="sl-switch-code">${esc(S.project?.code||'PRJ')}</span></button>
       ${typeof renderHubPinsNavHtml==='function'?renderHubPinsNavHtml('flows'):''}
@@ -12417,12 +12419,12 @@ function renderFlows(){
       <div class="fl-empty-title">Start a process flow in ${esc(S.project.code)}</div>
       <p class="fl-empty-sub">Begin with the 4-swimlane audit template (Plan → Execute → Review → Report) or import Markdown / draw.io.</p>
       <div class="fl-empty-actions">
-        <button type="button" class="btn btn-p btn-sm" id="fl-empty-tpl">${ico('flow',14)} 4-Lane Audit Template</button>
-        <button type="button" class="btn btn-s btn-sm" id="fl-empty-new">${ico('plus',14)} Blank Flow</button>
-        <button type="button" class="btn btn-g btn-sm" id="fl-empty-imp">${ico('upload',14)} Import</button>
+        <button type="button" class="pc-btn pc-btn--primary pc-btn--sm" id="fl-empty-tpl">${ico('flow',14)} 4-Lane Audit Template</button>
+        <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="fl-empty-new">${ico('plus',14)} Blank Flow</button>
+        <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="fl-empty-imp">${ico('upload',14)} Import</button>
       </div>
     </div>`:''}
-    <div class="fl-align" id="fl-align"><span style="font-size:11px;font-weight:700;color:var(--text2)">Align:</span><button type="button" class="btn btn-g btn-sm" data-al="left">Left</button><button type="button" class="btn btn-g btn-sm" data-al="center">Center</button><button type="button" class="btn btn-g btn-sm" data-al="top">Top</button><button type="button" class="btn btn-g btn-sm" data-al="distH">Distribute</button></div>
+    <div class="fl-align" id="fl-align"><span style="font-size:11px;font-weight:700;color:var(--text2)">Align:</span><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" data-al="left">Left</button><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" data-al="center">Center</button><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" data-al="top">Top</button><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" data-al="distH">Distribute</button></div>
     
     <!-- Redesigned Bottom Floating Pill Dock -->
     <nav class="fl-dock" aria-label="Canvas tools" ${flow.viewMode==='outline'?'hidden':''}>
@@ -12630,14 +12632,14 @@ function renderFlows(){
     const openCnt=rows.filter(r=>!r.td.done).length;
     subBtn.innerHTML=`${ico('checkSq',13)}<span class="dt-sub-cnt">${rows.length}</span>`;subBtn.title=`Sub-tasks (${openCnt} open / ${rows.length})`;subBtn.setAttribute('aria-label',`Sub-tasks (${rows.length})`);
     const selNd=(S.selected?S.nodes.find(x=>x.id===S.selected):null)||visibleNodes().find(n=>n.kind!=='stroke');
-    subPop.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><strong style="font-size:12.5px">Flow Sub-tasks (${rows.length})</strong><button type="button" class="btn btn-g btn-sm" id="fl-sub-close">✕</button></div>
+    subPop.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><strong style="font-size:12.5px">Flow Sub-tasks (${rows.length})</strong><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="fl-sub-close">✕</button></div>
     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--card2)">
       <span style="font-size:11px;font-weight:700;color:var(--text2)">Parent</span>
       <span style="font-size:11px;color:var(--text3);flex:1;min-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="fl-sub-parent-lbl">${selNd&&selNd._parentTaskId?(esc((S.allTasks.find(x=>x.id===selNd._parentTaskId)||{}).title||'Linked')):(selNd?'None for selection':'—')}</span>
-      <button type="button" class="btn btn-s btn-sm" id="fl-sub-parent-set" title="Set parent note for new sub-tasks on the selected element" ${selNd?'':'disabled'}>${ico('link',12)} Set</button>
-      <button type="button" class="btn btn-g btn-sm" id="fl-sub-parent-clear" title="Clear parent" style="color:var(--red)" ${selNd&&selNd._parentTaskId?'':'disabled'}>Clear</button>
+      <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="fl-sub-parent-set" title="Set parent note for new sub-tasks on the selected element" ${selNd?'':'disabled'}>${ico('link',12)} Set</button>
+      <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="fl-sub-parent-clear" title="Clear parent" style="color:var(--red)" ${selNd&&selNd._parentTaskId?'':'disabled'}>Clear</button>
     </div>
-    ${rows.length?rows.map((r,i)=>`<div class="sub-row" style="gap:5px"><input type="checkbox" data-fl-td="${i}" ${r.td.done?'checked':''}/><span data-fl-td-txt="${i}" title="Double-click to rename" style="flex:1;min-width:70px;font-size:12px;cursor:text;overflow-wrap:anywhere;${r.td.done?'text-decoration:line-through;color:var(--text3)':''}">${esc(r.td.text||'Sub-task')}</span><button type="button" class="sub-mini-in" data-fl-td-due="${i}" title="Set due date &amp; time">${esc(r.td.due||'Due')}</button><button type="button" class="btn btn-g btn-sm" data-fl-td-edit="${i}" title="Edit sub-task" style="padding:0 4px;min-height:24px">✎</button><button type="button" class="pill pill-n" data-fl-td-jmp="${esc(r.node.id)}" style="font-size:10px;max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer" title="Jump to ${esc((r.node.label||r.node.kind||'element').split('\n')[0])}">${esc((r.node.label||r.node.kind||'El').split('\n')[0])}</button><button type="button" class="btn btn-g btn-sm" data-fl-td-del="${i}" title="Delete sub-task" style="color:var(--red);padding:0 4px;min-height:24px">✕</button></div>`).join(''):'<div style="font-size:12px;color:var(--text3);padding:8px 0">No sub-tasks in this flow yet.</div>'}${selNd?`<div style="display:flex;gap:6px;align-items:center;margin-top:8px"><input class="inp" id="fl-sub-add" placeholder="+ Sub-task on ${esc((selNd.label||selNd.kind||'element').split('\n')[0])} (Enter)…" style="min-height:30px;font-size:12px;flex:1"/></div>`:''}`;
+    ${rows.length?rows.map((r,i)=>`<div class="sub-row" style="gap:5px"><input type="checkbox" data-fl-td="${i}" ${r.td.done?'checked':''}/><span data-fl-td-txt="${i}" title="Double-click to rename" style="flex:1;min-width:70px;font-size:12px;cursor:text;overflow-wrap:anywhere;${r.td.done?'text-decoration:line-through;color:var(--text3)':''}">${esc(r.td.text||'Sub-task')}</span><button type="button" class="sub-mini-in" data-fl-td-due="${i}" title="Set due date &amp; time">${esc(r.td.due||'Due')}</button><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" data-fl-td-edit="${i}" title="Edit sub-task" style="padding:0 4px;min-height:24px">✎</button><button type="button" class="pill pill-n" data-fl-td-jmp="${esc(r.node.id)}" style="font-size:10px;max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer" title="Jump to ${esc((r.node.label||r.node.kind||'element').split('\n')[0])}">${esc((r.node.label||r.node.kind||'El').split('\n')[0])}</button><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" data-fl-td-del="${i}" title="Delete sub-task" style="color:var(--red);padding:0 4px;min-height:24px">✕</button></div>`).join(''):'<div style="font-size:12px;color:var(--text3);padding:8px 0">No sub-tasks in this flow yet.</div>'}${selNd?`<div style="display:flex;gap:6px;align-items:center;margin-top:8px"><input class="inp" id="fl-sub-add" placeholder="+ Sub-task on ${esc((selNd.label||selNd.kind||'element').split('\n')[0])} (Enter)…" style="min-height:30px;font-size:12px;flex:1"/></div>`:''}`;
     subPop.querySelector('#fl-sub-close').onclick=()=>{subPop.hidden=true};
     subPop.querySelector('#fl-sub-parent-set')?.addEventListener('click',e=>{
       e.stopPropagation();
@@ -12998,7 +13000,7 @@ function openEdgeDrawer(edge){
   const nOpts=(selId)=>visibleNodes().map(n=>`<option value="${n.id}" ${n.id===selId?'selected':''}>${esc((n.label||n.kind||'Node').split('\n')[0])}</option>`).join('');
   const ls=edge.lineStyle||(edge.dash?'dashed':'solid');
   const am=edge.arrowMode||'one';
-  const body=openSideCol(`<span class="pill pill-b">${ico('flow',12)} Connector</span><button type="button" class="btn btn-d btn-ico btn-sm" id="de-del" title="Delete connector" aria-label="Delete connector" style="margin-left:auto">${ico('trash',14)}</button>`,`
+  const body=openSideCol(`<span class="pill pill-b">${ico('flow',12)} Connector</span><button type="button" class="pc-btn pc-btn--destructive pc-btn--sm btn-ico" id="de-del" title="Delete connector" aria-label="Delete connector" style="margin-left:auto">${ico('trash',14)}</button>`,`
     <div class="fl-m3-card">
       <div class="fl-m3-card-title">Label &amp; Style</div>
       <div class="field"><label>Label</label><input class="inp" id="de-label" value="${esc(edge.label||'')}" placeholder="Optional connector label…"/></div>
@@ -13039,18 +13041,18 @@ function openNodeDrawer(node){
   const isAnnotate=new Set(['sticky','text','line','shape','todo','image','stroke']).has(node.kind);
   const hasDesc=!!(node.descriptionMd||'').trim();
   const descHtml=isAnnotate?'':`<div class="field" style="margin-top:10px">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px"><label style="margin:0">Description Notes</label><button type="button" class="btn btn-s btn-sm" id="dn-desc-prev-btn" style="min-height:24px;padding:0 10px;font-size:11px">${hasDesc?'Edit':'Preview'}</button></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px"><label style="margin:0">Description Notes</label><button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="dn-desc-prev-btn" style="min-height:24px;padding:0 10px;font-size:11px">${hasDesc?'Edit':'Preview'}</button></div>
       <textarea class="ta" id="dn-desc" rows="4" ${hasDesc?'hidden':''} placeholder="Write Markdown (**bold**, *italic*, - lists, \`code\`)…">${esc(node.descriptionMd||'')}</textarea>
       <div id="dn-desc-prev" class="fl-desc-card" ${hasDesc?'':'hidden'} style="max-height:180px;overflow:auto">${hasDesc?renderSimpleMd(node.descriptionMd):''}</div>
     </div>`;
   const kindLabel=(node.kind||'step').replace('_',' ');
   const cmtCnt=(node.comments||[]).length;
   const subCnt=(node.todos||[]).length;
-  const body=openSideCol(`<span class="pill pill-b" style="text-transform:capitalize">${flowElThumb(node.kind==='stroke'?'line':node.kind).replace(/width="34" height="24"/,'width="18" height="13"')} ${esc(kindLabel)}</span><div style="margin-left:auto;display:flex;gap:4px"><button type="button" class="btn btn-s btn-sm ${node.focus?'on':''}" id="dn-focus" title="Focus step" aria-label="Focus" aria-pressed="${node.focus?'true':'false'}" style="min-height:28px;padding:0 8px;font-size:11.5px;${node.focus?'color:var(--pc-amber,var(--pc-amber,#D97706))':''}">${ico('star',13)} Focus</button><button type="button" class="btn btn-s btn-sm" id="dn-sub" title="Add Sub-task to Element" aria-label="Add Sub-task" style="min-height:28px;padding:0 8px;font-size:11.5px">${ico('checkSq',13)}${subCnt?` <span>${subCnt}</span>`:''}</button><button type="button" class="btn btn-s btn-sm" id="dn-cmt" title="Add Comment to Element" aria-label="Comments" style="min-height:28px;padding:0 8px;font-size:11.5px">${ico('comment',13)}${cmtCnt?` <span>${cmtCnt}</span>`:''}</button><button type="button" class="btn btn-s btn-ico btn-sm" id="dn-copy" title="Duplicate element" aria-label="Duplicate element">${ico('copy',14)}</button><button type="button" class="btn btn-d btn-ico btn-sm" id="dn-del" title="Delete element" aria-label="Delete element">${ico('trash',14)}</button></div>`,`
+  const body=openSideCol(`<span class="pill pill-b" style="text-transform:capitalize">${flowElThumb(node.kind==='stroke'?'line':node.kind).replace(/width="34" height="24"/,'width="18" height="13"')} ${esc(kindLabel)}</span><div style="margin-left:auto;display:flex;gap:4px"><button type="button" class="pc-btn pc-btn--secondary pc-btn--sm ${node.focus?'on':''}" id="dn-focus" title="Focus step" aria-label="Focus" aria-pressed="${node.focus?'true':'false'}" style="min-height:28px;padding:0 8px;font-size:11.5px;${node.focus?'color:var(--pc-amber,var(--pc-amber,#D97706))':''}">${ico('star',13)} Focus</button><button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="dn-sub" title="Add Sub-task to Element" aria-label="Add Sub-task" style="min-height:28px;padding:0 8px;font-size:11.5px">${ico('checkSq',13)}${subCnt?` <span>${subCnt}</span>`:''}</button><button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="dn-cmt" title="Add Comment to Element" aria-label="Comments" style="min-height:28px;padding:0 8px;font-size:11.5px">${ico('comment',13)}${cmtCnt?` <span>${cmtCnt}</span>`:''}</button><button type="button" class="pc-btn pc-btn--secondary pc-btn--sm btn-ico" id="dn-copy" title="Duplicate element" aria-label="Duplicate element">${ico('copy',14)}</button><button type="button" class="pc-btn pc-btn--destructive pc-btn--sm btn-ico" id="dn-del" title="Delete element" aria-label="Delete element">${ico('trash',14)}</button></div>`,`
     <div class="fl-m3-card">
       <div class="fl-m3-card-title">Content</div>
       <div class="field"><label>Label (multi-line supported)</label><textarea class="ta" id="dn-l" rows="2">${esc(node.label||'')}</textarea></div>
-      ${node.kind==='website'?`<div class="field" style="margin-top:8px"><label>Website URL</label><div style="display:flex;gap:6px"><input class="inp" id="dn-url" value="${esc(node.url||'')}" placeholder="https://example.com" style="flex:1"/><a class="btn btn-s btn-sm" id="dn-url-open" href="${esc(node.url||'#')}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;${node.url?'':'pointer-events:none;opacity:.5'}">Open ↗</a></div></div>`:''}
+      ${node.kind==='website'?`<div class="field" style="margin-top:8px"><label>Website URL</label><div style="display:flex;gap:6px"><input class="inp" id="dn-url" value="${esc(node.url||'')}" placeholder="https://example.com" style="flex:1"/><a class="pc-btn pc-btn--secondary pc-btn--sm" id="dn-url-open" href="${esc(node.url||'#')}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;${node.url?'':'pointer-events:none;opacity:.5'}">Open ↗</a></div></div>`:''}
       ${descHtml}
     </div>
     <div class="fl-m3-card">
@@ -13063,15 +13065,15 @@ function openNodeDrawer(node){
     <div class="fl-m3-card">
       <div class="fl-m3-card-title">Walkthrough &amp; Links</div>
       <div class="field"><label>Linked Note</label>
-        ${linkedItem?`<div class="layer-row"><span style="flex:1;font-size:12px">${ico('note',13)} ${esc(linkedItem.title)}</span><button type="button" class="btn btn-p btn-sm" id="dn-open-note">Open ↗</button><button type="button" class="btn btn-g btn-sm" id="dn-unlink-note">✕</button></div>`:
-        `<div style="display:flex;gap:6px"><button type="button" class="btn btn-s btn-sm" id="dn-new-note">+ Note</button><select class="sel" id="dn-link-note" style="min-height:30px;font-size:12px"><option value="">Link existing…</option>${S.tasks.map(t=>`<option value="${t.id}">${esc(t.title||'Untitled')}</option>`).join('')}</select></div>`}
+        ${linkedItem?`<div class="layer-row"><span style="flex:1;font-size:12px">${ico('note',13)} ${esc(linkedItem.title)}</span><button type="button" class="pc-btn pc-btn--primary pc-btn--sm" id="dn-open-note">Open ↗</button><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="dn-unlink-note">✕</button></div>`:
+        `<div style="display:flex;gap:6px"><button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="dn-new-note">+ Note</button><select class="sel" id="dn-link-note" style="min-height:30px;font-size:12px"><option value="">Link existing…</option>${S.tasks.map(t=>`<option value="${t.id}">${esc(t.title||'Untitled')}</option>`).join('')}</select></div>`}
       </div>
       ${(()=>{const bl=typeof getBacklinksToFlowNode==='function'?getBacklinksToFlowNode(node.id):[];return bl.length?`<div class="field" style="margin-top:10px"><label>Backlinks (notes linking here)</label><div class="dt-backlinks-list" style="margin-top:6px">${bl.map(it=>`<button type="button" class="dt-backlink-item" data-bl-note="${esc(it.id)}"><span class="dt-bl-ico">${ico('note',14)}</span><span class="dt-bl-body"><strong>${esc(it.title)}</strong><span>Note</span></span></button>`).join('')}</div></div>`:`<div class="field" style="margin-top:10px"><label>Backlinks</label><div class="dt-backlinks-empty" style="margin-top:4px">No notes link this step yet. Use /step in a note.</div></div>`})()}
       <div class="field"><label>Controls / Risks / Gaps</label>
         <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px">${indicators.map((ind,i)=>`<span class="pill ${ind.type==='control'?'pill-g':ind.type==='weakness'?'pill-r':ind.type==='risk'?'pill-o':'pill-b'}">${esc(ind.ref||ind.type)} <button type="button" data-rmi="${i}">✕</button></span>`).join('')}</div>
-        <div style="display:flex;gap:4px"><select class="sel" id="dn-ind-t" style="width:96px;min-height:30px;font-size:11px"><option value="control">Control</option><option value="risk">Risk</option><option value="weakness">Gap</option><option value="system">System</option></select><input class="inp" id="dn-ind-r" placeholder="Ref e.g. CTL-01" style="flex:1;min-height:30px;font-size:12px"/><button type="button" class="btn btn-s btn-sm" id="dn-ind-add">+</button></div>
+        <div style="display:flex;gap:4px"><select class="sel" id="dn-ind-t" style="width:96px;min-height:30px;font-size:11px"><option value="control">Control</option><option value="risk">Risk</option><option value="weakness">Gap</option><option value="system">System</option></select><input class="inp" id="dn-ind-r" placeholder="Ref e.g. CTL-01" style="flex:1;min-height:30px;font-size:12px"/><button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="dn-ind-add">+</button></div>
       </div>
-      <div class="field"><label>Sub-tasks (${(node.todos||[]).length})</label><div id="dn-todos"></div><button type="button" class="btn btn-s btn-sm" id="dn-add-todo" style="margin-top:6px">+ Sub-task</button></div>
+      <div class="field"><label>Sub-tasks (${(node.todos||[]).length})</label><div id="dn-todos"></div><button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="dn-add-todo" style="margin-top:6px">+ Sub-task</button></div>
     </div>`}`);
   if(!body)return;
   const live=()=>S.nodes.find(x=>x.id===node.id)||node;
@@ -13137,7 +13139,7 @@ function openNodeDrawer(node){
   body.querySelectorAll('[data-rmi]').forEach(b=>b.onclick=async()=>{const cur=live();cur.indicators.splice(+b.dataset.rmi,1);await save();openNodeDrawer(live())});
   const renderTodos=()=>{
     const box=body.querySelector('#dn-todos');node.todos=node.todos||[];
-    box.innerHTML=node.todos.map((td,i)=>`<div style="border:1px solid var(--line);border-radius:8px;padding:6px;margin-bottom:6px;background:${td.done?'var(--subtle)':'var(--card)'}"><div style="display:flex;gap:6px;align-items:center"><input type="checkbox" ${td.done?'checked':''} data-done="${i}"/><input class="inp" style="flex:1;min-height:26px;font-size:12px" value="${esc(td.text||'')}" data-txt="${i}"/><button type="button" class="btn btn-g btn-sm" data-open-a="${i}" title="Open in Workspace">↗</button><button type="button" class="btn btn-g btn-sm" data-rmt="${i}">✕</button></div><div style="display:flex;gap:4px;margin-top:4px"><input class="inp" style="flex:1;min-height:26px;font-size:11px" placeholder="Owner (A; B)" value="${esc(td.owner||'')}" data-own="${i}"/><button type="button" class="sub-mini-in" data-due-b="${i}">${esc(td.due||'Due')}</button></div></div>`).join('');
+    box.innerHTML=node.todos.map((td,i)=>`<div style="border:1px solid var(--line);border-radius:8px;padding:6px;margin-bottom:6px;background:${td.done?'var(--subtle)':'var(--card)'}"><div style="display:flex;gap:6px;align-items:center"><input type="checkbox" ${td.done?'checked':''} data-done="${i}"/><input class="inp" style="flex:1;min-height:26px;font-size:12px" value="${esc(td.text||'')}" data-txt="${i}"/><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" data-open-a="${i}" title="Open in Workspace">↗</button><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" data-rmt="${i}">✕</button></div><div style="display:flex;gap:4px;margin-top:4px"><input class="inp" style="flex:1;min-height:26px;font-size:11px" placeholder="Owner (A; B)" value="${esc(td.owner||'')}" data-own="${i}"/><button type="button" class="sub-mini-in" data-due-b="${i}">${esc(td.due||'Due')}</button></div></div>`).join('');
     box.querySelectorAll('[data-done]').forEach(el=>el.onchange=async()=>{node.todos[+el.dataset.done].done=el.checked;await syncWalkTodoToTask(node,node.todos[+el.dataset.done]);await save();renderTodos();window._paintFlowSubTasks?.()});
     box.querySelectorAll('[data-txt]').forEach(el=>el.onchange=async()=>{node.todos[+el.dataset.txt].text=el.value;await syncWalkTodoToTask(node,node.todos[+el.dataset.txt]);await save();window._paintFlowSubTasks?.()});
     box.querySelectorAll('[data-own]').forEach(el=>el.onchange=async()=>{node.todos[+el.dataset.own].owner=el.value;await syncWalkTodoToTask(node,node.todos[+el.dataset.own]);await save();window._paintFlowSubTasks?.()});
@@ -14654,7 +14656,7 @@ function renderSettings(){
         if(statusEl){
           statusEl.innerHTML=`<div><span style="color:var(--accent);font-weight:600">⬆ ${esc(S.lastUpdateCheck)}</span></div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%">
-            <button type="button" class="btn btn-p btn-sm" id="set-upd-now">${ico('refresh',13)} Update now</button>
+            <button type="button" class="pc-btn pc-btn--primary pc-btn--sm" id="set-upd-now">${ico('refresh',13)} Update now</button>
             <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer">
               <input type="checkbox" id="set-upd-next" ${S.settings.applyUpdateOnNextStart?'checked':''}/>
               Apply on next restart
@@ -14928,12 +14930,12 @@ function toggleUserMenu(force){
         <div style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(S.settings.name||'User')}</div>
         <div style="color:var(--text3);font-size:11px">${S.settings.demoMode?'Demo Mode':'Local Workspace'}</div>
       </div>
-      ${S.settings.pinHash?`<button type="button" class="btn btn-s btn-ico btn-sm" id="um-lock-app" title="Lock App" aria-label="Lock App">${ico('lock',14)}</button>`:''}
+      ${S.settings.pinHash?`<button type="button" class="pc-btn pc-btn--secondary pc-btn--sm btn-ico" id="um-lock-app" title="Lock App" aria-label="Lock App">${ico('lock',14)}</button>`:''}
     </div>
     ${nudge?`<div style="margin:4px 6px 6px;padding:8px 10px;border-radius:10px;background:var(--md-secondary-container);color:var(--md-on-secondary-container);font-size:11.5px;display:grid;gap:6px">
       <div style="font-weight:700">Backup recommended</div>
       <div style="font-size:11px;opacity:.9">${esc(backupNudgeReason())}</div>
-      <div style="display:flex;gap:6px"><button type="button" class="btn btn-p btn-xs" id="um-nudge-bk">Backup Now</button><button type="button" class="btn btn-g btn-xs" id="um-nudge-dis">Dismiss</button></div>
+      <div style="display:flex;gap:6px"><button type="button" class="pc-btn pc-btn--primary pc-btn--sm" id="um-nudge-bk">Backup Now</button><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="um-nudge-dis">Dismiss</button></div>
     </div>`:''}
     <div style="font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);padding:4px 10px 2px">Data &amp; Recovery</div>
     <button type="button" class="user-menu-item" id="um-map">${ico('flow',14)} Project Map</button>
@@ -15570,9 +15572,9 @@ async function renderDashboard(){
               <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn queue-refresh-btn" id="queue-refresh-btn" title="Refresh queue" aria-label="Refresh queue">${refreshSvg}</button>
             </div>
             <div class="queue-hd-row2">
-              <div class="v95-q-tabs seg-tabs" role="tablist" aria-label="Queue filter">
+              <div class="pc-float-dock"><div class="v95-q-tabs seg-tabs pc-capsule-row" role="tablist" aria-label="Queue filter">
                 ${queueTabs.map(([k,lbl])=>`<button type="button" role="tab" class="v95-q-tab" data-q-tab="${k}" aria-selected="${qTab===k?'true':'false'}">${lbl}</button>`).join('')}
-              </div>
+              </div></div>
               ${qTab==='date'?`<span class="v95-date-chip">${esc(sel)}</span>`:''}
             </div>
           </div>
@@ -15852,8 +15854,8 @@ async function renderDashboard(){
       root.innerHTML=`<div class="dash-shell"><div class="dash-main dash-v2" style="max-width:560px;margin:0 auto;padding:48px 20px;text-align:center">
         <h2 style="font-family:var(--font-serif);font-weight:500;margin:0 0 8px">Home could not load</h2>
         <p style="color:var(--text2);font-size:14px;line-height:1.5;margin:0 0 16px">${esc(String(err&&err.message||err||'Unknown error'))}</p>
-        <button type="button" class="btn btn-p" id="dash-retry">Try again</button>
-        <button type="button" class="btn btn-s" id="dash-goto-hubs" style="margin-left:8px">Open Workspace</button>
+        <button type="button" class="pc-btn pc-btn--primary" id="dash-retry">Try again</button>
+        <button type="button" class="pc-btn pc-btn--secondary" id="dash-goto-hubs" style="margin-left:8px">Open Workspace</button>
       </div></div>`;
       root.querySelector('#dash-retry')?.addEventListener('click',()=>renderDashboard());
       root.querySelector('#dash-goto-hubs')?.addEventListener('click',async()=>{S.module='workspace';await saveUI();render()});
