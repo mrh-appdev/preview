@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=7.0.7" />
-<script src="./vendor/tiptap-note-editor.js?v=7.0.7" defer></script>
-<script src="./vendor/cytoscape.min.js?v=7.0.7" defer></script>
-<script src="./src/ui-components.js?v=7.0.7" defer></script>
-<script src="./src/tasks-hub.js?v=7.0.7" defer></script>
-<script src="./src/project-map.js?v=7.0.7" defer></script>
-<script src="./src/table-export.js?v=7.0.7" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=7.0.7" />
-<link rel="stylesheet" href="./styles/components.css?v=7.0.7" />
+<link rel="manifest" href="./manifest.webmanifest?v=7.0.8" />
+<script src="./vendor/tiptap-note-editor.js?v=7.0.8" defer></script>
+<script src="./vendor/cytoscape.min.js?v=7.0.8" defer></script>
+<script src="./src/ui-components.js?v=7.0.8" defer></script>
+<script src="./src/tasks-hub.js?v=7.0.8" defer></script>
+<script src="./src/project-map.js?v=7.0.8" defer></script>
+<script src="./src/table-export.js?v=7.0.8" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=7.0.8" />
+<link rel="stylesheet" href="./styles/components.css?v=7.0.8" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2669,7 +2669,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:7,major:0,minor:7,build:'20261231.1700'};
+const APP_VER={significant:7,major:0,minor:8,build:'20261231.1700'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -6094,8 +6094,10 @@ function openProjectManager(){
         else{S.module='workspace';S.wsView='all'}
         close();
         refreshFlow().then(()=>{
-          if(stayInFlows)renderFlows();
-          else renderWorkspace();
+          if(stayInFlows){
+            S.drawerOpen=true;
+            renderFlows();
+          } else renderWorkspace();
         });
         toast('Opened '+(proj?.code||proj?.title||'project'));
       };
@@ -6110,7 +6112,7 @@ function openProjectManager(){
       else{S.module='workspace';S.wsView='all'}
       close();
       refreshFlow().then(()=>{
-        if(stayInFlows)renderFlows();
+        if(stayInFlows){S.drawerOpen=true;renderFlows();}
         else renderWorkspace();
       });
       toast('Opened '+(proj?.code||proj?.title||'project'));
@@ -7554,8 +7556,8 @@ async function renderWorkspace(){
       <div class="sl-list-body">
         ${projSummaryHtml}
         <div class="pc-capsule-row" role="toolbar" aria-label="Workspace filters">
-          <button type="button" class="pc-capsule ${S.wsView==='today'?'is-selected':''}" data-cap="today" aria-label="Today" title="Today">${ico('calendar',15)}<span class="pc-capsule-label">Today</span></button>
-          <button type="button" class="pc-capsule ${S.wsView==='overdue'?'is-selected':''}" data-cap="overdue" aria-label="Overdue" title="Overdue">${ico('alert',15)}<span class="pc-capsule-label">Overdue</span></button>
+          <button type="button" class="pc-capsule ${S.wsView==='today'?'is-selected':''}" data-cap="today" aria-label="Today" title="Today">${ico('cal',15)}<span class="pc-capsule-label">Today</span></button>
+          <button type="button" class="pc-capsule ${S.wsView==='overdue'?'is-selected':''}" data-cap="overdue" aria-label="Overdue" title="Overdue">${ico('clock',15)}<span class="pc-capsule-label">Overdue</span></button>
           <button type="button" class="pc-capsule ${S.wsView==='focus'?'is-selected':''}" data-cap="focus" aria-label="Focus" title="Focus">${ico('star',15)}<span class="pc-capsule-label">Focus</span></button>
           <button type="button" class="pc-capsule ${S.wsStatus==='open'&&S.wsView==='all'?'is-selected':''}" data-cap="open" aria-label="In Progress" title="In Progress">${ico('openCircle',15)}<span class="pc-capsule-label">In Progress</span></button>
         </div>
