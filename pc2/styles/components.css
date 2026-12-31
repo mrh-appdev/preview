@@ -4280,3 +4280,30 @@ button.pc-btn,
     border-left: 1px solid color-mix(in oklch, var(--pc-ink) 16%, transparent);
   }
 }
+
+/* ===== v7.3.6 Mobile rail + pin widget + aligned docks ===== */
+@layer components {
+  @media (max-width: 767px), (max-width: 1024px) and (orientation: portrait) {
+    .pc-rail-wide-only { display: none !important; }
+    .pc-rail-sep { display: none; }
+  }
+  @media (min-width: 1025px), (min-width: 768px) and (orientation: landscape) {
+    .pc-pin-widget { display: none !important; }
+  }
+  .pc-pin-widget-bd { display: flex; flex-direction: column; gap: 2px; padding: 4px 0 8px; }
+  /* Align calendar and queue switchers */
+  .v95-cal-switch,
+  .v95-cal-today-dock,
+  .pc-q-dock {
+    height: 40px;
+    padding: 2px;
+    border-radius: 999px;
+  }
+  .v95-cal-switch .pc-capsule,
+  .v95-cal-today-dock .pc-capsule,
+  .pc-q-dock .pc-capsule {
+    height: 36px;
+    min-height: 36px;
+    border-radius: 999px;
+  }
+}
