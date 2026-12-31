@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=7.0.8" />
-<script src="./vendor/tiptap-note-editor.js?v=7.0.8" defer></script>
-<script src="./vendor/cytoscape.min.js?v=7.0.8" defer></script>
-<script src="./src/ui-components.js?v=7.0.8" defer></script>
-<script src="./src/tasks-hub.js?v=7.0.8" defer></script>
-<script src="./src/project-map.js?v=7.0.8" defer></script>
-<script src="./src/table-export.js?v=7.0.8" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=7.0.8" />
-<link rel="stylesheet" href="./styles/components.css?v=7.0.8" />
+<link rel="manifest" href="./manifest.webmanifest?v=7.0.9" />
+<script src="./vendor/tiptap-note-editor.js?v=7.0.9" defer></script>
+<script src="./vendor/cytoscape.min.js?v=7.0.9" defer></script>
+<script src="./src/ui-components.js?v=7.0.9" defer></script>
+<script src="./src/tasks-hub.js?v=7.0.9" defer></script>
+<script src="./src/project-map.js?v=7.0.9" defer></script>
+<script src="./src/table-export.js?v=7.0.9" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=7.0.9" />
+<link rel="stylesheet" href="./styles/components.css?v=7.0.9" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2669,7 +2669,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:7,major:0,minor:8,build:'20261231.1700'};
+const APP_VER={significant:7,major:0,minor:9,build:'20261231.1700'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -5756,13 +5756,23 @@ function getSwitcherProjects(){
   });
   return list.slice(0,8);
 }
+
+function paintProjectCode(code){
+  const c=code||'';
+  document.querySelectorAll('.sl-switch-code').forEach(el=>{el.textContent=c});
+  const sec=document.querySelector('.sl-sec.sl-rail-hide span');
+  if(sec&&/Flows\s*\(/.test(sec.textContent||''))sec.textContent='Flows ('+c+')';
+}
 async function switchToProjectById(pid,opts={}){
   await flushAllHostEditors();
   const p=S.projects.find(x=>x.id===pid)||null;
   if(!p&&pid!=='all')return;
   /* inSplit path removed */
   if(S.module==='flows'&&p){
-    S.project=p;S.diagram=null;S.activeDiagramId=null;S.drawerOpen=false;
+    S.project=p;S.diagram=null;S.activeDiagramId=null;
+    paintProjectCode(p.code||'');
+    S.drawerOpen=true;
+    renderFlows();
     await saveUI();await refreshFlow();await refreshSnapshots();renderFlows();
     return;
   }
@@ -6089,10 +6099,10 @@ function openProjectManager(){
         const proj=S.projects.find(p=>p.id===pid);
         S.wsProj=pid;S.project=proj||S.project;S.activeId=null;
         const stayInFlows=S.module==='flows';
-        S.drawerOpen=false;
-        if(stayInFlows){S.diagram=null;S.activeDiagramId=null}
+        if(stayInFlows){S.diagram=null;S.activeDiagramId=null;paintProjectCode(proj?.code||'')}
         else{S.module='workspace';S.wsView='all'}
         close();
+        if(stayInFlows){S.drawerOpen=true;renderFlows()}
         refreshFlow().then(()=>{
           if(stayInFlows){
             S.drawerOpen=true;
@@ -6107,10 +6117,10 @@ function openProjectManager(){
       const proj=S.projects.find(p=>p.id===pid);
       S.wsProj=pid;S.project=proj||S.project;S.activeId=null;
       const stayInFlows=S.module==='flows';
-      S.drawerOpen=false;
-      if(stayInFlows){S.diagram=null;S.activeDiagramId=null}
+      if(stayInFlows){S.diagram=null;S.activeDiagramId=null;paintProjectCode(proj?.code||'')}
       else{S.module='workspace';S.wsView='all'}
       close();
+      if(stayInFlows){S.drawerOpen=true;renderFlows()}
       refreshFlow().then(()=>{
         if(stayInFlows){S.drawerOpen=true;renderFlows();}
         else renderWorkspace();
