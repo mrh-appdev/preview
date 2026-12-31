@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=6.5.76" />
-<script src="./vendor/tiptap-note-editor.js?v=6.5.76" defer></script>
-<script src="./vendor/cytoscape.min.js?v=6.5.76" defer></script>
-<script src="./src/ui-components.js?v=6.5.76" defer></script>
-<script src="./src/tasks-hub.js?v=6.5.76" defer></script>
-<script src="./src/project-map.js?v=6.5.76" defer></script>
-<script src="./src/table-export.js?v=6.5.76" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=6.5.76" />
-<link rel="stylesheet" href="./styles/components.css?v=6.5.76" />
+<link rel="manifest" href="./manifest.webmanifest?v=6.5.77" />
+<script src="./vendor/tiptap-note-editor.js?v=6.5.77" defer></script>
+<script src="./vendor/cytoscape.min.js?v=6.5.77" defer></script>
+<script src="./src/ui-components.js?v=6.5.77" defer></script>
+<script src="./src/tasks-hub.js?v=6.5.77" defer></script>
+<script src="./src/project-map.js?v=6.5.77" defer></script>
+<script src="./src/table-export.js?v=6.5.77" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=6.5.77" />
+<link rel="stylesheet" href="./styles/components.css?v=6.5.77" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -326,6 +326,8 @@ html[data-theme="dark"] .dash-metric .m-ico,html[data-theme="dark"] .dash-metric
 #nav-reminders,#mob-nav-reminders{position:relative}
 @media(prefers-reduced-motion:reduce){.global-side-sheet{transition:none}}
 
+
+.fl-show-btn{position:fixed;top:calc(56px + env(safe-area-inset-top,0px) + 8px);right:12px;z-index:100;box-shadow:var(--md-elev-2)}
 .fl-tr-restore{box-shadow:var(--md-elev-2)}
 .fl-dock-zoom{background:color-mix(in srgb,var(--card2) 90%, transparent)}
 
@@ -618,7 +620,7 @@ html[data-theme="dark"] .sl-side{
   background:color-mix(in srgb, var(--pc-paper) 92%, transparent);
 }
 
-/* ===== Unified Task Card (.pc-task-card) — v6.5.76 ===== */
+/* ===== Unified Task Card (.pc-task-card) — v6.5.77 ===== */
 .pc-task-card{
   display:flex;align-items:flex-start;gap:12px;
   padding:14px 16px;margin-bottom:8px;
@@ -1261,7 +1263,7 @@ body.kb-open .sl-detail{bottom:0!important}
   .fl-tl{top:8px;left:8px;right:8px;max-width:none;border-radius:12px;z-index:30}
   .fl-tl select{max-width:125px}
   .fl-tr{
-    position:fixed;top:calc(56px + env(safe-area-inset-top,0px) + 8px);left:8px;right:8px;
+    position:fixed!important;top:calc(56px + env(safe-area-inset-top,0px) + 8px)!important;left:8px;right:8px;
     display:flex;align-items:center;flex-wrap:nowrap;gap:2px;
     width:calc(100vw - 16px);max-width:calc(100vw - 16px);
     border-radius:999px;padding:4px 6px;
@@ -2568,7 +2570,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:5,minor:76,build:'20261231.1121'};
+const APP_VER={significant:6,major:5,minor:77,build:'20261231.1127'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -12199,9 +12201,7 @@ function renderFlows(){
       <input type="file" id="fl-img-in" accept="image/*" hidden/>
     </nav>
     <div class="fl-fab-menu" id="fl-fab-menu"></div>
-    ${flow.hideChrome?`<div class="fl-tr fl-tr-restore" role="toolbar" aria-label="Show toolbars">
-      <button type="button" class="pc-btn pc-btn--primary pc-btn--sm" id="fl-chrome-toggle" title="Show toolbars (T)" aria-label="Show toolbars">${ico('eye',14)}<span class="fl-tr-restore-lbl">Show</span></button>
-    </div>`:`<div class="fl-tr">
+    ${flow.hideChrome?`<button type="button" class="pc-btn pc-btn--primary pc-btn--sm fl-show-btn" id="fl-chrome-toggle" title="Show toolbars" aria-label="Show toolbars">${ico('eye',14)} Show</button>`:`<div class="fl-tr">
       <div class="pc-tabs" role="tablist" aria-label="Flow view mode" style="flex-shrink:0">
         <button type="button" class="pc-tab${flow.viewMode!=='outline'?' is-active':''}" id="fl-view-canvas" role="tab" aria-selected="${flow.viewMode!=='outline'?'true':'false'}" style="min-height:30px;padding:4px 10px;font-size:12px">Canvas</button>
         <button type="button" class="pc-tab${flow.viewMode==='outline'?' is-active':''}" id="fl-view-outline" role="tab" aria-selected="${flow.viewMode==='outline'?'true':'false'}" style="min-height:30px;padding:4px 10px;font-size:12px">Outline</button>
