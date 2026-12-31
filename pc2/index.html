@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=7.1.3" />
-<script src="./vendor/tiptap-note-editor.js?v=7.1.3" defer></script>
-<script src="./vendor/cytoscape.min.js?v=7.1.3" defer></script>
-<script src="./src/ui-components.js?v=7.1.3" defer></script>
-<script src="./src/tasks-hub.js?v=7.1.3" defer></script>
-<script src="./src/project-map.js?v=7.1.3" defer></script>
-<script src="./src/table-export.js?v=7.1.3" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=7.1.3" />
-<link rel="stylesheet" href="./styles/components.css?v=7.1.3" />
+<link rel="manifest" href="./manifest.webmanifest?v=7.2.0" />
+<script src="./vendor/tiptap-note-editor.js?v=7.2.0" defer></script>
+<script src="./vendor/cytoscape.min.js?v=7.2.0" defer></script>
+<script src="./src/ui-components.js?v=7.2.0" defer></script>
+<script src="./src/tasks-hub.js?v=7.2.0" defer></script>
+<script src="./src/project-map.js?v=7.2.0" defer></script>
+<script src="./src/table-export.js?v=7.2.0" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=7.2.0" />
+<link rel="stylesheet" href="./styles/components.css?v=7.2.0" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2669,7 +2669,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:7,major:1,minor:3,build:'20261231.1700'};
+const APP_VER={significant:7,major:2,minor:0,build:'20261231.1700'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -2677,7 +2677,7 @@ const appVersionFull=()=>`v${APP_VERSION} (Build ${APP_BUILD})`;
 
 const S={
   project:null,projects:[],allTasks:[],tasks:[],allNodes:[],attCounts:{},binCount:0,
-  module:'workspace',wsView:'today',wsStatus:'open',wsProj:'all',wsTag:'',wsSearch:'',wsFiltersOpen:false,itemSort:'dueDate',itemGroup:'due',collapsedGroups:new Set(),dashDate:null,dashDayFilter:false,dashSection:'focus',dashMonthPopOpen:false,dashStatusFilter:null,dashScrollTo:null,dashScrollTop:null,
+  module:'workspace',wsView:'today',wsStatus:'open',wsProj:'all',wsItemFilter:'all',wsFilterOpen:false,wsTag:'',wsSearch:'',wsFiltersOpen:false,itemSort:'dueDate',itemGroup:'due',collapsedGroups:new Set(),dashDate:null,dashDayFilter:false,dashSection:'focus',dashMonthPopOpen:false,dashStatusFilter:null,dashScrollTo:null,dashScrollTop:null,
   activeId:null,lastActiveId:null,lastActiveAt:null,detailWidth:null,detailRatio:null,mobSideOpen:false,sideCollapsed:true,scCollapsed:false,tagsCollapsed:false,commentsOpen:false,setSection:'profile',
   settings:{name:'User',avatar:'a1',avatarEmoji:'🧭',avatarBg:'var(--brand)',theme:'light',palette:'default',chrome:'standard',version:APP_VERSION,backupEveryDays:7,lastBackup:null,pinHash:'',pinSalt:'',onboarded:false,demoMode:false,shortcuts:[],defaultMilestoneStages:['Engagement','Planning','Fieldwork','Reporting'],updatePolicy:'prompt',dismissedUpdateVersion:null,applyUpdateOnNextStart:false,launchModule:'workspace',notificationsEnabled:true},
   unlocked:false,_booted:false,_resumeModule:null,diagrams:[],diagram:null,nodes:[],edges:[],layers:[],undo:[],redo:[],
@@ -6985,6 +6985,12 @@ function getFilteredHubItems(){
       if(S.wsStatus==='open'&&isTaskDone(t))return false;
       if(S.wsStatus==='done'&&!isTaskDone(t))return false;
     }
+    const f=S.wsItemFilter||'all';
+    if(f==='today'&&!isTaskTodayOrOver(t))return false;
+    if(f==='progress'&&!isInProgressTask(t))return false;
+    if(f==='overdue'&&!isTaskOverdue(t))return false;
+    if(f==='waiting'&&!(typeof isWaitingOrDelegated==='function'&&isWaitingOrDelegated(t)))return false;
+    if(f==='done'&&!isTaskDone(t))return false;
     if(S.wsTag){
       const tgs=parseTagList(t.fields?.tags).map(x=>x.toLowerCase());
       if(!tgs.includes(S.wsTag.toLowerCase()))return false;
@@ -7570,8 +7576,13 @@ async function renderWorkspace(){
           <button type="button" class="pc-capsule ${S.wsView==='today'?'is-selected':''}" data-cap="today" aria-label="Today" title="Today">${ico('cal',15)}<span class="pc-capsule-label">Today</span></button>
           <button type="button" class="pc-capsule ${S.wsView==='overdue'?'is-selected':''}" data-cap="overdue" aria-label="Overdue" title="Overdue">${ico('clock',15)}<span class="pc-capsule-label">Overdue</span></button>
           <button type="button" class="pc-capsule ${S.wsView==='focus'?'is-selected':''}" data-cap="focus" aria-label="Focus" title="Focus">${ico('star',15)}<span class="pc-capsule-label">Focus</span></button>
-          <button type="button" class="pc-capsule ${S.wsStatus==='open'&&S.wsView==='all'?'is-selected':''}" data-cap="open" aria-label="In Progress" title="In Progress">${ico('openCircle',15)}<span class="pc-capsule-label">In Progress</span></button>
+          <button type="button" class="pc-capsule ${S.wsItemFilter&&S.wsItemFilter!=='all'?'is-selected':''}" data-cap="filter" aria-label="Status filter" title="Filter items">${ico('openCircle',15)}<span class="pc-capsule-label">${({all:'All',today:'Today',progress:'In Progress',overdue:'Overdue',waiting:'Waiting',done:'Done'})[S.wsItemFilter||'all']||'All'}</span></button>
         </div>
+        </div>
+        <div class="pc-float-dock pc-status-filter" id="pc-status-filter" ${S.wsFilterOpen?'':'hidden'}>
+          <div class="pc-capsule-row" role="group" aria-label="Item status filter">
+            ${[['all','All'],['today','Today'],['progress','In Progress'],['overdue','Overdue'],['waiting','Waiting'],['done','Done']].map(([k,l])=>`<button type="button" class="pc-capsule ${((S.wsItemFilter||'all')===k)?'is-selected':''}" data-item-filter="${k}">${l}</button>`).join('')}
+          </div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:nowrap;width:100%">
           <div class="sl-add-bar" id="sl-add-bar" style="flex:1 1 0%;min-width:0;overflow:hidden;margin-bottom:0">
@@ -7654,10 +7665,18 @@ async function renderWorkspace(){
     if(cap==='today'){S.wsView='today';S.wsStatus='open'}
     else if(cap==='overdue'){S.wsView='overdue';S.wsStatus='open'}
     else if(cap==='focus'){S.wsView='focus';S.wsStatus='open'}
-    else if(cap==='open'){S.wsView='all';S.wsStatus='open'}
+    else if(cap==='filter'){S.wsFilterOpen=!S.wsFilterOpen}
     S.activeId=null;S.drawerOpen=false;
     await saveUI();renderWorkspace();
   });
+  root.querySelectorAll('[data-item-filter]').forEach(el=>el.onclick=async()=>{
+    S.wsItemFilter=el.dataset.itemFilter||'all';
+    S.wsFilterOpen=false;
+    if(S.wsItemFilter==='done')S.wsStatus='done';
+    else if(S.wsItemFilter!=='all')S.wsStatus='open';
+    await saveUI();renderWorkspace();
+  });
+
   root.querySelector('#pc-device-tip-btn')?.addEventListener('click',()=>{S.drawerOpen=false;promptDeviceLabel()});
   root.querySelector('#sl-switch-proj')?.addEventListener('click',()=>{S.drawerOpen=false;openProjectManager()});
   try{wireHubPinsNav(root)}catch(_){}
@@ -11793,15 +11812,15 @@ async function renderCommentsHub(){
   const body=openGlobalSideSheet(`${ico('comment',16)}<span>Comment Hub</span><span class="pill pill-b">${activeCnt}</span>`,`
     <div style="display:grid;gap:10px">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-        <div class="ch-toggle seg-tabs" role="tablist" aria-label="Comment status">
+        <div class="pc-float-dock"><div class="ch-toggle seg-tabs pc-capsule-row" role="tablist" aria-label="Comment status">
           <button type="button" role="tab" data-ch-arch="active" aria-selected="${archFilter==='active'?'true':'false'}" class="${archFilter==='active'?'on':''}">Active (${activeCnt})</button>
           <button type="button" role="tab" data-ch-arch="archived" aria-selected="${archFilter==='archived'?'true':'false'}" class="${archFilter==='archived'?'on':''}">Archived (${archivedCnt})</button>
         </div>
-        <div class="ch-toggle seg-tabs" role="group" aria-label="Filter comments">
+        </div><div class="pc-float-dock"><div class="ch-toggle seg-tabs pc-capsule-row" role="group" aria-label="Filter comments">
           <button type="button" data-ch-f="all" class="${filter==='all'?'on':''}">All (${statusItems.length})</button>
           <button type="button" data-ch-f="notes" class="${filter==='notes'?'on':''}">Notes (${noteCnt})</button>
           <button type="button" data-ch-f="flows" class="${filter==='flows'?'on':''}">Flows (${flowCnt})</button>
-        </div>
+        </div></div>
       </div>
       <input class="ch-field" id="ch-search" placeholder="Search comments, quotes, or elements…" value="${esc(S.commentsQuery||'')}"/>
       ${canAddTarget?`<div class="ch-card" style="cursor:default;background:var(--md-surface-med)">
@@ -14833,14 +14852,24 @@ function syncChrome(){
         });
         plusMenu.hidden=false;
         setExpanded(true);
-        // Anchor menu in viewport so it is never clipped by topbar overflow/stacking
+        // Move to body so banners / topbar overflow cannot clip it
+        if(plusMenu.parentElement!==document.body)document.body.appendChild(plusMenu);
         try{
           const r=plusMain.getBoundingClientRect();
           plusMenu.style.position='fixed';
-          plusMenu.style.top=Math.min(window.innerHeight-8, r.bottom+6)+'px';
-          plusMenu.style.right=Math.max(8, window.innerWidth-r.right)+'px';
-          plusMenu.style.left='auto';
-          plusMenu.style.zIndex='320';
+          plusMenu.style.zIndex='600';
+          plusMenu.style.minWidth='240px';
+          plusMenu.style.maxWidth='min(320px, calc(100vw - 16px))';
+          const menuH=plusMenu.offsetHeight||220;
+          let top=r.bottom+8;
+          if(top+menuH>window.innerHeight-8)top=Math.max(8, r.top-menuH-8);
+          plusMenu.style.top=top+'px';
+          const width=Math.max(240, plusMenu.offsetWidth||240);
+          let left=r.right-width;
+          if(left<8)left=8;
+          if(left+width>window.innerWidth-8)left=window.innerWidth-width-8;
+          plusMenu.style.left=left+'px';
+          plusMenu.style.right='auto';
         }catch(_){}
         if(focusFirst)plusMenu.querySelector('[role="menuitem"]')?.focus();
       };
