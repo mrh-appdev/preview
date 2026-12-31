@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=7.3.6" />
-<script src="./vendor/tiptap-note-editor.js?v=7.3.6" defer></script>
-<script src="./vendor/cytoscape.min.js?v=7.3.6" defer></script>
-<script src="./src/ui-components.js?v=7.3.6" defer></script>
-<script src="./src/tasks-hub.js?v=7.3.6" defer></script>
-<script src="./src/project-map.js?v=7.3.6" defer></script>
-<script src="./src/table-export.js?v=7.3.6" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=7.3.6" />
-<link rel="stylesheet" href="./styles/components.css?v=7.3.6" />
+<link rel="manifest" href="./manifest.webmanifest?v=7.3.7" />
+<script src="./vendor/tiptap-note-editor.js?v=7.3.7" defer></script>
+<script src="./vendor/cytoscape.min.js?v=7.3.7" defer></script>
+<script src="./src/ui-components.js?v=7.3.7" defer></script>
+<script src="./src/tasks-hub.js?v=7.3.7" defer></script>
+<script src="./src/project-map.js?v=7.3.7" defer></script>
+<script src="./src/table-export.js?v=7.3.7" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=7.3.7" />
+<link rel="stylesheet" href="./styles/components.css?v=7.3.7" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2668,7 +2668,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:7,major:3,minor:6,build:'20270101.0035'};
+const APP_VER={significant:7,major:3,minor:7,build:'20270101.0035'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -15694,10 +15694,10 @@ async function renderDashboard(){
 
   const addTargetDate=qTab==='date'?sel:todayYmd;
   const queueTabs=[
-    ['today',`Today`],
-    ['focus',`Focus`],
-    ['wait',`Waiting`],
-    ['all',`All`]
+    ['today','Today','cal'],
+    ['focus','Focus','star'],
+    ['wait','Waiting','user'],
+    ['all','All','list']
   ];
   const queueCount=qTab==='today'?todayItems.length:(qTab==='date'?dateItems.length:(qTab==='focus'?focusItems.length:(qTab==='wait'?waitItems.length:summary.total)));
   const refreshSvg='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>';
@@ -15834,13 +15834,6 @@ async function renderDashboard(){
           </div>
         </section>
 
-        <section class="v95-panel pc-pin-widget" id="dash-sec-pins" aria-label="Pinned">
-          <div class="v95-panel-hd"><strong>Pinned</strong><span class="pill pill-n">${Math.min(5,(S.settings?.hubPins||[]).length)}</span></div>
-          <div class="pc-pin-widget-bd">${(S.settings?.hubPins||[]).slice(0,5).map(id=>{
-            const t=(S.allTasks||[]).find(x=>x.id===id);
-            return `<button type="button" class="pc-tree-kid" data-pin-open="${esc(id)}">${esc(t?.title||'Pinned item')}</button>`;
-          }).join('')||'<div class="pc-tree-empty">No pins yet</div>'}</div>
-        </section>
 
       </div>
     </div>
@@ -15932,7 +15925,6 @@ async function renderDashboard(){
     try{await saveUI()}catch(_){}
     hubApi.scheduleRender(renderDashboard);
   });
-  root.querySelectorAll('[data-pin-open]').forEach(b=>b.onclick=()=>{S.module='workspace';S.activeId=b.dataset.pinOpen;render()});
   root.querySelector('#v95-cal-today')?.addEventListener('click',()=>{
     S.dashDate=todayYmd;
     S.dashQueueTab='today';
