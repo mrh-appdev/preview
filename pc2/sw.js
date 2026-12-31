@@ -1,21 +1,21 @@
 'use strict';
 
-const CACHE_NAME = 'pocketcards-pwa-v6.5.75';
+const CACHE_NAME = 'pocketcards-pwa-v6.5.76';
 /* Runtime precache only — no design source (icon-source) or oversized 1024px asset */
-/* Asset query params MUST match index.html (?v=6.5.75) to avoid mixed shell/editor loads */
+/* Asset query params MUST match index.html (?v=6.5.76) to avoid mixed shell/editor loads */
 const APP_SHELL = [
   './',
   './index.html',
-  './manifest.webmanifest?v=6.5.75',
+  './manifest.webmanifest?v=6.5.76',
   './favicon.ico',
-  './styles/tokens.css?v=6.5.75',
-  './styles/components.css?v=6.5.75',
-  './src/ui-components.js?v=6.5.75',
-  './src/tasks-hub.js?v=6.5.75',
-  './src/project-map.js?v=6.5.75',
-  './src/table-export.js?v=6.5.75',
-  './vendor/tiptap-note-editor.js?v=6.5.75',
-  './vendor/cytoscape.min.js?v=6.5.75',
+  './styles/tokens.css?v=6.5.76',
+  './styles/components.css?v=6.5.76',
+  './src/ui-components.js?v=6.5.76',
+  './src/tasks-hub.js?v=6.5.76',
+  './src/project-map.js?v=6.5.76',
+  './src/table-export.js?v=6.5.76',
+  './vendor/tiptap-note-editor.js?v=6.5.76',
+  './vendor/cytoscape.min.js?v=6.5.76',
   './icons/icon-32.png',
   './icons/icon-120.png',
   './icons/icon-152.png',
