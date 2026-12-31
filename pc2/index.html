@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=7.3.5" />
-<script src="./vendor/tiptap-note-editor.js?v=7.3.5" defer></script>
-<script src="./vendor/cytoscape.min.js?v=7.3.5" defer></script>
-<script src="./src/ui-components.js?v=7.3.5" defer></script>
-<script src="./src/tasks-hub.js?v=7.3.5" defer></script>
-<script src="./src/project-map.js?v=7.3.5" defer></script>
-<script src="./src/table-export.js?v=7.3.5" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=7.3.5" />
-<link rel="stylesheet" href="./styles/components.css?v=7.3.5" />
+<link rel="manifest" href="./manifest.webmanifest?v=7.3.6" />
+<script src="./vendor/tiptap-note-editor.js?v=7.3.6" defer></script>
+<script src="./vendor/cytoscape.min.js?v=7.3.6" defer></script>
+<script src="./src/ui-components.js?v=7.3.6" defer></script>
+<script src="./src/tasks-hub.js?v=7.3.6" defer></script>
+<script src="./src/project-map.js?v=7.3.6" defer></script>
+<script src="./src/table-export.js?v=7.3.6" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=7.3.6" />
+<link rel="stylesheet" href="./styles/components.css?v=7.3.6" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2668,7 +2668,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:7,major:3,minor:5,build:'20270101.0035'};
+const APP_VER={significant:7,major:3,minor:6,build:'20270101.0035'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -7550,8 +7550,15 @@ function renderRailColumn(root){
 }
 function wireRailColumn(root){
   const redraw=()=>{ renderRailColumn(root); bindRailBody(root); };
+  const compact=window.innerWidth<=767||(window.innerWidth<=1024&&window.innerHeight>window.innerWidth);
   root.querySelectorAll('[data-rail]').forEach(el=>el.onclick=()=>{
     const k=el.dataset.rail;
+    if(compact){
+      S.drawerOpen=false;
+      if(k==='projects'){openProjectManager();return}
+      if(k==='reminder'){openReminderHub();return}
+      return;
+    }
     S.railCol=S.railCol===k&&!S.railColPinned?null:k;
     render();
   });
@@ -7712,9 +7719,9 @@ async function renderWorkspace(){
       <div class="sl-nav-item ${S.wsView==='flows'?'on':''}" data-wsv="flows" title="From Flows" role="button" tabindex="0">${ico('flow',16)}<span class="sl-nav-txt">From Flows</span></div>
       <div class="sl-nav-item ${S.wsView==='tasks'?'on':''}" data-wsv="tasks" title="Tasks" role="button" tabindex="0">${ico('checkSq',16)}<span class="sl-nav-txt">Tasks</span></div>
       <div class="sl-nav-item ${S.wsView==='memos'?'on':''}" data-wsv="memos" title="Notes" role="button" tabindex="0">${ico('note',16)}<span class="sl-nav-txt">Notes</span></div>
-      <div class="sl-nav-item pc-rail-opens ${S.railCol==='tags'?'on':''}" data-rail="tags" title="Tags" role="button" tabindex="0">${ico('tag',16)}<span class="sl-nav-txt">Tags</span><span class="pc-rail-chev" aria-hidden="true">›</span></div>
+      <div class="sl-nav-item pc-rail-opens pc-rail-wide-only ${S.railCol==='tags'?'on':''}" data-rail="tags" title="Tags" role="button" tabindex="0">${ico('tag',16)}<span class="sl-nav-txt">Tags</span><span class="pc-rail-chev" aria-hidden="true">›</span></div>
       <div class="pc-rail-sep" aria-hidden="true"></div>
-      <div class="sl-nav-item pc-rail-opens ${S.railCol==='pin'?'on':''}" data-rail="pin" title="Pin" role="button" tabindex="0">${ico('pin',16)}<span class="sl-nav-txt">Pin</span><span class="pc-rail-chev" aria-hidden="true">›</span></div>
+      <div class="sl-nav-item pc-rail-opens pc-rail-wide-only ${S.railCol==='pin'?'on':''}" data-rail="pin" title="Pin" role="button" tabindex="0">${ico('pin',16)}<span class="sl-nav-txt">Pin</span><span class="pc-rail-chev" aria-hidden="true">›</span></div>
       <button type="button" class="pc-device-tip" id="pc-device-tip-btn" title="點擊命名此裝置" aria-label="Name this device">
         <span class="pc-device-dot"></span>
         <span class="sl-nav-txt">${typeof getDeviceLabel==='function'?esc(getDeviceLabel()):'Device'}</span>
@@ -12604,9 +12611,9 @@ function renderFlows(){
       <div class="sl-nav-item" data-wsv="flows" title="From Flows">${ico('flow',16)}<span class="sl-nav-txt">From Flows</span></div>
       <div class="sl-nav-item" data-wsv="tasks" title="Tasks">${ico('checkSq',16)}<span class="sl-nav-txt">Tasks</span></div>
       <div class="sl-nav-item" data-wsv="memos" title="Notes">${ico('note',16)}<span class="sl-nav-txt">Notes</span></div>
-      <div class="sl-nav-item pc-rail-opens ${S.railCol==='tags'?'on':''}" data-rail="tags" title="Tags">${ico('tag',16)}<span class="sl-nav-txt">Tags</span><span class="pc-rail-chev">›</span></div>
+      <div class="sl-nav-item pc-rail-opens pc-rail-wide-only ${S.railCol==='tags'?'on':''}" data-rail="tags" title="Tags">${ico('tag',16)}<span class="sl-nav-txt">Tags</span><span class="pc-rail-chev">›</span></div>
       <div class="pc-rail-sep"></div>
-      <div class="sl-nav-item pc-rail-opens ${S.railCol==='pin'?'on':''}" data-rail="pin" title="Pin">${ico('pin',16)}<span class="sl-nav-txt">Pin</span><span class="pc-rail-chev">›</span></div>
+      <div class="sl-nav-item pc-rail-opens pc-rail-wide-only ${S.railCol==='pin'?'on':''}" data-rail="pin" title="Pin">${ico('pin',16)}<span class="sl-nav-txt">Pin</span><span class="pc-rail-chev">›</span></div>
       <div class="m3-split sl-rail-hide" id="fl-all-split" style="width:100%;margin-bottom:4px">
         <button type="button" class="m3-split-main on" id="fl-all-flows-btn" title="All Flows by Project">${ico('flow',15)}<span class="sl-nav-txt">All Flows</span></button>
         <span class="m3-split-sep"></span>
@@ -15827,6 +15834,14 @@ async function renderDashboard(){
           </div>
         </section>
 
+        <section class="v95-panel pc-pin-widget" id="dash-sec-pins" aria-label="Pinned">
+          <div class="v95-panel-hd"><strong>Pinned</strong><span class="pill pill-n">${Math.min(5,(S.settings?.hubPins||[]).length)}</span></div>
+          <div class="pc-pin-widget-bd">${(S.settings?.hubPins||[]).slice(0,5).map(id=>{
+            const t=(S.allTasks||[]).find(x=>x.id===id);
+            return `<button type="button" class="pc-tree-kid" data-pin-open="${esc(id)}">${esc(t?.title||'Pinned item')}</button>`;
+          }).join('')||'<div class="pc-tree-empty">No pins yet</div>'}</div>
+        </section>
+
       </div>
     </div>
   </div>`;
@@ -15917,6 +15932,7 @@ async function renderDashboard(){
     try{await saveUI()}catch(_){}
     hubApi.scheduleRender(renderDashboard);
   });
+  root.querySelectorAll('[data-pin-open]').forEach(b=>b.onclick=()=>{S.module='workspace';S.activeId=b.dataset.pinOpen;render()});
   root.querySelector('#v95-cal-today')?.addEventListener('click',()=>{
     S.dashDate=todayYmd;
     S.dashQueueTab='today';
