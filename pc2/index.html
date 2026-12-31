@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=6.5.74" />
-<script src="./vendor/tiptap-note-editor.js?v=6.5.74" defer></script>
-<script src="./vendor/cytoscape.min.js?v=6.5.74" defer></script>
-<script src="./src/ui-components.js?v=6.5.74" defer></script>
-<script src="./src/tasks-hub.js?v=6.5.74" defer></script>
-<script src="./src/project-map.js?v=6.5.74" defer></script>
-<script src="./src/table-export.js?v=6.5.74" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=6.5.74" />
-<link rel="stylesheet" href="./styles/components.css?v=6.5.74" />
+<link rel="manifest" href="./manifest.webmanifest?v=6.5.75" />
+<script src="./vendor/tiptap-note-editor.js?v=6.5.75" defer></script>
+<script src="./vendor/cytoscape.min.js?v=6.5.75" defer></script>
+<script src="./src/ui-components.js?v=6.5.75" defer></script>
+<script src="./src/tasks-hub.js?v=6.5.75" defer></script>
+<script src="./src/project-map.js?v=6.5.75" defer></script>
+<script src="./src/table-export.js?v=6.5.75" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=6.5.75" />
+<link rel="stylesheet" href="./styles/components.css?v=6.5.75" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -618,7 +618,7 @@ html[data-theme="dark"] .sl-side{
   background:color-mix(in srgb, var(--pc-paper) 92%, transparent);
 }
 
-/* ===== Unified Task Card (.pc-task-card) — v6.5.74 ===== */
+/* ===== Unified Task Card (.pc-task-card) — v6.5.75 ===== */
 .pc-task-card{
   display:flex;align-items:flex-start;gap:12px;
   padding:14px 16px;margin-bottom:8px;
@@ -1163,11 +1163,6 @@ body.kb-open .sl-detail{bottom:0!important}
 .fl-svg{width:100%;height:100%;display:block;cursor:grab;user-select:none}.fl-svg.pan{cursor:grabbing}.fl-svg.selmode{cursor:crosshair}
 .fl-tl{position:absolute;top:12px;left:max(12px,env(safe-area-inset-left,0px));z-index:25;display:flex;gap:6px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:4px 10px;box-shadow:var(--md-elev-1);max-width:calc(100vw - 24px);flex-wrap:wrap}
 .fl-tl select{height:28px;border:1px solid var(--border);border-radius:var(--radius-md);padding:0 10px;font-size:12px;font-weight:600;background:var(--surface);max-width:165px}
-
-@media(max-width:767px){
-  .fl-dock{scroll-snap-type:x mandatory}
-  .fl-dock > button:nth-child(-n+4){position:sticky;left:0;background:var(--surface);z-index:2;scroll-snap-align:start}
-}
 .fl-dock{position:absolute;bottom:max(14px, env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:25;display:flex;align-items:center;gap:8px;background:color-mix(in srgb, var(--surface) 92%, transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:var(--pc-radius-lg);padding:6px 14px 6px 10px;box-shadow:var(--md-elev-2);max-width:calc(100vw - 24px);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .fl-dock::-webkit-scrollbar{display:none}
 .fl-dock button,.fl-dock .pc-btn,.fl-dock .sep,.fl-dock-zoom{flex-shrink:0}
@@ -1266,13 +1261,12 @@ body.kb-open .sl-detail{bottom:0!important}
   .fl-tl{top:8px;left:8px;right:8px;max-width:none;border-radius:12px;z-index:30}
   .fl-tl select{max-width:125px}
   .fl-tr{
-    top:8px;left:8px;right:auto;
-    display:inline-flex;align-items:center;flex-wrap:nowrap;gap:2px;
-    width:max-content;max-width:calc(100vw - 16px);
-    border-radius:999px;padding:4px 6px;
-    z-index:30;
-    background:rgba(255,255,255,.96);
-    backdrop-filter:blur(12px);
+    position:fixed;top:calc(56px + env(safe-area-inset-top,0px) + 8px);left:8px;right:8px;
+    display:flex;align-items:center;flex-wrap:nowrap;gap:4px;
+    width:auto;max-width:calc(100vw - 16px);
+    border-radius:999px;padding:4px 8px;
+    z-index:100;
+    background:rgba(255,255,255,.98);
     overflow-x:auto;scrollbar-width:none;
   }
   .fl-tr::-webkit-scrollbar{display:none}
@@ -2572,7 +2566,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:5,minor:74,build:'20261231.1112'};
+const APP_VER={significant:6,major:5,minor:75,build:'20261231.1118'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
