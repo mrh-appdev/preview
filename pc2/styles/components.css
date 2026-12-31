@@ -3684,3 +3684,121 @@ button.pc-btn,
     .sl-side, .sl-side .sl-nav-txt, .pc-capsule{ transition:none; }
   }
 }
+
+/* ===== v7.0.7 Four Responsive UI Sets ===== */
+@layer components {
+  :root {
+    --rail-w: 56px;
+    --tree-w: 210px;
+  }
+
+  /* Compact — mobile <= 599px */
+  html[data-ui-set="compact"] {
+    --rail-w: 0px;
+    --tree-w: min(86vw, 300px);
+  }
+  html[data-ui-set="compact"] .sl-side {
+    position: absolute;
+    top: 0; bottom: 0; left: 0;
+    width: var(--tree-w);
+    transform: translateX(-105%);
+    z-index: 70;
+    border-radius: 0 24px 24px 0;
+    box-shadow: var(--pc-elev-chrome, var(--md-elev-3));
+  }
+  html[data-ui-set="compact"] .sl-side.open,
+  html[data-ui-set="compact"] .sl-side.pinned {
+    transform: translateX(0);
+  }
+  html[data-ui-set="compact"] .bnav {
+    display: flex;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  html[data-ui-set="compact"] .pc-capsule-row {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  html[data-ui-set="compact"] .pc-capsule {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  html[data-ui-set="compact"] .pc-capsule:not(.is-selected) .pc-capsule-label {
+    display: none;
+  }
+
+  /* Folio-sm — small tablet 600–959px */
+  html[data-ui-set="folio-sm"] {
+    --rail-w: 52px;
+    --tree-w: 168px;
+  }
+  html[data-ui-set="folio-sm"] .sl-side {
+    width: calc(var(--rail-w) + var(--tree-w));
+  }
+  html[data-ui-set="folio-sm"] .sl-shell {
+    display: grid;
+    grid-template-columns: calc(var(--rail-w) + var(--tree-w)) 1fr;
+  }
+
+  /* Folio-lg — large tablet 960–1199px */
+  html[data-ui-set="folio-lg"] {
+    --rail-w: 52px;
+    --tree-w: 192px;
+  }
+  html[data-ui-set="folio-lg"] .sl-side {
+    width: calc(var(--rail-w) + var(--tree-w));
+  }
+  @media (min-width: 960px) and (max-width: 1199px) and (orientation: portrait) {
+    html[data-ui-set="folio-lg"] {
+      --tree-w: 176px;
+    }
+    html[data-ui-set="folio-lg"] .topbar {
+      min-height: 48px;
+    }
+  }
+
+  /* Desk — PC >= 1200px */
+  html[data-ui-set="desk"] {
+    --rail-w: 56px;
+    --tree-w: 210px;
+  }
+  html[data-ui-set="desk"] .sl-side {
+    width: calc(var(--rail-w) + var(--tree-w));
+  }
+  html[data-ui-set="desk"] .sl-side:not(.pinned):not(.open) {
+    width: var(--rail-w);
+  }
+  html[data-ui-set="desk"] .pc-device-tip {
+    margin-top: auto;
+  }
+  /* Restrained elevation — chrome only */
+  html[data-ui-set="desk"] .topbar,
+  html[data-ui-set="desk"] .bnav,
+  html[data-ui-set="desk"] .float-nav,
+  html[data-ui-set="desk"] .fl-dock,
+  html[data-ui-set="desk"] .pc-modal,
+  html[data-ui-set="desk"] .sheet {
+    box-shadow: var(--pc-elev-chrome, 0 2px 8px color-mix(in oklch, var(--pc-ink) 8%, transparent));
+  }
+  html[data-ui-set="desk"] .pc-task-card,
+  html[data-ui-set="desk"] .rem-hub-row,
+  html[data-ui-set="desk"] .task-row {
+    box-shadow: none;
+    background: var(--pc-paper);
+  }
+
+  /* Shared: no horizontal overflow */
+  html[data-ui-set] .app,
+  html[data-ui-set] .pane,
+  html[data-ui-set] .sl-shell,
+  html[data-ui-set] .fl-shell {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html[data-ui-set] .sl-side,
+    html[data-ui-set] .pc-capsule {
+      transition: none;
+    }
+  }
+}
