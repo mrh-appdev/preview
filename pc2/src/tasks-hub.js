@@ -23,14 +23,27 @@
     }
   }
 
-  function makeOutboxOp(taskId, op, payload) {
+  function makeOutboxOp(entityId, op, payload, entityType) {
+    var nowFn = c().now;
+    var ts = Date.now();
+    var revKey = 'pc_local_rev_v1';
+    var rev = 1;
+    try {
+      rev = (parseInt(localStorage.getItem(revKey) || '0', 10) || 0) + 1;
+      localStorage.setItem(revKey, String(rev));
+    } catch (_) {}
     return {
       opId: 'op_' + c().uid('ob'),
-      taskId: taskId || '',
+      entityId: entityId || '',
+      entityType: entityType || 'task',
+      taskId: entityId || '', // backward compat
       op: op || 'update',
       payload: payload || {},
-      updatedAt: c().now(),
-      deviceId: getDeviceId()
+      deviceId: getDeviceId(),
+      rev: rev,
+      ts: ts,
+      updatedAt: nowFn(),
+      deletedAt: (payload && payload.deletedAt) || null
     };
   }
 
@@ -73,8 +86,8 @@
     task.fields = Object.assign({}, task.fields, { modified: x.now().replace('T', ' ').slice(0, 16) });
     await x.dbAtomicBatch({
       writes: [
-        { store: 'tasks', rec: task },
-        { store: 'task_outbox', rec: makeOutboxOp(taskId, 'snooze', { snoozeUntil: untilISO, snoozeCount: task.snoozeCount }) }
+        { store: 'task_outbox', rec: makeOutboxOp(taskId, 'snooze', { snoozeUntil: untilISO, snoozeCount: task.snoozeCount }) },
+        { store: 'tasks', rec: task }
       ]
     });
     await x.refreshWorkspaceData();
@@ -106,8 +119,8 @@
     task.remindState = fIso ? 'scheduled' : 'none';
     await x.dbAtomicBatch({
       writes: [
-        { store: 'tasks', rec: task },
-        { store: 'task_outbox', rec: makeOutboxOp(taskId, 'delegate', { assignee: cleanWho, followUpAt: task.followUpAt }) }
+        { store: 'task_outbox', rec: makeOutboxOp(taskId, 'delegate', { assignee: cleanWho, followUpAt: task.followUpAt }) },
+        { store: 'tasks', rec: task }
       ]
     });
     await x.refreshWorkspaceData();
@@ -145,7 +158,6 @@
     task.nextRemindAt = task.snoozeUntil || x.taskDueISO(task) || null;
     await x.dbAtomicBatch({
       writes: [
-        { store: 'tasks', rec: task },
         {
           store: 'task_outbox',
           rec: makeOutboxOp(taskId, o.fromSnooze ? 'snooze' : 'reschedule', {
@@ -155,7 +167,8 @@
             snoozeUntil: task.snoozeUntil,
             snoozeCount: task.snoozeCount
           })
-        }
+        },
+        { store: 'tasks', rec: task }
       ]
     });
     await x.refreshWorkspaceData();
