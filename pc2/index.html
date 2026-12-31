@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=7.2.2" />
-<script src="./vendor/tiptap-note-editor.js?v=7.2.2" defer></script>
-<script src="./vendor/cytoscape.min.js?v=7.2.2" defer></script>
-<script src="./src/ui-components.js?v=7.2.2" defer></script>
-<script src="./src/tasks-hub.js?v=7.2.2" defer></script>
-<script src="./src/project-map.js?v=7.2.2" defer></script>
-<script src="./src/table-export.js?v=7.2.2" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=7.2.2" />
-<link rel="stylesheet" href="./styles/components.css?v=7.2.2" />
+<link rel="manifest" href="./manifest.webmanifest?v=7.3.5" />
+<script src="./vendor/tiptap-note-editor.js?v=7.3.5" defer></script>
+<script src="./vendor/cytoscape.min.js?v=7.3.5" defer></script>
+<script src="./src/ui-components.js?v=7.3.5" defer></script>
+<script src="./src/tasks-hub.js?v=7.3.5" defer></script>
+<script src="./src/project-map.js?v=7.3.5" defer></script>
+<script src="./src/table-export.js?v=7.3.5" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=7.3.5" />
+<link rel="stylesheet" href="./styles/components.css?v=7.3.5" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -1862,7 +1862,6 @@ html[data-low-end="true"] .ps-dialog{backdrop-filter:none!important;-webkit-back
     </div>
     <button type="button" class="pc-btn pc-btn--primary" id="btn-install" hidden title="Install PocketCards App">Install App</button>
     <input id="input-import" type="file" accept=".json,application/json" hidden />
-    <button type="button" class="pc-btn pc-btn--secondary pc-icon-btn hide-sm" id="btn-shortcuts" title="Keyboard Shortcuts (?)" aria-label="Keyboard Shortcuts" style="background:var(--md-secondary-container);color:var(--md-on-secondary-container)"></button>
     <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="btn-theme" title="Toggle Day / Night mode" aria-label="Toggle Day or Night mode"></button>
     <button type="button" class="top-profile" id="top-profile" title="Profile &amp; Menu" aria-label="Profile and Menu"></button>
   </div>
@@ -2669,7 +2668,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:7,major:2,minor:2,build:'20261231.1700'};
+const APP_VER={significant:7,major:3,minor:5,build:'20270101.0035'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -2677,7 +2676,7 @@ const appVersionFull=()=>`v${APP_VERSION} (Build ${APP_BUILD})`;
 
 const S={
   project:null,projects:[],allTasks:[],tasks:[],allNodes:[],attCounts:{},binCount:0,
-  module:'workspace',wsView:'today',wsStatus:'open',wsProj:'all',wsItemFilter:'all',wsFilterOpen:false,wsTag:'',wsSearch:'',wsFiltersOpen:false,itemSort:'dueDate',itemGroup:'due',collapsedGroups:new Set(),dashDate:null,dashDayFilter:false,dashSection:'focus',dashMonthPopOpen:false,dashStatusFilter:null,dashScrollTo:null,dashScrollTop:null,
+  module:'workspace',wsView:'today',wsStatus:'open',wsProj:'all',wsItemFilter:'all',wsFilterOpen:false,railCol:null,railColPinned:false,railTreeOpen:null,wsTag:'',wsSearch:'',wsFiltersOpen:false,itemSort:'dueDate',itemGroup:'due',collapsedGroups:new Set(),dashDate:null,dashDayFilter:false,dashSection:'focus',dashMonthPopOpen:false,dashStatusFilter:null,dashScrollTo:null,dashScrollTop:null,
   activeId:null,lastActiveId:null,lastActiveAt:null,detailWidth:null,detailRatio:null,mobSideOpen:false,sideCollapsed:true,scCollapsed:false,tagsCollapsed:false,commentsOpen:false,setSection:'profile',
   settings:{name:'User',avatar:'a1',avatarEmoji:'🧭',avatarBg:'var(--brand)',theme:'light',palette:'default',chrome:'standard',version:APP_VERSION,backupEveryDays:7,lastBackup:null,pinHash:'',pinSalt:'',onboarded:false,demoMode:false,shortcuts:[],defaultMilestoneStages:['Engagement','Planning','Fieldwork','Reporting'],updatePolicy:'prompt',dismissedUpdateVersion:null,applyUpdateOnNextStart:false,launchModule:'workspace',notificationsEnabled:true},
   unlocked:false,_booted:false,_resumeModule:null,diagrams:[],diagram:null,nodes:[],edges:[],layers:[],undo:[],redo:[],
@@ -4910,7 +4909,7 @@ function openTemplateManagerModal(onChanged=null){
 }
 async function loadSettings(){
   const s=await dbGet('kv','settings');
-  if(s)S.settings={name:s.name||'User',avatar:s.avatar||'a1',avatarEmoji:s.avatarEmoji||'🧭',avatarBg:s.avatarBg||'#006A6A',theme:s.theme||'light',palette:PC_PALETTES.some(p=>p.id===s.palette)?s.palette:'default',chrome:s.chrome==='glass'?'glass':'standard',version:APP_VERSION,pinHash:s.pinHash||'',pinSalt:s.pinSalt||'',backupEveryDays:s.backupEveryDays??7,autoSaveMins:s.autoSaveMins??10,lastBackup:s.lastBackup||null,backupDismissed:!!s.backupDismissed,onboarded:!!s.onboarded,demoMode:!!s.demoMode,shortcuts:Array.isArray(s.shortcuts)?s.shortcuts:[],hubPins:Array.isArray(s.hubPins)?s.hubPins.slice(0,5):[],defaultMilestoneStages:Array.isArray(s.defaultMilestoneStages)&&s.defaultMilestoneStages.length?s.defaultMilestoneStages:['Engagement','Planning','Fieldwork','Reporting'],noteStatuses:Array.isArray(s.noteStatuses)&&s.noteStatuses.length?s.noteStatuses:[...DEFAULT_NOTE_STATUSES],noteTemplates:normalizeNoteTemplates(s.noteTemplates),updatePolicy:['prompt','manual','stay'].includes(s.updatePolicy)?s.updatePolicy:'prompt',dismissedUpdateVersion:s.dismissedUpdateVersion||null,applyUpdateOnNextStart:!!s.applyUpdateOnNextStart,launchModule:['dashboard','workspace','flows'].includes(s.launchModule)?s.launchModule:'dashboard',notificationsEnabled:s.notificationsEnabled!==false,inAppRemindersEnabled:s.inAppRemindersEnabled!==false};
+  if(s)S.settings={name:s.name||'User',avatar:s.avatar||'a1',avatarEmoji:s.avatarEmoji||'🧭',avatarBg:s.avatarBg||'#006A6A',theme:s.theme||'light',palette:PC_PALETTES.some(p=>p.id===s.palette)?s.palette:'default',chrome:s.chrome==='glass'?'glass':'standard',version:APP_VERSION,pinHash:s.pinHash||'',pinSalt:s.pinSalt||'',backupEveryDays:s.backupEveryDays??7,autoSaveMins:s.autoSaveMins??10,lastBackup:s.lastBackup||null,backupDismissed:!!s.backupDismissed,onboarded:!!s.onboarded,demoMode:!!s.demoMode,shortcuts:Array.isArray(s.shortcuts)?s.shortcuts:[],hubPins:Array.isArray(s.hubPins)?s.hubPins.slice(0,10):[],defaultMilestoneStages:Array.isArray(s.defaultMilestoneStages)&&s.defaultMilestoneStages.length?s.defaultMilestoneStages:['Engagement','Planning','Fieldwork','Reporting'],noteStatuses:Array.isArray(s.noteStatuses)&&s.noteStatuses.length?s.noteStatuses:[...DEFAULT_NOTE_STATUSES],noteTemplates:normalizeNoteTemplates(s.noteTemplates),updatePolicy:['prompt','manual','stay'].includes(s.updatePolicy)?s.updatePolicy:'prompt',dismissedUpdateVersion:s.dismissedUpdateVersion||null,applyUpdateOnNextStart:!!s.applyUpdateOnNextStart,launchModule:['dashboard','workspace','flows'].includes(s.launchModule)?s.launchModule:'dashboard',notificationsEnabled:s.notificationsEnabled!==false,inAppRemindersEnabled:s.inAppRemindersEnabled!==false};
   else S.settings.noteTemplates=normalizeNoteTemplates(S.settings.noteTemplates);
   applyAppearance(S.settings.palette,S.settings.chrome);
   applyTheme(S.settings.theme);
@@ -6971,6 +6970,7 @@ function getFilteredHubItems(){
   const q=S.wsSearch.trim().toLowerCase();
 
   const raw=baseTasks.filter(t=>{
+    if(S.wsView==='focus'&&!t.focus)return false;
     if(S.wsView==='today'){if(!isTaskTodayOrOver(t)&&!(!t.projectId&&!isTaskDone(t)))return false}
     else if(S.wsView==='overdue'){if(!isTaskOverdue(t))return false}
     else if(S.wsView==='flows'){if(taskSource(t)!=='flows')return false}
@@ -7439,6 +7439,195 @@ function openPhoneCaptureSheet(opts={}){
 }
 
 
+
+function renderRailColumn(root){
+  const bd=root.querySelector('#pc-rail-col-bd');
+  if(!bd)return;
+  const col=S.railCol;
+  if(!col){bd.innerHTML='';return}
+  if(col==='projects'){
+    const st=S.railProjStatus||'all';
+    const statuses=[['all','All'],['active','Active'],['on-hold','On-hold'],['not-started','Not started'],['completed','Completed']];
+    const projs=(S.projects||[]).filter(pr=>{
+      const s=(pr.status||'active').toLowerCase();
+      if(st==='all')return true;
+      if(st==='completed')return s==='closed'||s==='completed';
+      if(st==='on-hold')return s==='on-hold';
+      if(st==='not-started')return s==='not-started';
+      return s==='active';
+    });
+    const openId=S.railTreeOpen;
+    bd.innerHTML=`<div class="pc-float-dock pc-rail-status"><div class="pc-capsule-row">${statuses.map(([k,l])=>`<button type="button" class="pc-capsule ${st===k?'is-selected':''}" data-rail-ps="${k}">${l}</button>`).join('')}</div></div>
+      <div class="pc-tree">${projs.map(pr=>{
+        const kids=(S.allTasks||[]).filter(t=>t.projectId===pr.id&&!t.parentTaskId);
+        const open=openId===pr.id;
+        const n=kids.filter(t=>!isTaskDone(t)).length;
+        return `<div class="pc-tree-proj ${open?'is-open':''} ${S.wsProj===pr.id?'is-on':''}">
+          <button type="button" class="pc-tree-code" data-tree-proj="${pr.id}" aria-expanded="${open?'true':'false'}"><span class="pc-tree-label">${esc(pr.code||pr.title||'Project')}</span><span class="pc-tree-n">${n||''}</span><span class="pc-tree-chev">${open?'⌃':'⌄'}</span></button>
+          ${open?`<div class="pc-tree-kids">${kids.map(t=>`<button type="button" class="pc-tree-kid ${S.activeId===t.id?'is-on':''}" data-tree-task="${t.id}"><span class="pc-tree-branch"></span>${esc(t.title||'Untitled')}</button>`).join('')||'<div class="pc-tree-empty">No items</div>'}</div>`:''}
+        </div>`;
+      }).join('')||'<div class="pc-tree-empty">No projects</div>'}</div>`;
+    return;
+  }
+  if(col==='tags'){
+    const tagCounts=new Map();
+    for(const t of S.allTasks||[]){for(const tg of (t.fields?.tags||'').split(',').map(x=>x.trim()).filter(Boolean)){tagCounts.set(tg,(tagCounts.get(tg)||0)+1)}}
+    const tags=[...tagCounts.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+    const q=(S.railTagQ||'').toLowerCase();
+    const shown=q?tags.filter(([tg])=>tg.toLowerCase().includes(q)):tags;
+    bd.innerHTML=`<input class="inp" id="pc-rail-tag-q" placeholder="Search tags" value="${esc(S.railTagQ||'')}" style="margin-bottom:8px"/>
+      <div class="pc-rail-tags">${shown.map(([tg,n])=>`<button type="button" class="pc-soft-chip ${S.wsTag===tg?'is-on':''}" data-rail-tag="${esc(tg)}">#${esc(tg)} <span>${n}</span></button>`).join('')||'<div class="pc-tree-empty">No tags</div>'}</div>`;
+    return;
+  }
+  if(col==='pin'){
+    const pins=(S.settings?.hubPins||[]).slice(0,10);
+    bd.innerHTML=pins.length?`<div class="pc-rail-pins">${pins.map((id,i)=>{
+      const t=(S.allTasks||[]).find(x=>x.id===id);
+      return `<div class="pc-pin-row" draggable="true" data-pin-id="${esc(id)}" data-pin-i="${i}"><span class="pc-pin-grip" title="Drag to reorder">⋮⋮</span><button type="button" class="pc-tree-kid" data-tree-task="${esc(id)}">${esc(t?.title||'Pinned item')}</button></div>`;
+    }).join('')}</div>`:'<div class="pc-tree-empty">No pins yet. Pin up to 10 items. Drag to reorder.</div>';
+    return;
+  }
+  if(col==='reminder'){
+    const f=S.railRemFilter||'today';
+    const all=(S.allTasks||[]).filter(t=>!isTaskDone(t));
+    const focus=all.filter(t=>t.focus);
+    const selDay=S.railRemDay||now().slice(0,10);
+    const today=all.filter(t=>{const d=(t.fields?.dueDate||'').slice(0,10);return S.railRemDay?d===selDay:isTaskTodayOrOver(t)});
+    const waiting=all.filter(t=>typeof isWaitingOrDelegated==='function'&&isWaitingOrDelegated(t));
+    let list=[];
+    if(f==='today')list=[...focus,...today.filter(t=>!t.focus)];
+    else if(f==='waiting')list=waiting;
+    else {
+      const td=now().slice(0,10), tm=dayOff(1);
+      const month=td.slice(0,7);
+      const nextM=(()=>{const d=new Date();d.setMonth(d.getMonth()+1);return d.toISOString().slice(0,7)})();
+      const due=t=>(typeof taskEffectiveDueDate==='function'?taskEffectiveDueDate(t):(t.fields?.dueDate||'')).toString().slice(0,10);
+      const buckets={today:[],tm:[],month:[],next:[],rest:[]};
+      all.forEach(t=>{
+        const d=due(t);
+        if(d===td)buckets.today.push(t);
+        else if(d===tm)buckets.tm.push(t);
+        else if(d&&d.slice(0,7)===month)buckets.month.push(t);
+        else if(d&&d.slice(0,7)===nextM)buckets.next.push(t);
+        else buckets.rest.push(t);
+      });
+      list=[...buckets.today,...buckets.tm,...buckets.month,...buckets.next,...buckets.rest];
+    }
+    const td=now().slice(0,10);
+    const base=S.railCalMonth?new Date(S.railCalMonth):new Date();
+    const y=base.getFullYear(), m=base.getMonth();
+    const firstDow=new Date(y,m,1).getDay();
+    const dim=new Date(y,m+1,0).getDate();
+    const pad=v=>String(v).padStart(2,'0');
+    const sel=S.railRemDay||td;
+    let cells='';
+    for(let i=0;i<firstDow;i++)cells+='<span class="pc-rail-blank"></span>';
+    for(let d=1;d<=dim;d++){
+      const ymd=`${y}-${pad(m+1)}-${pad(d)}`;
+      cells+=`<button type="button" class="pc-rail-day ${ymd===sel?'is-on':''} ${ymd===td?'is-today':''}" data-rail-day="${ymd}">${d}</button>`;
+    }
+    const monthLbl=base.toLocaleString(undefined,{month:'short',year:'numeric'});
+    bd.innerHTML=`<form class="pc-rail-add" id="pc-rail-add"><input class="inp" id="pc-rail-add-in" placeholder="Add a reminder…" /><button type="submit" class="pc-btn pc-btn--primary pc-btn--sm">Add</button></form>
+      <div class="pc-rail-cal">
+        <div class="pc-rail-cal-hd"><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="pc-rail-cal-prev">‹</button><strong>${esc(monthLbl)}</strong><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="pc-rail-cal-next">›</button></div>
+        <div class="pc-rail-dow"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+        <div class="pc-rail-grid">${cells}</div>
+      </div>
+      <div class="pc-float-dock pc-rail-status"><div class="pc-capsule-row">
+        ${[['today','Today & Focus'],['waiting','Waiting'],['all','All']].map(([k,l])=>`<button type="button" class="pc-capsule ${f===k?'is-selected':''}" data-rail-rem="${k}">${l}</button>`).join('')}
+      </div></div>
+      <div class="pc-rail-tl">${(()=>{
+        const due=t=>(t.fields?.dueDate||'').slice(0,10);
+        const td=now().slice(0,10), tm=dayOff(1), month=td.slice(0,7);
+        const nm=(()=>{const d=new Date();d.setMonth(d.getMonth()+1);return d.toISOString().slice(0,7)})();
+        const groups=f==='all'
+          ? [['Today',list.filter(t=>due(t)===td)],['Tomorrow',list.filter(t=>due(t)===tm)],['This month',list.filter(t=>{const d=due(t);return d&&d.slice(0,7)===month&&d!==td&&d!==tm})],['Next month',list.filter(t=>due(t).slice(0,7)===nm)],['Remaining',list.filter(t=>{const d=due(t);return !d||(d.slice(0,7)!==month&&d.slice(0,7)!==nm)})]]
+          : [['Items',list]];
+        return groups.map(([title,items])=>items.length?`<div class="pc-rail-sec"><div class="pc-rail-sec-h">${title}<span>${items.length}</span></div>${items.slice(0,30).map(t=>`<button type="button" class="pc-tree-kid" data-tree-task="${t.id}">${t.focus?'★ ':''}${esc(t.title||'Untitled')}</button>`).join('')}</div>`:'').join('')||'<div class="pc-tree-empty">Nothing here</div>';
+      })()}</div>`;
+    return;
+  }
+}
+function wireRailColumn(root){
+  const redraw=()=>{ renderRailColumn(root); bindRailBody(root); };
+  root.querySelectorAll('[data-rail]').forEach(el=>el.onclick=()=>{
+    const k=el.dataset.rail;
+    S.railCol=S.railCol===k&&!S.railColPinned?null:k;
+    render();
+  });
+  root.querySelector('#pc-rail-close')?.addEventListener('click',()=>{S.railCol=null;S.railColPinned=false;render()});
+  root.querySelector('#pc-rail-pin')?.addEventListener('click',()=>{S.railColPinned=!S.railColPinned;render()});
+  const rz=root.querySelector('#pc-rail-resize');
+  if(rz){
+    rz.onpointerdown=ev=>{
+      ev.preventDefault();
+      const colEl=root.querySelector('#pc-rail-col');
+      if(!colEl)return;
+      const startX=ev.clientX, startW=colEl.getBoundingClientRect().width;
+      const move=e=>{
+        const w=Math.max(240, Math.min(360, startW+(e.clientX-startX)));
+        S.railColW=w; colEl.style.width=w+'px'; colEl.style.flexBasis=w+'px';
+      };
+      const up=()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up)};
+      window.addEventListener('pointermove',move); window.addEventListener('pointerup',up);
+    };
+  }
+  redraw();
+}
+function bindRailBody(root){
+  root.querySelectorAll('[data-rail-ps]').forEach(b=>b.onclick=()=>{S.railProjStatus=b.dataset.railPs;render()});
+  root.querySelectorAll('[data-tree-proj]').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.treeProj;
+    S.railTreeOpen=S.railTreeOpen===id?null:id;
+    S.wsProj=id;
+    const pr=(S.projects||[]).find(p=>p.id===id);
+    if(pr)S.project=pr;
+    if(S.module!=='workspace'){S.module='workspace';render();return}
+    render();
+  });
+  root.querySelectorAll('[data-tree-task]').forEach(b=>b.onclick=()=>{
+    S.module='workspace';S.activeId=b.dataset.treeTask;S.drawerOpen=false;render();
+  });
+  root.querySelectorAll('[data-rail-tag]').forEach(b=>b.onclick=()=>{
+    S.wsTag=S.wsTag===b.dataset.railTag?'':b.dataset.railTag;
+    S.module='workspace';
+    render();
+  });
+  root.querySelectorAll('[data-rail-rem]').forEach(b=>b.onclick=()=>{S.railRemFilter=b.dataset.railRem;render()});
+  root.querySelector('#pc-rail-tag-q')?.addEventListener('input',e=>{
+    S.railTagQ=e.target.value;
+    renderRailColumn(root);
+    bindRailBody(root);
+  });
+  root.querySelectorAll('[data-rail-day]').forEach(b=>b.onclick=()=>{S.railRemDay=b.dataset.railDay;S.railRemFilter='today';render()});
+  root.querySelector('#pc-rail-cal-prev')?.addEventListener('click',()=>{const d=S.railCalMonth?new Date(S.railCalMonth):new Date();d.setMonth(d.getMonth()-1);S.railCalMonth=d.toISOString();render()});
+  root.querySelector('#pc-rail-cal-next')?.addEventListener('click',()=>{const d=S.railCalMonth?new Date(S.railCalMonth):new Date();d.setMonth(d.getMonth()+1);S.railCalMonth=d.toISOString();render()});
+  let pinFrom=null;
+  root.querySelectorAll('[data-pin-id]').forEach(row=>{
+    row.addEventListener('dragstart',()=>{pinFrom=row.dataset.pinId});
+    row.addEventListener('dragover',e=>e.preventDefault());
+    row.addEventListener('drop',async e=>{
+      e.preventDefault();
+      const to=row.dataset.pinId;
+      const list=[...(S.settings.hubPins||[])];
+      const a=list.indexOf(pinFrom), b=list.indexOf(to);
+      if(a<0||b<0||a===b)return;
+      list.splice(b,0,list.splice(a,1)[0]);
+      S.settings.hubPins=list.slice(0,10);
+      if(typeof saveSettings==='function')await saveSettings({hubPins:S.settings.hubPins});
+      render();
+    });
+  });
+  root.querySelector('#pc-rail-add')?.addEventListener('submit',async ev=>{
+    ev.preventDefault();
+    const title=(root.querySelector('#pc-rail-add-in')?.value||'').trim();
+    if(!title)return;
+    if(typeof quickCreateNote==='function')await quickCreateNote({title,due:now().slice(0,10),open:false});
+    render();
+  });
+}
+
+
 async function renderWorkspace(){
   const root=document.getElementById('pane-workspace');if(!root)return;
   await loadTags();
@@ -7517,25 +7706,32 @@ async function renderWorkspace(){
     <aside class="sl-side ${S.railPinned?'pinned':''} ${S.drawerOpen?'open':''}">
       <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="sl-side-close" title="Close drawer" aria-label="Close drawer" style="display:none;align-self:flex-end;margin-bottom:4px">${ico('x',16)}</button>
       <div class="nav-sec-lbl sl-rail-hide">Workspace</div>
-      <div class="sl-nav-item ${S.wsView==='all'?'on':''}" data-wsv="all" title="All Actions" role="button" tabindex="0">${ico('checkSq',15)}<span class="sl-nav-txt">All Actions</span><span class="cnt">${openCount}</span></div>
-      <div class="sl-nav-item" id="sl-switch-proj" title="Switch Project" role="button" tabindex="0">${ico('folder',15)}<span class="sl-nav-txt">Projects</span><span class="cnt sl-rail-hide">${esc(activeProj?activeProj.code:'All')}</span></div>
-      
-      <div class="sl-nav-item ${S.wsView==='today'?'on':''}" data-wsv="today" title="Today" role="button" tabindex="0">${ico('cal',15)}<span class="sl-nav-txt">Today</span><span class="cnt ${overCount?'hot':''}">${todayCount}</span></div>
-      <div class="sl-nav-item ${S.wsView==='followup'?'on':''}" data-wsv="followup" title="Follow-up: captures + in progress" role="button" tabindex="0">${ico('bell',15)}<span class="sl-nav-txt">Follow-up</span><span class="cnt ${followupCount?'hot':''}">${followupCount}</span></div>
-      <div class="sl-nav-item ${S.wsView==='overdue'?'on':''}" data-wsv="overdue" title="Overdue" role="button" tabindex="0">${ico('clock',15)}<span class="sl-nav-txt">Overdue</span><span class="cnt ${overCount?'hot':''}">${overCount}</span></div>
-      <div class="sl-nav-item ${S.wsView==='tasks'?'on':''}" data-wsv="tasks" title="Tasks from reminders & standalone" role="button" tabindex="0">${ico('checkSq',15)}<span class="sl-nav-txt">Tasks</span><span class="cnt">${taskCount}</span></div>
-      <div class="sl-nav-item ${S.wsView==='flows'?'on':''}" data-wsv="flows" title="From Flows" role="button" tabindex="0">${ico('flow',15)}<span class="sl-nav-txt">From Flows</span><span class="cnt">${flowCount}</span></div>
-      <div class="sl-nav-item ${S.wsView==='memos'?'on':''}" data-wsv="memos" title="Notes" role="button" tabindex="0">${ico('note',15)}<span class="sl-nav-txt">Notes</span><span class="cnt">${memoCount}</span></div>
-      ${typeof renderHubPinsNavHtml==='function'?renderHubPinsNavHtml('hubs'):''}
-      <div class="sl-sec sl-rail-hide" id="sl-tags-toggle" style="cursor:pointer" title="Collapse/Expand Tags"><span style="display:inline-flex;align-items:center;gap:5px">${S.tagsCollapsed?'▸':'▾'} ${ico('tag',13)} Tags</span></div>
-      ${S.tagsCollapsed?'':(topTags.length?`<div class="tag-cloud sl-rail-hide">${topTags.map(([tg,cnt])=>{const sz=Math.min(14,11+Math.floor(cnt/2));return`<button type="button" class="tag-cloud-item ${S.wsTag===tg?'on':''}" data-ws-tag="${esc(tg)}" style="font-size:${sz}px" title="#${esc(tg)} (${cnt})">#${esc(tg)}</button>`}).join('')}</div>`:'<div class="sc-empty sl-rail-hide" style="padding:4px 10px;font-size:11px;color:var(--text3)">No tags yet</div>')}
-    
+      <div class="sl-nav-item ${S.wsView==='all'&&!S.railCol?'on':''}" data-wsv="all" title="All Actions" role="button" tabindex="0">${ico('checkSq',16)}<span class="sl-nav-txt">All Actions</span></div>
+      <div class="sl-nav-item pc-rail-opens ${S.railCol==='projects'?'on':''}" data-rail="projects" title="Projects" role="button" tabindex="0">${ico('folder',16)}<span class="sl-nav-txt">Projects</span><span class="pc-rail-chev" aria-hidden="true">›</span></div>
+      <div class="sl-nav-item pc-rail-opens ${S.railCol==='reminder'?'on':''}" data-rail="reminder" title="Reminder" role="button" tabindex="0">${ico('bell',16)}<span class="sl-nav-txt">Reminder</span><span class="pc-rail-chev" aria-hidden="true">›</span></div>
+      <div class="sl-nav-item ${S.wsView==='flows'?'on':''}" data-wsv="flows" title="From Flows" role="button" tabindex="0">${ico('flow',16)}<span class="sl-nav-txt">From Flows</span></div>
+      <div class="sl-nav-item ${S.wsView==='tasks'?'on':''}" data-wsv="tasks" title="Tasks" role="button" tabindex="0">${ico('checkSq',16)}<span class="sl-nav-txt">Tasks</span></div>
+      <div class="sl-nav-item ${S.wsView==='memos'?'on':''}" data-wsv="memos" title="Notes" role="button" tabindex="0">${ico('note',16)}<span class="sl-nav-txt">Notes</span></div>
+      <div class="sl-nav-item pc-rail-opens ${S.railCol==='tags'?'on':''}" data-rail="tags" title="Tags" role="button" tabindex="0">${ico('tag',16)}<span class="sl-nav-txt">Tags</span><span class="pc-rail-chev" aria-hidden="true">›</span></div>
+      <div class="pc-rail-sep" aria-hidden="true"></div>
+      <div class="sl-nav-item pc-rail-opens ${S.railCol==='pin'?'on':''}" data-rail="pin" title="Pin" role="button" tabindex="0">${ico('pin',16)}<span class="sl-nav-txt">Pin</span><span class="pc-rail-chev" aria-hidden="true">›</span></div>
       <button type="button" class="pc-device-tip" id="pc-device-tip-btn" title="點擊命名此裝置" aria-label="Name this device">
         <span class="pc-device-dot"></span>
         <span class="sl-nav-txt">${typeof getDeviceLabel==='function'?esc(getDeviceLabel()):'Device'}</span>
       </button>
     </aside>
 
+    <aside class="pc-rail-col" id="pc-rail-col" ${S.railCol?'':'hidden'} style="width:${S.railColW||280}px;flex-basis:${S.railColW||280}px" aria-label="Side column">
+      <div class="pc-rail-resize" id="pc-rail-resize" title="Drag to resize"></div>
+      <div class="pc-rail-col-hd">
+        <strong>${({projects:'Projects',reminder:'Reminder',tags:'Tags',pin:'Pin'})[S.railCol]||''}</strong>
+        <span style="margin-left:auto;display:flex;gap:4px">
+          <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="pc-rail-pin" title="${S.railColPinned?'Unpin column':'Pin column'}" aria-pressed="${S.railColPinned?'true':'false'}">${ico('pin',14)}</button>
+          <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="pc-rail-close" title="Close" aria-label="Close column">${ico('x',14)}</button>
+        </span>
+      </div>
+      <div class="pc-rail-col-bd" id="pc-rail-col-bd"></div>
+    </aside>
     <section class="sl-list-pane">
       <div class="sl-list-head">
         <div class="sl-list-title">
@@ -7572,15 +7768,14 @@ async function renderWorkspace(){
       <div class="sl-list-body">
         ${projSummaryHtml}
         <div class="pc-ws-controls">
-          <div class="pc-float-dock" role="group" aria-label="View switcher">
+          <div class="pc-float-dock pc-focus-dock" role="group" aria-label="Focus filter">
             <div class="pc-capsule-row">
-              <button type="button" class="pc-capsule ${S.wsView!=='focus'?'is-selected':''}" data-cap="all" aria-label="All">${ico('checkSq',15)}<span class="pc-capsule-label">All</span></button>
-              <button type="button" class="pc-capsule ${S.wsView==='focus'?'is-selected':''}" data-cap="focus" aria-label="Focus">${ico('star',15)}<span class="pc-capsule-label">Focus</span></button>
+              <button type="button" class="pc-capsule ${S.wsView==='focus'?'is-selected':''}" data-cap="focus" aria-pressed="${S.wsView==='focus'?'true':'false'}" aria-label="Focus" title="Focus">${ico('star',15)}<span class="pc-capsule-label">Focus</span></button>
             </div>
           </div>
           <div class="pc-float-dock pc-status-filter" role="group" aria-label="Status filter">
             <div class="pc-capsule-row">
-              ${[['all','All'],['today','Today'],['progress','In Progress'],['overdue','Overdue'],['waiting','Waiting'],['done','Done']].map(([k,l])=>`<button type="button" class="pc-capsule ${((S.wsItemFilter||'all')===k)?'is-selected':''}" data-item-filter="${k}">${l}</button>`).join('')}
+              ${[['all','All','list'],['today','Today','cal'],['progress','In Progress','openCircle'],['overdue','Overdue','clock'],['waiting','Waiting','user'],['done','Done','check']].map(([k,l,ic])=>{const sel=(S.wsItemFilter||'all')===k;return `<button type="button" class="pc-capsule ${sel?'is-selected':''}" data-item-filter="${k}" aria-pressed="${sel?'true':'false'}" aria-label="${l}" title="${l}">${ico(ic,15)}<span class="pc-capsule-label">${l}</span></button>`;}).join('')}
             </div>
           </div>
         </div>
@@ -7658,22 +7853,21 @@ async function renderWorkspace(){
   });
   root.querySelectorAll('[data-cap]').forEach(el=>el.onclick=async()=>{
     const cap=el.dataset.cap;
-    if(cap==='focus'){S.wsView='focus'}
-    else if(cap==='all'){S.wsView='all'}
+    if(cap==='focus'){S.wsView=S.wsView==='focus'?'all':'focus'}
     S.activeId=null;S.drawerOpen=false;
     await saveUI();renderWorkspace();
   });
   root.querySelectorAll('[data-item-filter]').forEach(el=>el.onclick=async()=>{
     S.wsItemFilter=el.dataset.itemFilter||'all';
     S.wsFilterOpen=false;
-    if(S.wsItemFilter==='done')S.wsStatus='done';
-    else if(S.wsItemFilter!=='all')S.wsStatus='open';
+    S.wsStatus=(S.wsItemFilter==='done')?'done':'open';
     await saveUI();renderWorkspace();
   });
 
   root.querySelector('#pc-device-tip-btn')?.addEventListener('click',()=>{S.drawerOpen=false;promptDeviceLabel()});
   root.querySelector('#sl-switch-proj')?.addEventListener('click',()=>{S.drawerOpen=false;openProjectManager()});
   try{wireHubPinsNav(root)}catch(_){}
+  try{wireRailColumn(root)}catch(_){}
   root.querySelector('#sl-map-btn')?.addEventListener('click',()=>openProjectMap());
   root.querySelectorAll('[data-wsp]').forEach(el=>el.onclick=async()=>{
     await flushAllHostEditors();
@@ -7714,7 +7908,6 @@ async function renderWorkspace(){
       });
     });
   }
-  root.querySelectorAll('#sl-oc-sw [data-oc]').forEach(b=>b.onclick=()=>{S.wsStatus=b.dataset.oc;renderWorkspace()});
   root.querySelector('#sl-sort').onchange=async e=>{S.itemSort=e.target.value;await saveUI();renderWorkspace()};
   root.querySelector('#sl-group').onchange=async e=>{S.itemGroup=e.target.value;await saveUI();paintHubListRows(rowsHost)};
 
@@ -12405,7 +12598,16 @@ function renderFlows(){
   root.innerHTML=`<div class="fl-shell">
     <div class="sl-side-backdrop ${S.drawerOpen?'show':''}" id="fl-side-bd"></div>
     <aside class="sl-side ${S.railPinned?'pinned':''} ${S.drawerOpen?'open':''}">
-      <div class="m3-split" id="fl-all-split" style="width:100%;margin-bottom:4px">
+      <div class="sl-nav-item" id="fl-all-flows-btn" title="All Flows" role="button" tabindex="0">${ico('flow',16)}<span class="sl-nav-txt">All Flows</span></div>
+      <div class="sl-nav-item pc-rail-opens ${S.railCol==='projects'?'on':''}" data-rail="projects" title="Projects">${ico('folder',16)}<span class="sl-nav-txt">Projects</span><span class="pc-rail-chev">›</span></div>
+      <div class="sl-nav-item pc-rail-opens ${S.railCol==='reminder'?'on':''}" data-rail="reminder" title="Reminder">${ico('bell',16)}<span class="sl-nav-txt">Reminder</span><span class="pc-rail-chev">›</span></div>
+      <div class="sl-nav-item" data-wsv="flows" title="From Flows">${ico('flow',16)}<span class="sl-nav-txt">From Flows</span></div>
+      <div class="sl-nav-item" data-wsv="tasks" title="Tasks">${ico('checkSq',16)}<span class="sl-nav-txt">Tasks</span></div>
+      <div class="sl-nav-item" data-wsv="memos" title="Notes">${ico('note',16)}<span class="sl-nav-txt">Notes</span></div>
+      <div class="sl-nav-item pc-rail-opens ${S.railCol==='tags'?'on':''}" data-rail="tags" title="Tags">${ico('tag',16)}<span class="sl-nav-txt">Tags</span><span class="pc-rail-chev">›</span></div>
+      <div class="pc-rail-sep"></div>
+      <div class="sl-nav-item pc-rail-opens ${S.railCol==='pin'?'on':''}" data-rail="pin" title="Pin">${ico('pin',16)}<span class="sl-nav-txt">Pin</span><span class="pc-rail-chev">›</span></div>
+      <div class="m3-split sl-rail-hide" id="fl-all-split" style="width:100%;margin-bottom:4px">
         <button type="button" class="m3-split-main on" id="fl-all-flows-btn" title="All Flows by Project">${ico('flow',15)}<span class="sl-nav-txt">All Flows</span></button>
         <span class="m3-split-sep"></span>
         <button type="button" class="m3-split-more" id="fl-all-add" title="Add Flow, Note, or Project" aria-label="Add Flow, Note, or Project" style="padding:6px 10px">${ico('plus',14)}</button>
@@ -12415,6 +12617,16 @@ function renderFlows(){
       <button type="button" class="sl-switch-btn" id="fl-switch-proj" title="Projects (Ctrl/Cmd+Shift+P)" aria-label="Switch Project">${ico('folder',15)}<span class="sl-nav-txt">Switch Project</span><span class="sl-switch-code">${esc(S.project?.code||'PRJ')}</span></button>
       ${typeof renderHubPinsNavHtml==='function'?renderHubPinsNavHtml('flows'):''}
 
+    </aside>
+    <aside class="pc-rail-col" id="pc-rail-col" ${S.railCol?'':'hidden'} style="width:${S.railColW||280}px;flex-basis:${S.railColW||280}px" aria-label="Side column">
+      <div class="pc-rail-resize" id="pc-rail-resize" title="Drag to resize"></div>
+      <div class="pc-rail-col-hd"><strong>${({projects:'Projects',reminder:'Reminder',tags:'Tags',pin:'Pin'})[S.railCol]||''}</strong>
+        <span style="margin-left:auto;display:flex;gap:4px">
+          <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="pc-rail-pin">${ico('pin',14)}</button>
+          <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="pc-rail-close">${ico('x',14)}</button>
+        </span>
+      </div>
+      <div class="pc-rail-col-bd" id="pc-rail-col-bd"></div>
     </aside>
     <div class="fl-main"><div class="fl-host ${flow.hideChrome?'fl-chrome-hidden':''}">
     <svg id="fl-svg" class="fl-svg ${flow.mode==='select'?'selmode':''}" style="${S.diagram?.bgColor?'background:'+esc(S.diagram.bgColor):''}"><defs>
@@ -12499,6 +12711,9 @@ function renderFlows(){
   root.querySelector('#fl-left-new-flow')?.addEventListener('click',()=>{S.drawerOpen=false;createNewFlow()});
   root.querySelector('#fl-side-bd')?.addEventListener('click',()=>{S.drawerOpen=false;renderFlows()});
   root.querySelector('#fl-all-flows-btn')?.addEventListener('click',()=>{S.drawerOpen=false;openAllFlowsModal()});
+  root.querySelectorAll('[data-wsv]').forEach(el=>el.onclick=()=>{S.module='workspace';S.wsView=el.dataset.wsv;S.railCol=null;render()});
+  try{wireRailColumn(root)}catch(_){}
+  root.querySelector('#fl-open-rem')?.addEventListener('click',()=>{S.railCol='reminder';renderFlows()});
   root.querySelector('#fl-all-add')?.addEventListener('click',e=>{
     e.stopPropagation();
     const pop=document.getElementById('inapp-pop');if(!pop)return;
@@ -14716,7 +14931,6 @@ function initChromeIcons(){
   const mcmd=document.getElementById('mob-btn-cmd');if(mcmd)mcmd.innerHTML=ico('search',16);
   const mrem=document.getElementById('mob-nav-reminders');if(mrem)mrem.innerHTML=ico('bell',16);
   const cmdClose=document.getElementById('cmd-close');if(cmdClose)cmdClose.innerHTML=ico('x',16);
-  document.getElementById('btn-shortcuts').innerHTML=ico('help',16);
   const bi=document.getElementById('btn-install');if(bi)bi.innerHTML=`${ico('download',15)}<span>Install App</span>`;
   const lk=document.getElementById('btn-lock-app');if(lk)lk.innerHTML=ico('lock',15);
 
@@ -14968,7 +15182,8 @@ function toggleUserMenu(force){
     <div style="height:1px;background:var(--line);margin:5px 6px"></div>
     <div style="font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);padding:2px 10px">Preferences &amp; Help</div>
     <button type="button" class="user-menu-item" id="um-settings">${ico('settings',14)} Settings</button>
-    <button type="button" class="user-menu-item" id="um-tutorial">${ico('book',14)} Tutorial</button>
+    <button type="button" class="user-menu-item" id="um-tutorial">${ico('help',14)} Help &amp; Tutorial</button>
+    <button type="button" class="user-menu-item" id="um-shortcuts">${ico('code',14)} Keyboard Shortcuts</button>
     <button type="button" class="user-menu-item" id="um-onboard">${ico('star',14)} Replay Onboarding</button>
     <button type="button" class="user-menu-item" id="um-legal">${ico('note',14)} About &amp; Legal</button>
   `;
@@ -14979,6 +15194,7 @@ function toggleUserMenu(force){
   um.querySelector('#um-map').onclick=()=>{um.hidden=true;openProjectMap()};
   um.querySelector('#um-bin').onclick=()=>{um.hidden=true;openRecycleBinModal()};
   um.querySelector('#um-tutorial').onclick=()=>{um.hidden=true;openTutorialModal()};
+  um.querySelector('#um-shortcuts').onclick=()=>{um.hidden=true;showShortcutsModal()};
   um.querySelector('#um-onboard').onclick=()=>{um.hidden=true;showOnboardingWizard()};
   um.querySelector('#um-settings').onclick=async()=>{um.hidden=true;S.module='settings';S.drawerOpen=false;await saveUI();render()};
   um.querySelector('#um-backup').onclick=()=>{um.hidden=true;openBackupModal()};
@@ -15000,11 +15216,10 @@ document.getElementById('nav-comments').onclick=async()=>{
   syncChrome();
   await renderCommentsHub();
 };
-document.getElementById('nav-reminders').onclick=()=>openReminderHub();
+document.getElementById('nav-reminders').onclick=()=>{if(window.innerWidth>=768){S.module='workspace';S.railCol='reminder';render()}else openReminderHub()};
 const mobRemBtn=document.getElementById('mob-nav-reminders');if(mobRemBtn)mobRemBtn.onclick=()=>openReminderHub();
 document.getElementById('btn-cmd').onclick=()=>openQuickJump();
 const mobCmdBtn=document.getElementById('mob-btn-cmd');if(mobCmdBtn)mobCmdBtn.onclick=()=>openQuickJump();
-document.getElementById('btn-shortcuts').onclick=()=>showShortcutsModal();
 document.getElementById('top-profile').onclick=e=>{e.stopPropagation();toggleUserMenu()};
 document.getElementById('btn-exit-demo').onclick=()=>confirmAction('Exit Demo Mode','Exit Demo Mode, clear sample data, and set up your workspace?',async()=>{await dbClearAll();location.reload()},'Exit Demo');
 document.getElementById('input-import').onchange=async e=>{
@@ -15557,19 +15772,23 @@ async function renderDashboard(){
 
       <div class="v95-bento">
         <section class="v95-panel v95-cal-panel" id="dash-sec-calendar" aria-label="Calendar">
-          <div class="v95-panel-hd">
+          <div class="v95-panel-hd v95-cal-hd">
             <div class="v95-cal-nav">
               <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="v95-cal-prev" aria-label="Previous">‹</button>
               <strong class="v95-cal-lbl">${esc(calHeading)}</strong>
               <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="v95-cal-next" aria-label="Next">›</button>
             </div>
-            <div class="v95-cal-ctrls">
-              <div class="pc-float-dock v95-cal-switch">
-                <div class="seg-sw v95-seg seg-tabs pc-capsule-row" role="group" aria-label="Calendar view">
-                  <button type="button" data-cal-mode="week" class="${calMode==='week'?'on':''}">Week</button>
-                  <button type="button" data-cal-mode="month" class="${calMode==='month'?'on':''}">Month</button>
-                  <button type="button" id="v95-cal-today">Today</button>
-                </div>
+          </div>
+          <div class="v95-cal-ctrls">
+            <div class="pc-float-dock v95-cal-switch">
+              <div class="pc-capsule-row" role="group" aria-label="Calendar view">
+                <button type="button" data-cal-mode="week" class="pc-capsule ${calMode==='week'?'is-selected':''}" aria-pressed="${calMode==='week'?'true':'false'}" aria-label="Week" title="Week">${ico('list',15)}<span class="pc-capsule-label">Week</span></button>
+                <button type="button" data-cal-mode="month" class="pc-capsule ${calMode==='month'?'is-selected':''}" aria-pressed="${calMode==='month'?'true':'false'}" aria-label="Month" title="Month">${ico('table',15)}<span class="pc-capsule-label">Month</span></button>
+              </div>
+            </div>
+            <div class="pc-float-dock v95-cal-today-dock">
+              <div class="pc-capsule-row">
+                <button type="button" id="v95-cal-today" class="pc-capsule ${sel===todayYmd?'is-selected':''}" aria-pressed="${sel===todayYmd?'true':'false'}" aria-label="Today" title="Today">${ico('cal',15)}<span class="pc-capsule-label">Today</span></button>
               </div>
             </div>
           </div>
@@ -15581,7 +15800,6 @@ async function renderDashboard(){
             <span><i class="v95-mk mk-del"></i>Delegated</span>
           </div>
           <div class="v95-cal-footer">
-            <span class="v95-cal-sel-lbl">Selected: <strong>${esc(sel)}</strong></span>
             <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm v95-cal-open-hub" id="v95-cal-open-hub">Open Hub →</button>
           </div>
         </section>
@@ -15597,8 +15815,8 @@ async function renderDashboard(){
               <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn queue-refresh-btn" id="queue-refresh-btn" title="Refresh queue" aria-label="Refresh queue">${refreshSvg}</button>
             </div>
             <div class="queue-hd-row2">
-              <div class="pc-float-dock"><div class="v95-q-tabs seg-tabs pc-capsule-row" role="tablist" aria-label="Queue filter">
-                ${queueTabs.map(([k,lbl])=>`<button type="button" role="tab" class="v95-q-tab" data-q-tab="${k}" aria-selected="${qTab===k?'true':'false'}">${lbl}</button>`).join('')}
+              <div class="pc-float-dock pc-q-dock"><div class="v95-q-tabs pc-capsule-row" role="tablist" aria-label="Queue filter">
+                ${queueTabs.map(([k,lbl,ic])=>{const isSel=qTab===k;return `<button type="button" role="tab" class="pc-capsule v95-q-tab ${isSel?'is-selected':''}" data-q-tab="${k}" aria-selected="${isSel?'true':'false'}" aria-label="${lbl}" title="${lbl}">${ico(ic,15)}<span class="pc-capsule-label">${lbl}</span></button>`;}).join('')}
               </div></div>
               ${qTab==='date'?`<span class="v95-date-chip">${esc(sel)}</span>`:''}
             </div>
