@@ -89,7 +89,7 @@
     --pc-ink-3: oklch(47% 0.014 162);       /* #5B635F (>= 4.5:1 AA) */
     --pc-text-primary: var(--pc-ink);
     --pc-text-secondary: var(--pc-ink-2);
-    --pc-paper: oklch(97.6% 0.014 80);      /* 月白 moon white */
+    --pc-paper: oklch(96.8% 0.022 85);      /* Warm Paper #FAF5EB */
     --pc-surface: oklch(100% 0 0);          /* #FFFFFF card */
     --pc-surface-med: oklch(95.8% 0.004 110); /* #F2F2EE subtle surface */
     --pc-surface-high: oklch(93.2% 0.005 110);
@@ -98,7 +98,7 @@
     --pc-chip-bg: oklch(95.4% 0.004 162);   /* desaturated non-semantic chip */
     --pc-chip-fg: var(--pc-ink-2);
 
-    --pc-brand: oklch(42% 0.085 178);       /* #0F5B54 */
+    --pc-brand: oklch(38% 0.12 275);        /* Indigo #4A4B9D */
     --pc-brand-hover: color-mix(in oklch, var(--pc-brand) 88%, black);
     --pc-brand-soft: color-mix(in oklch, var(--pc-brand) 9.5%, var(--pc-surface));
     --pc-on-brand: oklch(99% 0.003 178);
@@ -118,6 +118,14 @@
     --pc-shadow-2: 0 4px 14px color-mix(in oklch, var(--pc-ink) 7%, transparent), 0 1px 3px color-mix(in oklch, var(--pc-ink) 4%, transparent);
     --pc-shadow-3: 0 12px 30px color-mix(in oklch, var(--pc-ink) 11%, transparent), 0 2px 8px color-mix(in oklch, var(--pc-ink) 5%, transparent);
     --pc-shadow-pop: 0 16px 44px color-mix(in oklch, var(--pc-ink) 15%, transparent);
+    
+    /* v7.0.0 capsule + semantic accents */
+    --pc-capsule-h: 38px;
+    --pc-capsule-h-sel: 40px;
+    --od: var(--pc-clay);
+    --wait: var(--pc-iris);
+    --done: var(--pc-sage);
+    --pc-elev-chrome: 0 2px 8px color-mix(in oklch, var(--pc-ink) 8%, transparent), 0 0 0 1px color-mix(in oklch, var(--pc-ink) 6%, transparent);
     --pc-focus-ring: 0 0 0 3px color-mix(in oklch, var(--pc-brand) 28%, transparent);
 
     /* Legacy token bridge (keeps all existing rules in sync) */
