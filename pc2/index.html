@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=7.2.0" />
-<script src="./vendor/tiptap-note-editor.js?v=7.2.0" defer></script>
-<script src="./vendor/cytoscape.min.js?v=7.2.0" defer></script>
-<script src="./src/ui-components.js?v=7.2.0" defer></script>
-<script src="./src/tasks-hub.js?v=7.2.0" defer></script>
-<script src="./src/project-map.js?v=7.2.0" defer></script>
-<script src="./src/table-export.js?v=7.2.0" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=7.2.0" />
-<link rel="stylesheet" href="./styles/components.css?v=7.2.0" />
+<link rel="manifest" href="./manifest.webmanifest?v=7.2.2" />
+<script src="./vendor/tiptap-note-editor.js?v=7.2.2" defer></script>
+<script src="./vendor/cytoscape.min.js?v=7.2.2" defer></script>
+<script src="./src/ui-components.js?v=7.2.2" defer></script>
+<script src="./src/tasks-hub.js?v=7.2.2" defer></script>
+<script src="./src/project-map.js?v=7.2.2" defer></script>
+<script src="./src/table-export.js?v=7.2.2" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=7.2.2" />
+<link rel="stylesheet" href="./styles/components.css?v=7.2.2" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2669,7 +2669,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:7,major:2,minor:0,build:'20261231.1700'};
+const APP_VER={significant:7,major:2,minor:2,build:'20261231.1700'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -7571,17 +7571,17 @@ async function renderWorkspace(){
       </div>
       <div class="sl-list-body">
         ${projSummaryHtml}
-        <div class="pc-float-dock" role="region" aria-label="Workspace views">
-        <div class="pc-capsule-row" role="toolbar" aria-label="Workspace filters">
-          <button type="button" class="pc-capsule ${S.wsView==='today'?'is-selected':''}" data-cap="today" aria-label="Today" title="Today">${ico('cal',15)}<span class="pc-capsule-label">Today</span></button>
-          <button type="button" class="pc-capsule ${S.wsView==='overdue'?'is-selected':''}" data-cap="overdue" aria-label="Overdue" title="Overdue">${ico('clock',15)}<span class="pc-capsule-label">Overdue</span></button>
-          <button type="button" class="pc-capsule ${S.wsView==='focus'?'is-selected':''}" data-cap="focus" aria-label="Focus" title="Focus">${ico('star',15)}<span class="pc-capsule-label">Focus</span></button>
-          <button type="button" class="pc-capsule ${S.wsItemFilter&&S.wsItemFilter!=='all'?'is-selected':''}" data-cap="filter" aria-label="Status filter" title="Filter items">${ico('openCircle',15)}<span class="pc-capsule-label">${({all:'All',today:'Today',progress:'In Progress',overdue:'Overdue',waiting:'Waiting',done:'Done'})[S.wsItemFilter||'all']||'All'}</span></button>
-        </div>
-        </div>
-        <div class="pc-float-dock pc-status-filter" id="pc-status-filter" ${S.wsFilterOpen?'':'hidden'}>
-          <div class="pc-capsule-row" role="group" aria-label="Item status filter">
-            ${[['all','All'],['today','Today'],['progress','In Progress'],['overdue','Overdue'],['waiting','Waiting'],['done','Done']].map(([k,l])=>`<button type="button" class="pc-capsule ${((S.wsItemFilter||'all')===k)?'is-selected':''}" data-item-filter="${k}">${l}</button>`).join('')}
+        <div class="pc-ws-controls">
+          <div class="pc-float-dock" role="group" aria-label="View switcher">
+            <div class="pc-capsule-row">
+              <button type="button" class="pc-capsule ${S.wsView!=='focus'?'is-selected':''}" data-cap="all" aria-label="All">${ico('checkSq',15)}<span class="pc-capsule-label">All</span></button>
+              <button type="button" class="pc-capsule ${S.wsView==='focus'?'is-selected':''}" data-cap="focus" aria-label="Focus">${ico('star',15)}<span class="pc-capsule-label">Focus</span></button>
+            </div>
+          </div>
+          <div class="pc-float-dock pc-status-filter" role="group" aria-label="Status filter">
+            <div class="pc-capsule-row">
+              ${[['all','All'],['today','Today'],['progress','In Progress'],['overdue','Overdue'],['waiting','Waiting'],['done','Done']].map(([k,l])=>`<button type="button" class="pc-capsule ${((S.wsItemFilter||'all')===k)?'is-selected':''}" data-item-filter="${k}">${l}</button>`).join('')}
+            </div>
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:nowrap;width:100%">
@@ -7589,11 +7589,7 @@ async function renderWorkspace(){
             <span style="color:var(--accent);flex-shrink:0">${ico('plus',16)}</span>
             <input id="sl-quick-add" placeholder="New action or note (N / Enter)…"/>
           </div>
-          ${S.wsView!=='today'&&S.wsView!=='overdue'?`
-            <div class="seg-sw" id="sl-oc-sw" style="display:flex;flex-shrink:0" title="Switch between Open and Completed">
-              <button type="button" data-oc="open" class="${S.wsStatus==='open'?'on':''}" title="Open" aria-label="Open" style="width:34px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center">${ico('openCircle',14)}</button>
-              <button type="button" data-oc="done" class="${S.wsStatus==='done'?'on':''}" title="Completed" aria-label="Completed" style="width:34px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center">${ico('checkSq',14)}</button>
-            </div>`:''}
+
         </div>
         ${(S.wsTag||(S.wsProj!=='all'&&S.wsProj!=='projects')||(ps&&ps!=='all'))?`<div class="sl-active-filters" id="sl-active-filters">
           <span style="font-size:11px;font-weight:700;color:var(--text3)">Filters:</span>
@@ -7662,10 +7658,8 @@ async function renderWorkspace(){
   });
   root.querySelectorAll('[data-cap]').forEach(el=>el.onclick=async()=>{
     const cap=el.dataset.cap;
-    if(cap==='today'){S.wsView='today';S.wsStatus='open'}
-    else if(cap==='overdue'){S.wsView='overdue';S.wsStatus='open'}
-    else if(cap==='focus'){S.wsView='focus';S.wsStatus='open'}
-    else if(cap==='filter'){S.wsFilterOpen=!S.wsFilterOpen}
+    if(cap==='focus'){S.wsView='focus'}
+    else if(cap==='all'){S.wsView='all'}
     S.activeId=null;S.drawerOpen=false;
     await saveUI();renderWorkspace();
   });
