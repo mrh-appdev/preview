@@ -1,21 +1,15 @@
 {
-  "name": "PocketScope — Hubs & Flows",
-  "short_name": "PocketScope",
+  "name": "PocketCards — Workspace & Flows",
+  "short_name": "PocketCards",
   "description": "Offline-first local workspace for actions, rich notes, and process walkthrough flows.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#FAFDFC",
-  "theme_color": "#006A6A",
+  "background_color": "#4A4B9D",
+  "theme_color": "#2A3F5F",
   "categories": ["productivity", "business", "utilities"],
   "icons": [
-    {
-      "src": "./icons/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    },
     {
       "src": "./icons/icon-32.png",
       "sizes": "32x32",
@@ -59,16 +53,10 @@
       "purpose": "any"
     },
     {
-      "src": "./icons/icon-512.png",
+      "src": "./icons/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    },
-    {
-      "src": "./icons/icon-1024.png",
-      "sizes": "1024x1024",
-      "type": "image/png",
-      "purpose": "any"
     }
   ]
 }
