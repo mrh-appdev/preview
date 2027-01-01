@@ -4344,18 +4344,32 @@ button.pc-btn,
     grid-template-columns: 1fr 1fr;
     gap: 14px;
   }
-  .pc-proj-card {
+  .dash-proj-card.pc-proj-card {
     width: 100%;
+    max-width: none;
+    min-width: 0;
     text-align: left;
     border: 1px solid var(--line);
-    border-left: 3px solid var(--pc-brand);
+    border-left: 4px solid var(--pc-brand);
     border-radius: 12px;
     padding: 12px;
     background: var(--surface);
     cursor: pointer;
   }
-  .pc-proj-card.is-overdue { border-left-color: var(--pc-clay, #D94F45); }
-  .pc-proj-card.is-delegated { border-left-color: var(--pc-iris, #6D5BD0); }
+  .dash-proj-card.pc-proj-card.is-overdue {
+    background: var(--pc-clay-soft);
+    border-color: color-mix(in oklch, var(--pc-clay) 36%, transparent);
+    box-shadow: inset 4px 0 0 var(--pc-clay);
+  }
+  .dash-proj-card.pc-proj-card.is-overdue .pc-proj-title,
+  .dash-proj-card.pc-proj-card.is-overdue .pc-proj-code { color: var(--pc-clay); }
+  .dash-proj-card.pc-proj-card.is-delegated {
+    background: var(--pc-iris-soft);
+    border-color: color-mix(in oklch, var(--pc-iris) 30%, transparent);
+    box-shadow: inset 4px 0 0 var(--pc-iris);
+  }
+  .dash-proj-card.pc-proj-card.is-delegated .pc-proj-title,
+  .dash-proj-card.pc-proj-card.is-delegated .pc-proj-code { color: var(--pc-iris); }
   .pc-proj-top { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
   .pc-proj-code { font-size: 11px; font-weight: 700; color: var(--pc-brand); }
   .pc-proj-top .pc-soft-chip { margin-left: auto; font-size: 10px; }
