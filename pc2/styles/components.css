@@ -4454,3 +4454,40 @@ button.pc-btn,
   .pc-rail-col .v95-cal-day { min-height: 36px; border-radius: 10px; }
   .pc-tree-kid .ico { vertical-align: -2px; margin-right: 4px; }
 }
+
+/* ===== v7.6.2 responsive nav + status pills ===== */
+@layer components {
+  .pc-status-pill {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    text-transform: capitalize;
+    color: #fff;
+  }
+  .pc-status-pill.is-overdue { background: #b4534a; }
+  .pc-status-pill.is-delegated { background: #5b4a9a; }
+  .pc-status-pill.is-active { background: var(--pc-brand); }
+  .pc-pin-sheet .pc-pin-row { display: flex; align-items: center; gap: 8px; }
+  .pc-pin-sheet .pc-tree-kid { flex: 1; display: flex; flex-direction: column; align-items: flex-start; }
+  .pc-pin-sheet .pc-tree-kid span { font-size: 11px; color: var(--text3); }
+}
+
+@media (max-width: 1023px) {
+  .sl-side { width: 200px !important; }
+  .sl-side .sl-nav-item {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 10px;
+    min-height: 44px;
+    padding: 8px 12px;
+    text-align: left;
+  }
+  .sl-side .sl-nav-txt { font-size: 13px; white-space: nowrap; }
+}
+@media (min-width: 1024px) {
+  .sl-side { width: 84px !important; }
+}
