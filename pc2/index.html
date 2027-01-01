@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=7.6.3" />
-<script src="./vendor/tiptap-note-editor.js?v=7.6.3" defer></script>
-<script src="./vendor/cytoscape.min.js?v=7.6.3" defer></script>
-<script src="./src/ui-components.js?v=7.6.3" defer></script>
-<script src="./src/tasks-hub.js?v=7.6.3" defer></script>
-<script src="./src/project-map.js?v=7.6.3" defer></script>
-<script src="./src/table-export.js?v=7.6.3" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=7.6.3" />
-<link rel="stylesheet" href="./styles/components.css?v=7.6.3" />
+<link rel="manifest" href="./manifest.webmanifest?v=7.6.4" />
+<script src="./vendor/tiptap-note-editor.js?v=7.6.4" defer></script>
+<script src="./vendor/cytoscape.min.js?v=7.6.4" defer></script>
+<script src="./src/ui-components.js?v=7.6.4" defer></script>
+<script src="./src/tasks-hub.js?v=7.6.4" defer></script>
+<script src="./src/project-map.js?v=7.6.4" defer></script>
+<script src="./src/table-export.js?v=7.6.4" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=7.6.4" />
+<link rel="stylesheet" href="./styles/components.css?v=7.6.4" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2669,7 +2669,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:7,major:6,minor:3,build:'20270101.0035'};
+const APP_VER={significant:7,major:6,minor:4,build:'20270101.0035'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -3917,11 +3917,11 @@ async function openReminderHub(){
   const hubCal=renderReminderCalendar("rh-day");
   let html=`<div class="rem-hub">
     ${typeof renderQuickAddHtml==='function'?renderQuickAddHtml({idPrefix:'rh-add',placeholder:'Add a reminder (@owner #proj ~monday weekly)…',ariaLabel:'Add a reminder',dueDefault:(window.__rhAddDue||'today'),projects:S.projects||[]}):''}
+    <div class="rem-hub-scroll">
     ${hubCal}
     <div class="pc-float-dock" role="region" aria-label="Reminder views"><div class="rem-hub-tabs seg-tabs pc-capsule-row" role="tablist" aria-label="Reminder Hub views">
       ${tabs.map(([k,lbl])=>`<button type="button" role="tab" class="rem-hub-tab" data-rh-tab="${k}" aria-label="${esc(lbl)}" aria-selected="${rhTab===k?'true':'false'}" tabindex="${rhTab===k?'0':'-1'}">${esc(lbl)}</button>`).join('')}
-    </div></div>
-    <div class="rem-hub-scroll">`;
+    </div></div>`;
   const asEntry=t=>({task:t});
   const tl=(items,nowMarker)=>items.length?hubApi.renderTimelineHtml(items.map(asEntry),(entry,idx)=>hubRowHtml(entry,{index:idx}),{includeNow:!!nowMarker}):'';
   if(rhTab==='today'){
