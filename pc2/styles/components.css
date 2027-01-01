@@ -4407,3 +4407,26 @@ button.pc-btn,
     .pc-proj-grid { grid-template-columns: 1fr; }
   }
 }
+
+/* ===== v7.5.9 unified timeline polish ===== */
+@layer components {
+  .pc-rail-sec-h, .v95-q-sec-hd, .rem-hub-sec .pc-rail-sec-h {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 12px 0 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--text3);
+  }
+  .tl-list { width: 100%; }
+  .tl-card-slot .pc-tree-kid { width: 100%; text-align: left; }
+  #global-side-sheet .rem-hub-row,
+  #dash-sec-queue .rem-hub-row,
+  .pc-rail-col .tl-card-slot .pc-tree-kid {
+    border-radius: 14px;
+  }
+}
