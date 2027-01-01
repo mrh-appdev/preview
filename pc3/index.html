@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=7.6.14" />
-<script src="./vendor/tiptap-note-editor.js?v=7.6.14" defer></script>
-<script src="./vendor/cytoscape.min.js?v=7.6.14" defer></script>
-<script src="./src/ui-components.js?v=7.6.14" defer></script>
-<script src="./src/tasks-hub.js?v=7.6.14" defer></script>
-<script src="./src/project-map.js?v=7.6.14" defer></script>
-<script src="./src/table-export.js?v=7.6.14" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=7.6.14" />
-<link rel="stylesheet" href="./styles/components.css?v=7.6.14" />
+<link rel="manifest" href="./manifest.webmanifest?v=7.6.15" />
+<script src="./vendor/tiptap-note-editor.js?v=7.6.15" defer></script>
+<script src="./vendor/cytoscape.min.js?v=7.6.15" defer></script>
+<script src="./src/ui-components.js?v=7.6.15" defer></script>
+<script src="./src/tasks-hub.js?v=7.6.15" defer></script>
+<script src="./src/project-map.js?v=7.6.15" defer></script>
+<script src="./src/table-export.js?v=7.6.15" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=7.6.15" />
+<link rel="stylesheet" href="./styles/components.css?v=7.6.15" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2683,7 +2683,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:7,major:6,minor:14,build:'20270101.1735'};
+const APP_VER={significant:7,major:6,minor:15,build:'20270101.1756'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -7594,22 +7594,29 @@ function renderRailColumn(root){
         const curIdx=ms?(ms.findIndex(m=>!m.done)): -1;
         const stageName=isArchived?stLbl:(ms?(curIdx>=0?ms[curIdx].name:ms[ms.length-1].name):'No milestones');
         const msLineHtml=ms?`<div class="pc-tree-ms-line" aria-label="Milestone progress: ${esc(stageName)}">
-            ${ms.map((m,i)=>`<span class="pc-tree-ms-seg ${m.done?'is-done':(i===curIdx?'is-cur':'')}" title="${esc(m.name)}${m.date?' · '+esc(m.date):''}"></span>`).join('')}
+            ${ms.map((m,i)=>`<button type="button" class="pc-tree-ms-seg ${m.done?'is-done':(i===curIdx?'is-cur':'')}" data-tree-ms-toggle="${pr.id}|${i}" aria-pressed="${m.done?'true':'false'}" title="Toggle ${esc(m.name)}${m.date?' · '+esc(m.date):''}"></button>`).join('')}
           </div>`:'';
-        const dueStr=pr.targetDate?esc(pr.targetDate):'No target date';
         const hasArtifacts=flows.length>0||kids.length>0;
         const projCardHtml=`<div class="pc-tree-card ${isArchived?'is-archived':''}">
           <div class="pc-tree-card-top">
             <span class="pc-tree-card-code">${esc(pr.code||'PRJ')}</span>
-            <span class="pc-tree-card-st">${esc(stLbl)}</span>
+            <select class="pc-tree-st-sel" data-tree-status="${pr.id}" aria-label="Project status" title="Change project status">
+              <option value="active" ${rawStatus==='active'?'selected':''}>Active</option>
+              <option value="not-started" ${rawStatus==='not-started'?'selected':''}>Not started</option>
+              <option value="on-hold" ${rawStatus==='on-hold'?'selected':''}>On-hold</option>
+              <option value="completed" ${(rawStatus==='completed'||rawStatus==='closed')?'selected':''}>Completed</option>
+            </select>
             <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm pc-tree-map-btn" data-tree-map="${pr.id}" title="Open Project Map" aria-label="Open Project Map">${ico('flow',11)} Map</button>
           </div>
           <div class="pc-tree-card-title" title="${esc(pr.title||pr.code||'Project')}">${esc(pr.title||pr.code||'Project')}</div>
           <div class="pc-tree-ms-wrap">
             ${msLineHtml}
             <div class="pc-tree-ms-meta">
-              <span class="pc-tree-ms-stage">${esc(stageName)}</span>
-              <span class="pc-tree-ms-due">${ico('cal',10)} ${dueStr}</span>
+              <span class="pc-tree-ms-stage-wrap">
+                <span class="pc-tree-ms-stage" title="${esc(stageName)}">${esc(stageName)}</span>
+                <button type="button" class="pc-tree-ms-edit" data-tree-edit-ms="${pr.id}" title="Edit milestones, status &amp; due date" aria-label="Edit milestones">${ico('annotate',11)}</button>
+              </span>
+              <label class="pc-tree-ms-due" title="Edit due date">${ico('cal',10)}<input type="date" class="pc-tree-due-in" data-tree-due="${pr.id}" value="${esc(pr.targetDate||'')}" aria-label="Project due date"/></label>
             </div>
           </div>
         </div>`;
@@ -7751,6 +7758,7 @@ function wireRailColumn(root){
     S.railCol=S.railCol===k?null:k;
     render();
   });
+  root.querySelector('#pc-rail-pm-btn')?.addEventListener('click',()=>{if(typeof openProjectManager==='function')openProjectManager()});
   root.querySelector('#pc-rail-close')?.addEventListener('click',()=>{S.railCol=null;render()});
   const rz=root.querySelector('#pc-rail-resize');
   if(rz){
@@ -7814,6 +7822,36 @@ function bindRailBody(root){
     const pr=(S.projects||[]).find(p=>p.id===id);
     if(pr){S.project=pr;S.wsProj=id;}
     if(typeof openProjectMap==='function')openProjectMap();
+  });
+  root.querySelectorAll('[data-tree-status]').forEach(sel=>sel.onchange=async e=>{
+    e.stopPropagation();
+    const id=sel.dataset.treeStatus;
+    const pr=(S.projects||[]).find(p=>p.id===id);
+    if(!pr)return;
+    pr.status=sel.value;
+    await dbPut('projects',pr);await refreshProjects();render();toast('Project status updated');
+  });
+  root.querySelectorAll('[data-tree-due]').forEach(inp=>inp.onchange=async e=>{
+    e.stopPropagation();
+    const id=inp.dataset.treeDue;
+    const pr=(S.projects||[]).find(p=>p.id===id);
+    if(!pr)return;
+    pr.targetDate=inp.value;
+    await dbPut('projects',pr);await refreshProjects();render();toast('Project due date updated');
+  });
+  root.querySelectorAll('[data-tree-ms-toggle]').forEach(b=>b.onclick=async e=>{
+    e.stopPropagation();
+    const [pid,idxStr]=String(b.dataset.treeMsToggle||'').split('|');
+    const pr=(S.projects||[]).find(p=>p.id===pid);
+    const idx=Number(idxStr);
+    if(!pr||!Array.isArray(pr.milestones)||!pr.milestones[idx])return;
+    pr.milestones[idx].done=!pr.milestones[idx].done;
+    await dbPut('projects',pr);await refreshProjects();render();
+  });
+  root.querySelectorAll('[data-tree-edit-ms]').forEach(b=>b.onclick=e=>{
+    e.stopPropagation();
+    const pr=(S.projects||[]).find(p=>p.id===b.dataset.treeEditMs);
+    if(pr&&typeof openMilestonesModal==='function')openMilestonesModal(pr);
   });
   root.querySelectorAll('[data-tree-task]').forEach(b=>b.onclick=()=>{
     S.module='workspace';S.activeId=b.dataset.treeTask;S.mobSideOpen=false;S.drawerOpen=false;render();
@@ -8021,13 +8059,20 @@ async function renderWorkspace(){
     const curIdx=ms.findIndex(m=>!m.done);
     const pTasks=S.allTasks.filter(t=>t.projectId===activeProj.id);
     pDiags=await dbBy('diagrams','projectId',activeProj.id);
+    const pRawSt=(activeProj.status||'active').toLowerCase();
     projSummaryHtml=`<div class="proj-summary" id="proj-summary-card">
       <div class="proj-sum-hd">
         <div style="flex:1;min-width:160px">
           <div style="font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.04em">Project Summary</div>
           <div style="font-size:15px;font-weight:800">${esc(activeProj.code)} — ${esc(activeProj.title)}</div>
         </div>
-        ${activeProj.targetDate?`<span class="pill pill-n">${ico('cal',11)} Target: ${esc(activeProj.targetDate)}</span>`:''}
+        <select class="sel pc-ps-st-sel" id="ps-status-sel" aria-label="Project status" title="Change project status" style="min-height:28px;font-size:11.5px;padding:2px 8px">
+          <option value="active" ${pRawSt==='active'?'selected':''}>Active</option>
+          <option value="not-started" ${pRawSt==='not-started'?'selected':''}>Not started</option>
+          <option value="on-hold" ${pRawSt==='on-hold'?'selected':''}>On-hold</option>
+          <option value="completed" ${(pRawSt==='completed'||pRawSt==='closed')?'selected':''}>Completed</option>
+        </select>
+        <label class="pill pill-n" title="Edit due date" style="display:inline-flex;align-items:center;gap:4px;cursor:pointer">${ico('cal',11)}<input type="date" id="ps-due-in" value="${esc(activeProj.targetDate||'')}" aria-label="Project due date" style="border:0;background:transparent;font:inherit;color:inherit;padding:0;cursor:pointer"/></label>
         <span class="pill pill-b">${esc(projectLatestStage(activeProj))}</span>
         <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="ps-edit-ms">Edit Milestones</button>
       </div>
@@ -8069,7 +8114,7 @@ async function renderWorkspace(){
       <div class="sl-nav-item ${S.wsView==='flows'&&!S.railCol?'on':''}" data-wsv="flows" title="Flow's Notes" role="button" tabindex="0">${ico('note',16)}<span class="sl-nav-txt">Flow's Notes</span></div>
       <div class="sl-nav-item ${S.wsView==='tasks'&&!S.railCol?'on':''}" data-wsv="tasks" title="Tasks" role="button" tabindex="0">${ico('checkSq',16)}<span class="sl-nav-txt">Tasks</span></div>
       <div class="sl-nav-item ${S.wsView==='memos'&&!S.railCol?'on':''}" data-wsv="memos" title="Notes" role="button" tabindex="0">${ico('note',16)}<span class="sl-nav-txt">Notes</span></div>
-      <button type="button" class="pc-device-tip" id="pc-device-tip-btn" title="點擊命名此裝置" aria-label="Name this device">
+      <button type="button" class="pc-device-tip" id="pc-device-tip-btn" title="Click to name this device" aria-label="Name this device">
         <span class="pc-device-dot"></span>
         <span class="sl-nav-txt">${typeof getDeviceLabel==='function'?esc(getDeviceLabel()):'Device'}</span>
       </button>
@@ -8080,6 +8125,7 @@ async function renderWorkspace(){
       <div class="pc-rail-col-hd">
         <strong>${({projects:'Projects',reminder:'Reminder',tags:'Tags',pin:'Pin'})[S.railCol]||''}</strong>
         <span style="margin-left:auto;display:flex;align-items:center;gap:4px">
+          ${S.railCol==='projects'?`<button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="pc-rail-pm-btn" title="Open Project Manager" aria-label="Open Project Manager">${ico('settings',14)}</button>`:''}
           <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="pc-rail-close" title="Close" aria-label="Close column">${ico('x',14)}</button>
         </span>
       </div>
@@ -8237,6 +8283,14 @@ async function renderWorkspace(){
       const ms=activeProj.milestones?.length?[...activeProj.milestones]:defaultMilestones();
       const m=ms.find(x=>x.id===el.dataset.tlMs);if(m)m.done=!m.done;
       activeProj.milestones=ms;await dbPut('projects',activeProj);await refreshProjects();renderWorkspace();
+    });
+    root.querySelector('#ps-status-sel')?.addEventListener('change',async e=>{
+      activeProj.status=e.target.value;
+      await dbPut('projects',activeProj);await refreshProjects();renderWorkspace();toast('Project status updated');
+    });
+    root.querySelector('#ps-due-in')?.addEventListener('change',async e=>{
+      activeProj.targetDate=e.target.value;
+      await dbPut('projects',activeProj);await refreshProjects();renderWorkspace();toast('Project due date updated');
     });
     root.querySelector('#ps-edit-ms')?.addEventListener('click',()=>openMilestonesModal(activeProj));
     root.querySelector('#ps-new-audit-flow')?.addEventListener('click',async()=>{S.project=activeProj;S.module='flows';await saveUI();await createAuditTemplateFlow(activeProj.code+' Audit Flow')});
@@ -12568,14 +12622,26 @@ function openMilestonesModal(proj){
     m.querySelectorAll('[data-ms-dt]').forEach(inp=>inp.onchange=()=>{ms[+inp.dataset.msDt].date=inp.value});
     m.querySelectorAll('[data-ms-rm]').forEach(b=>b.onclick=()=>{ms.splice(+b.dataset.msRm,1);paint(m)});
   };
-  const{m}=openModal('Project Milestones & Timeline',`
-    <div class="field"><label>Project Target Date</label><input type="date" class="inp" id="ms-target" value="${esc(proj.targetDate||'')}"/></div>
+  const curSt=(proj.status||'active').toLowerCase();
+  const{m}=openModal('Project Milestones & Details',`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+      <div class="field" style="margin:0"><label>Project Status</label>
+        <select class="sel" id="ms-status">
+          <option value="active" ${curSt==='active'?'selected':''}>Active</option>
+          <option value="not-started" ${curSt==='not-started'?'selected':''}>Not started</option>
+          <option value="on-hold" ${curSt==='on-hold'?'selected':''}>On-hold</option>
+          <option value="completed" ${(curSt==='completed'||curSt==='closed')?'selected':''}>Completed</option>
+        </select>
+      </div>
+      <div class="field" style="margin:0"><label>Project Due Date</label><input type="date" class="inp" id="ms-target" value="${esc(proj.targetDate||'')}"/></div>
+    </div>
     <div id="ms-list"></div>
     <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="ms-add" style="margin-top:8px">+ Add Milestone</button>
   `,{onSave:async(modal,cl)=>{
+    proj.status=modal.querySelector('#ms-status').value;
     proj.targetDate=modal.querySelector('#ms-target').value;
     proj.milestones=ms.filter(x=>x.name.trim());
-    await dbPut('projects',proj);await refreshProjects();cl();renderWorkspace();toast('Milestones updated');
+    await dbPut('projects',proj);await refreshProjects();cl();render();toast('Project updated');
   }});
   paint(m);
   m.querySelector('#ms-add').onclick=()=>{ms.push({id:uid('ms'),name:'New Stage',date:'',done:false});paint(m)};
@@ -12977,6 +13043,7 @@ function renderFlows(){
       <div class="pc-rail-resize" id="pc-rail-resize" title="Drag to resize"></div>
       <div class="pc-rail-col-hd"><strong>${({projects:'Projects',reminder:'Reminder',tags:'Tags',pin:'Pin'})[S.railCol]||''}</strong>
         <span style="margin-left:auto;display:flex;align-items:center;gap:4px">
+          ${S.railCol==='projects'?`<button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="pc-rail-pm-btn" title="Open Project Manager" aria-label="Open Project Manager">${ico('settings',14)}</button>`:''}
           <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="pc-rail-close" title="Close" aria-label="Close column">${ico('x',14)}</button>
         </span>
       </div>

@@ -5430,3 +5430,77 @@ html[data-theme="dark"] .upd-bar {
   }
 }
 
+/* ===== v7.6.15 Project Summary Card Inline Editing ===== */
+.pc-tree-st-sel {
+  font-size: 10.5px;
+  font-weight: 650;
+  color: var(--text2);
+  background: color-mix(in oklch, var(--pc-ink) 6%, transparent);
+  border: 1px solid color-mix(in oklch, var(--pc-ink) 12%, transparent);
+  border-radius: 999px;
+  padding: 2px 6px;
+  min-height: 22px;
+  max-width: 100%;
+  cursor: pointer;
+}
+.pc-tree-st-sel:hover,
+.pc-tree-st-sel:focus-visible {
+  border-color: var(--pc-brand, #4A4B9D);
+  outline: none;
+}
+.pc-tree-ms-seg {
+  border: 0;
+  padding: 0;
+  height: 6px !important;
+  cursor: pointer;
+  transition: transform .12s ease, opacity .12s ease;
+}
+.pc-tree-ms-seg:hover {
+  transform: scaleY(1.35);
+  opacity: .9;
+}
+.pc-tree-ms-seg:focus-visible {
+  outline: 2px solid var(--pc-brand, #4A4B9D);
+  outline-offset: 1px;
+}
+.pc-tree-ms-stage-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.pc-tree-ms-edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text3);
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 0;
+}
+.pc-tree-ms-edit:hover {
+  background: color-mix(in oklch, var(--pc-brand, #4A4B9D) 12%, transparent);
+  color: var(--pc-brand, #4A4B9D);
+}
+.pc-tree-due-in {
+  border: 0;
+  background: transparent;
+  color: var(--text2);
+  font: inherit;
+  font-size: 10.5px;
+  padding: 0;
+  width: 96px;
+  cursor: pointer;
+}
+.pc-tree-due-in:focus-visible {
+  outline: 1.5px solid var(--pc-brand, #4A4B9D);
+  border-radius: 4px;
+}
+
+
