@@ -4356,22 +4356,30 @@ button.pc-btn,
     background: var(--surface);
     cursor: pointer;
   }
+  /* Light sakura for overdue — project health, queue, reminder hub */
   .dash-proj-card.pc-proj-card.is-overdue,
   #dash-sec-queue .rem-hub-row.is-overdue,
-  #dash-sec-queue .rem-hub-row--overdue {
-    background: var(--pc-sakura, #F4C2D0) !important;
-    border-color: #E8A8B8 !important;
+  #dash-sec-queue .rem-hub-row--overdue,
+  .rem-hub-row.is-overdue,
+  .rem-hub-row--overdue,
+  .rem-hub-row--del-od {
+    background: var(--pc-sakura, #FDE8EE) !important;
+    border: 1px solid #F3C9D4 !important;
     box-shadow: none !important;
-    color: #3B2430;
+    color: var(--pc-sakura-ink, #5A3340);
   }
   .dash-proj-card.pc-proj-card.is-overdue .pc-proj-title,
   .dash-proj-card.pc-proj-card.is-overdue .pc-proj-code,
   .dash-proj-card.pc-proj-card.is-overdue .pc-proj-ms,
-  #dash-sec-queue .rem-hub-row.is-overdue .rem-hub-title-txt,
-  #dash-sec-queue .rem-hub-row--overdue .rem-hub-title-txt,
-  #dash-sec-queue .rem-hub-row.is-overdue .rem-hub-meta { color: #3B2430 !important; }
+  .dash-proj-card.pc-proj-card.is-overdue .pc-proj-meta,
+  .rem-hub-row.is-overdue .rem-hub-title-txt,
+  .rem-hub-row--overdue .rem-hub-title-txt,
+  .rem-hub-row--del-od .rem-hub-title-txt,
+  .rem-hub-row.is-overdue .rem-hub-meta { color: var(--pc-sakura-ink, #5A3340) !important; }
+  /* Theme purple for delegated — project health, queue, reminder hub */
   .dash-proj-card.pc-proj-card.is-delegated,
-  #dash-sec-queue .rem-hub-row.is-waiting:not(.is-overdue) {
+  #dash-sec-queue .rem-hub-row.is-waiting:not(.is-overdue),
+  .rem-hub-row.is-waiting:not(.is-overdue):not(.rem-hub-row--overdue) {
     background: var(--pc-iris) !important;
     border-color: var(--pc-iris) !important;
     box-shadow: none !important;
@@ -4381,8 +4389,16 @@ button.pc-btn,
   .dash-proj-card.pc-proj-card.is-delegated .pc-proj-code,
   .dash-proj-card.pc-proj-card.is-delegated .pc-proj-ms,
   .dash-proj-card.pc-proj-card.is-delegated .pc-proj-meta,
-  #dash-sec-queue .rem-hub-row.is-waiting:not(.is-overdue) .rem-hub-title-txt,
-  #dash-sec-queue .rem-hub-row.is-waiting:not(.is-overdue) .rem-hub-meta { color: #fff !important; }
+  .rem-hub-row.is-waiting:not(.is-overdue) .rem-hub-title-txt,
+  .rem-hub-row.is-waiting:not(.is-overdue) .rem-hub-meta { color: #fff !important; }
+  /* Polish: quieter chips and actions on colored cards */
+  .dash-proj-card.pc-proj-card.is-overdue .pc-soft-chip,
+  .rem-hub-row.is-overdue .rh-od-pill { background: #fff; color: var(--pc-sakura-ink, #5A3340); border-color: #F3C9D4; }
+  .dash-proj-card.pc-proj-card.is-delegated .pc-soft-chip,
+  .rem-hub-row.is-waiting .rh-del-pill { background: rgba(255,255,255,.16); color: #fff; border-color: transparent; }
+  .rem-hub-row.is-waiting .card-act-seg,
+  .rem-hub-row.is-overdue .card-act-seg { border-color: transparent; }
+  .pc-proj-card, .rem-hub-row { border-radius: 14px; }
   .pc-proj-top { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
   .pc-proj-code { font-size: 11px; font-weight: 700; color: var(--pc-brand); }
   .pc-proj-top .pc-soft-chip { margin-left: auto; font-size: 10px; }

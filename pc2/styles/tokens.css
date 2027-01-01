@@ -104,7 +104,8 @@
     --pc-on-brand: oklch(99% 0.003 178);
     --pc-on-brand-soft: oklch(30% 0.075 178);
 
-    --pc-sakura: #F4C2D0;
+    --pc-sakura: #FDE8EE;
+    --pc-sakura-ink: #5A3340;
     --pc-clay: oklch(49% 0.125 36);         /* #A34727 */
     --pc-clay-soft: color-mix(in oklch, var(--pc-clay) 10%, var(--pc-surface));
     --pc-amber: oklch(51% 0.112 75);        /* #875906 */
