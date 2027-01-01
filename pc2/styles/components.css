@@ -4384,8 +4384,15 @@ button.pc-btn,
   #global-side-sheet .rem-hub-row.is-waiting .rem-hub-title-txt,
   #global-side-sheet .rem-hub-row.is-waiting .rem-hub-meta { color: #fff !important; }
   #global-side-sheet .rem-hub-row.is-overdue .rh-od-pill { background: #fff; color: var(--pc-sakura-ink, #5A3340); }
-  #global-side-sheet .rem-hub-row.is-waiting .rh-del-pill,
-  #global-side-sheet .rem-hub-row.is-waiting .rh-resume-btn { background: rgba(255,255,255,.16); color: #fff; border-color: transparent; }
+  #global-side-sheet .rem-hub-row.is-waiting .rh-del-pill { background: rgba(255,255,255,.16); color: #fff; border-color: transparent; }
+  #global-side-sheet .rem-hub-row.is-waiting .rh-resume-btn {
+    background: #fff !important;
+    color: var(--pc-iris) !important;
+    border: 1px solid #fff !important;
+  }
+  #global-side-sheet .rem-hub-row.is-waiting .card-act-group { background: rgba(255,255,255,.14); }
+  #global-side-sheet .rem-hub-row.is-waiting .card-act-seg { color: #fff; }
+  #global-side-sheet .rem-hub-row.is-overdue:not(.is-waiting) .card-act-seg { color: var(--pc-sakura-ink, #5A3340); }
   #global-side-sheet .pc-task-card > .pc-task-card-top { background: transparent !important; border: 0 !important; box-shadow: none !important; margin: 0 !important; }
   #dash-sec-queue .rem-hub-row { background: var(--surface); color: var(--text); border-color: var(--line); }
 
