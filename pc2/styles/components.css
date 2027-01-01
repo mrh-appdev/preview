@@ -4356,20 +4356,33 @@ button.pc-btn,
     background: var(--surface);
     cursor: pointer;
   }
-  .dash-proj-card.pc-proj-card.is-overdue {
-    background: var(--pc-clay-soft);
-    border-color: color-mix(in oklch, var(--pc-clay) 36%, transparent);
-    box-shadow: inset 4px 0 0 var(--pc-clay);
+  .dash-proj-card.pc-proj-card.is-overdue,
+  #dash-sec-queue .rem-hub-row.is-overdue,
+  #dash-sec-queue .rem-hub-row--overdue {
+    background: var(--pc-sakura, #F4C2D0) !important;
+    border-color: #E8A8B8 !important;
+    box-shadow: none !important;
+    color: #3B2430;
   }
   .dash-proj-card.pc-proj-card.is-overdue .pc-proj-title,
-  .dash-proj-card.pc-proj-card.is-overdue .pc-proj-code { color: var(--pc-clay); }
-  .dash-proj-card.pc-proj-card.is-delegated {
-    background: var(--pc-iris-soft);
-    border-color: color-mix(in oklch, var(--pc-iris) 30%, transparent);
-    box-shadow: inset 4px 0 0 var(--pc-iris);
+  .dash-proj-card.pc-proj-card.is-overdue .pc-proj-code,
+  .dash-proj-card.pc-proj-card.is-overdue .pc-proj-ms,
+  #dash-sec-queue .rem-hub-row.is-overdue .rem-hub-title-txt,
+  #dash-sec-queue .rem-hub-row--overdue .rem-hub-title-txt,
+  #dash-sec-queue .rem-hub-row.is-overdue .rem-hub-meta { color: #3B2430 !important; }
+  .dash-proj-card.pc-proj-card.is-delegated,
+  #dash-sec-queue .rem-hub-row.is-waiting:not(.is-overdue) {
+    background: var(--pc-iris) !important;
+    border-color: var(--pc-iris) !important;
+    box-shadow: none !important;
+    color: #fff;
   }
   .dash-proj-card.pc-proj-card.is-delegated .pc-proj-title,
-  .dash-proj-card.pc-proj-card.is-delegated .pc-proj-code { color: var(--pc-iris); }
+  .dash-proj-card.pc-proj-card.is-delegated .pc-proj-code,
+  .dash-proj-card.pc-proj-card.is-delegated .pc-proj-ms,
+  .dash-proj-card.pc-proj-card.is-delegated .pc-proj-meta,
+  #dash-sec-queue .rem-hub-row.is-waiting:not(.is-overdue) .rem-hub-title-txt,
+  #dash-sec-queue .rem-hub-row.is-waiting:not(.is-overdue) .rem-hub-meta { color: #fff !important; }
   .pc-proj-top { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
   .pc-proj-code { font-size: 11px; font-weight: 700; color: var(--pc-brand); }
   .pc-proj-top .pc-soft-chip { margin-left: auto; font-size: 10px; }
