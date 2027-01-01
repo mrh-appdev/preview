@@ -816,7 +816,8 @@
       }
     }
     var idx = 0;
-    return '<div class="tl-list">' + items.map(function (entry) {
+    var stacked = Boolean(o.stacked);
+    return '<div class="tl-list' + (stacked ? ' is-stacked' : '') + '">' + items.map(function (entry) {
       if (entry.kind === 'now') {
         return '<div class="tl-now-row" role="separator" aria-label="' + x.esc(entry.label) + '"><span>' + x.esc(entry.label) + '</span></div>';
       }
@@ -831,6 +832,15 @@
       var isDel = entry.kind !== 'flow' && x.isWaitingOrDelegated(t);
       var barCls = isOd ? ' is-od' : (isDel ? ' is-del' : '');
       var cardHtml = typeof renderCardFn === 'function' ? renderCardFn(entry, idx++) : '';
+      if (stacked) {
+        return '<div class="tl-row is-stacked">' +
+          (tm ? '<div class="tl-time-top">' + x.esc(tm) + '</div>' : '') +
+          '<div class="tl-stacked-body">' +
+            '<div class="tl-rail" aria-hidden="true"><span class="tl-bar' + barCls + '"></span><span class="tl-line"></span></div>' +
+            '<div class="tl-card-slot">' + cardHtml + '</div>' +
+          '</div>' +
+        '</div>';
+      }
       return '<div class="tl-row">' +
         '<div class="tl-time' + (tm ? '' : ' is-any') + '">' + x.esc(timeLbl) + '</div>' +
         '<div class="tl-rail" aria-hidden="true"><span class="tl-bar' + barCls + '"></span><span class="tl-line"></span></div>' +

@@ -5312,4 +5312,74 @@ button.pc-btn,
       box-shadow: none;
     }
   }
+
+  /* v7.6.11 Stacked Reminder timeline + strict overflow guards + badge positioning */
+  .tl-list.is-stacked {
+    gap: 2px;
+  }
+  .tl-row.is-stacked {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .tl-time-top {
+    font-size: 10.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--text3);
+    padding-left: 16px;
+    line-height: 1.2;
+  }
+  .tl-stacked-body {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .tl-row.is-stacked .tl-rail {
+    width: 10px;
+    padding-top: 10px;
+  }
+  .tl-row.is-stacked .tl-card-slot {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    padding-bottom: 6px;
+  }
+  .pc-rail-tl .tl-now-row::before {
+    flex: 0 0 14px;
+  }
+  .pc-rail-task-card,
+  .pc-rail-task-detail,
+  .pc-rail-meta-lines,
+  .pc-rail-meta-line {
+    max-width: 100%;
+    overflow: hidden;
+  }
+  .pc-rail-meta-line > span:last-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pc-rail-pill {
+    max-width: 100%;
+  }
+  .pc-tree-card-top {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .pc-tree-card-st {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pc-rail-col-bd {
+    overflow-x: hidden;
+  }
 }

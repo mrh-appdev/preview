@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=7.6.10" />
-<script src="./vendor/tiptap-note-editor.js?v=7.6.10" defer></script>
-<script src="./vendor/cytoscape.min.js?v=7.6.10" defer></script>
-<script src="./src/ui-components.js?v=7.6.10" defer></script>
-<script src="./src/tasks-hub.js?v=7.6.10" defer></script>
-<script src="./src/project-map.js?v=7.6.10" defer></script>
-<script src="./src/table-export.js?v=7.6.10" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=7.6.10" />
-<link rel="stylesheet" href="./styles/components.css?v=7.6.10" />
+<link rel="manifest" href="./manifest.webmanifest?v=7.6.11" />
+<script src="./vendor/tiptap-note-editor.js?v=7.6.11" defer></script>
+<script src="./vendor/cytoscape.min.js?v=7.6.11" defer></script>
+<script src="./src/ui-components.js?v=7.6.11" defer></script>
+<script src="./src/tasks-hub.js?v=7.6.11" defer></script>
+<script src="./src/project-map.js?v=7.6.11" defer></script>
+<script src="./src/table-export.js?v=7.6.11" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=7.6.11" />
+<link rel="stylesheet" href="./styles/components.css?v=7.6.11" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2680,7 +2680,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:7,major:6,minor:10,build:'20270101.1556'};
+const APP_VER={significant:7,major:6,minor:11,build:'20270101.1620'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -7697,7 +7697,7 @@ function renderRailColumn(root){
             if(!items.length)return '';
             const sorted=[...items].sort((a,b)=>(due(a)||'9999').localeCompare(due(b)||'9999')||String(a.title||'').localeCompare(String(b.title||'')));
             const body=api&&api.renderTimelineHtml
-              ? api.renderTimelineHtml(sorted.map(t=>({task:t})),(entry,idx)=>card(entry.task,idx),{includeNow:title==='Today'})
+              ? api.renderTimelineHtml(sorted.map(t=>({task:t})),(entry,idx)=>card(entry.task,idx),{includeNow:title==='Today',stacked:true})
               : sorted.slice(0,30).map(card).join('');
             return `<div class="pc-rail-sec"><div class="pc-rail-sec-h">${title}<span>${items.length}</span></div>${body}</div>`;
           }).join('')||`<div class="pc-tree-empty">${esc(emptyMsgs.all)}</div>`;
@@ -7706,7 +7706,7 @@ function renderRailColumn(root){
         const sorted=[...list].sort((a,b)=>(due(a)||'9999').localeCompare(due(b)||'9999')||String(a.title||'').localeCompare(String(b.title||'')));
         const showNow=(f==='today'&&selDay===td);
         const body=api&&api.renderTimelineHtml
-          ? api.renderTimelineHtml(sorted.map(t=>({task:t})),(entry,idx)=>card(entry.task,idx),{includeNow:showNow})
+          ? api.renderTimelineHtml(sorted.map(t=>({task:t})),(entry,idx)=>card(entry.task,idx),{includeNow:showNow,stacked:true})
           : sorted.slice(0,30).map(card).join('');
         const secTitle=f==='overdue'?'Overdue':(f==='waiting'?'Waiting':(selDay===td?'Today & Focus':selDay));
         return `<div class="pc-rail-sec"><div class="pc-rail-sec-h">${esc(secTitle)}<span>${sorted.length}</span></div>${body}</div>`;
@@ -7726,7 +7726,12 @@ function wireRailColumn(root){
       if(k==='pin'){openPinSheet();return}
       return;
     }
-    S.railCol=S.railCol===k&&!S.railColPinned?null:k;
+    if(k==='projects'&&window.innerWidth>=960){
+      S.railCol='projects';
+      render();
+      return;
+    }
+    S.railCol=S.railCol===k?null:k;
     render();
   });
   root.querySelector('#pc-rail-close')?.addEventListener('click',()=>{S.railCol=null;S.railColPinned=false;render()});
@@ -8052,9 +8057,7 @@ async function renderWorkspace(){
       <div class="pc-rail-resize" id="pc-rail-resize" title="Drag to resize"></div>
       <div class="pc-rail-col-hd">
         <strong>${({projects:'Projects',reminder:'Reminder',tags:'Tags',pin:'Pin'})[S.railCol]||''}</strong>
-        <span style="margin-left:auto;display:flex;align-items:center;gap:4px">
-          <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="pc-rail-close" title="Close" aria-label="Close column">${ico('x',14)}</button>
-        </span>
+        ${S.railCol!=='projects'?`<span style="margin-left:auto;display:flex;align-items:center;gap:4px"><button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="pc-rail-close" title="Close" aria-label="Close column">${ico('x',14)}</button></span>`:''}
       </div>
       <div class="pc-rail-col-bd" id="pc-rail-col-bd"></div>
     </aside>
@@ -12936,9 +12939,7 @@ function renderFlows(){
     <aside class="pc-rail-col" id="pc-rail-col" ${S.railCol?'':'hidden'} style="width:${S.railColW||280}px;flex-basis:${S.railColW||280}px" aria-label="Side column">
       <div class="pc-rail-resize" id="pc-rail-resize" title="Drag to resize"></div>
       <div class="pc-rail-col-hd"><strong>${({projects:'Projects',reminder:'Reminder',tags:'Tags',pin:'Pin'})[S.railCol]||''}</strong>
-        <span style="margin-left:auto;display:flex;align-items:center;gap:4px">
-          <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="pc-rail-close">${ico('x',14)}</button>
-        </span>
+        ${S.railCol!=='projects'?`<span style="margin-left:auto;display:flex;align-items:center;gap:4px"><button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="pc-rail-close" title="Close" aria-label="Close column">${ico('x',14)}</button></span>`:''}
       </div>
       <div class="pc-rail-col-bd" id="pc-rail-col-bd"></div>
     </aside>
