@@ -5106,7 +5106,7 @@ button.pc-btn,
     padding-bottom: max(20px, env(safe-area-inset-bottom, 0px));
   }
 
-  /* v7.6.9 Projects accordion card + Reminder on-demand detail + small-tablet coordination */
+  /* v7.6.10 Compact Project Card + Reminder Multi-Line Metadata + Grouped Icon Bar + 4-Tier Responsive */
   .pc-tree-card {
     padding: 8px 10px;
     margin: 4px 0 8px;
@@ -5115,8 +5115,11 @@ button.pc-btn,
     background: color-mix(in oklch, var(--pc-paper) 70%, var(--pc-surface, #FFFFFF));
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 5px;
     min-width: 0;
+  }
+  .pc-tree-card.is-archived {
+    opacity: .78;
   }
   .pc-tree-card-top {
     display: flex;
@@ -5124,15 +5127,24 @@ button.pc-btn,
     gap: 6px;
     min-width: 0;
   }
+  .pc-tree-card-code {
+    font-size: 11px;
+    font-weight: 800;
+    font-family: var(--font-mono);
+    color: var(--pc-brand);
+    letter-spacing: .02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .pc-tree-card-title {
-    flex: 1 1 auto;
-    min-width: 0;
     font-size: 12.5px;
     font-weight: 700;
     color: var(--text);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    min-width: 0;
   }
   .pc-tree-card-st {
     flex-shrink: 0;
@@ -5144,19 +5156,62 @@ button.pc-btn,
     background: color-mix(in oklch, var(--pc-brand) 12%, var(--pc-surface, #FFFFFF));
     color: var(--pc-brand);
   }
-  .pc-tree-card-meta {
+  .pc-tree-map-btn {
+    margin-left: auto;
+    min-height: 22px !important;
+    padding: 0 7px !important;
+    font-size: 11px !important;
+    color: var(--pc-brand);
+    flex-shrink: 0;
+  }
+  .pc-tree-ms-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .pc-tree-ms-line {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    width: 100%;
+  }
+  .pc-tree-ms-seg {
+    flex: 1 1 0;
+    height: 4px;
+    border-radius: 999px;
+    background: color-mix(in oklch, var(--pc-ink) 12%, transparent);
+  }
+  .pc-tree-ms-seg.is-done {
+    background: var(--pc-sage, #2A7B56);
+  }
+  .pc-tree-ms-seg.is-cur {
+    background: var(--pc-brand, #4A4B9D);
+  }
+  .pc-tree-ms-meta {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 6px;
     font-size: 11px;
     color: var(--text3);
+    min-width: 0;
   }
-  .pc-tree-map-btn {
-    min-height: 22px !important;
-    padding: 0 7px !important;
-    font-size: 11px !important;
-    color: var(--pc-brand);
+  .pc-tree-ms-stage {
+    font-weight: 650;
+    color: var(--text2);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+  .pc-tree-ms-due {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
   }
   .pc-tree-empty-box {
     display: flex;
@@ -5167,26 +5222,77 @@ button.pc-btn,
     font-size: 11.5px;
     color: var(--text3);
   }
+
+  /* Reminder expanded multi-line metadata + grouped icon action bar */
   .pc-rail-task-detail {
     display: flex;
     flex-direction: column;
-    gap: 5px;
-    padding-top: 4px;
+    gap: 6px;
+    padding: 6px 0 2px 30px;
     border-top: 1px dashed var(--line);
+    min-width: 0;
   }
-  .pc-rail-note-snip {
-    padding-left: 30px;
-    font-size: 11px;
-    line-height: 1.35;
-    color: var(--text2);
-    overflow-wrap: anywhere;
+  .pc-rail-meta-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
   }
-  .pc-rail-detail-acts {
+  .pc-rail-meta-line {
     display: flex;
     align-items: center;
     gap: 6px;
-    padding-left: 30px;
+    font-size: 11px;
+    color: var(--text3);
+    min-width: 0;
   }
+  .pc-rail-meta-k {
+    width: 46px;
+    flex-shrink: 0;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text3);
+  }
+  .pc-rail-act-grp {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    max-width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--pc-surface, #FFFFFF);
+    overflow: hidden;
+  }
+  .pc-rail-act-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 28px;
+    min-width: 32px;
+    padding: 0;
+    border: 0;
+    border-right: 1px solid var(--line);
+    background: transparent;
+    color: var(--text2);
+    cursor: pointer;
+    transition: background .12s, color .12s;
+  }
+  .pc-rail-act-btn:last-child { border-right: 0; }
+  .pc-rail-act-btn:hover {
+    background: color-mix(in oklch, var(--pc-brand) 10%, var(--pc-surface, #FFFFFF));
+    color: var(--pc-brand);
+  }
+  .pc-rail-act-btn.is-on {
+    background: rgba(74, 75, 157, 0.12);
+    color: #4A4B9D;
+  }
+  .pc-rail-act-btn:focus-visible {
+    outline: 2px solid var(--pc-brand);
+    outline-offset: -2px;
+  }
+
+  /* 4-tier responsive coordination */
   @media (min-width: 768px) and (max-width: 959px) {
     .pc-rail-col {
       position: absolute;
@@ -5194,8 +5300,16 @@ button.pc-btn,
       bottom: 0;
       left: 84px;
       z-index: 65;
+      max-width: calc(100vw - 96px);
       box-shadow: var(--md-elev-3);
       padding-bottom: calc(var(--bnav-h, 0px) + env(safe-area-inset-bottom, 0px));
+    }
+  }
+  @media (min-width: 960px) {
+    .pc-rail-col {
+      position: relative;
+      left: auto;
+      box-shadow: none;
     }
   }
 }

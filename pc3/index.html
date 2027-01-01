@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=7.6.9" />
-<script src="./vendor/tiptap-note-editor.js?v=7.6.9" defer></script>
-<script src="./vendor/cytoscape.min.js?v=7.6.9" defer></script>
-<script src="./src/ui-components.js?v=7.6.9" defer></script>
-<script src="./src/tasks-hub.js?v=7.6.9" defer></script>
-<script src="./src/project-map.js?v=7.6.9" defer></script>
-<script src="./src/table-export.js?v=7.6.9" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=7.6.9" />
-<link rel="stylesheet" href="./styles/components.css?v=7.6.9" />
+<link rel="manifest" href="./manifest.webmanifest?v=7.6.10" />
+<script src="./vendor/tiptap-note-editor.js?v=7.6.10" defer></script>
+<script src="./vendor/cytoscape.min.js?v=7.6.10" defer></script>
+<script src="./src/ui-components.js?v=7.6.10" defer></script>
+<script src="./src/tasks-hub.js?v=7.6.10" defer></script>
+<script src="./src/project-map.js?v=7.6.10" defer></script>
+<script src="./src/table-export.js?v=7.6.10" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=7.6.10" />
+<link rel="stylesheet" href="./styles/components.css?v=7.6.10" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2680,7 +2680,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:7,major:6,minor:9,build:'20270101.1535'};
+const APP_VER={significant:7,major:6,minor:10,build:'20270101.1556'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -7567,16 +7567,30 @@ function renderRailColumn(root){
         const fOpen=isGrpOpen(flowsKey), iOpen=isGrpOpen(itemsKey);
         const flowHtml=flows.map(d=>`<button type="button" class="pc-tree-kid pc-tree-l3-item ${S.diagram?.id===d.id?'is-on':''}" data-tree-flow="${d.id}" title="${esc(d.title||'Flow')}"><span class="pc-tree-branch"></span>${ico('flow',12)}<span class="pc-tree-kid-txt">${esc(d.title||'Flow')}</span></button>`).join('');
         const kidHtml=kids.map(t=>`<button type="button" class="pc-tree-kid pc-tree-l3-item ${S.activeId===t.id?'is-on':''}" data-tree-task="${t.id}" title="${esc(t.title||'Untitled')}"><span class="pc-tree-branch"></span>${ico(t.isNote?'note':'checkSq',12)}<span class="pc-tree-kid-txt">${esc(t.title||'Untitled')}</span></button>`).join('');
-        const stLbl=String(pr.status||'active').replace(/-/g,' ');
+        const rawStatus=(pr.status||'active').toLowerCase();
+        const stLbl=rawStatus.replace(/-/g,' ');
+        const isArchived=rawStatus==='closed'||rawStatus==='completed'||rawStatus==='archived';
+        const ms=Array.isArray(pr.milestones)&&pr.milestones.length?pr.milestones:null;
+        const curIdx=ms?(ms.findIndex(m=>!m.done)): -1;
+        const stageName=isArchived?stLbl:(ms?(curIdx>=0?ms[curIdx].name:ms[ms.length-1].name):'No milestones');
+        const msLineHtml=ms?`<div class="pc-tree-ms-line" aria-label="Milestone progress: ${esc(stageName)}">
+            ${ms.map((m,i)=>`<span class="pc-tree-ms-seg ${m.done?'is-done':(i===curIdx?'is-cur':'')}" title="${esc(m.name)}${m.date?' · '+esc(m.date):''}"></span>`).join('')}
+          </div>`:'';
+        const dueStr=pr.targetDate?esc(pr.targetDate):'No target date';
         const hasArtifacts=flows.length>0||kids.length>0;
-        const projCardHtml=`<div class="pc-tree-card">
+        const projCardHtml=`<div class="pc-tree-card ${isArchived?'is-archived':''}">
           <div class="pc-tree-card-top">
-            <span class="pc-tree-card-title" title="${esc(pr.title||pr.code||'Project')}">${esc(pr.title||pr.code||'Project')}</span>
+            <span class="pc-tree-card-code">${esc(pr.code||'PRJ')}</span>
             <span class="pc-tree-card-st">${esc(stLbl)}</span>
-          </div>
-          <div class="pc-tree-card-meta">
-            <span>${flows.length} flow${flows.length===1?'':'s'} · ${kids.length} item${kids.length===1?'':'s'}</span>
             <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm pc-tree-map-btn" data-tree-map="${pr.id}" title="Open Project Map" aria-label="Open Project Map">${ico('flow',11)} Map</button>
+          </div>
+          <div class="pc-tree-card-title" title="${esc(pr.title||pr.code||'Project')}">${esc(pr.title||pr.code||'Project')}</div>
+          <div class="pc-tree-ms-wrap">
+            ${msLineHtml}
+            <div class="pc-tree-ms-meta">
+              <span class="pc-tree-ms-stage">${esc(stageName)}</span>
+              <span class="pc-tree-ms-due">${ico('cal',10)} ${dueStr}</span>
+            </div>
           </div>
         </div>`;
         const grpHtml=hasArtifacts?`
@@ -7653,26 +7667,26 @@ function renderRailColumn(root){
           const isExp=expId===t.id;
           const dueLbl=isOd?`Overdue · ${dStr}`:(isTd?'Today':(dStr||'Unscheduled'));
           const proj=t.projectId?(S.projects||[]).find(p=>p.id===t.projectId):null;
-          const tag0=typeof parseTagList==='function'?(parseTagList(t.fields?.tags)[0]||''):'';
-          const pillTxt=proj?.code||(tag0?('#'+tag0):'');
+          const projCode=proj?.code||'Unassigned';
           const ownerStr=(t.assignee||t.waitingFor||t.fields?.owner||'').split(/[,;]/)[0].trim();
-          const noteSnippet=String(t.fields?.notes||'').replace(/\s+/g,' ').trim().slice(0,90);
+          const ownerLbl=ownerStr?('@'+ownerStr):'Unassigned';
+          const focusLbl=t.focus?'Remove from Focus':'Add to Focus';
           return `<div class="pc-rail-task-card ${isOd?'is-overdue':''} ${isWait?'is-waiting':''} ${isExp?'is-expanded':''}" data-rail-card="${t.id}">
             <div class="pc-rail-task-row1">
               <button type="button" class="pc-rail-task-chk" data-rail-done="${t.id}" aria-label="Complete ${esc(t.title||'task')}" title="Complete">${ico('openCircle',14)}</button>
               <button type="button" class="pc-rail-task-title" data-rail-exp="${t.id}" aria-expanded="${isExp?'true':'false'}" title="${esc(t.title||'Untitled')}">${t.focus?'★ ':''}${esc(t.title||'Untitled')}</button>
-              <button type="button" class="pc-rail-task-more" data-rail-more="${t.id}" aria-label="Task actions" title="More actions" aria-haspopup="menu">${ico('more',14)}</button>
+              <button type="button" class="pc-rail-task-more" data-rail-more="${t.id}" aria-label="More actions" title="More actions" aria-haspopup="menu">${ico('more',14)}</button>
             </div>
             ${isExp?`<div class="pc-rail-task-detail">
-              <div class="pc-rail-task-row2">
-                <span class="pc-rail-due ${isOd?'is-od':(isTd?'is-td':'')}">${esc(dueLbl)}</span>
-                ${pillTxt?`<span class="pc-rail-pill">${esc(pillTxt)}</span>`:''}
-                ${ownerStr?`<span class="pc-rail-owner">@${esc(ownerStr)}</span>`:''}
+              <div class="pc-rail-meta-lines">
+                <div class="pc-rail-meta-line"><span class="pc-rail-meta-k">Due</span><span class="pc-rail-due ${isOd?'is-od':(isTd?'is-td':'')}">${esc(dueLbl)}</span></div>
+                <div class="pc-rail-meta-line"><span class="pc-rail-meta-k">Project</span><span class="pc-rail-pill">${esc(projCode)}</span></div>
+                <div class="pc-rail-meta-line"><span class="pc-rail-meta-k">Owner</span><span class="pc-rail-owner">${esc(ownerLbl)}</span></div>
               </div>
-              ${noteSnippet?`<div class="pc-rail-note-snip">${esc(noteSnippet)}</div>`:''}
-              <div class="pc-rail-detail-acts">
-                <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" data-tree-task="${t.id}" style="min-height:24px;padding:0 8px;font-size:11px">Open</button>
-                <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" data-rail-more="${t.id}" style="min-height:24px;padding:0 8px;font-size:11px">Actions…</button>
+              <div class="pc-rail-act-grp" role="group" aria-label="Task actions">
+                <button type="button" class="pc-rail-act-btn" data-tree-task="${t.id}" aria-label="Open ${esc(t.title||'task')}" title="Open detail">${ico('extWin',13)}</button>
+                <button type="button" class="pc-rail-act-btn ${t.focus?'is-on':''}" data-rail-focus="${t.id}" aria-pressed="${t.focus?'true':'false'}" aria-label="${focusLbl}" title="${focusLbl}">${ico('star',13)}</button>
+                <button type="button" class="pc-rail-act-btn" data-rail-more="${t.id}" aria-label="More actions" title="More actions" aria-haspopup="menu">${ico('more',13)}</button>
               </div>
             </div>`:''}
           </div>`;
@@ -7765,11 +7779,6 @@ function bindRailBody(root){
   root.querySelectorAll('[data-tree-proj]').forEach(b=>b.onclick=()=>{
     const id=b.dataset.treeProj;
     S.railTreeOpen=S.railTreeOpen===id?null:id;
-    if(S.railTreeOpen){
-      S.wsProj=id;
-      const pr=(S.projects||[]).find(p=>p.id===id);
-      if(pr)S.project=pr;
-    }
     render();
     requestAnimationFrame(()=>{
       document.querySelector(`#pc-rail-col [data-tree-proj="${id}"]`)?.focus();
@@ -7864,6 +7873,20 @@ function bindRailBody(root){
     const id=b.dataset.railExp;
     S.railExpTaskId=S.railExpTaskId===id?null:id;
     render();
+    requestAnimationFrame(()=>{
+      document.querySelector(`#pc-rail-col [data-rail-exp="${id}"]`)?.focus();
+    });
+  });
+  root.querySelectorAll('[data-rail-focus]').forEach(b=>b.onclick=async e=>{
+    e.stopPropagation();
+    const id=b.dataset.railFocus;
+    if(S.settings?.readOnly){toast('Read-only mode');return}
+    await toggleTaskFocus(id);
+    if(typeof renderRemBarSummary==='function')renderRemBarSummary();
+    render();
+    requestAnimationFrame(()=>{
+      document.querySelector(`#pc-rail-col [data-rail-focus="${id}"]`)?.focus();
+    });
   });
   root.querySelectorAll('[data-rail-more]').forEach(b=>b.onclick=e=>{
     e.stopPropagation();
