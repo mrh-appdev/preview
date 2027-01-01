@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=7.5.9" />
-<script src="./vendor/tiptap-note-editor.js?v=7.5.9" defer></script>
-<script src="./vendor/cytoscape.min.js?v=7.5.9" defer></script>
-<script src="./src/ui-components.js?v=7.5.9" defer></script>
-<script src="./src/tasks-hub.js?v=7.5.9" defer></script>
-<script src="./src/project-map.js?v=7.5.9" defer></script>
-<script src="./src/table-export.js?v=7.5.9" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=7.5.9" />
-<link rel="stylesheet" href="./styles/components.css?v=7.5.9" />
+<link rel="manifest" href="./manifest.webmanifest?v=7.6.1" />
+<script src="./vendor/tiptap-note-editor.js?v=7.6.1" defer></script>
+<script src="./vendor/cytoscape.min.js?v=7.6.1" defer></script>
+<script src="./src/ui-components.js?v=7.6.1" defer></script>
+<script src="./src/tasks-hub.js?v=7.6.1" defer></script>
+<script src="./src/project-map.js?v=7.6.1" defer></script>
+<script src="./src/table-export.js?v=7.6.1" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=7.6.1" />
+<link rel="stylesheet" href="./styles/components.css?v=7.6.1" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2668,7 +2668,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:7,major:5,minor:9,build:'20270101.0035'};
+const APP_VER={significant:7,major:6,minor:1,build:'20270101.0035'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -2862,6 +2862,27 @@ function isTaskDone(t){return Status.isDone(t?.fields?.status)}
 function taskEffectiveDueDate(t){if(!t)return'';if(isWaitingOrDelegated(t))return String(t.followUpAt||'').slice(0,10);return String(t.fields?.dueDate||'').slice(0,10)}
 function isTaskOverdue(t){if(isTaskDone(t))return false;const d=taskEffectiveDueDate(t);return !!(d&&d<now().slice(0,10))}
 function isTaskTodayOrOver(t){if(isTaskDone(t))return false;const d=taskEffectiveDueDate(t);return !!(d&&d<=now().slice(0,10))}
+function reminderDue(t){return (typeof taskEffectiveDueDate==='function'?taskEffectiveDueDate(t):(t?.fields?.dueDate||'')).toString().slice(0,10)}
+function reminderGroups(list){
+  const td=now().slice(0,10), tm=dayOff(1), month=td.slice(0,7);
+  const nextM=(()=>{const d=new Date();d.setMonth(d.getMonth()+1);return d.toISOString().slice(0,7)})();
+  const due=reminderDue;
+  return [
+    ['Overdue',list.filter(t=>{const d=due(t);return d&&d<td})],
+    ['Today',list.filter(t=>due(t)===td)],
+    ['Tomorrow',list.filter(t=>due(t)===tm)],
+    ['This month',list.filter(t=>{const d=due(t);return d&&d.slice(0,7)===month&&d!==td&&d!==tm&&d>=td})],
+    ['Next month',list.filter(t=>due(t).slice(0,7)===nextM)],
+    ['Remaining',list.filter(t=>{const d=due(t);return !d||(d.slice(0,7)!==month&&d.slice(0,7)!==nextM&&d>=td)})]
+  ];
+}
+function reminderTodayFocus(list){
+  const focus=list.filter(t=>t.focus);
+  const today=list.filter(t=>!t.focus&&(typeof isTaskTodayOrOver==='function'?isTaskTodayOrOver(t):reminderDue(t)===now().slice(0,10)));
+  return [...focus,...today];
+}
+function reminderWaiting(list){return list.filter(t=>typeof isWaitingOrDelegated==='function'&&isWaitingOrDelegated(t))}
+
 function statusPill(v){const m=Status.meta(v);return`<span class="pill ${m.c}">${esc(m.l)}</span>`}
 
 /* One-time migration: merge legacy 'notes' store into unified 'tasks' store */
@@ -3875,55 +3896,14 @@ async function openReminderHub(){
     </div></div>
     ${typeof renderQuickAddHtml==='function'?renderQuickAddHtml({idPrefix:'rh-add',placeholder:'Add a reminder (@owner #proj ~monday weekly)…',ariaLabel:'Add a reminder',dueDefault:(window.__rhAddDue||'today'),projects:S.projects||[]}):''}
     <div class="rem-hub-scroll">`;
-  /* Unified: Overdue → Today → Tomorrow → Waiting → Upcoming 7 Days → Remaining scheduled */
-  const end7Str=(()=>{const d=new Date();d.setDate(d.getDate()+7);return d.toISOString().slice(0,10)})();
-  const renderUnifiedTimeline=(prefix,items,rowOpts={})=>{
-    const td=now().slice(0,10),tm=dayOff(1);
-    const od=[],tod=[],tom=[],wait=[],up7=[],rest=[];
-    const seen=new Set();
-    (items||[]).forEach(it=>{
-      const t=it.task||it; if(!t||!t.id||seen.has(t.id))return; seen.add(t.id);
-      const entry=it.task?it:{task:t};
-      if(typeof isWaitingOrDelegated==='function'&&isWaitingOrDelegated(t)){wait.push(entry);return}
-      const d=(typeof taskEffectiveDueDate==='function'?taskEffectiveDueDate(t):(t.fields?.dueDate||'')).toString().slice(0,10);
-      if(d&&d<td)od.push(entry);
-      else if(d===td)tod.push(entry);
-      else if(d===tm)tom.push(entry);
-      else if(d&&d>tm&&d<=end7Str)up7.push(entry);
-      else rest.push(entry);
-    });
-    const showMore=window.__rhShowMore||false;
-    const actionSecs=[
-      section(prefix+'-overdue','Overdue',od,false,'rem-hub-sec--overdue','',rowOpts),
-      section(prefix+'-today','Today',tod,false,'rem-hub-sec--today','',{...rowOpts,timeline:true}),
-      section(prefix+'-waiting','Waiting',wait,false,'','',rowOpts)
-    ];
-    const moreSecs=showMore?[
-      section(prefix+'-tomorrow','Tomorrow',tom,true,'','',rowOpts),
-      section(prefix+'-upcoming','Upcoming 7 Days',up7,true,'','',rowOpts),
-      section(prefix+'-remaining','Later',rest,true,'','',rowOpts)
-    ]:[];
-    const moreBtn=!showMore&&(tom.length||up7.length||rest.length)?`<button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="rh-show-more" style="margin:8px 0">Show later items</button>`:'';
-    return actionSecs.join('')+moreSecs.join('')+moreBtn;
-  };
   const asEntry=t=>({task:t});
-  const dueOf=t=>(typeof taskEffectiveDueDate==='function'?taskEffectiveDueDate(t):(t.fields?.dueDate||'')).toString().slice(0,10);
-  const td=now().slice(0,10), tm=dayOff(1), month=td.slice(0,7);
-  const nextM=(()=>{const d=new Date();d.setMonth(d.getMonth()+1);return d.toISOString().slice(0,7)})();
   const tl=(items,nowMarker)=>items.length?hubApi.renderTimelineHtml(items.map(asEntry),(entry,idx)=>hubRowHtml(entry,{index:idx}),{includeNow:!!nowMarker}):'';
   if(rhTab==='today'){
     html+=`<div role="tabpanel" id="rh-panel-today">${tl(todayFocusList,true)||focusEmptyHtml}</div>`;
   }else if(rhTab==='waiting'){
     html+=`<div role="tabpanel" id="rh-panel-waiting">${tl(waitingList,false)||waitEmptyHtml}</div>`;
   }else{
-    const groupsAll=[
-      ['Overdue',openTasks.filter(t=>{const d=dueOf(t);return d&&d<td})],
-      ['Today',openTasks.filter(t=>dueOf(t)===td)],
-      ['Tomorrow',openTasks.filter(t=>dueOf(t)===tm)],
-      ['This month',openTasks.filter(t=>{const d=dueOf(t);return d&&d.slice(0,7)===month&&d!==td&&d!==tm&&d>=td})],
-      ['Next month',openTasks.filter(t=>dueOf(t).slice(0,7)===nextM)],
-      ['Remaining',openTasks.filter(t=>{const d=dueOf(t);return !d||(d.slice(0,7)!==month&&d.slice(0,7)!==nextM&&d>=td)})]
-    ];
+    const groupsAll=reminderGroups(openTasks);
     const secHtml=groupsAll.map(([title,items])=>items.length?`<div class="rem-hub-sec" style="margin-top:10px"><div class="pc-rail-sec-h">${esc(title)}<span>${items.length}</span></div>${tl(items,title==='Today')}</div>`:'').join('')||emptyHtml;
     html+=`<div role="tabpanel" id="rh-panel-all">${secHtml}</div>`;
   }
@@ -7475,6 +7455,9 @@ function renderRailColumn(root){
   const col=S.railCol;
   if(!col){bd.innerHTML='';return}
   if(col==='projects'){
+    if(!(S._diagsBlCache||[]).length && typeof dbAll==='function'){
+      dbAll('diagrams').then(list=>{S._diagsBlCache=list||[];render()}).catch(()=>{});
+    }
     const st=S.railProjStatus||'all';
     const statuses=[['all','All'],['active','Active'],['on-hold','On-hold'],['not-started','Not started'],['completed','Completed']];
     const projs=(S.projects||[]).filter(pr=>{
@@ -7489,11 +7472,14 @@ function renderRailColumn(root){
     bd.innerHTML=`<div class="pc-float-dock pc-rail-status"><div class="pc-capsule-row">${statuses.map(([k,l])=>`<button type="button" class="pc-capsule ${st===k?'is-selected':''}" data-rail-ps="${k}">${l}</button>`).join('')}</div></div>
       <div class="pc-tree">${projs.map(pr=>{
         const kids=(S.allTasks||[]).filter(t=>t.projectId===pr.id&&!t.parentTaskId);
+        const flows=(S._diagsBlCache||S.diagrams||[]).filter(d=>d.projectId===pr.id);
         const open=openId===pr.id;
-        const n=kids.filter(t=>!isTaskDone(t)).length;
+        const n=kids.filter(t=>!isTaskDone(t)).length+flows.length;
+        const kidHtml=kids.map(t=>`<button type="button" class="pc-tree-kid ${S.activeId===t.id?'is-on':''}" data-tree-task="${t.id}"><span class="pc-tree-branch"></span>${esc(t.title||'Untitled')}</button>`).join('');
+        const flowHtml=flows.map(d=>`<button type="button" class="pc-tree-kid" data-tree-flow="${d.id}"><span class="pc-tree-branch"></span>${ico('flow',12)} ${esc(d.title||'Flow')}</button>`).join('');
         return `<div class="pc-tree-proj ${open?'is-open':''} ${S.wsProj===pr.id?'is-on':''}">
           <button type="button" class="pc-tree-code" data-tree-proj="${pr.id}" aria-expanded="${open?'true':'false'}"><span class="pc-tree-label">${esc(pr.code||pr.title||'Project')}</span><span class="pc-tree-n">${n||''}</span><span class="pc-tree-chev">${open?'⌃':'⌄'}</span></button>
-          ${open?`<div class="pc-tree-kids">${kids.map(t=>`<button type="button" class="pc-tree-kid ${S.activeId===t.id?'is-on':''}" data-tree-task="${t.id}"><span class="pc-tree-branch"></span>${esc(t.title||'Untitled')}</button>`).join('')||'<div class="pc-tree-empty">No items</div>'}</div>`:''}
+          ${open?`<div class="pc-tree-kids">${kidHtml}${flowHtml}`+(kidHtml||flowHtml?'':'<div class="pc-tree-empty">No items</div>')+`</div>`:''}
         </div>`;
       }).join('')||'<div class="pc-tree-empty">No projects</div>'}</div>`;
     return;
@@ -7553,14 +7539,16 @@ function renderRailColumn(root){
     for(let i=0;i<firstDow;i++)cells+='<span class="pc-rail-blank"></span>';
     for(let d=1;d<=dim;d++){
       const ymd=`${y}-${pad(m+1)}-${pad(d)}`;
-      cells+=`<button type="button" class="pc-rail-day ${ymd===sel?'is-on':''} ${ymd===td?'is-today':''}" data-rail-day="${ymd}">${d}</button>`;
+      const mk=(()=>{const tasks=(S.allTasks||[]).filter(t=>!isTaskDone(t)&&((t.fields?.dueDate||t.followUpAt||'').slice(0,10)===ymd));return {od:tasks.some(t=>(t.fields?.dueDate||'').slice(0,10)<td),del:tasks.some(t=>typeof isWaitingOrDelegated==='function'&&isWaitingOrDelegated(t))}})();
+      const dots=[mk.od?'<span class="v95-mk mk-od"></span>':'',ymd===td?'<span class="v95-mk mk-td"></span>':'',mk.del?'<span class="v95-mk mk-del"></span>':''].filter(Boolean).join('');
+      cells+=`<button type="button" class="v95-cal-day ${ymd===sel?'sel':''} ${ymd===td?'today':''}" data-rail-day="${ymd}"><span class="dn">${d}</span><span class="v95-mks">${dots}</span></button>`;
     }
     const monthLbl=base.toLocaleString(undefined,{month:'short',year:'numeric'});
     bd.innerHTML=`<form class="pc-rail-add" id="pc-rail-add"><input class="inp" id="pc-rail-add-in" placeholder="Add a reminder…" /><button type="submit" class="pc-btn pc-btn--primary pc-btn--sm">Add</button></form>
       <div class="pc-rail-cal">
         <div class="pc-rail-cal-hd"><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="pc-rail-cal-prev">‹</button><strong>${esc(monthLbl)}</strong><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="pc-rail-cal-next">›</button></div>
-        <div class="pc-rail-dow"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
-        <div class="pc-rail-grid">${cells}</div>
+        <div class="v95-cal-dow"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+        <div class="v95-cal-grid is-month">${cells}</div>
       </div>
       <div class="pc-float-dock pc-rail-status"><div class="pc-capsule-row">
         ${[['today','Today & Focus'],['waiting','Waiting'],['all','All']].map(([k,l])=>`<button type="button" class="pc-capsule ${f===k?'is-selected':''}" data-rail-rem="${k}">${l}</button>`).join('')}
@@ -7569,9 +7557,7 @@ function renderRailColumn(root){
         const due=t=>(typeof taskEffectiveDueDate==='function'?taskEffectiveDueDate(t):(t.fields?.dueDate||'')).toString().slice(0,10);
         const td=now().slice(0,10), tm=dayOff(1), month=td.slice(0,7);
         const nm=(()=>{const d=new Date();d.setMonth(d.getMonth()+1);return d.toISOString().slice(0,7)})();
-        const groups=f==='all'
-          ? [['Overdue',list.filter(t=>{const d=due(t);return d&&d<td})],['Today',list.filter(t=>due(t)===td)],['Tomorrow',list.filter(t=>due(t)===tm)],['This month',list.filter(t=>{const d=due(t);return d&&d.slice(0,7)===month&&d!==td&&d!==tm&&d>=td})],['Next month',list.filter(t=>due(t).slice(0,7)===nm)],['Remaining',list.filter(t=>{const d=due(t);return !d||(d.slice(0,7)!==month&&d.slice(0,7)!==nm&&(!d||d>=td))})]]
-          : [['Items',list]];
+        const groups=f==='all'?reminderGroups(list):[['Items',list]];
         const api=typeof ensureTasksHubInit==='function'?ensureTasksHubInit():null;
         const card=(t,i)=>`<button type="button" class="pc-tree-kid" data-tree-task="${t.id}">${t.focus?'★ ':''}${esc(t.title||'Untitled')}</button>`;
         return groups.map(([title,items])=>{
@@ -7632,6 +7618,10 @@ function bindRailBody(root){
   });
   root.querySelectorAll('[data-tree-task]').forEach(b=>b.onclick=()=>{
     S.module='workspace';S.activeId=b.dataset.treeTask;S.drawerOpen=false;render();
+  });
+  root.querySelectorAll('[data-tree-flow]').forEach(b=>b.onclick=async()=>{
+    S.module='flows';S.drawerOpen=false;
+    await refreshFlow(b.dataset.treeFlow);await refreshSnapshots();await saveUI();render();
   });
   root.querySelectorAll('[data-rail-tag]').forEach(b=>b.onclick=()=>{
     S.wsTag=S.wsTag===b.dataset.railTag?'':b.dataset.railTag;
@@ -15668,16 +15658,7 @@ async function renderDashboard(){
       if(!waitingQ.length)return `<div class="v95-q-empty">Nothing waiting or delegated right now.</div>`;
       return tl(waitingQ,false);
     }
-    const tdA=todayYmd,tmA=dayOff(1),monthA=tdA.slice(0,7);
-    const nextA=(()=>{const d=new Date();d.setMonth(d.getMonth()+1);return d.toISOString().slice(0,7)})();
-    const groupsA=[
-      ['Overdue',openQ.filter(t=>{const d=dueQ(t);return d&&d<tdA})],
-      ['Today',openQ.filter(t=>dueQ(t)===tdA)],
-      ['Tomorrow',openQ.filter(t=>dueQ(t)===tmA)],
-      ['This month',openQ.filter(t=>{const d=dueQ(t);return d&&d.slice(0,7)===monthA&&d!==tdA&&d!==tmA&&d>=tdA})],
-      ['Next month',openQ.filter(t=>dueQ(t).slice(0,7)===nextA)],
-      ['Remaining',openQ.filter(t=>{const d=dueQ(t);return !d||(d.slice(0,7)!==monthA&&d.slice(0,7)!==nextA&&d>=tdA)})]
-    ];
+    const groupsA=reminderGroups(openQ);
     const parts=groupsA.map(([title,items])=>items.length?`<div class="v95-q-sec"><div class="v95-q-sec-hd"><span>${title}</span><span class="pill pill-n">${items.length}</span></div>${tl(items,title==='Today')}</div>`:'').join('');
     return parts||`<div class="v95-q-empty">All clear! No pending reminders.</div>`;
   };
@@ -15691,8 +15672,8 @@ async function renderDashboard(){
   if(!['today','wait','all','date'].includes(qTab))qTab='today';
   const openQ=(S.allTasks||[]).filter(t=>!isTaskDone(t));
   const dueQ=t=>(typeof taskEffectiveDueDate==='function'?taskEffectiveDueDate(t):(t.fields?.dueDate||'')).toString().slice(0,10);
-  const todayFocusQ=[...openQ.filter(t=>t.focus),...openQ.filter(t=>!t.focus&&(typeof isTaskTodayOrOver==='function'?isTaskTodayOrOver(t):dueQ(t)===todayYmd))];
-  const waitingQ=openQ.filter(t=>typeof isWaitingOrDelegated==='function'&&isWaitingOrDelegated(t));
+  const todayFocusQ=reminderTodayFocus(openQ);
+  const waitingQ=reminderWaiting(openQ);
   const queueCount=qTab==='today'?todayFocusQ.length:(qTab==='date'?dateItems.length:(qTab==='wait'?waitingQ.length:openQ.length));
   const refreshSvg='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>';
 
