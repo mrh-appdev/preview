@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=7.5.2" />
-<script src="./vendor/tiptap-note-editor.js?v=7.5.2" defer></script>
-<script src="./vendor/cytoscape.min.js?v=7.5.2" defer></script>
-<script src="./src/ui-components.js?v=7.5.2" defer></script>
-<script src="./src/tasks-hub.js?v=7.5.2" defer></script>
-<script src="./src/project-map.js?v=7.5.2" defer></script>
-<script src="./src/table-export.js?v=7.5.2" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=7.5.2" />
-<link rel="stylesheet" href="./styles/components.css?v=7.5.2" />
+<link rel="manifest" href="./manifest.webmanifest?v=7.5.3" />
+<script src="./vendor/tiptap-note-editor.js?v=7.5.3" defer></script>
+<script src="./vendor/cytoscape.min.js?v=7.5.3" defer></script>
+<script src="./src/ui-components.js?v=7.5.3" defer></script>
+<script src="./src/tasks-hub.js?v=7.5.3" defer></script>
+<script src="./src/project-map.js?v=7.5.3" defer></script>
+<script src="./src/table-export.js?v=7.5.3" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=7.5.3" />
+<link rel="stylesheet" href="./styles/components.css?v=7.5.3" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2668,7 +2668,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:7,major:5,minor:2,build:'20270101.0035'};
+const APP_VER={significant:7,major:5,minor:3,build:'20270101.0035'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -3856,10 +3856,16 @@ async function openReminderHub(){
     ? PCUI.emptyState({icon:'⏳',title:'Nothing waiting',description:'Delegated tasks and follow-ups will appear here.',actionLabel:'Back to Today',actionId:'rh-go-today'})
     : `<div class="pc-empty"><div class="pc-empty__icon">⏳</div><div class="pc-empty__title">Nothing waiting</div><div class="pc-empty__desc">Delegated tasks will appear here.</div><button type="button" class="pc-btn pc-btn--primary" id="rh-go-today" style="margin-top:10px">Back to Today</button></div>`;
 
+  const openTasks=(S.allTasks||[]).filter(t=>!isTaskDone(t));
+  const focusList=openTasks.filter(t=>t.focus);
+  const todayList=openTasks.filter(t=>typeof isTaskTodayOrOver==='function'?isTaskTodayOrOver(t):((t.fields?.dueDate||'').slice(0,10)===now().slice(0,10)));
+  const waitingList=openTasks.filter(t=>typeof isWaitingOrDelegated==='function'&&isWaitingOrDelegated(t));
+  const todayFocusList=[...focusList,...todayList.filter(t=>!t.focus)];
+  if(rhTab==='focus')rhTab='today';
   const tabs=[
-    ['focus',`Focus (${summary.focus})`],
-    ['all',`All (${total})`],
-    ['waiting',`Waiting (${(groups.waiting||[]).length+(groups.overdue||[]).filter(it=>isWaitingOrDelegated(it.task)).length})`]
+    ['today',`Today & Focus (${todayFocusList.length})`],
+    ['waiting',`Waiting (${waitingList.length})`],
+    ['all',`All (${openTasks.length})`]
   ];
   const addDue=window.__rhAddDue||'today';
   const triageQueue=summary.triageQueue;
@@ -3900,20 +3906,26 @@ async function openReminderHub(){
     const moreBtn=!showMore&&(tom.length||up7.length||rest.length)?`<button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="rh-show-more" style="margin:8px 0">Show later items</button>`:'';
     return actionSecs.join('')+moreSecs.join('')+moreBtn;
   };
-  if(rhTab==='focus'){
-    const secHtml=renderUnifiedTimeline('focus',groups.allFocus,{});
-    html+=`<div role="tabpanel" id="rh-panel-focus">${secHtml||focusEmptyHtml}</div>`;
+  const asEntry=t=>({task:t});
+  const dueOf=t=>(typeof taskEffectiveDueDate==='function'?taskEffectiveDueDate(t):(t.fields?.dueDate||'')).toString().slice(0,10);
+  const td=now().slice(0,10), tm=dayOff(1), month=td.slice(0,7);
+  const nextM=(()=>{const d=new Date();d.setMonth(d.getMonth()+1);return d.toISOString().slice(0,7)})();
+  if(rhTab==='today'){
+    const secHtml=todayFocusList.length?`<div class="v95-q-list">${todayFocusList.map((t,i)=>hubRowHtml(asEntry(t),{index:i})).join('')}</div>`:focusEmptyHtml;
+    html+=`<div role="tabpanel" id="rh-panel-today">${secHtml}</div>`;
   }else if(rhTab==='waiting'){
-    const waitAll=groups.waiting.concat(groups.overdue.filter(it=>isWaitingOrDelegated(it.task)));
-    const seenW=new Set();
-    const waitDedup=waitAll.filter(it=>{const id=it.task?.id;if(!id||seenW.has(id))return false;seenW.add(id);return true});
-    const secHtml=renderUnifiedTimeline('wait',waitDedup);
-    html+=`<div role="tabpanel" id="rh-panel-waiting">${secHtml||waitEmptyHtml}</div>`;
+    const secHtml=waitingList.length?`<div class="v95-q-list">${waitingList.map((t,i)=>hubRowHtml(asEntry(t),{index:i})).join('')}</div>`:waitEmptyHtml;
+    html+=`<div role="tabpanel" id="rh-panel-waiting">${secHtml}</div>`;
   }else{
-    const todayCombined=groups.todayDue.concat(groups.todayFocus).concat(groups.todayOther);
-    const allPool=[].concat(groups.overdue||[],todayCombined,groups.waiting||[],groups.upcoming||[],groups.tomorrow||[],groups.remaining||[]);
-    const secHtml=renderUnifiedTimeline('all',allPool);
-    html+=`<div role="tabpanel" id="rh-panel-all">${secHtml||emptyHtml}</div>`;
+    const groupsAll=[
+      ['Today',openTasks.filter(t=>dueOf(t)===td)],
+      ['Tomorrow',openTasks.filter(t=>dueOf(t)===tm)],
+      ['This month',openTasks.filter(t=>{const d=dueOf(t);return d&&d.slice(0,7)===month&&d!==td&&d!==tm})],
+      ['Next month',openTasks.filter(t=>dueOf(t).slice(0,7)===nextM)],
+      ['Remaining',openTasks.filter(t=>{const d=dueOf(t);return !d||(d.slice(0,7)!==month&&d.slice(0,7)!==nextM)})]
+    ];
+    const secHtml=groupsAll.map(([title,items])=>items.length?section('all-'+title.toLowerCase().replace(' ',''),title,items.map(asEntry),false,'','',{}):'').join('')||emptyHtml;
+    html+=`<div role="tabpanel" id="rh-panel-all">${secHtml}</div>`;
   }
   html+=`</div>
   </div>`;
@@ -4050,7 +4062,7 @@ async function openReminderHub(){
   const tabBtns=[...body.querySelectorAll('[data-rh-tab]')];
   try{body.querySelector('[data-rh-tab][aria-selected="true"]')?.scrollIntoView({inline:'nearest',block:'nearest'})}catch{}
   tabBtns.forEach((b,idx)=>{
-    b.onclick=()=>{setRemHubTab(b.dataset.rhTab);openReminderHub()};
+    b.onclick=()=>{S.railRemFilter=b.dataset.rhTab;setRemHubTab(b.dataset.rhTab);openReminderHub()};
     b.onkeydown=e=>{
       if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
         e.preventDefault();
