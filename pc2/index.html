@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=7.5.4" />
-<script src="./vendor/tiptap-note-editor.js?v=7.5.4" defer></script>
-<script src="./vendor/cytoscape.min.js?v=7.5.4" defer></script>
-<script src="./src/ui-components.js?v=7.5.4" defer></script>
-<script src="./src/tasks-hub.js?v=7.5.4" defer></script>
-<script src="./src/project-map.js?v=7.5.4" defer></script>
-<script src="./src/table-export.js?v=7.5.4" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=7.5.4" />
-<link rel="stylesheet" href="./styles/components.css?v=7.5.4" />
+<link rel="manifest" href="./manifest.webmanifest?v=7.5.6" />
+<script src="./vendor/tiptap-note-editor.js?v=7.5.6" defer></script>
+<script src="./vendor/cytoscape.min.js?v=7.5.6" defer></script>
+<script src="./src/ui-components.js?v=7.5.6" defer></script>
+<script src="./src/tasks-hub.js?v=7.5.6" defer></script>
+<script src="./src/project-map.js?v=7.5.6" defer></script>
+<script src="./src/table-export.js?v=7.5.6" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=7.5.6" />
+<link rel="stylesheet" href="./styles/components.css?v=7.5.6" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2668,7 +2668,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:7,major:5,minor:4,build:'20270101.0035'};
+const APP_VER={significant:7,major:5,minor:6,build:'20270101.0035'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -3862,7 +3862,6 @@ async function openReminderHub(){
   const todayList=openTasks.filter(t=>typeof isTaskTodayOrOver==='function'?isTaskTodayOrOver(t):((t.fields?.dueDate||'').slice(0,10)===now().slice(0,10)));
   const waitingList=openTasks.filter(t=>typeof isWaitingOrDelegated==='function'&&isWaitingOrDelegated(t));
   const todayFocusList=[...focusList,...todayList.filter(t=>!t.focus)];
-  if(rhTab==='focus')rhTab='today';
   const tabs=[
     ['today',`Today & Focus (${todayFocusList.length})`],
     ['waiting',`Waiting (${waitingList.length})`],
@@ -3919,11 +3918,12 @@ async function openReminderHub(){
     html+=`<div role="tabpanel" id="rh-panel-waiting">${secHtml}</div>`;
   }else{
     const groupsAll=[
+      ['Overdue',openTasks.filter(t=>{const d=dueOf(t);return d&&d<td})],
       ['Today',openTasks.filter(t=>dueOf(t)===td)],
       ['Tomorrow',openTasks.filter(t=>dueOf(t)===tm)],
-      ['This month',openTasks.filter(t=>{const d=dueOf(t);return d&&d.slice(0,7)===month&&d!==td&&d!==tm})],
+      ['This month',openTasks.filter(t=>{const d=dueOf(t);return d&&d.slice(0,7)===month&&d!==td&&d!==tm&&d>=td})],
       ['Next month',openTasks.filter(t=>dueOf(t).slice(0,7)===nextM)],
-      ['Remaining',openTasks.filter(t=>{const d=dueOf(t);return !d||(d.slice(0,7)!==month&&d.slice(0,7)!==nextM)})]
+      ['Remaining',openTasks.filter(t=>{const d=dueOf(t);return !d||(d.slice(0,7)!==month&&d.slice(0,7)!==nextM&&d>=td)})]
     ];
     const secHtml=groupsAll.map(([title,items])=>items.length?section('all-'+title.toLowerCase().replace(' ',''),title,items.map(asEntry),false,'','',{}):'').join('')||emptyHtml;
     html+=`<div role="tabpanel" id="rh-panel-all">${secHtml}</div>`;
@@ -4089,7 +4089,7 @@ async function openReminderHub(){
     e.stopPropagation();
     const n=await dbGet('nodes',b.dataset.hubFlowFocus);if(!n)return;
     n.focus=!n.focus;
-    if(rhTab==='focus'&&!n.focus)b.closest('.rem-hub-row')?.remove();
+    if(rhTab==='today'&&!n.focus&&!isTaskTodayOrOver(n))b.closest('.rem-hub-row')?.remove();
     await dbPut('nodes',n);
     if(S.module==='flows')await refreshFlow(n.diagramId);
     scheduleReminderScan(true);await openReminderHub();renderRemBarSummary();
@@ -4098,7 +4098,7 @@ async function openReminderHub(){
     e.stopPropagation();
     const id=b.dataset.hubFocus;
     const row=b.closest('.rem-hub-row');
-    await toggleTaskFocus(id,{removeRowIfUnfocused:getRemHubTab()==='focus',rowEl:row});
+    await toggleTaskFocus(id,{removeRowIfUnfocused:getRemHubTab()==='today',rowEl:row});
     if(document.getElementById('global-side-sheet')?.classList.contains('open'))await openReminderHub();
     if(S.module==='workspace')renderWorkspace();
   });
@@ -4128,7 +4128,7 @@ try{
     wireQuickAdd(body,{
       idPrefix:'rh-add',
       source:'reminder',
-      focus:()=>getRemHubTab()==='focus',
+      focus:()=>getRemHubTab()==='today',
       resolveDue:(choice)=>choice==='tomorrow'?dayOff(1):(window.__rhAddDue==='tomorrow'?dayOff(1):now().slice(0,10)),
       toast:'Task added · find it under Tasks',
       onCreated:async()=>{
@@ -7567,11 +7567,11 @@ function renderRailColumn(root){
         ${[['today','Today & Focus'],['waiting','Waiting'],['all','All']].map(([k,l])=>`<button type="button" class="pc-capsule ${f===k?'is-selected':''}" data-rail-rem="${k}">${l}</button>`).join('')}
       </div></div>
       <div class="pc-rail-tl">${(()=>{
-        const due=t=>(t.fields?.dueDate||'').slice(0,10);
+        const due=t=>(typeof taskEffectiveDueDate==='function'?taskEffectiveDueDate(t):(t.fields?.dueDate||'')).toString().slice(0,10);
         const td=now().slice(0,10), tm=dayOff(1), month=td.slice(0,7);
         const nm=(()=>{const d=new Date();d.setMonth(d.getMonth()+1);return d.toISOString().slice(0,7)})();
         const groups=f==='all'
-          ? [['Today',list.filter(t=>due(t)===td)],['Tomorrow',list.filter(t=>due(t)===tm)],['This month',list.filter(t=>{const d=due(t);return d&&d.slice(0,7)===month&&d!==td&&d!==tm})],['Next month',list.filter(t=>due(t).slice(0,7)===nm)],['Remaining',list.filter(t=>{const d=due(t);return !d||(d.slice(0,7)!==month&&d.slice(0,7)!==nm)})]]
+          ? [['Overdue',list.filter(t=>{const d=due(t);return d&&d<td})],['Today',list.filter(t=>due(t)===td)],['Tomorrow',list.filter(t=>due(t)===tm)],['This month',list.filter(t=>{const d=due(t);return d&&d.slice(0,7)===month&&d!==td&&d!==tm&&d>=td})],['Next month',list.filter(t=>due(t).slice(0,7)===nm)],['Remaining',list.filter(t=>{const d=due(t);return !d||(d.slice(0,7)!==month&&d.slice(0,7)!==nm&&(!d||d>=td))})]]
           : [['Items',list]];
         return groups.map(([title,items])=>items.length?`<div class="pc-rail-sec"><div class="pc-rail-sec-h">${title}<span>${items.length}</span></div>${items.slice(0,30).map(t=>`<button type="button" class="pc-tree-kid" data-tree-task="${t.id}">${t.focus?'★ ':''}${esc(t.title||'Untitled')}</button>`).join('')}</div>`:'').join('')||'<div class="pc-tree-empty">Nothing here</div>';
       })()}</div>`;
