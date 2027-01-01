@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=7.6.11" />
-<script src="./vendor/tiptap-note-editor.js?v=7.6.11" defer></script>
-<script src="./vendor/cytoscape.min.js?v=7.6.11" defer></script>
-<script src="./src/ui-components.js?v=7.6.11" defer></script>
-<script src="./src/tasks-hub.js?v=7.6.11" defer></script>
-<script src="./src/project-map.js?v=7.6.11" defer></script>
-<script src="./src/table-export.js?v=7.6.11" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=7.6.11" />
-<link rel="stylesheet" href="./styles/components.css?v=7.6.11" />
+<link rel="manifest" href="./manifest.webmanifest?v=7.6.12" />
+<script src="./vendor/tiptap-note-editor.js?v=7.6.12" defer></script>
+<script src="./vendor/cytoscape.min.js?v=7.6.12" defer></script>
+<script src="./src/ui-components.js?v=7.6.12" defer></script>
+<script src="./src/tasks-hub.js?v=7.6.12" defer></script>
+<script src="./src/project-map.js?v=7.6.12" defer></script>
+<script src="./src/table-export.js?v=7.6.12" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=7.6.12" />
+<link rel="stylesheet" href="./styles/components.css?v=7.6.12" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2680,7 +2680,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:7,major:6,minor:11,build:'20270101.1620'};
+const APP_VER={significant:7,major:6,minor:12,build:'20270101.1634'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -8044,16 +8044,16 @@ async function renderWorkspace(){
       <div class="sl-nav-item pc-rail-opens ${S.railCol==='projects'?'on':''}" data-rail="projects" title="Projects" role="button" tabindex="0">${ico('folder',16)}<span class="sl-nav-txt">Projects</span><span class="pc-rail-chev" aria-hidden="true">›</span></div>
       <div class="sl-nav-item pc-rail-opens ${S.railCol==='reminder'?'on':''}" data-rail="reminder" title="Reminder" role="button" tabindex="0">${ico('bell',16)}<span class="sl-nav-txt">Reminder</span><span class="pc-rail-chev" aria-hidden="true">›</span></div>
       <div class="sl-nav-item pc-rail-opens ${S.railCol==='pin'?'on':''}" data-rail="pin" title="Pin" role="button" tabindex="0">${ico('pin',16)}<span class="sl-nav-txt">Pin</span></div>
-      <div class="sl-nav-item ${S.wsView==='flows'?'on':''}" data-wsv="flows" title="Flow's Notes" role="button" tabindex="0">${ico('note',16)}<span class="sl-nav-txt">Flow's Notes</span></div>
-      <div class="sl-nav-item ${S.wsView==='tasks'?'on':''}" data-wsv="tasks" title="Tasks" role="button" tabindex="0">${ico('checkSq',16)}<span class="sl-nav-txt">Tasks</span></div>
-      <div class="sl-nav-item ${S.wsView==='memos'?'on':''}" data-wsv="memos" title="Notes" role="button" tabindex="0">${ico('note',16)}<span class="sl-nav-txt">Notes</span></div>
+      <div class="sl-nav-item ${S.wsView==='flows'&&!S.railCol?'on':''}" data-wsv="flows" title="Flow's Notes" role="button" tabindex="0">${ico('note',16)}<span class="sl-nav-txt">Flow's Notes</span></div>
+      <div class="sl-nav-item ${S.wsView==='tasks'&&!S.railCol?'on':''}" data-wsv="tasks" title="Tasks" role="button" tabindex="0">${ico('checkSq',16)}<span class="sl-nav-txt">Tasks</span></div>
+      <div class="sl-nav-item ${S.wsView==='memos'&&!S.railCol?'on':''}" data-wsv="memos" title="Notes" role="button" tabindex="0">${ico('note',16)}<span class="sl-nav-txt">Notes</span></div>
       <button type="button" class="pc-device-tip" id="pc-device-tip-btn" title="點擊命名此裝置" aria-label="Name this device">
         <span class="pc-device-dot"></span>
         <span class="sl-nav-txt">${typeof getDeviceLabel==='function'?esc(getDeviceLabel()):'Device'}</span>
       </button>
     </aside>
 
-    <aside class="pc-rail-col" id="pc-rail-col" ${S.railCol?'':'hidden'} style="width:${S.railColW||280}px;flex-basis:${S.railColW||280}px" aria-label="Side column">
+    <aside class="pc-rail-col" id="pc-rail-col" ${S.railCol?'':'hidden'} aria-label="Side column">
       <div class="pc-rail-resize" id="pc-rail-resize" title="Drag to resize"></div>
       <div class="pc-rail-col-hd">
         <strong>${({projects:'Projects',reminder:'Reminder',tags:'Tags',pin:'Pin'})[S.railCol]||''}</strong>
@@ -8061,7 +8061,7 @@ async function renderWorkspace(){
       </div>
       <div class="pc-rail-col-bd" id="pc-rail-col-bd"></div>
     </aside>
-    <section class="sl-list-pane">
+    <section class="sl-list-pane" ${S.railCol?'hidden':''}>
       <div class="sl-list-head">
         <div class="sl-list-title">
           <h2 style="flex-shrink:0">${esc(viewTitles[S.wsView]||'Workspace')}</h2>
@@ -8174,7 +8174,7 @@ async function renderWorkspace(){
   root.querySelector('#cc-bd')?.addEventListener('click',()=>{S.commentsOpen=false;renderWorkspace()});
   root.querySelectorAll('[data-ws-tag]').forEach(el=>el.onclick=()=>{const tg=el.dataset.wsTag;S.wsTag=(S.wsTag===tg?'':tg);S.drawerOpen=false;renderWorkspace()});
   root.querySelectorAll('[data-wsv]').forEach(el=>el.onclick=async()=>{
-    S.wsView=el.dataset.wsv;S.activeId=null;S.drawerOpen=false;
+    S.railCol=null;S.wsView=el.dataset.wsv;S.activeId=null;S.drawerOpen=false;
     if(el.dataset.wsv==='all'){S.wsProj='all';S.wsStatus='open'} // All Actions: open/active only by default
     if(el.dataset.wsv==='tasks'){S.wsProj='all';S.wsStatus='open';S.wsTag=''} // unassigned reminder tasks
     if(el.dataset.wsv==='followup'){S.wsStatus='open';S.wsProj='all';S.wsTag=''}
