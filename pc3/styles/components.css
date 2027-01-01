@@ -5503,4 +5503,39 @@ html[data-theme="dark"] .upd-bar {
   border-radius: 4px;
 }
 
+/* ===== v7.6.16 Reminder Column Calendar Refresher & Week/Month Switcher ===== */
+.pc-cal-hd-r {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.pc-rail-cal-ref {
+  width: 26px !important;
+  height: 26px !important;
+  min-width: 26px !important;
+  min-height: 26px !important;
+  padding: 0 !important;
+}
+.pc-rail-cal-ctrls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 2px 0 4px;
+  min-width: 0;
+}
+.pc-rail-cal-ctrls .pc-float-dock {
+  max-width: 100%;
+}
+.pc-rail-cal-ctrls .pc-capsule {
+  min-height: 28px;
+  height: 28px;
+  padding: 0 7px;
+  font-size: 11px;
+}
+.pc-rail-cal-ctrls .pc-capsule:not(.is-selected) .pc-capsule-label {
+  display: none;
+}
+
+
 

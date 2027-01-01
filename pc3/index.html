@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=7.6.15" />
-<script src="./vendor/tiptap-note-editor.js?v=7.6.15" defer></script>
-<script src="./vendor/cytoscape.min.js?v=7.6.15" defer></script>
-<script src="./src/ui-components.js?v=7.6.15" defer></script>
-<script src="./src/tasks-hub.js?v=7.6.15" defer></script>
-<script src="./src/project-map.js?v=7.6.15" defer></script>
-<script src="./src/table-export.js?v=7.6.15" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=7.6.15" />
-<link rel="stylesheet" href="./styles/components.css?v=7.6.15" />
+<link rel="manifest" href="./manifest.webmanifest?v=7.6.16" />
+<script src="./vendor/tiptap-note-editor.js?v=7.6.16" defer></script>
+<script src="./vendor/cytoscape.min.js?v=7.6.16" defer></script>
+<script src="./src/ui-components.js?v=7.6.16" defer></script>
+<script src="./src/tasks-hub.js?v=7.6.16" defer></script>
+<script src="./src/project-map.js?v=7.6.16" defer></script>
+<script src="./src/table-export.js?v=7.6.16" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=7.6.16" />
+<link rel="stylesheet" href="./styles/components.css?v=7.6.16" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2683,7 +2683,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:7,major:6,minor:15,build:'20270101.1756'};
+const APP_VER={significant:7,major:6,minor:16,build:'20270101.1812'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -2911,8 +2911,21 @@ function renderReminderCalendar(dayAttr){
   const lbl=base.toLocaleString(undefined,{month:'short',year:'numeric'});
   const prev=dayAttr==='rh-day'?'rh-cal-prev':'pc-rail-cal-prev';
   const next=dayAttr==='rh-day'?'rh-cal-next':'pc-rail-cal-next';
-  const togBtn=isRail?`<button type="button" class="pc-btn pc-btn--ghost pc-btn--sm pc-rail-cal-tog" id="pc-rail-cal-toggle" aria-expanded="${expanded?'true':'false'}" title="${expanded?'Collapse to week':'Expand to month'}" aria-label="${expanded?'Collapse to week':'Expand to month'}">${expanded?'▴':'▾'}</button>`:'';
-  return `<div class="pc-cal ${expanded?'is-month':'is-week'}"><div class="pc-cal-hd"><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="${prev}" aria-label="Previous">‹</button><strong>${esc(lbl)}</strong>${togBtn}<button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="${next}" aria-label="Next">›</button></div><div class="v95-cal-dow"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div><div class="v95-cal-grid ${expanded?'is-month':'is-week'}">${cells}</div></div>`;
+  const refBtn=isRail?`<button type="button" class="pc-btn pc-btn--ghost pc-icon-btn pc-rail-cal-ref" id="pc-rail-cal-refresh" title="Refresh reminders" aria-label="Refresh reminders">${ico('refresh',13)}</button>`:'';
+  const ctrlsHtml=isRail?`<div class="v95-cal-ctrls pc-rail-cal-ctrls">
+    <div class="pc-float-dock v95-cal-switch">
+      <div class="pc-capsule-row" role="group" aria-label="Calendar view">
+        <button type="button" data-rail-cal-mode="week" class="pc-capsule ${!expanded?'is-selected':''}" aria-pressed="${!expanded?'true':'false'}" aria-label="Week" title="Week">${ico('list',14)}<span class="pc-capsule-label">Week</span></button>
+        <button type="button" data-rail-cal-mode="month" class="pc-capsule ${expanded?'is-selected':''}" aria-pressed="${expanded?'true':'false'}" aria-label="Month" title="Month">${ico('table',14)}<span class="pc-capsule-label">Month</span></button>
+      </div>
+    </div>
+    <div class="pc-float-dock v95-cal-today-dock">
+      <div class="pc-capsule-row">
+        <button type="button" id="pc-rail-cal-today" class="pc-capsule ${sel===td?'is-selected':''}" aria-pressed="${sel===td?'true':'false'}" aria-label="Today" title="Today">${ico('cal',14)}<span class="pc-capsule-label">Today</span></button>
+      </div>
+    </div>
+  </div>`:'';
+  return `<div class="pc-cal ${expanded?'is-month':'is-week'}"><div class="pc-cal-hd"><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="${prev}" aria-label="Previous">‹</button><strong>${esc(lbl)}</strong><span class="pc-cal-hd-r">${refBtn}<button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="${next}" aria-label="Next">›</button></span></div>${ctrlsHtml}<div class="v95-cal-dow"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div><div class="v95-cal-grid ${expanded?'is-month':'is-week'}">${cells}</div></div>`;
 }
 function reminderDue(t){return (typeof taskEffectiveDueDate==='function'?taskEffectiveDueDate(t):(t?.fields?.dueDate||'')).toString().slice(0,10)}
 function reminderGroups(list){
@@ -3771,11 +3784,11 @@ function openHubTriageDock(taskId,opts={}){
         const fu=sheet.querySelector('#rh-dock-followup')?.value||defFu;
         close();
         const snap=await delegateTask(t.id,who,fu);
+        await refreshWorkspaceData();
         showHubUndoToast(`Delegated to ${who}`,snap);
         if(document.getElementById('global-side-sheet')?.classList.contains('open'))await openReminderHub();
         renderRemBarSummary();
-        if(S.module==='dashboard')await renderDashboard();
-        if(S.module==='workspace')renderWorkspace();
+        await render();
       };
       setTimeout(()=>sheet.querySelector('#rh-dock-assignee')?.focus?.(),20);
       return;
@@ -3814,11 +3827,11 @@ function openHubTriageDock(taskId,opts={}){
         const iso=!isNaN(dt.getTime())?dt.toISOString():new Date(Date.now()+3600000).toISOString();
         close();
         const snap=await rescheduleTask(t.id,selDate,tmVal,{fromSnooze:true,snoozeUntil:iso});
+        await refreshWorkspaceData();
         showHubUndoToast(`Snoozed to ${selDate} ${tmVal}`,snap);
         if(document.getElementById('global-side-sheet')?.classList.contains('open'))await openReminderHub();
         renderRemBarSummary();
-        if(S.module==='dashboard')await renderDashboard();
-        if(S.module==='workspace')renderWorkspace();
+        await render();
       };
       return;
     }
@@ -5091,6 +5104,7 @@ function openModal(title,body,{onSave,onCancel,saveLabel='Save',cancelLabel='Can
   const close=()=>{
     document.removeEventListener('keydown',onKey,true);
     m.hidden=true;m.classList.remove('center');m.innerHTML='';
+    if(typeof clearMobileDrawerBackdrops==='function')clearMobileDrawerBackdrops();
     if(!saved&&typeof onCancel==='function')try{onCancel()}catch(_){}
     if(prevFocus&&typeof prevFocus.focus==='function'&&document.contains(prevFocus))try{prevFocus.focus()}catch(_){}
   };
@@ -5369,11 +5383,19 @@ function showShortcutsModal(){
   `,{hideSave:true,center:true});
 }
 
+function clearMobileDrawerBackdrops(){
+  S.mobSideOpen=false;
+  S.drawerOpen=false;
+  document.querySelectorAll('.sl-side.open,.fl-side.open,.side-sheet-bd.open').forEach(x=>x.classList.remove('open'));
+  document.querySelectorAll('.sl-side-backdrop.show,.pc-sidebar-bd.show').forEach(x=>x.classList.remove('show'));
+  document.getElementById('btn-mob-menu')?.setAttribute('aria-expanded','false');
+}
 function closeGlobalSideSheet(){
   const s=document.getElementById('global-side-sheet'),bd=document.getElementById('global-side-bd');
   if(s){s.classList.remove('open','rem-hub-sheet');s.removeAttribute('aria-modal');s.removeAttribute('aria-label');document.getElementById('global-side-body').innerHTML=''}
   if(bd)bd.hidden=true;
   if(S.commentsOpen){S.commentsOpen=false;if(typeof syncChrome==='function')syncChrome()}
+  clearMobileDrawerBackdrops();
   document.body.classList.remove('rh-open');
   try{if(typeof window.__remHubFocusRestore==='function')window.__remHubFocusRestore()}catch{}
 }
@@ -7741,15 +7763,20 @@ function renderRailColumn(root){
     return;
   }
 }
+function syncOpenRailColumn(){
+  if(!S.railCol)return;
+  const pane=document.querySelector('.pane.on');
+  if(!pane||!pane.querySelector('#pc-rail-col-bd'))return;
+  renderRailColumn(pane);
+  bindRailBody(pane);
+}
 function wireRailColumn(root){
   const redraw=()=>{ renderRailColumn(root); bindRailBody(root); };
   const compact=window.innerWidth<=767||(window.innerWidth<=1024&&window.innerHeight>window.innerWidth);
   root.querySelectorAll('[data-rail]').forEach(el=>el.onclick=()=>{
     const k=el.dataset.rail;
     if(compact){
-      S.mobSideOpen=false;
-      S.drawerOpen=false;
-      document.querySelectorAll('.sl-side.open,.fl-side.open,.side-sheet-bd.open').forEach(x=>x.classList.remove('open'));
+      clearMobileDrawerBackdrops();
       if(k==='projects'){openProjectManager();return}
       if(k==='reminder'){openReminderHub();return}
       if(k==='pin'){openPinSheet();return}
@@ -7875,7 +7902,9 @@ function bindRailBody(root){
     if(inp){inp.focus();try{inp.setSelectionRange(pos,pos)}catch(_){}}
   });
   root.querySelectorAll('[data-rail-day]').forEach(b=>b.onclick=()=>{S.railRemDay=b.dataset.railDay;window.__railQaDue=null;S.railRemFilter='today';render()});
-  root.querySelector('#pc-rail-cal-toggle')?.addEventListener('click',()=>{S.railCalExpanded=!S.railCalExpanded;render()});
+  root.querySelectorAll('[data-rail-cal-mode]').forEach(b=>b.onclick=()=>{S.railCalExpanded=(b.dataset.railCalMode==='month');render()});
+  root.querySelector('#pc-rail-cal-today')?.addEventListener('click',()=>{S.railRemDay=null;S.railCalMonth=null;window.__railQaDue=null;S.railRemFilter='today';render()});
+  root.querySelector('#pc-rail-cal-refresh')?.addEventListener('click',async()=>{await refreshWorkspaceData();if(typeof renderRemBarSummary==='function')renderRemBarSummary();render();toast('Refreshed')});
   root.querySelector('#pc-rail-cal-prev')?.addEventListener('click',()=>{const d=S.railCalMonth?new Date(S.railCalMonth):new Date((S.railRemDay||now().slice(0,10))+'T12:00:00');if(S.railCalExpanded)d.setMonth(d.getMonth()-1);else d.setDate(d.getDate()-7);S.railCalMonth=d.toISOString();render()});
   root.querySelector('#pc-rail-cal-next')?.addEventListener('click',()=>{const d=S.railCalMonth?new Date(S.railCalMonth):new Date((S.railRemDay||now().slice(0,10))+'T12:00:00');if(S.railCalExpanded)d.setMonth(d.getMonth()+1);else d.setDate(d.getDate()+7);S.railCalMonth=d.toISOString();render()});
   let pinFrom=null;
@@ -7930,6 +7959,7 @@ function bindRailBody(root){
     if(!t)return;
     const done=!isTaskDone(t);
     await toggleTaskComplete(id,done);
+    await refreshWorkspaceData();
     toast(done?'Completed':'Reopened');
     if(typeof renderRemBarSummary==='function')renderRemBarSummary();
     render();
@@ -7947,6 +7977,7 @@ function bindRailBody(root){
     e.stopPropagation();
     const id=b.dataset.railFocus;
     await toggleTaskFocus(id);
+    await refreshWorkspaceData();
     if(typeof renderRemBarSummary==='function')renderRemBarSummary();
     render();
     requestAnimationFrame(()=>{
@@ -7972,7 +8003,7 @@ function openRailTaskMenu(taskId,anchorEl){
     <button type="button" class="pc-menu-item" role="menuitem" data-rtm="done"><span class="hcm-ico">${ico('check',15)}</span><span>${isDone?'Reopen':'Complete'}</span></button>
     <button type="button" class="pc-menu-item" role="menuitem" data-rtm="today"><span class="hcm-ico">${ico('cal',15)}</span><span>Set Today</span></button>
     <button type="button" class="pc-menu-item" role="menuitem" data-rtm="snooze"><span class="hcm-ico">${ico('clock',15)}</span><span>Snooze…</span></button>
-    <button type="button" class="pc-menu-item" role="menuitem" data-rtm="open"><span class="hcm-ico">${ico('extWin',15)}</span><span>Open detail</span></button>
+    <button type="button" class="pc-menu-item" role="menuitem" data-rtm="delegate"><span class="hcm-ico">${ico('user',15)}</span><span>Delegate…</span></button>
     <div class="pc-menu-sep" role="separator"></div>
     <button type="button" class="pc-menu-item pc-menu-item--danger" role="menuitem" data-rtm="delete"><span class="hcm-ico">${ico('trash',15)}</span><span>Delete</span></button>`;
   document.body.appendChild(menu);
@@ -7990,6 +8021,7 @@ function openRailTaskMenu(taskId,anchorEl){
     closeHubCardMenu();
     if(act==='done'){
       await toggleTaskComplete(t.id,!isDone);
+      await refreshWorkspaceData();
       toast(isDone?'Reopened':'Completed');
       if(typeof renderRemBarSummary==='function')renderRemBarSummary();
       render();
@@ -8009,7 +8041,7 @@ function openRailTaskMenu(taskId,anchorEl){
       return;
     }
     if(act==='snooze'){openHubTriageDock(t.id,{sub:'snooze'});return}
-    if(act==='open'){S.module='workspace';S.activeId=t.id;S.drawerOpen=false;render();return}
+    if(act==='delegate'){openHubTriageDock(t.id,{sub:'delegate'});return}
     if(act==='delete'){
       if(!confirm(`Move "${t.title||'task'}" to Recycle Bin?`))return;
       await dbDel('tasks',t.id);
@@ -9988,6 +10020,7 @@ async function renderDetailPane(host,optTaskId){
       const ix=S.allTasks.findIndex(t=>t.id===taskId);
       if(ix>=0)S.allTasks[ix]=task; else S.allTasks.push(task);
     }
+    if(typeof syncOpenRailColumn==='function')syncOpenRailColumn();
     await syncTaskToWalkTodos(task);
     if(detSeq!==host._detRenderSeq||host._taskId!==taskId)return;
     setSaveSt('saved');
