@@ -4255,11 +4255,7 @@ button.pc-btn,
     z-index: 2;
   }
   .pc-rail-resize:hover { background: color-mix(in oklch, var(--pc-brand) 25%, transparent); }
-  @media (min-width: 768px) {
-    .sl-side:not(.pinned) .sl-nav-txt { display: none; }
-    .sl-side:not(.pinned) .sl-nav-item { width: 44px; min-height: 44px; justify-content: center; padding: 0; }
-    .sl-side:not(.pinned) { width: 64px; }
-  }
+
 }
 
 /* ===== v7.3.4 Complete rail column ===== */
@@ -4432,7 +4428,7 @@ button.pc-btn,
 
 /* ===== v7.6.0 unified rail ===== */
 @layer components {
-  .sl-side { width: 84px !important; }
+  .sl-side { width: 84px; }
   .sl-side .sl-nav-item {
     flex-direction: column;
     align-items: center;
@@ -4540,4 +4536,32 @@ button.pc-btn,
 }
 @media (min-width: 1024px) {
   .sl-side { width: 84px !important; }
+}
+
+/* ===== v7.6.4 scroll + one menu width ===== */
+@layer components {
+  .global-side-sheet.rem-hub-sheet .drawer-b { overflow: hidden; }
+  .rem-hub-scroll { overflow-y: auto; }
+  .pc-rail-col-bd { overflow-y: auto; }
+}
+@media (max-width: 1023px) {
+  html[data-ui-set] .sl-side,
+  html[data-ui-set="compact"] .sl-side.open,
+  html[data-ui-set="compact"] .sl-side,
+  .sl-side.open,
+  .sl-side {
+    width: 220px !important;
+    min-width: 220px !important;
+    max-width: 78vw !important;
+    --tree-w: 220px;
+  }
+  .sl-side .sl-nav-txt,
+  .sl-side:not(.pinned) .sl-nav-txt {
+    display: block !important;
+    opacity: 1 !important;
+    width: auto !important;
+    overflow: visible !important;
+    white-space: nowrap !important;
+    font-size: 13px !important;
+  }
 }
