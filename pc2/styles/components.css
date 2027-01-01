@@ -4560,8 +4560,125 @@ button.pc-btn,
     display: block !important;
     opacity: 1 !important;
     width: auto !important;
-    overflow: visible !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
     white-space: nowrap !important;
     font-size: 13px !important;
+  }
+}
+
+/* ===== v7.6.5 mobile full-height overlay drawer + single-row items ===== */
+@media (max-width: 767px) {
+  html[data-ui-set] .sl-side,
+  html[data-ui-set="compact"] .sl-side,
+  .sl-side {
+    position: fixed !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    width: min(82vw, 310px) !important;
+    min-width: 0 !important;
+    max-width: min(82vw, 310px) !important;
+    height: 100dvh;
+    max-height: 100dvh;
+    z-index: 250 !important;
+    transform: translateX(-105%) !important;
+    visibility: hidden;
+    pointer-events: none;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding: max(12px, env(safe-area-inset-top, 0px)) 12px max(24px, env(safe-area-inset-bottom, 0px)) !important;
+    border-radius: 0 20px 20px 0;
+    align-items: stretch !important;
+    background: var(--surface) !important;
+    box-shadow: var(--md-elev-3);
+    box-sizing: border-box;
+    --tree-w: min(82vw, 310px);
+  }
+  html[data-ui-set] .sl-side.pinned:not(.open),
+  html[data-ui-set="compact"] .sl-side.pinned:not(.open) {
+    transform: translateX(-105%) !important;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  html[data-ui-set] .sl-side.open,
+  html[data-ui-set="compact"] .sl-side.open,
+  .sl-side.open {
+    transform: translateX(0) !important;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .sl-side-backdrop.show,
+  .pc-sidebar-bd.show {
+    display: block !important;
+    position: fixed !important;
+    inset: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 240 !important;
+    background: rgba(19, 28, 28, .36);
+  }
+  .sl-side .nav-sec-lbl.sl-rail-hide {
+    display: block !important;
+  }
+  .sl-side .sl-nav-item {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 44px;
+    padding: 8px 12px !important;
+    text-align: left !important;
+    box-sizing: border-box;
+  }
+  .sl-side .sl-nav-item > svg,
+  .sl-side .sl-nav-item > .ico {
+    flex-shrink: 0 !important;
+  }
+  .sl-side .sl-nav-item .sl-nav-txt,
+  .sl-side:not(.pinned) .sl-nav-item .sl-nav-txt {
+    display: block !important;
+    opacity: 1 !important;
+    flex: 1 1 auto !important;
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    font-size: 13.5px !important;
+    line-height: 1.3 !important;
+    text-align: left !important;
+  }
+  .sl-side .sl-nav-item .pc-rail-chev,
+  .sl-side .sl-nav-item .cnt {
+    flex-shrink: 0 !important;
+  }
+  .sl-side .sl-sec {
+    width: 100%;
+    min-width: 0;
+    gap: 8px;
+    box-sizing: border-box;
+  }
+  .sl-side .sl-sec > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sl-side .sc-empty {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sl-side .pc-device-tip {
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    box-sizing: border-box;
   }
 }
