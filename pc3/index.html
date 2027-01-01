@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=7.6.12" />
-<script src="./vendor/tiptap-note-editor.js?v=7.6.12" defer></script>
-<script src="./vendor/cytoscape.min.js?v=7.6.12" defer></script>
-<script src="./src/ui-components.js?v=7.6.12" defer></script>
-<script src="./src/tasks-hub.js?v=7.6.12" defer></script>
-<script src="./src/project-map.js?v=7.6.12" defer></script>
-<script src="./src/table-export.js?v=7.6.12" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=7.6.12" />
-<link rel="stylesheet" href="./styles/components.css?v=7.6.12" />
+<link rel="manifest" href="./manifest.webmanifest?v=7.6.13" />
+<script src="./vendor/tiptap-note-editor.js?v=7.6.13" defer></script>
+<script src="./vendor/cytoscape.min.js?v=7.6.13" defer></script>
+<script src="./src/ui-components.js?v=7.6.13" defer></script>
+<script src="./src/tasks-hub.js?v=7.6.13" defer></script>
+<script src="./src/project-map.js?v=7.6.13" defer></script>
+<script src="./src/table-export.js?v=7.6.13" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=7.6.13" />
+<link rel="stylesheet" href="./styles/components.css?v=7.6.13" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2680,7 +2680,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:7,major:6,minor:12,build:'20270101.1634'};
+const APP_VER={significant:7,major:6,minor:13,build:'20270101.1708'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -7726,11 +7726,6 @@ function wireRailColumn(root){
       if(k==='pin'){openPinSheet();return}
       return;
     }
-    if(k==='projects'&&window.innerWidth>=960){
-      S.railCol='projects';
-      render();
-      return;
-    }
     S.railCol=S.railCol===k?null:k;
     render();
   });
@@ -8057,7 +8052,9 @@ async function renderWorkspace(){
       <div class="pc-rail-resize" id="pc-rail-resize" title="Drag to resize"></div>
       <div class="pc-rail-col-hd">
         <strong>${({projects:'Projects',reminder:'Reminder',tags:'Tags',pin:'Pin'})[S.railCol]||''}</strong>
-        ${S.railCol!=='projects'?`<span style="margin-left:auto;display:flex;align-items:center;gap:4px"><button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="pc-rail-close" title="Close" aria-label="Close column">${ico('x',14)}</button></span>`:''}
+        <span style="margin-left:auto;display:flex;align-items:center;gap:4px">
+          <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="pc-rail-close" title="Close" aria-label="Close column">${ico('x',14)}</button>
+        </span>
       </div>
       <div class="pc-rail-col-bd" id="pc-rail-col-bd"></div>
     </aside>
@@ -12939,7 +12936,9 @@ function renderFlows(){
     <aside class="pc-rail-col" id="pc-rail-col" ${S.railCol?'':'hidden'} style="width:${S.railColW||280}px;flex-basis:${S.railColW||280}px" aria-label="Side column">
       <div class="pc-rail-resize" id="pc-rail-resize" title="Drag to resize"></div>
       <div class="pc-rail-col-hd"><strong>${({projects:'Projects',reminder:'Reminder',tags:'Tags',pin:'Pin'})[S.railCol]||''}</strong>
-        ${S.railCol!=='projects'?`<span style="margin-left:auto;display:flex;align-items:center;gap:4px"><button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="pc-rail-close" title="Close" aria-label="Close column">${ico('x',14)}</button></span>`:''}
+        <span style="margin-left:auto;display:flex;align-items:center;gap:4px">
+          <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="pc-rail-close" title="Close" aria-label="Close column">${ico('x',14)}</button>
+        </span>
       </div>
       <div class="pc-rail-col-bd" id="pc-rail-col-bd"></div>
     </aside>
