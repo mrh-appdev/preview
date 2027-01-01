@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=7.6.6" />
-<script src="./vendor/tiptap-note-editor.js?v=7.6.6" defer></script>
-<script src="./vendor/cytoscape.min.js?v=7.6.6" defer></script>
-<script src="./src/ui-components.js?v=7.6.6" defer></script>
-<script src="./src/tasks-hub.js?v=7.6.6" defer></script>
-<script src="./src/project-map.js?v=7.6.6" defer></script>
-<script src="./src/table-export.js?v=7.6.6" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=7.6.6" />
-<link rel="stylesheet" href="./styles/components.css?v=7.6.6" />
+<link rel="manifest" href="./manifest.webmanifest?v=7.6.7" />
+<script src="./vendor/tiptap-note-editor.js?v=7.6.7" defer></script>
+<script src="./vendor/cytoscape.min.js?v=7.6.7" defer></script>
+<script src="./src/ui-components.js?v=7.6.7" defer></script>
+<script src="./src/tasks-hub.js?v=7.6.7" defer></script>
+<script src="./src/project-map.js?v=7.6.7" defer></script>
+<script src="./src/table-export.js?v=7.6.7" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=7.6.7" />
+<link rel="stylesheet" href="./styles/components.css?v=7.6.7" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2680,7 +2680,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:7,major:6,minor:6,build:'20270101.1417'};
+const APP_VER={significant:7,major:6,minor:7,build:'20270101.1435'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -7502,6 +7502,24 @@ function openPhoneCaptureSheet(opts={}){
 
 
 
+async function createFlowInProject(projId){
+  const targetProj=(projId?(S.projects||[]).find(p=>p.id===projId):null)||(S.railTreeOpen?(S.projects||[]).find(p=>p.id===S.railTreeOpen):null)||S.project||(S.projects||[])[0];
+  if(!targetProj){toast('Create a project first');if(typeof openProjectManager==='function')openProjectManager();return}
+  const existing=(S._diagsBlCache||S.diagrams||[]).filter(d=>d.projectId===targetProj.id);
+  const t=prompt('Walkthrough name','Walkthrough '+(existing.length+1));
+  if(!t||!t.trim())return;
+  const d={id:uid('flow'),projectId:targetProj.id,title:t.trim(),locked:true,viewport:{panX:40,panY:40,zoom:1}};
+  await dbPut('diagrams',d);
+  await dbPut('layers',{id:uid('layer'),diagramId:d.id,projectId:targetProj.id,name:'Main process',visible:true,order:0});
+  await dbPut('layers',{id:uid('layer'),diagramId:d.id,projectId:targetProj.id,name:'Ink / Sketch',visible:true,order:1,isInkLayer:true});
+  S.project=targetProj;S.wsProj=targetProj.id;S.module='flows';
+  S._diagsBlCache=await dbAll('diagrams');
+  await refreshFlow(d.id);
+  await refreshSnapshots();
+  await saveUI();
+  render();
+}
+
 function renderRailColumn(root){
   const bd=root.querySelector('#pc-rail-col-bd');
   if(!bd)return;
@@ -7512,7 +7530,7 @@ function renderRailColumn(root){
       dbAll('diagrams').then(list=>{S._diagsBlCache=list||[];render()}).catch(()=>{});
     }
     const st=S.railProjStatus||'all';
-    const statuses=[['all','All'],['active','Active'],['on-hold','On-hold'],['not-started','Not started'],['completed','Completed']];
+    const statuses=[['all','All','list'],['active','Active','checkSq'],['on-hold','On-hold','clock'],['not-started','Not started','openCircle'],['completed','Completed','check']];
     const projs=(S.projects||[]).filter(pr=>{
       const s=(pr.status||'active').toLowerCase();
       if(st==='all')return true;
@@ -7522,17 +7540,33 @@ function renderRailColumn(root){
       return s==='active';
     });
     const openId=S.railTreeOpen;
-    bd.innerHTML=`<div class="pc-float-dock pc-rail-status"><div class="pc-capsule-row">${statuses.map(([k,l])=>`<button type="button" class="pc-capsule ${st===k?'is-selected':''}" data-rail-ps="${k}">${l}</button>`).join('')}</div></div>
+    const grpState=S.railTreeGroups||(S.railTreeGroups={});
+    const isGrpOpen=(key)=>grpState[key]!==false;
+    bd.innerHTML=`<div class="pc-float-dock pc-rail-status"><div class="pc-capsule-row">${statuses.map(([k,l,ic])=>{const sel=st===k;return `<button type="button" class="pc-capsule ${sel?'is-selected':''}" data-rail-ps="${k}" aria-pressed="${sel?'true':'false'}" aria-label="${l}" title="${l}">${ico(ic,14)}<span class="pc-capsule-label">${l}</span></button>`;}).join('')}</div></div>
       <div class="pc-tree">${projs.map(pr=>{
         const kids=(S.allTasks||[]).filter(t=>t.projectId===pr.id&&!t.parentTaskId);
         const flows=(S._diagsBlCache||S.diagrams||[]).filter(d=>d.projectId===pr.id);
         const open=openId===pr.id;
         const n=kids.filter(t=>!isTaskDone(t)).length+flows.length;
-        const kidHtml=kids.map(t=>`<button type="button" class="pc-tree-kid ${S.activeId===t.id?'is-on':''}" data-tree-task="${t.id}"><span class="pc-tree-branch"></span>${esc(t.title||'Untitled')}</button>`).join('');
-        const flowHtml=flows.map(d=>`<button type="button" class="pc-tree-kid" data-tree-flow="${d.id}"><span class="pc-tree-branch"></span>${ico('flow',12)} ${esc(d.title||'Flow')}</button>`).join('');
+        const flowsKey=pr.id+':flows', itemsKey=pr.id+':items';
+        const fOpen=isGrpOpen(flowsKey), iOpen=isGrpOpen(itemsKey);
+        const flowHtml=flows.map(d=>`<button type="button" class="pc-tree-kid pc-tree-l3-item ${S.diagram?.id===d.id?'is-on':''}" data-tree-flow="${d.id}" title="${esc(d.title||'Flow')}"><span class="pc-tree-branch"></span>${ico('flow',12)}<span class="pc-tree-kid-txt">${esc(d.title||'Flow')}</span></button>`).join('');
+        const kidHtml=kids.map(t=>`<button type="button" class="pc-tree-kid pc-tree-l3-item ${S.activeId===t.id?'is-on':''}" data-tree-task="${t.id}" title="${esc(t.title||'Untitled')}"><span class="pc-tree-branch"></span>${ico(t.isNote?'note':'checkSq',12)}<span class="pc-tree-kid-txt">${esc(t.title||'Untitled')}</span></button>`).join('');
+        const grpHtml=`
+          <div class="pc-tree-grp ${fOpen?'is-open':''}">
+            <div class="pc-tree-grp-row">
+              <button type="button" class="pc-tree-grp-hd" data-tree-grp="${flowsKey}" aria-expanded="${fOpen?'true':'false'}">${ico('flow',12)}<span class="pc-tree-grp-lbl">Flows</span><span class="pc-tree-n">${flows.length}</span><span class="pc-tree-chev">${fOpen?'⌃':'⌄'}</span></button>
+              <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn pc-tree-grp-add" data-rail-new-flow="${pr.id}" title="New Flow in ${esc(pr.code||pr.title||'Project')}" aria-label="New Flow in ${esc(pr.code||pr.title||'Project')}">${ico('plus',11)}</button>
+            </div>
+            ${fOpen?`<div class="pc-tree-l3-list">${flowHtml||'<div class="pc-tree-empty">No flows</div>'}</div>`:''}
+          </div>
+          <div class="pc-tree-grp ${iOpen?'is-open':''}">
+            <button type="button" class="pc-tree-grp-hd" data-tree-grp="${itemsKey}" aria-expanded="${iOpen?'true':'false'}">${ico('note',12)}<span class="pc-tree-grp-lbl">Notes &amp; Tasks</span><span class="pc-tree-n">${kids.length}</span><span class="pc-tree-chev">${iOpen?'⌃':'⌄'}</span></button>
+            ${iOpen?`<div class="pc-tree-l3-list">${kidHtml||'<div class="pc-tree-empty">No items</div>'}</div>`:''}
+          </div>`;
         return `<div class="pc-tree-proj ${open?'is-open':''} ${S.wsProj===pr.id?'is-on':''}">
-          <button type="button" class="pc-tree-code" data-tree-proj="${pr.id}" aria-expanded="${open?'true':'false'}"><span class="pc-tree-label">${esc(pr.code||pr.title||'Project')}</span><span class="pc-tree-n">${n||''}</span><span class="pc-tree-chev">${open?'⌃':'⌄'}</span></button>
-          ${open?`<div class="pc-tree-kids">${kidHtml}${flowHtml}`+(kidHtml||flowHtml?'':'<div class="pc-tree-empty">No items</div>')+`</div>`:''}
+          <button type="button" class="pc-tree-code" data-tree-proj="${pr.id}" aria-expanded="${open?'true':'false'}">${ico('folder',13)}<span class="pc-tree-label">${esc(pr.code||pr.title||'Project')}</span><span class="pc-tree-n">${n||''}</span><span class="pc-tree-chev">${open?'⌃':'⌄'}</span></button>
+          ${open?`<div class="pc-tree-kids">${grpHtml}</div>`:''}
         </div>`;
       }).join('')||'<div class="pc-tree-empty">No projects</div>'}</div>`;
     return;
@@ -7582,7 +7616,7 @@ function renderRailColumn(root){
       });
       list=[...buckets.today,...buckets.tm,...buckets.month,...buckets.next,...buckets.rest];
     }
-    bd.innerHTML=`<form class="pc-rail-add" id="pc-rail-add"><input class="inp" id="pc-rail-add-in" placeholder="Add a reminder…" /><button type="submit" class="pc-btn pc-btn--primary pc-btn--sm">Add</button></form>
+    bd.innerHTML=`${typeof renderQuickAddHtml==='function'?renderQuickAddHtml({idPrefix:'pc-rail-qa',placeholder:'Add a reminder (@owner #proj ~monday)…',ariaLabel:'Add a reminder',dueDefault:(window.__railQaDue||'today'),projects:S.projects||[]}):''}
       ${renderReminderCalendar('rail-day')}
       <div class="pc-float-dock pc-rail-status"><div class="pc-capsule-row">
         ${[['today','Today & Focus','star'],['waiting','Waiting','user'],['all','All','list']].map(([k,l,ic])=>{const sel=f===k;return `<button type="button" class="pc-capsule ${sel?'is-selected':''}" data-rail-rem="${k}" aria-pressed="${sel?'true':'false'}" aria-label="${l}" title="${l}">${ico(ic,15)}<span class="pc-capsule-label">${l}</span></button>`;}).join('')}
@@ -7621,6 +7655,7 @@ function wireRailColumn(root){
     S.railCol=S.railCol===k&&!S.railColPinned?null:k;
     render();
   });
+  root.querySelector('#pc-rail-new-flow')?.addEventListener('click',()=>createFlowInProject());
   root.querySelector('#pc-rail-close')?.addEventListener('click',()=>{S.railCol=null;S.railColPinned=false;render()});
   root.querySelector('#pc-rail-pin')?.addEventListener('click',()=>{S.railColPinned=!S.railColPinned;render()});
   const rz=root.querySelector('#pc-rail-resize');
@@ -7715,13 +7750,34 @@ function bindRailBody(root){
       render();
     });
   });
-  root.querySelector('#pc-rail-add')?.addEventListener('submit',async ev=>{
-    ev.preventDefault();
-    const title=(root.querySelector('#pc-rail-add-in')?.value||'').trim();
-    if(!title)return;
-    if(typeof quickCreateNote==='function')await quickCreateNote({title,due:now().slice(0,10),open:false});
+  root.querySelectorAll('[data-tree-grp]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.treeGrp;
+    S.railTreeGroups=S.railTreeGroups||{};
+    S.railTreeGroups[k]=(S.railTreeGroups[k]===false);
     render();
   });
+  root.querySelectorAll('[data-rail-new-flow]').forEach(b=>b.onclick=e=>{
+    e.stopPropagation();
+    createFlowInProject(b.dataset.railNewFlow);
+  });
+  try{
+    if(typeof wireQuickAdd==='function'){
+      wireQuickAdd(root,{
+        idPrefix:'pc-rail-qa',
+        source:'rail-reminder',
+        resolveDue:(choice)=>{
+          if(choice==='tomorrow')return dayOff(1);
+          if(window.__railQaDue)return window.__railQaDue;
+          return S.railRemDay||now().slice(0,10);
+        },
+        toast:'Reminder added',
+        onCreated:async()=>{renderRemBarSummary();render();}
+      });
+      root.querySelectorAll('[data-qa-due]').forEach(b=>b.addEventListener('click',()=>{
+        window.__railQaDue=b.dataset.qaDue==='tomorrow'?dayOff(1):now().slice(0,10);
+      }));
+    }
+  }catch(_){}
 }
 
 
@@ -7820,7 +7876,8 @@ async function renderWorkspace(){
       <div class="pc-rail-resize" id="pc-rail-resize" title="Drag to resize"></div>
       <div class="pc-rail-col-hd">
         <strong>${({projects:'Projects',reminder:'Reminder',tags:'Tags',pin:'Pin'})[S.railCol]||''}</strong>
-        <span style="margin-left:auto;display:flex;gap:4px">
+        <span style="margin-left:auto;display:flex;align-items:center;gap:4px">
+          ${S.railCol==='projects'?`<button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="pc-rail-new-flow" title="New Flow" style="min-height:26px;padding:0 8px;font-size:11.5px">${ico('plus',12)} Flow</button>`:''}
           <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="pc-rail-pin" title="${S.railColPinned?'Unpin column':'Pin column'}" aria-pressed="${S.railColPinned?'true':'false'}">${ico('pin',14)}</button>
           <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="pc-rail-close" title="Close" aria-label="Close column">${ico('x',14)}</button>
         </span>
@@ -12712,17 +12769,12 @@ function renderFlows(){
       <div class="sl-nav-item" data-wsv="flows" title="Flow's Notes">${ico('note',16)}<span class="sl-nav-txt">Flow's Notes</span></div>
       <div class="sl-nav-item" data-wsv="tasks" title="Tasks">${ico('checkSq',16)}<span class="sl-nav-txt">Tasks</span></div>
       <div class="sl-nav-item" data-wsv="memos" title="Notes">${ico('note',16)}<span class="sl-nav-txt">Notes</span></div>
-      <div class="pc-rail-sep"></div>
-      <div class="sl-sec"><span>${esc(S.project?.code||'Project')}</span><button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="fl-left-new-flow" style="min-height:22px;padding:0 7px;font-size:10.5px">${ico('plus',11)} Flow</button></div>
-      ${(S.diagrams||[]).length?(S.diagrams||[]).map(d=>`<div class="sl-nav-item ${S.diagram?.id===d.id?'on':''}" data-fl-sw="${d.id}" title="${esc(d.title||'Walkthrough')}">${ico('flow',14)}<span class="sl-nav-txt" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(d.title||'Walkthrough')}</span></div>`).join(''):'<div class="sc-empty" style="padding:4px 10px;font-size:11px;color:var(--text3)">No flows yet</div>'}
-
-      ${typeof renderHubPinsNavHtml==='function'?renderHubPinsNavHtml('flows'):''}
-
     </aside>
     <aside class="pc-rail-col" id="pc-rail-col" ${S.railCol?'':'hidden'} style="width:${S.railColW||280}px;flex-basis:${S.railColW||280}px" aria-label="Side column">
       <div class="pc-rail-resize" id="pc-rail-resize" title="Drag to resize"></div>
       <div class="pc-rail-col-hd"><strong>${({projects:'Projects',reminder:'Reminder',tags:'Tags',pin:'Pin'})[S.railCol]||''}</strong>
-        <span style="margin-left:auto;display:flex;gap:4px">
+        <span style="margin-left:auto;display:flex;align-items:center;gap:4px">
+          ${S.railCol==='projects'?`<button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="pc-rail-new-flow" title="New Flow" style="min-height:26px;padding:0 8px;font-size:11.5px">${ico('plus',12)} Flow</button>`:''}
           <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="pc-rail-pin">${ico('pin',14)}</button>
           <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="pc-rail-close">${ico('x',14)}</button>
         </span>
@@ -14514,7 +14566,7 @@ function renderSettings(){
     {id:'legal',label:'About & Legal',sub:'Copyright & Disclaimer',icoName:'note',grp:4}
   ];
 
-  const renderNavRow=it=>`<button type="button" class="set-map-row ${sec===it.id?'on':''}" data-set-sec="${it.id}">
+  const renderNavRow=it=>`<button type="button" class="set-map-row ${sec===it.id?'on is-active':''}" data-set-sec="${it.id}" data-grp="${it.grp}">
     <span class="set-map-ico">${ico(it.icoName,15)}</span>
     <span style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${it.label}</div><div style="font-size:11.5px;color:var(--text3)">${esc(it.sub)}</div></span>
     <span style="color:var(--text3);font-size:14px">›</span>
