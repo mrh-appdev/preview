@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=7.3.8" />
-<script src="./vendor/tiptap-note-editor.js?v=7.3.8" defer></script>
-<script src="./vendor/cytoscape.min.js?v=7.3.8" defer></script>
-<script src="./src/ui-components.js?v=7.3.8" defer></script>
-<script src="./src/tasks-hub.js?v=7.3.8" defer></script>
-<script src="./src/project-map.js?v=7.3.8" defer></script>
-<script src="./src/table-export.js?v=7.3.8" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=7.3.8" />
-<link rel="stylesheet" href="./styles/components.css?v=7.3.8" />
+<link rel="manifest" href="./manifest.webmanifest?v=7.4.2" />
+<script src="./vendor/tiptap-note-editor.js?v=7.4.2" defer></script>
+<script src="./vendor/cytoscape.min.js?v=7.4.2" defer></script>
+<script src="./src/ui-components.js?v=7.4.2" defer></script>
+<script src="./src/tasks-hub.js?v=7.4.2" defer></script>
+<script src="./src/project-map.js?v=7.4.2" defer></script>
+<script src="./src/table-export.js?v=7.4.2" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=7.4.2" />
+<link rel="stylesheet" href="./styles/components.css?v=7.4.2" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2668,7 +2668,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:7,major:3,minor:8,build:'20270101.0035'};
+const APP_VER={significant:7,major:4,minor:2,build:'20270101.0035'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -5654,7 +5654,7 @@ async function openQuickJump(){
   let grpFilter='all';
   const actions=[
     {key:'act:new-action',group:'action',badge:'Action',pill:'pill-b',label:'New Action',sub:'Create action in Workspace',kbd:'N',hay:'new action create task add todo',run:async()=>{await quickCreateAction()}},
-    {key:'act:new-flow',group:'action',badge:'Flow',pill:'pill-b',label:'New Flow',sub:'Create a walkthrough in the current project',kbd:'',hay:'new flow create walkthrough diagram',run:async()=>{S.module='flows';await render();document.getElementById('fl-left-new-flow')?.click()}},
+    {key:'act:new-flow',group:'action',badge:'Flow',pill:'pill-b',label:'New Flow',sub:'Create a walkthrough in the current project',kbd:'',hay:'new flow create walkthrough diagram',run:async()=>{S.module='flows';await render();if(typeof window.__createNewFlow==='function')await window.__createNewFlow()}},
     {key:'act:new-project',group:'action',badge:'Project',pill:'pill-b',label:'New Project',sub:'Open Project Manager to add a project',kbd:'',hay:'new project create',run:async()=>{openProjectManager()}},
     {key:'act:go-home',group:'action',badge:'Go',pill:'pill-n',label:'Go to Home',sub:'Open the dashboard',kbd:'1',hay:'go home dashboard',run:async()=>{S.module='dashboard';await render()}},
     {key:'act:go-workspace',group:'action',badge:'Go',pill:'pill-n',label:'Go to Workspace',sub:'Open the task list',kbd:'2',hay:'go workspace tasks',run:async()=>{S.module='workspace';await render()}},
@@ -5736,14 +5736,24 @@ async function openQuickJump(){
 function isSplitSupported(){ return false; }
 function isSplitRightReadOnly(){ return false; }
 /** Wait for deferred TipTap vendor bundle (fixes race on first note open). */
-function waitForTiptap(maxMs=3500){
-  if(window.PocketCardsTiptap&&typeof window.PocketCardsTiptap.createNoteEditor==='function')return Promise.resolve(true);
+function tipTapReady(){return !!(window.PocketCardsTiptap&&typeof window.PocketCardsTiptap.createNoteEditor==='function')}
+function waitForTiptap(maxMs=8000){
+  if(tipTapReady())return Promise.resolve(true);
   return new Promise(resolve=>{
     const start=Date.now();
+    let injected=false;
     const tick=()=>{
-      if(window.PocketCardsTiptap&&typeof window.PocketCardsTiptap.createNoteEditor==='function'){resolve(true);return}
-      if(Date.now()-start>=maxMs){resolve(false);return}
-      setTimeout(tick,40);
+      if(tipTapReady()){resolve(true);return}
+      if(!injected&&Date.now()-start>1200){
+        injected=true;
+        const s=document.createElement('script');
+        s.src='./vendor/tiptap-note-editor.js?v='+(typeof APP_VERSION!=='undefined'?APP_VERSION:'7.3.9');
+        s.onload=()=>{};
+        s.onerror=()=>{};
+        document.head.appendChild(s);
+      }
+      if(Date.now()-start>=maxMs){resolve(tipTapReady());return}
+      setTimeout(tick,50);
     };
     tick();
   });
@@ -7720,7 +7730,7 @@ async function renderWorkspace(){
     <aside class="sl-side ${S.railPinned?'pinned':''} ${S.drawerOpen?'open':''}">
       <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="sl-side-close" title="Close drawer" aria-label="Close drawer" style="display:none;align-self:flex-end;margin-bottom:4px">${ico('x',16)}</button>
       <div class="nav-sec-lbl sl-rail-hide">Workspace</div>
-      <div class="sl-nav-item" data-go="flows" title="All Flows" role="button" tabindex="0">${ico('flow',16)}<span class="sl-nav-txt">All Flows</span></div>
+      <div class="sl-nav-item ${S.wsView==='all'&&!S.railCol?'on':''}" data-wsv="all" title="All Actions" role="button" tabindex="0">${ico('checkSq',16)}<span class="sl-nav-txt">All Actions</span></div>
       <div class="sl-nav-item pc-rail-opens ${S.railCol==='projects'?'on':''}" data-rail="projects" title="Projects" role="button" tabindex="0">${ico('folder',16)}<span class="sl-nav-txt">Projects</span><span class="pc-rail-chev" aria-hidden="true">›</span></div>
       <div class="sl-nav-item pc-rail-opens ${S.railCol==='reminder'?'on':''}" data-rail="reminder" title="Reminder" role="button" tabindex="0">${ico('bell',16)}<span class="sl-nav-txt">Reminder</span><span class="pc-rail-chev" aria-hidden="true">›</span></div>
       <div class="sl-nav-item ${S.wsView==='flows'?'on':''}" data-wsv="flows" title="Flow's Notes" role="button" tabindex="0">${ico('note',16)}<span class="sl-nav-txt">Flow's Notes</span></div>
@@ -7879,7 +7889,6 @@ async function renderWorkspace(){
   root.querySelector('#sl-switch-proj')?.addEventListener('click',()=>{S.drawerOpen=false;openProjectManager()});
   try{wireHubPinsNav(root)}catch(_){}
   try{wireRailColumn(root)}catch(_){}
-  root.querySelectorAll('[data-go="flows"]').forEach(el=>el.onclick=()=>{S.module='flows';S.drawerOpen=false;render()});
   root.querySelector('#sl-map-btn')?.addEventListener('click',()=>openProjectMap());
   root.querySelectorAll('[data-wsp]').forEach(el=>el.onclick=async()=>{
     await flushAllHostEditors();
@@ -9277,7 +9286,7 @@ async function renderDetailPane(host,optTaskId){
     console.error('PocketCardsTiptap missing after wait');
     ed.innerHTML=`<div class="pc-editor-fail" role="alert" style="padding:16px;border:1px solid color-mix(in srgb,var(--red) 35%,var(--line));border-radius:14px;background:color-mix(in srgb,var(--red) 8%,var(--surface))">
       <p style="margin:0 0 10px;color:var(--red);font-weight:700">Notes editor failed to load</p>
-      <p style="margin:0 0 12px;font-size:13px;color:var(--text2);line-height:1.45">The TipTap bundle did not initialise. This is often caused by a stale service-worker cache after an update.</p>
+      <p style="margin:0 0 12px;font-size:13px;color:var(--text2);line-height:1.45">The notes editor did not start. Tap Retry, or Reload to clear the cached shell and fetch it again.</p>
       <div style="display:flex;flex-wrap:wrap;gap:8px">
         <button type="button" class="pc-btn pc-btn--primary pc-btn--sm" id="pc-retry-tiptap">Retry editor</button>
         <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="pc-reload-shell">Reload app</button>
@@ -12712,13 +12721,12 @@ function renderFlows(){
   <aside class="fl-side" id="fl-side"><div class="drawer-h"><div id="fl-side-title">Inspector</div><button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="fl-side-close" aria-label="Close inspector">${ico('x',16)}</button></div><div class="drawer-b" id="fl-side-body"></div></aside>
   </div>`;
 
-  const createNewFlow=async()=>{const t=prompt('Walkthrough name','Walkthrough '+(S.diagrams.length+1));if(!t)return;const d={id:uid('flow'),projectId:S.project.id,title:t.trim(),locked:true,viewport:{panX:40,panY:40,zoom:1}};await dbPut('diagrams',d);await dbPut('layers',{id:uid('layer'),diagramId:d.id,projectId:S.project.id,name:'Main process',visible:true,order:0});await dbPut('layers',{id:uid('layer'),diagramId:d.id,projectId:S.project.id,name:'Ink / Sketch',visible:true,order:1,isInkLayer:true});await refreshFlow(d.id);await refreshSnapshots();await saveUI();renderFlows()};
+  const createNewFlow=window.__createNewFlow=async()=>{const t=prompt('Walkthrough name','Walkthrough '+(S.diagrams.length+1));if(!t)return;const d={id:uid('flow'),projectId:S.project.id,title:t.trim(),locked:true,viewport:{panX:40,panY:40,zoom:1}};await dbPut('diagrams',d);await dbPut('layers',{id:uid('layer'),diagramId:d.id,projectId:S.project.id,name:'Main process',visible:true,order:0});await dbPut('layers',{id:uid('layer'),diagramId:d.id,projectId:S.project.id,name:'Ink / Sketch',visible:true,order:1,isInkLayer:true});await refreshFlow(d.id);await refreshSnapshots();await saveUI();renderFlows()};
   root.querySelector('#fl-left-new-flow')?.addEventListener('click',()=>{S.drawerOpen=false;createNewFlow()});
   root.querySelector('#fl-side-bd')?.addEventListener('click',()=>{S.drawerOpen=false;renderFlows()});
   root.querySelector('#fl-all-flows-btn')?.addEventListener('click',()=>{S.drawerOpen=false;openAllFlowsModal()});
   root.querySelectorAll('[data-wsv]').forEach(el=>el.onclick=()=>{S.module='workspace';S.wsView=el.dataset.wsv;S.railCol=null;render()});
   try{wireRailColumn(root)}catch(_){}
-  root.querySelector('#fl-open-rem')?.addEventListener('click',()=>{S.railCol='reminder';renderFlows()});
   root.querySelector('#fl-all-add')?.addEventListener('click',e=>{
     e.stopPropagation();
     const pop=document.getElementById('inapp-pop');if(!pop)return;
@@ -12733,7 +12741,6 @@ function renderFlows(){
     pop.querySelector('#fa-new-note').onclick=async()=>{pop.hidden=true;S.drawerOpen=false;const t={id:uid('task'),projectId:S.project.id,title:'Untitled Note',author:S.settings.name||'User',isNote:true,richHtml:'',comments:[],fields:{status:'01. Todo',priority:'',dueDate:'',owner:'',tags:'',category:'Note',modified:now().replace('T',' ').slice(0,16)}};await dbPut('tasks',t);await refreshWorkspaceData();await jumpToAction(t)};
     pop.querySelector('#fa-new-proj').onclick=()=>{pop.hidden=true;S.drawerOpen=false;openNewProjectCenterModal()};
   });
-  root.querySelector('#fl-switch-proj')?.addEventListener('click',()=>{S.drawerOpen=false;openProjectManager()});
   root.querySelector('#fl-my-projs')?.addEventListener('click',()=>{S.drawerOpen=false;openProjectManager()});
   root.querySelectorAll('[data-fl-sw]').forEach(el=>el.onclick=async e=>{if(e.target.closest('[data-fl-ren],[data-fl-del]'))return;S.drawerOpen=false;await refreshFlow(el.dataset.flSw);await refreshSnapshots();await saveUI();renderFlows()});
   root.querySelectorAll('[data-fl-ren]').forEach(b=>b.onclick=async e=>{e.stopPropagation();const dg=(S.diagrams||[]).find(x=>x.id===b.dataset.flRen);if(!dg)return;if(dg.locked!==false){toast('Flow is locked — unlock to rename');return}const t=prompt('Rename walkthrough',dg.title);if(!t)return;dg.title=t.trim();await dbPut('diagrams',dg);await refreshFlow(dg.id);renderFlows()});
@@ -15144,7 +15151,7 @@ function openTutorialModal(){
       </div>
       <div class="set-card" style="padding:12px 14px">
         <div style="font-weight:800;color:var(--text);margin-bottom:4px">2. Workspace — Projects & Notes</div>
-        <div>Create projects from the <b>All Actions | +</b> button or the <b>Project Manager</b> (split button next to My Projects). <b>All Actions</b> shows every item including unassigned notes. <b>My Projects</b> shows only items assigned to a project. New notes are unassigned by default unless you create them while a project is selected. Unassigned notes show <b>N/A</b> in the project dropdown. Sub-tasks show a <b>Parent Note ↗</b> link that jumps to the parent. Pin key items to <b>Shortcuts</b> with ★.</div>
+        <div>Create projects from the <b>+ </b> menu or <b>Project Manager</b>. <b>All Actions</b> shows every item, including unassigned notes. Select a project in the Projects column to see only that project's items. New notes are unassigned by default unless you create them while a project is selected. Unassigned notes show <b>N/A</b> in the project dropdown. Sub-tasks show a <b>Parent Note ↗</b> link that jumps to the parent. Pin key items to <b>Shortcuts</b> with ★.</div>
       </div>
       <div class="set-card" style="padding:12px 14px">
         <div style="font-weight:800;color:var(--text);margin-bottom:4px">3. Rich Notes & Slash Commands (<code>/</code>)</div>
