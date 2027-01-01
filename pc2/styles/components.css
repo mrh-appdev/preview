@@ -4491,3 +4491,53 @@ button.pc-btn,
 @media (min-width: 1024px) {
   .sl-side { width: 84px !important; }
 }
+
+/* ===== v7.6.3 one calendar, one card, one menu ===== */
+@layer components {
+  .pc-cal { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 10px; }
+  .pc-cal-hd { display: flex; align-items: center; justify-content: space-between; }
+  .pc-cal .v95-cal-grid, .pc-cal .v95-cal-dow { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .pc-cal .v95-cal-day { min-height: 36px; }
+  .rem-hub-row.is-overdue,
+  .v95-q-body .rem-hub-row.is-overdue,
+  #dash-sec-queue .rem-hub-row.is-overdue {
+    background: var(--pc-clay-soft) !important;
+    border-color: color-mix(in oklch, var(--pc-clay) 36%, transparent);
+  }
+  .rem-hub-row.is-waiting,
+  .v95-q-body .rem-hub-row.is-waiting,
+  #dash-sec-queue .rem-hub-row.is-waiting {
+    background: var(--pc-iris-soft) !important;
+  }
+  .rem-hub-row.is-waiting.is-overdue,
+  .v95-q-body .rem-hub-row.is-waiting.is-overdue {
+    background: var(--pc-iris-soft) !important;
+  }
+}
+@media (max-width: 1023px) {
+  html[data-ui-set] .sl-side,
+  html[data-ui-set="compact"] .sl-side,
+  .sl-side {
+    width: 200px !important;
+    --tree-w: 200px;
+  }
+  .sl-side .sl-nav-item {
+    flex-direction: row !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    gap: 10px;
+    min-height: 44px;
+    padding: 8px 12px !important;
+    text-align: left;
+  }
+  .sl-side .sl-nav-txt {
+    font-size: 13px !important;
+    white-space: nowrap !important;
+    display: block !important;
+    opacity: 1 !important;
+    width: auto !important;
+  }
+}
+@media (min-width: 1024px) {
+  .sl-side { width: 84px !important; }
+}
