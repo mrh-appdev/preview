@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=7.6.2" />
-<script src="./vendor/tiptap-note-editor.js?v=7.6.2" defer></script>
-<script src="./vendor/cytoscape.min.js?v=7.6.2" defer></script>
-<script src="./src/ui-components.js?v=7.6.2" defer></script>
-<script src="./src/tasks-hub.js?v=7.6.2" defer></script>
-<script src="./src/project-map.js?v=7.6.2" defer></script>
-<script src="./src/table-export.js?v=7.6.2" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=7.6.2" />
-<link rel="stylesheet" href="./styles/components.css?v=7.6.2" />
+<link rel="manifest" href="./manifest.webmanifest?v=7.6.3" />
+<script src="./vendor/tiptap-note-editor.js?v=7.6.3" defer></script>
+<script src="./vendor/cytoscape.min.js?v=7.6.3" defer></script>
+<script src="./src/ui-components.js?v=7.6.3" defer></script>
+<script src="./src/tasks-hub.js?v=7.6.3" defer></script>
+<script src="./src/project-map.js?v=7.6.3" defer></script>
+<script src="./src/table-export.js?v=7.6.3" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=7.6.3" />
+<link rel="stylesheet" href="./styles/components.css?v=7.6.3" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -1855,6 +1855,7 @@ html[data-low-end="true"] .ps-dialog{backdrop-filter:none!important;-webkit-back
   </nav>
   <div class="top-act">
     <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn mob-top-only" id="mob-btn-cmd" title="Search &amp; Quick Jump" aria-label="Search"></button>
+    <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn mob-top-only" id="mob-nav-comments" title="Comment Hub" aria-label="Comment Hub"></button>
     <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn mob-top-only" id="mob-nav-reminders" title="Reminders" aria-label="Reminders"></button>
     <div class="pc-plus-wrap" id="pc-global-plus">
       <button type="button" class="pc-plus-main" id="pc-plus-main" title="Create new item" aria-label="Create new item" aria-haspopup="menu" aria-expanded="false" aria-controls="pc-plus-menu">Create</button>
@@ -2668,7 +2669,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:7,major:6,minor:2,build:'20270101.0035'};
+const APP_VER={significant:7,major:6,minor:3,build:'20270101.0035'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -2862,6 +2863,28 @@ function isTaskDone(t){return Status.isDone(t?.fields?.status)}
 function taskEffectiveDueDate(t){if(!t)return'';if(isWaitingOrDelegated(t))return String(t.followUpAt||'').slice(0,10);return String(t.fields?.dueDate||'').slice(0,10)}
 function isTaskOverdue(t){if(isTaskDone(t))return false;const d=taskEffectiveDueDate(t);return !!(d&&d<now().slice(0,10))}
 function isTaskTodayOrOver(t){if(isTaskDone(t))return false;const d=taskEffectiveDueDate(t);return !!(d&&d<=now().slice(0,10))}
+
+function renderReminderCalendar(dayAttr){
+  const base=S.railCalMonth?new Date(S.railCalMonth):new Date();
+  const y=base.getFullYear(), m=base.getMonth();
+  const td=now().slice(0,10);
+  const sel=S.railRemDay||td;
+  const firstDow=new Date(y,m,1).getDay();
+  const dim=new Date(y,m+1,0).getDate();
+  const pad=v=>String(v).padStart(2,'0');
+  let cells='';
+  for(let i=0;i<firstDow;i++)cells+='<span class="v95-cal-blank"></span>';
+  for(let d=1;d<=dim;d++){
+    const ymd=`${y}-${pad(m+1)}-${pad(d)}`;
+    const tasks=(S.allTasks||[]).filter(t=>!isTaskDone(t)&&((t.fields?.dueDate||t.followUpAt||'').slice(0,10)===ymd));
+    const dots=[tasks.some(t=>(t.fields?.dueDate||'').slice(0,10)<td)?'<span class="v95-mk mk-od"></span>':'',ymd===td?'<span class="v95-mk mk-td"></span>':'',tasks.some(t=>typeof isWaitingOrDelegated==='function'&&isWaitingOrDelegated(t))?'<span class="v95-mk mk-del"></span>':''].filter(Boolean).join('');
+    cells+=`<button type="button" class="v95-cal-day ${ymd===sel?'sel':''} ${ymd===td?'today':''}" data-${dayAttr}="${ymd}"><span class="dn">${d}</span><span class="v95-mks">${dots}</span></button>`;
+  }
+  const lbl=base.toLocaleString(undefined,{month:'short',year:'numeric'});
+  const prev=dayAttr==='rh-day'?'rh-cal-prev':'pc-rail-cal-prev';
+  const next=dayAttr==='rh-day'?'rh-cal-next':'pc-rail-cal-next';
+  return `<div class="pc-cal"><div class="pc-cal-hd"><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="${prev}">‹</button><strong>${esc(lbl)}</strong><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="${next}">›</button></div><div class="v95-cal-dow"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div><div class="v95-cal-grid is-month">${cells}</div></div>`;
+}
 function reminderDue(t){return (typeof taskEffectiveDueDate==='function'?taskEffectiveDueDate(t):(t?.fields?.dueDate||'')).toString().slice(0,10)}
 function reminderGroups(list){
   const td=now().slice(0,10), tm=dayOff(1), month=td.slice(0,7);
@@ -3891,25 +3914,7 @@ async function openReminderHub(){
   ];
   const addDue=window.__rhAddDue||'today';
   const triageQueue=summary.triageQueue;
-  const hubCal=(()=>{
-    const base=S.railCalMonth?new Date(S.railCalMonth):new Date();
-    const y=base.getFullYear(), m=base.getMonth();
-    const td=now().slice(0,10);
-    const sel=S.railRemDay||td;
-    const firstDow=new Date(y,m,1).getDay();
-    const dim=new Date(y,m+1,0).getDate();
-    const pad=v=>String(v).padStart(2,'0');
-    let cells='';
-    for(let i=0;i<firstDow;i++)cells+='<span class="v95-cal-blank"></span>';
-    for(let d=1;d<=dim;d++){
-      const ymd=`${y}-${pad(m+1)}-${pad(d)}`;
-      const tasks=(S.allTasks||[]).filter(t=>!isTaskDone(t)&&((t.fields?.dueDate||t.followUpAt||'').slice(0,10)===ymd));
-      const dots=[tasks.some(t=>(t.fields?.dueDate||'').slice(0,10)<td)?'<span class="v95-mk mk-od"></span>':'',ymd===td?'<span class="v95-mk mk-td"></span>':'',tasks.some(t=>typeof isWaitingOrDelegated==='function'&&isWaitingOrDelegated(t))?'<span class="v95-mk mk-del"></span>':''].filter(Boolean).join('');
-      cells+=`<button type="button" class="v95-cal-day ${ymd===sel?'sel':''} ${ymd===td?'today':''}" data-rh-day="${ymd}"><span class="dn">${d}</span><span class="v95-mks">${dots}</span></button>`;
-    }
-    const lbl=base.toLocaleString(undefined,{month:'short',year:'numeric'});
-    return `<div class="pc-rail-cal"><div class="pc-rail-cal-hd"><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="rh-cal-prev">‹</button><strong>${esc(lbl)}</strong><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="rh-cal-next">›</button></div><div class="v95-cal-dow"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div><div class="v95-cal-grid is-month">${cells}</div></div>`;
-  })();
+  const hubCal=renderReminderCalendar("rh-day");
   let html=`<div class="rem-hub">
     ${typeof renderQuickAddHtml==='function'?renderQuickAddHtml({idPrefix:'rh-add',placeholder:'Add a reminder (@owner #proj ~monday weekly)…',ariaLabel:'Add a reminder',dueDefault:(window.__rhAddDue||'today'),projects:S.projects||[]}):''}
     ${hubCal}
@@ -7552,28 +7557,8 @@ function renderRailColumn(root){
       });
       list=[...buckets.today,...buckets.tm,...buckets.month,...buckets.next,...buckets.rest];
     }
-    const td=now().slice(0,10);
-    const base=S.railCalMonth?new Date(S.railCalMonth):new Date();
-    const y=base.getFullYear(), m=base.getMonth();
-    const firstDow=new Date(y,m,1).getDay();
-    const dim=new Date(y,m+1,0).getDate();
-    const pad=v=>String(v).padStart(2,'0');
-    const sel=S.railRemDay||td;
-    let cells='';
-    for(let i=0;i<firstDow;i++)cells+='<span class="pc-rail-blank"></span>';
-    for(let d=1;d<=dim;d++){
-      const ymd=`${y}-${pad(m+1)}-${pad(d)}`;
-      const mk=(()=>{const tasks=(S.allTasks||[]).filter(t=>!isTaskDone(t)&&((t.fields?.dueDate||t.followUpAt||'').slice(0,10)===ymd));return {od:tasks.some(t=>(t.fields?.dueDate||'').slice(0,10)<td),del:tasks.some(t=>typeof isWaitingOrDelegated==='function'&&isWaitingOrDelegated(t))}})();
-      const dots=[mk.od?'<span class="v95-mk mk-od"></span>':'',ymd===td?'<span class="v95-mk mk-td"></span>':'',mk.del?'<span class="v95-mk mk-del"></span>':''].filter(Boolean).join('');
-      cells+=`<button type="button" class="v95-cal-day ${ymd===sel?'sel':''} ${ymd===td?'today':''}" data-rail-day="${ymd}"><span class="dn">${d}</span><span class="v95-mks">${dots}</span></button>`;
-    }
-    const monthLbl=base.toLocaleString(undefined,{month:'short',year:'numeric'});
     bd.innerHTML=`<form class="pc-rail-add" id="pc-rail-add"><input class="inp" id="pc-rail-add-in" placeholder="Add a reminder…" /><button type="submit" class="pc-btn pc-btn--primary pc-btn--sm">Add</button></form>
-      <div class="pc-rail-cal">
-        <div class="pc-rail-cal-hd"><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="pc-rail-cal-prev">‹</button><strong>${esc(monthLbl)}</strong><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="pc-rail-cal-next">›</button></div>
-        <div class="v95-cal-dow"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
-        <div class="v95-cal-grid is-month">${cells}</div>
-      </div>
+      ${renderReminderCalendar('rail-day')}
       <div class="pc-float-dock pc-rail-status"><div class="pc-capsule-row">
         ${[['today','Today & Focus'],['waiting','Waiting'],['all','All']].map(([k,l])=>`<button type="button" class="pc-capsule ${f===k?'is-selected':''}" data-rail-rem="${k}">${l}</button>`).join('')}
       </div></div>
@@ -15015,6 +15000,7 @@ function initChromeIcons(){
     const w=fnav.querySelector('[data-mod="workspace"]');if(w)w.innerHTML=`${ico('hub',14)} Workspace`;
     const fl=fnav.querySelector('[data-mod="flows"]');if(fl)fl.innerHTML=`${ico('flow',14)} Flows`;
     const nc=fnav.querySelector('#nav-comments');if(nc)nc.innerHTML=ico('comment',15);
+    const mnc=document.getElementById('mob-nav-comments');if(mnc)mnc.innerHTML=ico('comment',16);
     const nr=fnav.querySelector('#nav-reminders');
     if(nr){nr.innerHTML=ico('bell',15);nr.hidden=false;nr.style.display=''}
     /* re-apply reminder badge after icon innerHTML wipe */
@@ -15298,11 +15284,9 @@ document.addEventListener('click',e=>{
 initChromeIcons();
 document.getElementById('btn-theme').onclick=async()=>{S.settings.theme=S.settings.theme==='dark'?'light':'dark';applyTheme(S.settings.theme);await saveSettings();syncChrome();if(S.module==='settings')renderSettings()};
 document.getElementById('btn-mob-menu').onclick=async()=>{if(isMobile()){S.drawerOpen=!S.drawerOpen}else{S.railPinned=!S.railPinned;await saveUI()}if(S.module==='flows')renderFlows();else renderWorkspace()};
-document.getElementById('nav-comments').onclick=async()=>{
-  S.commentsOpen=!S.commentsOpen;
-  syncChrome();
-  await renderCommentsHub();
-};
+const openComments=async()=>{S.commentsOpen=!S.commentsOpen;syncChrome();await renderCommentsHub()};
+document.getElementById('nav-comments').onclick=openComments;
+document.getElementById('mob-nav-comments')?.addEventListener('click',openComments);
 document.getElementById('nav-reminders').onclick=()=>{if(window.innerWidth>=768){S.module='workspace';S.railCol='reminder';render()}else openReminderHub()};
 const mobRemBtn=document.getElementById('mob-nav-reminders');if(mobRemBtn)mobRemBtn.onclick=()=>openReminderHub();
 document.getElementById('btn-cmd').onclick=()=>openQuickJump();
