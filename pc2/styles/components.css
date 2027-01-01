@@ -3783,7 +3783,6 @@ button.pc-btn,
   html[data-ui-set="desk"] .rem-hub-row,
   html[data-ui-set="desk"] .task-row {
     box-shadow: none;
-    background: var(--pc-paper);
   }
 
   /* Shared: no horizontal overflow */
@@ -4429,4 +4428,29 @@ button.pc-btn,
   .pc-rail-col .tl-card-slot .pc-tree-kid {
     border-radius: 14px;
   }
+}
+
+/* ===== v7.6.0 unified rail ===== */
+@layer components {
+  .sl-side { width: 84px !important; }
+  .sl-side .sl-nav-item {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 58px;
+    padding: 8px 4px;
+    text-align: center;
+  }
+  .sl-side .sl-nav-txt {
+    display: block !important;
+    opacity: 1 !important;
+    width: auto !important;
+    font-size: 10px;
+    line-height: 1.15;
+    white-space: normal;
+  }
+  .sl-side .pc-rail-chev { display: none; }
+  .pc-rail-col .v95-cal-day { min-height: 36px; border-radius: 10px; }
+  .pc-tree-kid .ico { vertical-align: -2px; margin-right: 4px; }
 }
