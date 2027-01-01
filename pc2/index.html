@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=7.5.7" />
-<script src="./vendor/tiptap-note-editor.js?v=7.5.7" defer></script>
-<script src="./vendor/cytoscape.min.js?v=7.5.7" defer></script>
-<script src="./src/ui-components.js?v=7.5.7" defer></script>
-<script src="./src/tasks-hub.js?v=7.5.7" defer></script>
-<script src="./src/project-map.js?v=7.5.7" defer></script>
-<script src="./src/table-export.js?v=7.5.7" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=7.5.7" />
-<link rel="stylesheet" href="./styles/components.css?v=7.5.7" />
+<link rel="manifest" href="./manifest.webmanifest?v=7.5.9" />
+<script src="./vendor/tiptap-note-editor.js?v=7.5.9" defer></script>
+<script src="./vendor/cytoscape.min.js?v=7.5.9" defer></script>
+<script src="./src/ui-components.js?v=7.5.9" defer></script>
+<script src="./src/tasks-hub.js?v=7.5.9" defer></script>
+<script src="./src/project-map.js?v=7.5.9" defer></script>
+<script src="./src/table-export.js?v=7.5.9" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=7.5.9" />
+<link rel="stylesheet" href="./styles/components.css?v=7.5.9" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2668,7 +2668,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:7,major:5,minor:7,build:'20270101.0035'};
+const APP_VER={significant:7,major:5,minor:9,build:'20270101.0035'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -15655,95 +15655,45 @@ async function renderDashboard(){
   }).map(t=>({task:t,overdue:sel<todayYmd})).sort(hubApi.compareByDue);
 
   const renderQueueBody=()=>{
+    const tl=(items,nowMarker)=>hubApi.renderTimelineHtml(items.map(t=>t.task?t:{task:t}),(entry,idx)=>hubRowHtml(entry,{index:idx}),{includeNow:!!nowMarker});
     if(qTab==='today'){
-      if(!todayItems.length)return `<div class="v95-q-empty">Nothing scheduled for today. Use Quick Add above to plan your day.</div>`;
-      return hubApi.renderTimelineHtml(todayItems,(entry,idx)=>hubRowHtml(entry,{index:idx}),{includeNow:true});
+      if(!todayFocusQ.length)return `<div class="v95-q-empty">Nothing in Today & Focus.</div>`;
+      return tl(todayFocusQ,true);
     }
     if(qTab==='date'){
       if(!dateItems.length)return `<div class="v95-q-empty">Nothing scheduled for ${esc(sel)}.</div>`;
       return hubApi.renderTimelineHtml(dateItems,(entry,idx)=>hubRowHtml(entry,{index:idx}),{includeNow:sel===todayYmd});
     }
-    if(qTab==='focus'){
-      if(!focusItems.length)return `<div class="v95-q-empty">No focused items yet. Tap the bookmark icon on any card.</div>`;
-      const end7F=(()=>{const d=new Date();d.setDate(d.getDate()+7);return d.toISOString().slice(0,10)})();
-      const td=todayYmd,tm=dayOff(1);
-      const od=[],tod=[],tom=[],wait=[],up7=[],rest=[];
-      focusItems.forEach(it=>{
-        const t=it.task||it; if(!t)return;
-        if(typeof isWaitingOrDelegated==='function'&&isWaitingOrDelegated(t)){wait.push(it);return}
-        const d=(typeof taskEffectiveDueDate==='function'?taskEffectiveDueDate(t):(t.fields?.dueDate||'')).toString().slice(0,10);
-        if(d&&d<td)od.push(it);
-        else if(d===td)tod.push(it);
-        else if(d===tm)tom.push(it);
-        else if(d&&d>tm&&d<=end7F)up7.push(it);
-        else rest.push(it);
-      });
-      const partsF=[];
-      const pushSec=(title,arr,cls='',tl=false)=>{
-        if(!arr.length)return;
-        const body=tl&&hubApi&&hubApi.renderTimelineHtml
-          ?hubApi.renderTimelineHtml(arr,(entry,idx)=>hubRowHtml(entry,{index:idx}),{includeNow:true})
-          :arr.map((it,i)=>hubRowHtml(it,{index:i})).join('');
-        partsF.push(`<div class="v95-q-sec"><div class="v95-q-sec-hd ${cls}"><span>${title}</span><span class="pill pill-n">${arr.length}</span></div>${body}</div>`);
-      };
-      pushSec('Overdue',od,'is-od');
-      pushSec('Today',tod,'',true);
-      pushSec('Tomorrow',tom);
-      pushSec('Waiting',wait,'is-del');
-      pushSec('Upcoming 7 Days',up7);
-      pushSec('Remaining scheduled',rest);
-      return partsF.join('')||`<div class="v95-q-empty">No focused items yet.</div>`;
-    }
-    if(qTab==='overdue'){
-      if(!overdueItems.length)return `<div class="v95-q-empty">Nothing overdue.</div>`;
-      return `<div class="v95-q-list">${overdueItems.map((it,i)=>hubRowHtml(it,{index:i})).join('')}</div>`;
-    }
     if(qTab==='wait'){
-      if(!waitItems.length)return `<div class="v95-q-empty">Nothing waiting or delegated right now.</div>`;
-      return `<div class="v95-q-list">${waitItems.map((it,i)=>hubRowHtml(it,{index:i})).join('')}</div>`;
+      if(!waitingQ.length)return `<div class="v95-q-empty">Nothing waiting or delegated right now.</div>`;
+      return tl(waitingQ,false);
     }
-    const end7A=(()=>{const d=new Date();d.setDate(d.getDate()+7);return d.toISOString().slice(0,10)})();
-    const tdA=todayYmd,tmA=dayOff(1);
-    const pool=[].concat(groups.overdue||[],todayItems||[],groups.waiting||[],groups.upcoming||[]);
-    const seenA=new Set();
-    const odA=[],todA=[],tomA=[],waitA=[],upA=[],restA=[];
-    pool.forEach(it=>{
-      const t=it.task||it; if(!t||!t.id||seenA.has(t.id))return; seenA.add(t.id);
-      if(typeof isWaitingOrDelegated==='function'&&isWaitingOrDelegated(t)){waitA.push(it);return}
-      const d=(typeof taskEffectiveDueDate==='function'?taskEffectiveDueDate(t):(t.fields?.dueDate||'')).toString().slice(0,10);
-      if(d&&d<tdA)odA.push(it);
-      else if(d===tdA)todA.push(it);
-      else if(d===tmA)tomA.push(it);
-      else if(d&&d>tmA&&d<=end7A)upA.push(it);
-      else restA.push(it);
-    });
-    const parts=[];
-    const pushA=(title,arr,cls='',tl=false)=>{
-      if(!arr.length)return;
-      const body=tl&&hubApi&&hubApi.renderTimelineHtml
-        ?hubApi.renderTimelineHtml(arr,(entry,idx)=>hubRowHtml(entry,{index:idx}),{includeNow:true})
-        :arr.map((it,i)=>hubRowHtml(it,{index:i})).join('');
-      parts.push(`<div class="v95-q-sec"><div class="v95-q-sec-hd ${cls}"><span>${title}</span><span class="pill pill-n">${arr.length}</span></div>${body}</div>`);
-    };
-    pushA('Overdue',odA,'is-od');
-    pushA('Today',todA,'',true);
-    pushA('Tomorrow',tomA);
-    pushA('Waiting',waitA,'is-del');
-    pushA('Upcoming 7 Days',upA);
-    pushA('Remaining scheduled',restA);
-    return parts.join('')||`<div class="v95-q-empty">All clear! No pending reminders.</div>`;
+    const tdA=todayYmd,tmA=dayOff(1),monthA=tdA.slice(0,7);
+    const nextA=(()=>{const d=new Date();d.setMonth(d.getMonth()+1);return d.toISOString().slice(0,7)})();
+    const groupsA=[
+      ['Overdue',openQ.filter(t=>{const d=dueQ(t);return d&&d<tdA})],
+      ['Today',openQ.filter(t=>dueQ(t)===tdA)],
+      ['Tomorrow',openQ.filter(t=>dueQ(t)===tmA)],
+      ['This month',openQ.filter(t=>{const d=dueQ(t);return d&&d.slice(0,7)===monthA&&d!==tdA&&d!==tmA&&d>=tdA})],
+      ['Next month',openQ.filter(t=>dueQ(t).slice(0,7)===nextA)],
+      ['Remaining',openQ.filter(t=>{const d=dueQ(t);return !d||(d.slice(0,7)!==monthA&&d.slice(0,7)!==nextA&&d>=tdA)})]
+    ];
+    const parts=groupsA.map(([title,items])=>items.length?`<div class="v95-q-sec"><div class="v95-q-sec-hd"><span>${title}</span><span class="pill pill-n">${items.length}</span></div>${tl(items,title==='Today')}</div>`:'').join('');
+    return parts||`<div class="v95-q-empty">All clear! No pending reminders.</div>`;
   };
 
-  const addTargetDate=qTab==='date'?sel:todayYmd;
+    const addTargetDate=qTab==='date'?sel:todayYmd;
   const queueTabs=[
-    ['today','Today','cal'],
-    ['focus','Focus','star'],
-    ['overdue','Overdue','clock'],
-    ['wait','Waiting','user']
+    ['today','Today & Focus','cal'],
+    ['wait','Waiting','user'],
+    ['all','All','list']
   ];
-  if(!['today','focus','overdue','wait','date'].includes(qTab))qTab='today';
-  const overdueItems=dedupById(groups.overdue||[]).sort(hubApi.compareByDue);
-  const queueCount=qTab==='today'?todayItems.length:(qTab==='date'?dateItems.length:(qTab==='focus'?focusItems.length:(qTab==='overdue'?overdueItems.length:(qTab==='wait'?waitItems.length:summary.total))));
+  if(!['today','wait','all','date'].includes(qTab))qTab='today';
+  const openQ=(S.allTasks||[]).filter(t=>!isTaskDone(t));
+  const dueQ=t=>(typeof taskEffectiveDueDate==='function'?taskEffectiveDueDate(t):(t.fields?.dueDate||'')).toString().slice(0,10);
+  const todayFocusQ=[...openQ.filter(t=>t.focus),...openQ.filter(t=>!t.focus&&(typeof isTaskTodayOrOver==='function'?isTaskTodayOrOver(t):dueQ(t)===todayYmd))];
+  const waitingQ=openQ.filter(t=>typeof isWaitingOrDelegated==='function'&&isWaitingOrDelegated(t));
+  const queueCount=qTab==='today'?todayFocusQ.length:(qTab==='date'?dateItems.length:(qTab==='wait'?waitingQ.length:openQ.length));
   const refreshSvg='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>';
 
 
@@ -15814,9 +15764,9 @@ async function renderDashboard(){
           <span class="sg-n">${overdueN}</span>
           <span class="v95-kpi-lbl">Overdue</span>
         </button>
-        <button type="button" class="dash-signal-chip dash-hl dash-hl--focus v95-kpi v95-kpi--td ${qTab==='focus'||qTab==='today'?'on':''}" data-signal="today" aria-label="Focus Today ${todayN}">
+        <button type="button" class="dash-signal-chip dash-hl dash-hl--focus v95-kpi v95-kpi--td ${qTab==='today'?'on':''}" data-signal="today" aria-label="Today and Focus ${todayN}">
           <span class="sg-n">${todayN}</span>
-          <span class="v95-kpi-lbl">Focus Today</span>
+          <span class="v95-kpi-lbl">Today & Focus</span>
         </button>
         <button type="button" class="dash-signal-chip dash-hl dash-hl--wait v95-kpi v95-kpi--wait ${qTab==='wait'?'on':''}" data-signal="waiting" aria-label="Waiting ${waitingN}">
           <span class="sg-n">${waitingN}</span>
@@ -16014,7 +15964,7 @@ async function renderDashboard(){
     wireQuickAdd(root,{
       idPrefix:'v95-q-add',
       source:'dash-reminder',
-      focus:()=>qTab==='focus',
+      focus:()=>qTab==='today',
       resolveDue:(choice)=>{
         if(choice==='tomorrow')return dayOff(1);
         if(window.__v95AddDue)return window.__v95AddDue;
