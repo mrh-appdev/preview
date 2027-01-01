@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=7.6.7" />
-<script src="./vendor/tiptap-note-editor.js?v=7.6.7" defer></script>
-<script src="./vendor/cytoscape.min.js?v=7.6.7" defer></script>
-<script src="./src/ui-components.js?v=7.6.7" defer></script>
-<script src="./src/tasks-hub.js?v=7.6.7" defer></script>
-<script src="./src/project-map.js?v=7.6.7" defer></script>
-<script src="./src/table-export.js?v=7.6.7" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=7.6.7" />
-<link rel="stylesheet" href="./styles/components.css?v=7.6.7" />
+<link rel="manifest" href="./manifest.webmanifest?v=7.6.8" />
+<script src="./vendor/tiptap-note-editor.js?v=7.6.8" defer></script>
+<script src="./vendor/cytoscape.min.js?v=7.6.8" defer></script>
+<script src="./src/ui-components.js?v=7.6.8" defer></script>
+<script src="./src/tasks-hub.js?v=7.6.8" defer></script>
+<script src="./src/project-map.js?v=7.6.8" defer></script>
+<script src="./src/table-export.js?v=7.6.8" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=7.6.8" />
+<link rel="stylesheet" href="./styles/components.css?v=7.6.8" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2680,7 +2680,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:7,major:6,minor:7,build:'20270101.1435'};
+const APP_VER={significant:7,major:6,minor:8,build:'20270101.1505'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -2876,25 +2876,40 @@ function isTaskOverdue(t){if(isTaskDone(t))return false;const d=taskEffectiveDue
 function isTaskTodayOrOver(t){if(isTaskDone(t))return false;const d=taskEffectiveDueDate(t);return !!(d&&d<=now().slice(0,10))}
 
 function renderReminderCalendar(dayAttr){
-  const base=S.railCalMonth?new Date(S.railCalMonth):new Date();
-  const y=base.getFullYear(), m=base.getMonth();
   const td=now().slice(0,10);
   const sel=S.railRemDay||td;
-  const firstDow=new Date(y,m,1).getDay();
-  const dim=new Date(y,m+1,0).getDate();
+  const isRail=dayAttr==='rail-day';
+  const expanded=!isRail||!!S.railCalExpanded;
+  const base=S.railCalMonth?new Date(S.railCalMonth):new Date(sel+'T12:00:00');
   const pad=v=>String(v).padStart(2,'0');
-  let cells='';
-  for(let i=0;i<firstDow;i++)cells+='<span class="v95-cal-blank"></span>';
-  for(let d=1;d<=dim;d++){
-    const ymd=`${y}-${pad(m+1)}-${pad(d)}`;
+  const makeCell=(ymd,d)=>{
     const tasks=(S.allTasks||[]).filter(t=>!isTaskDone(t)&&((t.fields?.dueDate||t.followUpAt||'').slice(0,10)===ymd));
     const dots=[tasks.some(t=>(t.fields?.dueDate||'').slice(0,10)<td)?'<span class="v95-mk mk-od"></span>':'',ymd===td?'<span class="v95-mk mk-td"></span>':'',tasks.some(t=>typeof isWaitingOrDelegated==='function'&&isWaitingOrDelegated(t))?'<span class="v95-mk mk-del"></span>':''].filter(Boolean).join('');
-    cells+=`<button type="button" class="v95-cal-day ${ymd===sel?'sel':''} ${ymd===td?'today':''}" data-${dayAttr}="${ymd}"><span class="dn">${d}</span><span class="v95-mks">${dots}</span></button>`;
+    return `<button type="button" class="v95-cal-day ${ymd===sel?'sel':''} ${ymd===td?'today':''}" data-${dayAttr}="${ymd}"><span class="dn">${d}</span><span class="v95-mks">${dots}</span></button>`;
+  };
+  let cells='';
+  if(expanded){
+    const y=base.getFullYear(), m=base.getMonth();
+    const firstDow=new Date(y,m,1).getDay();
+    const dim=new Date(y,m+1,0).getDate();
+    for(let i=0;i<firstDow;i++)cells+='<span class="v95-cal-blank"></span>';
+    for(let d=1;d<=dim;d++)cells+=makeCell(`${y}-${pad(m+1)}-${pad(d)}`,d);
+  }else{
+    const anchor=new Date(base.getFullYear(),base.getMonth(),base.getDate());
+    const start=new Date(anchor);
+    start.setDate(anchor.getDate()-anchor.getDay());
+    for(let i=0;i<7;i++){
+      const c=new Date(start);
+      c.setDate(start.getDate()+i);
+      const ymd=`${c.getFullYear()}-${pad(c.getMonth()+1)}-${pad(c.getDate())}`;
+      cells+=makeCell(ymd,c.getDate());
+    }
   }
   const lbl=base.toLocaleString(undefined,{month:'short',year:'numeric'});
   const prev=dayAttr==='rh-day'?'rh-cal-prev':'pc-rail-cal-prev';
   const next=dayAttr==='rh-day'?'rh-cal-next':'pc-rail-cal-next';
-  return `<div class="pc-cal"><div class="pc-cal-hd"><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="${prev}">‹</button><strong>${esc(lbl)}</strong><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="${next}">›</button></div><div class="v95-cal-dow"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div><div class="v95-cal-grid is-month">${cells}</div></div>`;
+  const togBtn=isRail?`<button type="button" class="pc-btn pc-btn--ghost pc-btn--sm pc-rail-cal-tog" id="pc-rail-cal-toggle" aria-expanded="${expanded?'true':'false'}" title="${expanded?'Collapse to week':'Expand to month'}" aria-label="${expanded?'Collapse to week':'Expand to month'}">${expanded?'▴':'▾'}</button>`:'';
+  return `<div class="pc-cal ${expanded?'is-month':'is-week'}"><div class="pc-cal-hd"><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="${prev}" aria-label="Previous">‹</button><strong>${esc(lbl)}</strong>${togBtn}<button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="${next}" aria-label="Next">›</button></div><div class="v95-cal-dow"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div><div class="v95-cal-grid ${expanded?'is-month':'is-week'}">${cells}</div></div>`;
 }
 function reminderDue(t){return (typeof taskEffectiveDueDate==='function'?taskEffectiveDueDate(t):(t?.fields?.dueDate||'')).toString().slice(0,10)}
 function reminderGroups(list){
@@ -7627,7 +7642,29 @@ function renderRailColumn(root){
         const nm=(()=>{const d=new Date();d.setMonth(d.getMonth()+1);return d.toISOString().slice(0,7)})();
         const groups=f==='all'?reminderGroups(list):[['Items',list]];
         const api=typeof ensureTasksHubInit==='function'?ensureTasksHubInit():null;
-        const card=(t,i)=>`<button type="button" class="pc-tree-kid" data-tree-task="${t.id}">${t.focus?'★ ':''}${esc(t.title||'Untitled')}</button>`;
+        const card=(t,i)=>{
+          const dStr=due(t);
+          const isOd=Boolean(dStr)&&dStr<td;
+          const isTd=dStr===td;
+          const isWait=typeof isWaitingOrDelegated==='function'&&isWaitingOrDelegated(t);
+          const dueLbl=isOd?`Overdue · ${dStr}`:(isTd?'Today':(dStr||'No due'));
+          const proj=t.projectId?(S.projects||[]).find(p=>p.id===t.projectId):null;
+          const tag0=typeof parseTagList==='function'?(parseTagList(t.fields?.tags)[0]||''):'';
+          const pillTxt=proj?.code||(tag0?('#'+tag0):'');
+          const ownerStr=(t.assignee||t.waitingFor||t.fields?.owner||'').split(/[,;]/)[0].trim();
+          return `<div class="pc-rail-task-card ${isOd?'is-overdue':''} ${isWait?'is-waiting':''}" data-rail-card="${t.id}">
+            <div class="pc-rail-task-row1">
+              <button type="button" class="pc-rail-task-chk" data-rail-done="${t.id}" aria-label="Complete ${esc(t.title||'task')}" title="Complete">${ico('openCircle',14)}</button>
+              <button type="button" class="pc-rail-task-title" data-tree-task="${t.id}" title="${esc(t.title||'Untitled')}">${t.focus?'★ ':''}${esc(t.title||'Untitled')}</button>
+              <button type="button" class="pc-rail-task-more" data-rail-more="${t.id}" aria-label="Task actions" title="More actions" aria-haspopup="menu">${ico('more',14)}</button>
+            </div>
+            <div class="pc-rail-task-row2">
+              <span class="pc-rail-due ${isOd?'is-od':(isTd?'is-td':'')}">${esc(dueLbl)}</span>
+              ${pillTxt?`<span class="pc-rail-pill">${esc(pillTxt)}</span>`:''}
+              ${ownerStr?`<span class="pc-rail-owner">@${esc(ownerStr)}</span>`:''}
+            </div>
+          </div>`;
+        };
         return groups.map(([title,items])=>{
           if(!items.length)return '';
           const sorted=[...items].sort((a,b)=>due(a).localeCompare(due(b))||String(a.title||'').localeCompare(String(b.title||'')));
@@ -7655,9 +7692,7 @@ function wireRailColumn(root){
     S.railCol=S.railCol===k&&!S.railColPinned?null:k;
     render();
   });
-  root.querySelector('#pc-rail-new-flow')?.addEventListener('click',()=>createFlowInProject());
   root.querySelector('#pc-rail-close')?.addEventListener('click',()=>{S.railCol=null;S.railColPinned=false;render()});
-  root.querySelector('#pc-rail-pin')?.addEventListener('click',()=>{S.railColPinned=!S.railColPinned;render()});
   const rz=root.querySelector('#pc-rail-resize');
   if(rz){
     rz.onpointerdown=ev=>{
@@ -7732,8 +7767,9 @@ function bindRailBody(root){
     bindRailBody(root);
   });
   root.querySelectorAll('[data-rail-day]').forEach(b=>b.onclick=()=>{S.railRemDay=b.dataset.railDay;S.railRemFilter='today';render()});
-  root.querySelector('#pc-rail-cal-prev')?.addEventListener('click',()=>{const d=S.railCalMonth?new Date(S.railCalMonth):new Date();d.setMonth(d.getMonth()-1);S.railCalMonth=d.toISOString();render()});
-  root.querySelector('#pc-rail-cal-next')?.addEventListener('click',()=>{const d=S.railCalMonth?new Date(S.railCalMonth):new Date();d.setMonth(d.getMonth()+1);S.railCalMonth=d.toISOString();render()});
+  root.querySelector('#pc-rail-cal-toggle')?.addEventListener('click',()=>{S.railCalExpanded=!S.railCalExpanded;render()});
+  root.querySelector('#pc-rail-cal-prev')?.addEventListener('click',()=>{const d=S.railCalMonth?new Date(S.railCalMonth):new Date((S.railRemDay||now().slice(0,10))+'T12:00:00');if(S.railCalExpanded)d.setMonth(d.getMonth()-1);else d.setDate(d.getDate()-7);S.railCalMonth=d.toISOString();render()});
+  root.querySelector('#pc-rail-cal-next')?.addEventListener('click',()=>{const d=S.railCalMonth?new Date(S.railCalMonth):new Date((S.railRemDay||now().slice(0,10))+'T12:00:00');if(S.railCalExpanded)d.setMonth(d.getMonth()+1);else d.setDate(d.getDate()+7);S.railCalMonth=d.toISOString();render()});
   let pinFrom=null;
   root.querySelectorAll('[data-pin-id]').forEach(row=>{
     row.addEventListener('dragstart',()=>{pinFrom=row.dataset.pinId});
@@ -7778,6 +7814,83 @@ function bindRailBody(root){
       }));
     }
   }catch(_){}
+  root.querySelectorAll('[data-rail-done]').forEach(b=>b.onclick=async e=>{
+    e.stopPropagation();
+    const id=b.dataset.railDone;
+    const t=(S.allTasks||[]).find(x=>x.id===id);
+    if(!t)return;
+    const done=!isTaskDone(t);
+    await toggleTaskComplete(id,done);
+    toast(done?'Completed':'Reopened');
+    if(typeof renderRemBarSummary==='function')renderRemBarSummary();
+    render();
+  });
+  root.querySelectorAll('[data-rail-more]').forEach(b=>b.onclick=e=>{
+    e.stopPropagation();
+    openRailTaskMenu(b.dataset.railMore,b);
+  });
+}
+
+function openRailTaskMenu(taskId,anchorEl){
+  if(typeof closeHubCardMenu==='function')closeHubCardMenu();
+  const t=(S.allTasks||[]).find(x=>x.id===taskId);
+  if(!t||!anchorEl)return;
+  const isDone=isTaskDone(t);
+  const menu=document.createElement('div');
+  menu.id='hub-card-menu';
+  menu.className='hub-card-menu';
+  menu.setAttribute('role','menu');
+  menu.innerHTML=`
+    <button type="button" class="pc-menu-item" role="menuitem" data-rtm="done"><span class="hcm-ico">${ico('check',15)}</span><span>${isDone?'Reopen':'Complete'}</span></button>
+    <button type="button" class="pc-menu-item" role="menuitem" data-rtm="today"><span class="hcm-ico">${ico('cal',15)}</span><span>Set Today</span></button>
+    <button type="button" class="pc-menu-item" role="menuitem" data-rtm="snooze"><span class="hcm-ico">${ico('clock',15)}</span><span>Snooze…</span></button>
+    <button type="button" class="pc-menu-item" role="menuitem" data-rtm="open"><span class="hcm-ico">${ico('extWin',15)}</span><span>Open detail</span></button>
+    <div class="pc-menu-sep" role="separator"></div>
+    <button type="button" class="pc-menu-item pc-menu-item--danger" role="menuitem" data-rtm="delete"><span class="hcm-ico">${ico('trash',15)}</span><span>Delete</span></button>`;
+  document.body.appendChild(menu);
+  const r=anchorEl.getBoundingClientRect();
+  const mw=196;
+  let top=r.bottom+6, left=Math.min(window.innerWidth-mw-8, Math.max(8, r.right-mw));
+  if(top+220>window.innerHeight)top=Math.max(8,r.top-220);
+  menu.style.top=top+'px';
+  menu.style.left=left+'px';
+  menu.style.minWidth=mw+'px';
+  document.addEventListener('mousedown',_hubMenuOutside,true);
+  menu.querySelectorAll('[data-rtm]').forEach(btn=>btn.onclick=async e=>{
+    e.stopPropagation();
+    const act=btn.dataset.rtm;
+    closeHubCardMenu();
+    if(act==='done'){
+      await toggleTaskComplete(t.id,!isDone);
+      toast(isDone?'Reopened':'Completed');
+      if(typeof renderRemBarSummary==='function')renderRemBarSummary();
+      render();
+      return;
+    }
+    if(act==='today'){
+      t.fields=t.fields||{};
+      t.fields.dueDate=now().slice(0,10);
+      t.fields.modified=now().replace('T',' ').slice(0,16);
+      t.nextRemindAt=taskNextRemindAtForSave(t)||null;
+      t.remindState=t.nextRemindAt?'scheduled':'none';
+      await dbPut('tasks',t);
+      await refreshWorkspaceData();
+      toast('Moved to Today');
+      if(typeof renderRemBarSummary==='function')renderRemBarSummary();
+      render();
+      return;
+    }
+    if(act==='snooze'){openHubTriageDock(t.id,{sub:'snooze'});return}
+    if(act==='open'){S.module='workspace';S.activeId=t.id;S.drawerOpen=false;render();return}
+    if(act==='delete'){
+      if(!confirm(`Move "${t.title||'task'}" to Recycle Bin?`))return;
+      await dbDel('tasks',t.id);
+      toast('Moved to Recycle Bin');
+      await refreshWorkspaceData();
+      if(typeof renderRemBarSummary==='function')renderRemBarSummary();
+      render();
+    }
+  });
 }
 
 
@@ -7877,8 +7990,6 @@ async function renderWorkspace(){
       <div class="pc-rail-col-hd">
         <strong>${({projects:'Projects',reminder:'Reminder',tags:'Tags',pin:'Pin'})[S.railCol]||''}</strong>
         <span style="margin-left:auto;display:flex;align-items:center;gap:4px">
-          ${S.railCol==='projects'?`<button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="pc-rail-new-flow" title="New Flow" style="min-height:26px;padding:0 8px;font-size:11.5px">${ico('plus',12)} Flow</button>`:''}
-          <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="pc-rail-pin" title="${S.railColPinned?'Unpin column':'Pin column'}" aria-pressed="${S.railColPinned?'true':'false'}">${ico('pin',14)}</button>
           <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="pc-rail-close" title="Close" aria-label="Close column">${ico('x',14)}</button>
         </span>
       </div>
@@ -12162,9 +12273,8 @@ async function renderCommentsHub(){
   const body=openGlobalSideSheet(`${ico('comment',16)}<span>Comment Hub</span><span class="pill pill-b">${activeCnt}</span>`,`
     <div style="display:grid;gap:10px">
       <div class="ch-toolbar-row">
-        <div class="pc-float-dock pc-ch-dock"><div class="ch-toggle pc-capsule-row" role="tablist" aria-label="Comment status">
-          <button type="button" role="tab" data-ch-arch="active" aria-selected="${archFilter==='active'?'true':'false'}" aria-label="Active (${activeCnt})" title="Active (${activeCnt})" class="pc-capsule ${archFilter==='active'?'is-selected on':''}">${ico('checkSq',14)}<span class="pc-capsule-label">Active (${activeCnt})</span></button>
-          <button type="button" role="tab" data-ch-arch="archived" aria-selected="${archFilter==='archived'?'true':'false'}" aria-label="Archived (${archivedCnt})" title="Archived (${archivedCnt})" class="pc-capsule ${archFilter==='archived'?'is-selected on':''}">${ico('clock',14)}<span class="pc-capsule-label">Archived (${archivedCnt})</span></button>
+        <div class="pc-float-dock pc-ch-dock"><div class="ch-toggle pc-capsule-row" role="group" aria-label="Comment status">
+          <button type="button" data-ch-arch-toggle="1" aria-pressed="${archFilter==='archived'?'true':'false'}" aria-label="${archFilter==='archived'?`Showing Archived (${archivedCnt}) — switch to Active`:`Showing Active (${activeCnt}) — switch to Archived`}" title="${archFilter==='archived'?'Show Active comments':'Show Archived comments'}" class="pc-capsule is-selected on">${ico(archFilter==='archived'?'clock':'checkSq',14)}<span class="pc-capsule-label">${archFilter==='archived'?`Archived (${archivedCnt})`:`Active (${activeCnt})`}</span></button>
         </div></div>
         <div class="pc-float-dock pc-ch-dock"><div class="ch-toggle pc-capsule-row" role="group" aria-label="Filter comments">
           <button type="button" data-ch-f="all" aria-pressed="${filter==='all'?'true':'false'}" aria-label="All (${statusItems.length})" title="All (${statusItems.length})" class="pc-capsule ${filter==='all'?'is-selected on':''}">${ico('list',14)}<span class="pc-capsule-label">All (${statusItems.length})</span></button>
@@ -12233,7 +12343,7 @@ async function renderCommentsHub(){
   if(!body)return;
   document.getElementById('global-side-close')?.addEventListener('click',()=>{S.commentsOpen=false;syncChrome()},{once:true});
   document.getElementById('global-side-bd')?.addEventListener('click',()=>{S.commentsOpen=false;syncChrome()},{once:true});
-  body.querySelectorAll('[data-ch-arch]').forEach(b=>b.onclick=()=>{S.commentsArchFilter=b.dataset.chArch;renderCommentsHub()});
+  body.querySelector('[data-ch-arch-toggle]')?.addEventListener('click',()=>{S.commentsArchFilter=(S.commentsArchFilter||'active')==='active'?'archived':'active';renderCommentsHub()});
   body.querySelectorAll('[data-ch-f]').forEach(b=>b.onclick=()=>{S.commentsFilter=b.dataset.chF;renderCommentsHub()});
   const sIn=body.querySelector('#ch-search');
   if(sIn)sIn.oninput=()=>{S.commentsQuery=sIn.value;renderCommentsHub()};
@@ -12774,8 +12884,6 @@ function renderFlows(){
       <div class="pc-rail-resize" id="pc-rail-resize" title="Drag to resize"></div>
       <div class="pc-rail-col-hd"><strong>${({projects:'Projects',reminder:'Reminder',tags:'Tags',pin:'Pin'})[S.railCol]||''}</strong>
         <span style="margin-left:auto;display:flex;align-items:center;gap:4px">
-          ${S.railCol==='projects'?`<button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="pc-rail-new-flow" title="New Flow" style="min-height:26px;padding:0 8px;font-size:11.5px">${ico('plus',12)} Flow</button>`:''}
-          <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="pc-rail-pin">${ico('pin',14)}</button>
           <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="pc-rail-close">${ico('x',14)}</button>
         </span>
       </div>

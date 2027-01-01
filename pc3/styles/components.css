@@ -4975,4 +4975,134 @@ button.pc-btn,
     margin-bottom: 10px;
     background: var(--pc-surface, #FFFFFF);
   }
+
+  /* v7.6.8 Reminder column weekly calendar toggle + compact 2-line task cards */
+  .pc-cal-hd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .pc-cal-hd strong {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .pc-rail-cal-tog {
+    min-height: 24px !important;
+    height: 24px !important;
+    padding: 0 6px !important;
+    font-size: 11px !important;
+    color: var(--text2);
+  }
+  .pc-rail-task-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+    min-width: 0;
+    padding: 7px 9px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    border-left: 3px solid transparent;
+    background: var(--pc-surface, #FFFFFF);
+    box-sizing: border-box;
+    transition: border-color .12s, background .12s;
+  }
+  .pc-rail-task-card:hover {
+    border-color: color-mix(in oklch, var(--pc-brand) 30%, var(--line));
+  }
+  .pc-rail-task-card.is-overdue {
+    border-left-color: var(--pc-clay);
+    background: color-mix(in oklch, var(--pc-clay-soft) 55%, var(--pc-surface, #FFFFFF));
+  }
+  .pc-rail-task-card.is-waiting:not(.is-overdue) {
+    border-left-color: var(--pc-iris);
+    background: color-mix(in oklch, var(--pc-iris-soft) 55%, var(--pc-surface, #FFFFFF));
+  }
+  .pc-rail-task-row1 {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+  }
+  .pc-rail-task-chk,
+  .pc-rail-task-more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text3);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .pc-rail-task-chk:hover {
+    color: var(--pc-brand);
+    background: color-mix(in oklch, var(--pc-brand) 10%, transparent);
+  }
+  .pc-rail-task-more:hover {
+    color: var(--text);
+    background: var(--hover);
+  }
+  .pc-rail-task-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .pc-rail-task-title:hover { color: var(--pc-brand); }
+  .pc-rail-task-row2 {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-left: 30px;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 11px;
+    color: var(--text3);
+  }
+  .pc-rail-due {
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .pc-rail-due.is-od { color: var(--pc-clay); font-weight: 700; }
+  .pc-rail-due.is-td { color: var(--pc-brand); font-weight: 650; }
+  .pc-rail-pill {
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: color-mix(in oklch, var(--pc-brand) 10%, var(--pc-surface, #FFFFFF));
+    color: var(--pc-brand);
+    font-weight: 600;
+    font-size: 10.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 84px;
+  }
+  .pc-rail-owner {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .global-side-sheet .drawer-b {
+    padding-bottom: max(20px, env(safe-area-inset-bottom, 0px));
+  }
 }
