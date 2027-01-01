@@ -4405,6 +4405,13 @@ button.pc-btn,
   #global-side-sheet .rem-hub-row.is-waiting .rem-hub-meta { color: #fff !important; }
   #global-side-sheet .rem-hub-row.is-overdue .rh-od-pill { background: #fff; color: var(--pc-sakura-ink, #5A3340); }
   #global-side-sheet .rem-hub-row.is-waiting .rh-del-pill { background: rgba(255,255,255,.16); color: #fff; border-color: transparent; }
+  /* Inner row must not paint over the status fill */
+  #global-side-sheet .rem-hub-row .rem-hub-row,
+  #global-side-sheet .pc-task-card-top {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
   /* Queue must not inherit hub colors */
   #dash-sec-queue .rem-hub-row { background: var(--surface); color: var(--text); }
   .pc-proj-top { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
