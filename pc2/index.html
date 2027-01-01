@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=7.6.1" />
-<script src="./vendor/tiptap-note-editor.js?v=7.6.1" defer></script>
-<script src="./vendor/cytoscape.min.js?v=7.6.1" defer></script>
-<script src="./src/ui-components.js?v=7.6.1" defer></script>
-<script src="./src/tasks-hub.js?v=7.6.1" defer></script>
-<script src="./src/project-map.js?v=7.6.1" defer></script>
-<script src="./src/table-export.js?v=7.6.1" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=7.6.1" />
-<link rel="stylesheet" href="./styles/components.css?v=7.6.1" />
+<link rel="manifest" href="./manifest.webmanifest?v=7.6.2" />
+<script src="./vendor/tiptap-note-editor.js?v=7.6.2" defer></script>
+<script src="./vendor/cytoscape.min.js?v=7.6.2" defer></script>
+<script src="./src/ui-components.js?v=7.6.2" defer></script>
+<script src="./src/tasks-hub.js?v=7.6.2" defer></script>
+<script src="./src/project-map.js?v=7.6.2" defer></script>
+<script src="./src/table-export.js?v=7.6.2" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=7.6.2" />
+<link rel="stylesheet" href="./styles/components.css?v=7.6.2" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2668,7 +2668,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:7,major:6,minor:1,build:'20270101.0035'};
+const APP_VER={significant:7,major:6,minor:2,build:'20270101.0035'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -3880,7 +3880,8 @@ async function openReminderHub(){
 
   const openTasks=(S.allTasks||[]).filter(t=>!isTaskDone(t));
   const focusList=openTasks.filter(t=>t.focus);
-  const todayList=openTasks.filter(t=>typeof isTaskTodayOrOver==='function'?isTaskTodayOrOver(t):((t.fields?.dueDate||'').slice(0,10)===now().slice(0,10)));
+  const selDay=S.railRemDay||now().slice(0,10);
+  const todayList=openTasks.filter(t=>S.railRemDay?reminderDue(t)===selDay:(typeof isTaskTodayOrOver==='function'?isTaskTodayOrOver(t):reminderDue(t)===selDay));
   const waitingList=openTasks.filter(t=>typeof isWaitingOrDelegated==='function'&&isWaitingOrDelegated(t));
   const todayFocusList=[...focusList,...todayList.filter(t=>!t.focus)];
   const tabs=[
@@ -3890,11 +3891,31 @@ async function openReminderHub(){
   ];
   const addDue=window.__rhAddDue||'today';
   const triageQueue=summary.triageQueue;
+  const hubCal=(()=>{
+    const base=S.railCalMonth?new Date(S.railCalMonth):new Date();
+    const y=base.getFullYear(), m=base.getMonth();
+    const td=now().slice(0,10);
+    const sel=S.railRemDay||td;
+    const firstDow=new Date(y,m,1).getDay();
+    const dim=new Date(y,m+1,0).getDate();
+    const pad=v=>String(v).padStart(2,'0');
+    let cells='';
+    for(let i=0;i<firstDow;i++)cells+='<span class="v95-cal-blank"></span>';
+    for(let d=1;d<=dim;d++){
+      const ymd=`${y}-${pad(m+1)}-${pad(d)}`;
+      const tasks=(S.allTasks||[]).filter(t=>!isTaskDone(t)&&((t.fields?.dueDate||t.followUpAt||'').slice(0,10)===ymd));
+      const dots=[tasks.some(t=>(t.fields?.dueDate||'').slice(0,10)<td)?'<span class="v95-mk mk-od"></span>':'',ymd===td?'<span class="v95-mk mk-td"></span>':'',tasks.some(t=>typeof isWaitingOrDelegated==='function'&&isWaitingOrDelegated(t))?'<span class="v95-mk mk-del"></span>':''].filter(Boolean).join('');
+      cells+=`<button type="button" class="v95-cal-day ${ymd===sel?'sel':''} ${ymd===td?'today':''}" data-rh-day="${ymd}"><span class="dn">${d}</span><span class="v95-mks">${dots}</span></button>`;
+    }
+    const lbl=base.toLocaleString(undefined,{month:'short',year:'numeric'});
+    return `<div class="pc-rail-cal"><div class="pc-rail-cal-hd"><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="rh-cal-prev">‹</button><strong>${esc(lbl)}</strong><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="rh-cal-next">›</button></div><div class="v95-cal-dow"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div><div class="v95-cal-grid is-month">${cells}</div></div>`;
+  })();
   let html=`<div class="rem-hub">
+    ${typeof renderQuickAddHtml==='function'?renderQuickAddHtml({idPrefix:'rh-add',placeholder:'Add a reminder (@owner #proj ~monday weekly)…',ariaLabel:'Add a reminder',dueDefault:(window.__rhAddDue||'today'),projects:S.projects||[]}):''}
+    ${hubCal}
     <div class="pc-float-dock" role="region" aria-label="Reminder views"><div class="rem-hub-tabs seg-tabs pc-capsule-row" role="tablist" aria-label="Reminder Hub views">
       ${tabs.map(([k,lbl])=>`<button type="button" role="tab" class="rem-hub-tab" data-rh-tab="${k}" aria-label="${esc(lbl)}" aria-selected="${rhTab===k?'true':'false'}" tabindex="${rhTab===k?'0':'-1'}">${esc(lbl)}</button>`).join('')}
     </div></div>
-    ${typeof renderQuickAddHtml==='function'?renderQuickAddHtml({idPrefix:'rh-add',placeholder:'Add a reminder (@owner #proj ~monday weekly)…',ariaLabel:'Add a reminder',dueDefault:(window.__rhAddDue||'today'),projects:S.projects||[]}):''}
     <div class="rem-hub-scroll">`;
   const asEntry=t=>({task:t});
   const tl=(items,nowMarker)=>items.length?hubApi.renderTimelineHtml(items.map(asEntry),(entry,idx)=>hubRowHtml(entry,{index:idx}),{includeNow:!!nowMarker}):'';
@@ -4055,6 +4076,9 @@ async function openReminderHub(){
       }
     };
   });
+  body.querySelectorAll('[data-rh-day]').forEach(b=>b.onclick=()=>{S.railRemDay=b.dataset.rhDay;S.railRemFilter='today';setRemHubTab('today');openReminderHub()});
+  body.querySelector('#rh-cal-prev')?.addEventListener('click',()=>{const d=S.railCalMonth?new Date(S.railCalMonth):new Date();d.setMonth(d.getMonth()-1);S.railCalMonth=d.toISOString();openReminderHub()});
+  body.querySelector('#rh-cal-next')?.addEventListener('click',()=>{const d=S.railCalMonth?new Date(S.railCalMonth):new Date();d.setMonth(d.getMonth()+1);S.railCalMonth=d.toISOString();openReminderHub()});
   body.querySelectorAll('[data-hub-open]').forEach(el=>{
     el.onclick=e=>{if(e.target.closest('button,.card-act-group'))return;openTaskDetail(el.dataset.hubOpen)};
     el.onkeydown=e=>{if(e.target.closest('button,.card-act-group'))return;if(e.key==='Enter'||e.key===' '){e.preventDefault();openTaskDetail(el.dataset.hubOpen)}};
@@ -7581,6 +7605,7 @@ function wireRailColumn(root){
       S.drawerOpen=false;
       if(k==='projects'){openProjectManager();return}
       if(k==='reminder'){openReminderHub();return}
+      if(k==='pin'){openPinSheet();return}
       return;
     }
     S.railCol=S.railCol===k&&!S.railColPinned?null:k;
@@ -7604,6 +7629,31 @@ function wireRailColumn(root){
     };
   }
   redraw();
+}
+
+function openPinSheet(){
+  const sh=document.getElementById('global-side-sheet');
+  const body=document.getElementById('global-side-body');
+  const title=document.getElementById('global-side-title');
+  if(!sh||!body)return;
+  if(title)title.textContent='Pin';
+  const pins=(S.settings?.hubPins||[]).slice(0,10);
+  body.innerHTML=pins.length?`<div class="pc-pin-sheet">${pins.map((id,i)=>{
+    const t=(S.allTasks||[]).find(x=>x.id===id);
+    const code=(S.projects||[]).find(p=>p.id===t?.projectId)?.code||'';
+    return `<div class="pc-pin-row" data-pin-id="${esc(id)}"><button type="button" class="pc-tree-kid" data-pin-open="${esc(id)}"><strong>${esc(t?.title||'Pinned item')}</strong>${code?`<span>${esc(code)}</span>`:''}</button><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" data-pin-remove="${esc(id)}" aria-label="Unpin">Unpin</button></div>`;
+  }).join('')}</div>`:'<div class="pc-tree-empty">No pins yet. Pin up to 10 items.</div>';
+  body.querySelectorAll('[data-pin-open]').forEach(b=>b.onclick=()=>{
+    S.module='workspace';S.activeId=b.dataset.pinOpen;S.drawerOpen=false;
+    sh.classList.remove('open');render();
+  });
+  body.querySelectorAll('[data-pin-remove]').forEach(b=>b.onclick=async()=>{
+    const id=b.dataset.pinRemove;
+    S.settings.hubPins=(S.settings.hubPins||[]).filter(x=>x!==id);
+    if(typeof saveSettings==='function')await saveSettings({hubPins:S.settings.hubPins});
+    openPinSheet();
+  });
+  sh.classList.add('open');
 }
 function bindRailBody(root){
   root.querySelectorAll('[data-rail-ps]').forEach(b=>b.onclick=()=>{S.railProjStatus=b.dataset.railPs;render()});
@@ -7744,6 +7794,7 @@ async function renderWorkspace(){
       <div class="sl-nav-item ${S.wsView==='all'&&!S.railCol?'on':''}" data-wsv="all" title="All Actions" role="button" tabindex="0">${ico('checkSq',16)}<span class="sl-nav-txt">All Actions</span></div>
       <div class="sl-nav-item pc-rail-opens ${S.railCol==='projects'?'on':''}" data-rail="projects" title="Projects" role="button" tabindex="0">${ico('folder',16)}<span class="sl-nav-txt">Projects</span><span class="pc-rail-chev" aria-hidden="true">›</span></div>
       <div class="sl-nav-item pc-rail-opens ${S.railCol==='reminder'?'on':''}" data-rail="reminder" title="Reminder" role="button" tabindex="0">${ico('bell',16)}<span class="sl-nav-txt">Reminder</span><span class="pc-rail-chev" aria-hidden="true">›</span></div>
+      <div class="sl-nav-item pc-rail-opens ${S.railCol==='pin'?'on':''}" data-rail="pin" title="Pin" role="button" tabindex="0">${ico('pin',16)}<span class="sl-nav-txt">Pin</span></div>
       <div class="sl-nav-item ${S.wsView==='flows'?'on':''}" data-wsv="flows" title="Flow's Notes" role="button" tabindex="0">${ico('note',16)}<span class="sl-nav-txt">Flow's Notes</span></div>
       <div class="sl-nav-item ${S.wsView==='tasks'?'on':''}" data-wsv="tasks" title="Tasks" role="button" tabindex="0">${ico('checkSq',16)}<span class="sl-nav-txt">Tasks</span></div>
       <div class="sl-nav-item ${S.wsView==='memos'?'on':''}" data-wsv="memos" title="Notes" role="button" tabindex="0">${ico('note',16)}<span class="sl-nav-txt">Notes</span></div>
@@ -12633,6 +12684,7 @@ function renderFlows(){
       <div class="sl-nav-item" id="fl-all-flows-btn" title="All Flows" role="button" tabindex="0">${ico('flow',16)}<span class="sl-nav-txt">All Flows</span></div>
       <div class="sl-nav-item pc-rail-opens ${S.railCol==='projects'?'on':''}" data-rail="projects" title="Projects">${ico('folder',16)}<span class="sl-nav-txt">Projects</span><span class="pc-rail-chev">›</span></div>
       <div class="sl-nav-item pc-rail-opens ${S.railCol==='reminder'?'on':''}" data-rail="reminder" title="Reminder">${ico('bell',16)}<span class="sl-nav-txt">Reminder</span><span class="pc-rail-chev">›</span></div>
+      <div class="sl-nav-item pc-rail-opens ${S.railCol==='pin'?'on':''}" data-rail="pin" title="Pin">${ico('pin',16)}<span class="sl-nav-txt">Pin</span></div>
       <div class="sl-nav-item" data-wsv="flows" title="Flow's Notes">${ico('note',16)}<span class="sl-nav-txt">Flow's Notes</span></div>
       <div class="sl-nav-item" data-wsv="tasks" title="Tasks">${ico('checkSq',16)}<span class="sl-nav-txt">Tasks</span></div>
       <div class="sl-nav-item" data-wsv="memos" title="Notes">${ico('note',16)}<span class="sl-nav-txt">Notes</span></div>
@@ -15703,7 +15755,7 @@ async function renderDashboard(){
     const cls=bucket==='overdue'?'is-overdue':(bucket==='delegated'?'is-delegated':'');
     const msHtml=cur?`<div class="pc-proj-ms ${msOver?'is-over':''}">${esc(cur.name||'Milestone')}${cur.date?` · ${esc(cur.date.slice(0,10))}`:''}</div>`:'';
     return `<button type="button" class="dash-proj-card pc-proj-card ${cls}" data-open-proj="${esc(p.id)}">
-      <div class="pc-proj-top"><span class="pc-proj-code">${esc(p.code||'')}</span><span class="pc-soft-chip">${esc(bucket)}</span></div>
+      <div class="pc-proj-top"><span class="pc-proj-code">${esc(p.code||'')}</span><span class="pc-status-pill is-${bucket}">${esc(bucket)}</span></div>
       <div class="pc-proj-title">${esc(p.title||'Untitled')}</div>
       ${msHtml}
       <div class="pc-proj-meta">${open} open</div>
