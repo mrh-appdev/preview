@@ -4356,9 +4356,37 @@ button.pc-btn,
     background: var(--surface);
     cursor: pointer;
   }
-  /* Reminder hub only: light sakura on overdue, theme purple on delegated */
-  #global-side-sheet .rem-hub-row.is-overdue,
-  #global-side-sheet .rem-hub-row--overdue {
+  /* Project Health: light sakura overdue, theme purple delegated */
+  .dash-proj-card.pc-proj-card.is-overdue {
+    background: var(--pc-sakura, #FDE8EE) !important;
+    border-color: #F3C9D4 !important;
+    box-shadow: none !important;
+    color: var(--pc-sakura-ink, #5A3340);
+  }
+  .dash-proj-card.pc-proj-card.is-overdue .pc-proj-title,
+  .dash-proj-card.pc-proj-card.is-overdue .pc-proj-code,
+  .dash-proj-card.pc-proj-card.is-overdue .pc-proj-ms,
+  .dash-proj-card.pc-proj-card.is-overdue .pc-proj-meta { color: var(--pc-sakura-ink, #5A3340) !important; }
+  .dash-proj-card.pc-proj-card.is-delegated {
+    background: var(--pc-iris) !important;
+    border-color: var(--pc-iris) !important;
+    box-shadow: none !important;
+    color: #fff;
+  }
+  .dash-proj-card.pc-proj-card.is-delegated .pc-proj-title,
+  .dash-proj-card.pc-proj-card.is-delegated .pc-proj-code,
+  .dash-proj-card.pc-proj-card.is-delegated .pc-proj-ms,
+  .dash-proj-card.pc-proj-card.is-delegated .pc-proj-meta { color: #fff !important; }
+  /* Reminder hub: default stays neutral; only overdue / delegated get color */
+  #global-side-sheet .rem-hub.rem-hub-row,
+  #global-side-sheet .rem-hub > .rem-hub-scroll .rem-hub-row:not(.is-overdue):not(.is-waiting) {
+    background: var(--surface) !important;
+    color: var(--text);
+    border-color: var(--line);
+    box-shadow: none;
+  }
+  #global-side-sheet .rem-hub-row.is-overdue:not(.is-waiting),
+  #global-side-sheet .rem-hub-row--overdue:not(.is-waiting) {
     background: var(--pc-sakura, #FDE8EE) !important;
     border: 1px solid #F3C9D4 !important;
     box-shadow: none !important;
@@ -4367,16 +4395,18 @@ button.pc-btn,
   #global-side-sheet .rem-hub-row.is-overdue .rem-hub-title-txt,
   #global-side-sheet .rem-hub-row--overdue .rem-hub-title-txt,
   #global-side-sheet .rem-hub-row.is-overdue .rem-hub-meta { color: var(--pc-sakura-ink, #5A3340) !important; }
-  #global-side-sheet .rem-hub-row.is-waiting:not(.is-overdue) {
+  #global-side-sheet .rem-hub-row.is-waiting {
     background: var(--pc-iris) !important;
     border-color: var(--pc-iris) !important;
     box-shadow: none !important;
     color: #fff;
   }
-  #global-side-sheet .rem-hub-row.is-waiting:not(.is-overdue) .rem-hub-title-txt,
-  #global-side-sheet .rem-hub-row.is-waiting:not(.is-overdue) .rem-hub-meta { color: #fff !important; }
+  #global-side-sheet .rem-hub-row.is-waiting .rem-hub-title-txt,
+  #global-side-sheet .rem-hub-row.is-waiting .rem-hub-meta { color: #fff !important; }
   #global-side-sheet .rem-hub-row.is-overdue .rh-od-pill { background: #fff; color: var(--pc-sakura-ink, #5A3340); }
   #global-side-sheet .rem-hub-row.is-waiting .rh-del-pill { background: rgba(255,255,255,.16); color: #fff; border-color: transparent; }
+  /* Queue must not inherit hub colors */
+  #dash-sec-queue .rem-hub-row { background: var(--surface); color: var(--text); }
   .pc-proj-top { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
   .pc-proj-code { font-size: 11px; font-weight: 700; color: var(--pc-brand); }
   .pc-proj-top .pc-soft-chip { margin-left: auto; font-size: 10px; }
