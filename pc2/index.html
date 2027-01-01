@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=7.5.6" />
-<script src="./vendor/tiptap-note-editor.js?v=7.5.6" defer></script>
-<script src="./vendor/cytoscape.min.js?v=7.5.6" defer></script>
-<script src="./src/ui-components.js?v=7.5.6" defer></script>
-<script src="./src/tasks-hub.js?v=7.5.6" defer></script>
-<script src="./src/project-map.js?v=7.5.6" defer></script>
-<script src="./src/table-export.js?v=7.5.6" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=7.5.6" />
-<link rel="stylesheet" href="./styles/components.css?v=7.5.6" />
+<link rel="manifest" href="./manifest.webmanifest?v=7.5.7" />
+<script src="./vendor/tiptap-note-editor.js?v=7.5.7" defer></script>
+<script src="./vendor/cytoscape.min.js?v=7.5.7" defer></script>
+<script src="./src/ui-components.js?v=7.5.7" defer></script>
+<script src="./src/tasks-hub.js?v=7.5.7" defer></script>
+<script src="./src/project-map.js?v=7.5.7" defer></script>
+<script src="./src/table-export.js?v=7.5.7" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=7.5.7" />
+<link rel="stylesheet" href="./styles/components.css?v=7.5.7" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2668,7 +2668,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:7,major:5,minor:6,build:'20270101.0035'};
+const APP_VER={significant:7,major:5,minor:7,build:'20270101.0035'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -3910,12 +3910,11 @@ async function openReminderHub(){
   const dueOf=t=>(typeof taskEffectiveDueDate==='function'?taskEffectiveDueDate(t):(t.fields?.dueDate||'')).toString().slice(0,10);
   const td=now().slice(0,10), tm=dayOff(1), month=td.slice(0,7);
   const nextM=(()=>{const d=new Date();d.setMonth(d.getMonth()+1);return d.toISOString().slice(0,7)})();
+  const tl=(items,nowMarker)=>items.length?hubApi.renderTimelineHtml(items.map(asEntry),(entry,idx)=>hubRowHtml(entry,{index:idx}),{includeNow:!!nowMarker}):'';
   if(rhTab==='today'){
-    const secHtml=todayFocusList.length?`<div class="v95-q-list">${todayFocusList.map((t,i)=>hubRowHtml(asEntry(t),{index:i})).join('')}</div>`:focusEmptyHtml;
-    html+=`<div role="tabpanel" id="rh-panel-today">${secHtml}</div>`;
+    html+=`<div role="tabpanel" id="rh-panel-today">${tl(todayFocusList,true)||focusEmptyHtml}</div>`;
   }else if(rhTab==='waiting'){
-    const secHtml=waitingList.length?`<div class="v95-q-list">${waitingList.map((t,i)=>hubRowHtml(asEntry(t),{index:i})).join('')}</div>`:waitEmptyHtml;
-    html+=`<div role="tabpanel" id="rh-panel-waiting">${secHtml}</div>`;
+    html+=`<div role="tabpanel" id="rh-panel-waiting">${tl(waitingList,false)||waitEmptyHtml}</div>`;
   }else{
     const groupsAll=[
       ['Overdue',openTasks.filter(t=>{const d=dueOf(t);return d&&d<td})],
@@ -3925,7 +3924,7 @@ async function openReminderHub(){
       ['Next month',openTasks.filter(t=>dueOf(t).slice(0,7)===nextM)],
       ['Remaining',openTasks.filter(t=>{const d=dueOf(t);return !d||(d.slice(0,7)!==month&&d.slice(0,7)!==nextM&&d>=td)})]
     ];
-    const secHtml=groupsAll.map(([title,items])=>items.length?section('all-'+title.toLowerCase().replace(' ',''),title,items.map(asEntry),false,'','',{}):'').join('')||emptyHtml;
+    const secHtml=groupsAll.map(([title,items])=>items.length?`<div class="rem-hub-sec" style="margin-top:10px"><div class="pc-rail-sec-h">${esc(title)}<span>${items.length}</span></div>${tl(items,title==='Today')}</div>`:'').join('')||emptyHtml;
     html+=`<div role="tabpanel" id="rh-panel-all">${secHtml}</div>`;
   }
   html+=`</div>
@@ -7573,7 +7572,16 @@ function renderRailColumn(root){
         const groups=f==='all'
           ? [['Overdue',list.filter(t=>{const d=due(t);return d&&d<td})],['Today',list.filter(t=>due(t)===td)],['Tomorrow',list.filter(t=>due(t)===tm)],['This month',list.filter(t=>{const d=due(t);return d&&d.slice(0,7)===month&&d!==td&&d!==tm&&d>=td})],['Next month',list.filter(t=>due(t).slice(0,7)===nm)],['Remaining',list.filter(t=>{const d=due(t);return !d||(d.slice(0,7)!==month&&d.slice(0,7)!==nm&&(!d||d>=td))})]]
           : [['Items',list]];
-        return groups.map(([title,items])=>items.length?`<div class="pc-rail-sec"><div class="pc-rail-sec-h">${title}<span>${items.length}</span></div>${items.slice(0,30).map(t=>`<button type="button" class="pc-tree-kid" data-tree-task="${t.id}">${t.focus?'★ ':''}${esc(t.title||'Untitled')}</button>`).join('')}</div>`:'').join('')||'<div class="pc-tree-empty">Nothing here</div>';
+        const api=typeof ensureTasksHubInit==='function'?ensureTasksHubInit():null;
+        const card=(t,i)=>`<button type="button" class="pc-tree-kid" data-tree-task="${t.id}">${t.focus?'★ ':''}${esc(t.title||'Untitled')}</button>`;
+        return groups.map(([title,items])=>{
+          if(!items.length)return '';
+          const sorted=[...items].sort((a,b)=>due(a).localeCompare(due(b))||String(a.title||'').localeCompare(String(b.title||'')));
+          const body=api&&api.renderTimelineHtml
+            ? api.renderTimelineHtml(sorted.map(t=>({task:t})),(entry,idx)=>card(entry.task,idx),{includeNow:title==='Today'||title==='Items'})
+            : sorted.slice(0,30).map(card).join('');
+          return `<div class="pc-rail-sec"><div class="pc-rail-sec-h">${title}<span>${items.length}</span></div>${body}</div>`;
+        }).join('')||'<div class="pc-tree-empty">Nothing here</div>';
       })()}</div>`;
     return;
   }
