@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=7.5.0" />
-<script src="./vendor/tiptap-note-editor.js?v=7.5.0" defer></script>
-<script src="./vendor/cytoscape.min.js?v=7.5.0" defer></script>
-<script src="./src/ui-components.js?v=7.5.0" defer></script>
-<script src="./src/tasks-hub.js?v=7.5.0" defer></script>
-<script src="./src/project-map.js?v=7.5.0" defer></script>
-<script src="./src/table-export.js?v=7.5.0" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=7.5.0" />
-<link rel="stylesheet" href="./styles/components.css?v=7.5.0" />
+<link rel="manifest" href="./manifest.webmanifest?v=7.5.2" />
+<script src="./vendor/tiptap-note-editor.js?v=7.5.2" defer></script>
+<script src="./vendor/cytoscape.min.js?v=7.5.2" defer></script>
+<script src="./src/ui-components.js?v=7.5.2" defer></script>
+<script src="./src/tasks-hub.js?v=7.5.2" defer></script>
+<script src="./src/project-map.js?v=7.5.2" defer></script>
+<script src="./src/table-export.js?v=7.5.2" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=7.5.2" />
+<link rel="stylesheet" href="./styles/components.css?v=7.5.2" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2668,7 +2668,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:7,major:5,minor:0,build:'20270101.0035'};
+const APP_VER={significant:7,major:5,minor:2,build:'20270101.0035'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -3479,7 +3479,7 @@ function hubRowHtml(it,opts={}){
   const rowAria=`Open ${t.title||'Untitled'}${isOdRow?' (Overdue)':''}${waitInfo.isWaiting?' · '+waitInfo.label:''}`;
   const cardCls=`pc-list-row rem-hub-row pc-task-card${isOdRow?' rem-hub-row--overdue is-overdue':''}${waitInfo.isWaiting?' is-waiting':''}${isOdRow&&waitInfo.isWaiting?' rem-hub-row--del-od':''}`;
   return `<div class="${cardCls}" data-hub-id="${esc(t.id)}">
-    <div class="rem-hub-row pc-task-card-top">
+    <div class="pc-task-card-top">
       ${tileHtml}
       <div class="rem-hub-main c-main" ${openAttr} ${isFlow?'':`data-jump="${esc(t.id)}"`} tabindex="0" role="button" aria-label="${esc(rowAria)}" ${waitInfo.isWaiting?`title="${esc(waitInfo.label)}"`:''}>
         <div class="c-main-open">
@@ -3859,7 +3859,7 @@ async function openReminderHub(){
   const tabs=[
     ['focus',`Focus (${summary.focus})`],
     ['all',`All (${total})`],
-    ['waiting',`Waiting (${summary.waiting})`]
+    ['waiting',`Waiting (${(groups.waiting||[]).length+(groups.overdue||[]).filter(it=>isWaitingOrDelegated(it.task)).length})`]
   ];
   const addDue=window.__rhAddDue||'today';
   const triageQueue=summary.triageQueue;
