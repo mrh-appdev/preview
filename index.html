@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=7.6.2" />
-<script src="./vendor/tiptap-note-editor.js?v=7.6.2" defer></script>
-<script src="./vendor/cytoscape.min.js?v=7.6.2" defer></script>
-<script src="./src/ui-components.js?v=7.6.2" defer></script>
-<script src="./src/tasks-hub.js?v=7.6.2" defer></script>
-<script src="./src/project-map.js?v=7.6.2" defer></script>
-<script src="./src/table-export.js?v=7.6.2" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=7.6.2" />
-<link rel="stylesheet" href="./styles/components.css?v=7.6.2" />
+<link rel="manifest" href="./manifest.webmanifest?v=7.6.11" />
+<script src="./vendor/tiptap-note-editor.js?v=7.6.11" defer></script>
+<script src="./vendor/cytoscape.min.js?v=7.6.11" defer></script>
+<script src="./src/ui-components.js?v=7.6.11" defer></script>
+<script src="./src/tasks-hub.js?v=7.6.11" defer></script>
+<script src="./src/project-map.js?v=7.6.11" defer></script>
+<script src="./src/table-export.js?v=7.6.11" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=7.6.11" />
+<link rel="stylesheet" href="./styles/components.css?v=7.6.11" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -978,10 +978,10 @@ body.kb-open .sl-detail{bottom:0!important}
   .fn-btn{padding:0 6px;font-size:11.5px}
 }
 @media(max-width:767px){
-  .sl-side{position:absolute;top:0;bottom:0;left:0;width:min(300px,86vw);z-index:70;transform:translateX(-105%);border-radius:0 24px 24px 0;box-shadow:var(--md-elev-3);align-items:stretch;padding:12px 12px max(24px, env(safe-area-inset-bottom,0px));transition:transform .22s var(--ease);-webkit-overflow-scrolling:touch;background:var(--surface)!important}
-  .sl-side.open{transform:translateX(0)}
+  .sl-side{position:fixed;top:0;bottom:0;left:0;width:min(82vw,300px);min-width:240px;max-width:320px;z-index:250;transform:translateX(-105%);visibility:hidden;pointer-events:none;border-radius:0 20px 20px 0;box-shadow:var(--md-elev-3);align-items:stretch;padding:max(12px, env(safe-area-inset-top,0px)) 12px max(24px, env(safe-area-inset-bottom,0px));transition:transform .22s var(--ease);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;background:var(--surface)!important}
+  .sl-side.open{transform:translateX(0);visibility:visible;pointer-events:auto}
   #sl-side-close{display:inline-flex!important}
-  .sl-side-backdrop.show{display:block;position:absolute;top:0;bottom:0;left:min(300px,86vw);right:0;background:rgba(19,28,28,.28);z-index:60}
+  .sl-side-backdrop.show{display:block;position:fixed;inset:0;background:rgba(19,28,28,.36);z-index:240}
   .sl-resizer{display:none}
   .sl-detail{position:absolute;top:0;bottom:0;left:0;right:0;width:100%!important;max-width:100%!important;z-index:45;background:var(--surface)}
   .sl-detail.empty{display:none}
@@ -1855,6 +1855,7 @@ html[data-low-end="true"] .ps-dialog{backdrop-filter:none!important;-webkit-back
   </nav>
   <div class="top-act">
     <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn mob-top-only" id="mob-btn-cmd" title="Search &amp; Quick Jump" aria-label="Search"></button>
+    <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn mob-top-only" id="mob-nav-comments" title="Comment Hub" aria-label="Comment Hub"></button>
     <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn mob-top-only" id="mob-nav-reminders" title="Reminders" aria-label="Reminders"></button>
     <div class="pc-plus-wrap" id="pc-global-plus">
       <button type="button" class="pc-plus-main" id="pc-plus-main" title="Create new item" aria-label="Create new item" aria-haspopup="menu" aria-expanded="false" aria-controls="pc-plus-menu">Create</button>
@@ -2535,6 +2536,16 @@ function promptDeviceLabel(){
 }
 // v7 Draft Buffer (local recovery for TipTap / comments)
 const DRAFT_PREFIX='pc_draft_v7_';
+const _dismissedDrafts=new Set();
+function normalizeDraftHtml(v){
+  if(v==null)return '';
+  if(typeof v==='object'){try{v=JSON.stringify(v)}catch(_){return ''}}
+  return String(v)
+    .replace(/<p>\s*(<br\s*\/?>)?\s*<\/p>/gi,'')
+    .replace(/&nbsp;/gi,' ')
+    .replace(/\s+/g,' ')
+    .trim();
+}
 function saveDraft(key, content){
   try{
     if(!key)return;
@@ -2552,6 +2563,7 @@ function clearDraft(key){
   try{localStorage.removeItem(DRAFT_PREFIX+key);}catch(_){}
 }
 function showDraftRecoveryBar(key, onRestore, onDiscard){
+  if(_dismissedDrafts.has(key))return;
   const existing=document.getElementById('draft-recovery-bar');
   if(existing)existing.remove();
   const bar=document.createElement('div');
@@ -2559,8 +2571,8 @@ function showDraftRecoveryBar(key, onRestore, onDiscard){
   bar.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:var(--pc-z-toast,400);background:var(--pc-surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:var(--pc-elev-chrome);display:flex;gap:8px;align-items:center;font-size:13px;';
   bar.innerHTML='<span style="flex:1">偵測到未儲存的草稿，是否還原？</span><button type="button" class="pc-btn pc-btn--primary" id="draft-restore">還原</button><button type="button" class="pc-btn pc-btn--ghost" id="draft-discard">捨棄</button>';
   document.body.appendChild(bar);
-  bar.querySelector('#draft-restore').onclick=()=>{onRestore&&onRestore(loadDraft(key));bar.remove();};
-  bar.querySelector('#draft-discard').onclick=()=>{clearDraft(key);onDiscard&&onDiscard();bar.remove();};
+  bar.querySelector('#draft-restore').onclick=()=>{_dismissedDrafts.add(key);onRestore&&onRestore(loadDraft(key));bar.remove();};
+  bar.querySelector('#draft-discard').onclick=()=>{_dismissedDrafts.add(key);clearDraft(key);onDiscard&&onDiscard();bar.remove();};
 }
 
 // v7.0.4 Comment Draft Buffer — per-entity, debounced
@@ -2668,7 +2680,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:7,major:6,minor:2,build:'20270101.0035'};
+const APP_VER={significant:7,major:6,minor:11,build:'20270101.1620'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -2862,6 +2874,43 @@ function isTaskDone(t){return Status.isDone(t?.fields?.status)}
 function taskEffectiveDueDate(t){if(!t)return'';if(isWaitingOrDelegated(t))return String(t.followUpAt||'').slice(0,10);return String(t.fields?.dueDate||'').slice(0,10)}
 function isTaskOverdue(t){if(isTaskDone(t))return false;const d=taskEffectiveDueDate(t);return !!(d&&d<now().slice(0,10))}
 function isTaskTodayOrOver(t){if(isTaskDone(t))return false;const d=taskEffectiveDueDate(t);return !!(d&&d<=now().slice(0,10))}
+
+function renderReminderCalendar(dayAttr){
+  const td=now().slice(0,10);
+  const sel=S.railRemDay||td;
+  const isRail=dayAttr==='rail-day';
+  const expanded=!isRail||!!S.railCalExpanded;
+  const base=S.railCalMonth?new Date(S.railCalMonth):new Date(sel+'T12:00:00');
+  const pad=v=>String(v).padStart(2,'0');
+  const makeCell=(ymd,d)=>{
+    const tasks=(S.allTasks||[]).filter(t=>!isTaskDone(t)&&((t.fields?.dueDate||t.followUpAt||'').slice(0,10)===ymd));
+    const dots=[tasks.some(t=>(t.fields?.dueDate||'').slice(0,10)<td)?'<span class="v95-mk mk-od"></span>':'',ymd===td?'<span class="v95-mk mk-td"></span>':'',tasks.some(t=>typeof isWaitingOrDelegated==='function'&&isWaitingOrDelegated(t))?'<span class="v95-mk mk-del"></span>':''].filter(Boolean).join('');
+    return `<button type="button" class="v95-cal-day ${ymd===sel?'sel':''} ${ymd===td?'today':''}" data-${dayAttr}="${ymd}"><span class="dn">${d}</span><span class="v95-mks">${dots}</span></button>`;
+  };
+  let cells='';
+  if(expanded){
+    const y=base.getFullYear(), m=base.getMonth();
+    const firstDow=new Date(y,m,1).getDay();
+    const dim=new Date(y,m+1,0).getDate();
+    for(let i=0;i<firstDow;i++)cells+='<span class="v95-cal-blank"></span>';
+    for(let d=1;d<=dim;d++)cells+=makeCell(`${y}-${pad(m+1)}-${pad(d)}`,d);
+  }else{
+    const anchor=new Date(base.getFullYear(),base.getMonth(),base.getDate());
+    const start=new Date(anchor);
+    start.setDate(anchor.getDate()-anchor.getDay());
+    for(let i=0;i<7;i++){
+      const c=new Date(start);
+      c.setDate(start.getDate()+i);
+      const ymd=`${c.getFullYear()}-${pad(c.getMonth()+1)}-${pad(c.getDate())}`;
+      cells+=makeCell(ymd,c.getDate());
+    }
+  }
+  const lbl=base.toLocaleString(undefined,{month:'short',year:'numeric'});
+  const prev=dayAttr==='rh-day'?'rh-cal-prev':'pc-rail-cal-prev';
+  const next=dayAttr==='rh-day'?'rh-cal-next':'pc-rail-cal-next';
+  const togBtn=isRail?`<button type="button" class="pc-btn pc-btn--ghost pc-btn--sm pc-rail-cal-tog" id="pc-rail-cal-toggle" aria-expanded="${expanded?'true':'false'}" title="${expanded?'Collapse to week':'Expand to month'}" aria-label="${expanded?'Collapse to week':'Expand to month'}">${expanded?'▴':'▾'}</button>`:'';
+  return `<div class="pc-cal ${expanded?'is-month':'is-week'}"><div class="pc-cal-hd"><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="${prev}" aria-label="Previous">‹</button><strong>${esc(lbl)}</strong>${togBtn}<button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="${next}" aria-label="Next">›</button></div><div class="v95-cal-dow"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div><div class="v95-cal-grid ${expanded?'is-month':'is-week'}">${cells}</div></div>`;
+}
 function reminderDue(t){return (typeof taskEffectiveDueDate==='function'?taskEffectiveDueDate(t):(t?.fields?.dueDate||'')).toString().slice(0,10)}
 function reminderGroups(list){
   const td=now().slice(0,10), tm=dayOff(1), month=td.slice(0,7);
@@ -3885,48 +3934,30 @@ async function openReminderHub(){
   const waitingList=openTasks.filter(t=>typeof isWaitingOrDelegated==='function'&&isWaitingOrDelegated(t));
   const todayFocusList=[...focusList,...todayList.filter(t=>!t.focus)];
   const tabs=[
-    ['today',`Today & Focus (${todayFocusList.length})`],
-    ['waiting',`Waiting (${waitingList.length})`],
-    ['all',`All (${openTasks.length})`]
+    ['today',`Today & Focus (${todayFocusList.length})`,'star'],
+    ['waiting',`Waiting (${waitingList.length})`,'user'],
+    ['all',`All (${openTasks.length})`,'list']
   ];
   const addDue=window.__rhAddDue||'today';
   const triageQueue=summary.triageQueue;
-  const hubCal=(()=>{
-    const base=S.railCalMonth?new Date(S.railCalMonth):new Date();
-    const y=base.getFullYear(), m=base.getMonth();
-    const td=now().slice(0,10);
-    const sel=S.railRemDay||td;
-    const firstDow=new Date(y,m,1).getDay();
-    const dim=new Date(y,m+1,0).getDate();
-    const pad=v=>String(v).padStart(2,'0');
-    let cells='';
-    for(let i=0;i<firstDow;i++)cells+='<span class="v95-cal-blank"></span>';
-    for(let d=1;d<=dim;d++){
-      const ymd=`${y}-${pad(m+1)}-${pad(d)}`;
-      const tasks=(S.allTasks||[]).filter(t=>!isTaskDone(t)&&((t.fields?.dueDate||t.followUpAt||'').slice(0,10)===ymd));
-      const dots=[tasks.some(t=>(t.fields?.dueDate||'').slice(0,10)<td)?'<span class="v95-mk mk-od"></span>':'',ymd===td?'<span class="v95-mk mk-td"></span>':'',tasks.some(t=>typeof isWaitingOrDelegated==='function'&&isWaitingOrDelegated(t))?'<span class="v95-mk mk-del"></span>':''].filter(Boolean).join('');
-      cells+=`<button type="button" class="v95-cal-day ${ymd===sel?'sel':''} ${ymd===td?'today':''}" data-rh-day="${ymd}"><span class="dn">${d}</span><span class="v95-mks">${dots}</span></button>`;
-    }
-    const lbl=base.toLocaleString(undefined,{month:'short',year:'numeric'});
-    return `<div class="pc-rail-cal"><div class="pc-rail-cal-hd"><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="rh-cal-prev">‹</button><strong>${esc(lbl)}</strong><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="rh-cal-next">›</button></div><div class="v95-cal-dow"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div><div class="v95-cal-grid is-month">${cells}</div></div>`;
-  })();
+  const hubCal=renderReminderCalendar("rh-day");
   let html=`<div class="rem-hub">
     ${typeof renderQuickAddHtml==='function'?renderQuickAddHtml({idPrefix:'rh-add',placeholder:'Add a reminder (@owner #proj ~monday weekly)…',ariaLabel:'Add a reminder',dueDefault:(window.__rhAddDue||'today'),projects:S.projects||[]}):''}
+    <div class="rem-hub-scroll">
     ${hubCal}
-    <div class="pc-float-dock" role="region" aria-label="Reminder views"><div class="rem-hub-tabs seg-tabs pc-capsule-row" role="tablist" aria-label="Reminder Hub views">
-      ${tabs.map(([k,lbl])=>`<button type="button" role="tab" class="rem-hub-tab" data-rh-tab="${k}" aria-label="${esc(lbl)}" aria-selected="${rhTab===k?'true':'false'}" tabindex="${rhTab===k?'0':'-1'}">${esc(lbl)}</button>`).join('')}
-    </div></div>
-    <div class="rem-hub-scroll">`;
+    <div class="pc-float-dock pc-rh-dock" role="region" aria-label="Reminder views"><div class="rem-hub-tabs pc-capsule-row" role="tablist" aria-label="Reminder Hub views">
+      ${tabs.map(([k,lbl,ic])=>{const sel=rhTab===k;return `<button type="button" role="tab" class="pc-capsule rem-hub-tab ${sel?'is-selected':''}" data-rh-tab="${k}" aria-label="${esc(lbl)}" title="${esc(lbl)}" aria-selected="${sel?'true':'false'}" tabindex="${sel?'0':'-1'}">${ico(ic,15)}<span class="pc-capsule-label">${esc(lbl)}</span></button>`;}).join('')}
+    </div></div>`;
   const asEntry=t=>({task:t});
   const tl=(items,nowMarker)=>items.length?hubApi.renderTimelineHtml(items.map(asEntry),(entry,idx)=>hubRowHtml(entry,{index:idx}),{includeNow:!!nowMarker}):'';
   if(rhTab==='today'){
-    html+=`<div role="tabpanel" id="rh-panel-today">${tl(todayFocusList,true)||focusEmptyHtml}</div>`;
+    html+=`<div role="tabpanel" id="rh-panel-today" class="rem-hub-list-surface">${tl(todayFocusList,true)||focusEmptyHtml}</div>`;
   }else if(rhTab==='waiting'){
-    html+=`<div role="tabpanel" id="rh-panel-waiting">${tl(waitingList,false)||waitEmptyHtml}</div>`;
+    html+=`<div role="tabpanel" id="rh-panel-waiting" class="rem-hub-list-surface">${tl(waitingList,false)||waitEmptyHtml}</div>`;
   }else{
     const groupsAll=reminderGroups(openTasks);
     const secHtml=groupsAll.map(([title,items])=>items.length?`<div class="rem-hub-sec" style="margin-top:10px"><div class="pc-rail-sec-h">${esc(title)}<span>${items.length}</span></div>${tl(items,title==='Today')}</div>`:'').join('')||emptyHtml;
-    html+=`<div role="tabpanel" id="rh-panel-all">${secHtml}</div>`;
+    html+=`<div role="tabpanel" id="rh-panel-all" class="rem-hub-list-surface">${secHtml}</div>`;
   }
   html+=`</div>
   </div>`;
@@ -4982,6 +5013,7 @@ async function refreshWorkspaceData(){
   S.allTasks=await dbAll('tasks');
   for(const t of S.allTasks){if(t?.fields&&Array.isArray(t.fields.tags)){t.fields.tags=t.fields.tags.join(', ');dbPut('tasks',t).catch(()=>{})}}
   S.allNodes=await dbAll('nodes');
+  S._diagsBlCache=await dbAll('diagrams');
   const db=await openDB();
   const cnts=await new Promise(res=>{
     const out={};
@@ -6692,28 +6724,40 @@ async function toggleHubPin(entry){
   if(S.module==='workspace')renderWorkspace();
   if(S.module==='flows')renderFlows();
 }
+function resolvePinnedMeta(entry){
+  const isObj=entry&&typeof entry==='object';
+  const id=isObj?(entry.id||entry.objectId||''):String(entry||'');
+  const type=isObj?(entry.type||entry.objectType||''):'';
+  const t=(S.allTasks||[]).find(x=>x.id===id);
+  const diags=S._diagsBlCache||S.diagrams||[];
+  const d=diags.find(x=>x.id===id);
+  const p=(S.projects||[]).find(x=>x.id===id);
+  const item=type==='flow'?(d||t||p):(type==='project'?(p||t||d):(t||d||p));
+  const deleted=!!(item&&(item.deleted||item.archived));
+  const rawTitle=item?(item.title||item.name||item.code||''):'';
+  const fallbackLabel=isObj?(entry.label||''):'';
+  const title=(rawTitle||fallbackLabel||(deleted?'Deleted item':'Untitled')).trim();
+  const pid=item?.projectId||(isObj?entry.projectId:null)||null;
+  const proj=pid?(S.projects||[]).find(x=>x.id===pid):null;
+  const resolvedType=type||(d?'flow':(p?'project':'note'));
+  return {id,type:resolvedType,title,projectId:pid,projectCode:proj?.code||'',deleted,found:!!item};
+}
 function renderHubPinsNavHtml(ctx){
   const pins=getHubPins();
   if(!pins.length)return '';
   const items=pins.map(p=>{
-    if(p.type==='project'){
-      const proj=(S.projects||[]).find(x=>x.id===p.id);
-      const label=proj?(proj.code||proj.title):(p.label||'Project');
-      const on=(S.wsProj===p.id)||(S.project?.id===p.id);
-      return `<button type="button" class="sl-nav-item sl-pin-item ${on?'on':''}" data-hub-pin-proj="${esc(p.id)}" title="${esc(label)}">${ico('folder',14)}<span class="sl-nav-txt">${esc(label)}</span></button>`;
+    const m=resolvePinnedMeta(p);
+    if(!m.id)return '';
+    if(m.type==='project'){
+      const on=(S.wsProj===m.id)||(S.project?.id===m.id);
+      return `<button type="button" class="sl-nav-item sl-pin-item ${on?'on':''}" data-hub-pin-proj="${esc(m.id)}" title="${esc(m.title)}">${ico('folder',14)}<span class="sl-nav-txt">${esc(m.title)}</span></button>`;
     }
-    if(p.type==='note'){
-      const t=(S.allTasks||[]).find(x=>x.id===p.id);
-      const label=t?(t.title||'Untitled'):(p.label||'Note');
-      const on=S.activeId===p.id;
-      return `<button type="button" class="sl-nav-item sl-pin-item ${on?'on':''}" data-hub-pin-note="${esc(p.id)}" title="${esc(label)}">${ico('note',14)}<span class="sl-nav-txt">${esc(label)}</span></button>`;
+    if(m.type==='flow'){
+      const on=S.diagram?.id===m.id;
+      return `<button type="button" class="sl-nav-item sl-pin-item ${on?'on':''}" data-hub-pin-flow="${esc(m.id)}" data-hub-pin-flow-pid="${esc(m.projectId||'')}" title="${esc(m.title)}">${ico('flow',14)}<span class="sl-nav-txt">${esc(m.title)}</span></button>`;
     }
-    if(p.type==='flow'){
-      const label=p.label||'Flow';
-      const on=S.diagram?.id===p.id;
-      return `<button type="button" class="sl-nav-item sl-pin-item ${on?'on':''}" data-hub-pin-flow="${esc(p.id)}" data-hub-pin-flow-pid="${esc(p.projectId||'')}" title="${esc(label)}">${ico('flow',14)}<span class="sl-nav-txt">${esc(label)}</span></button>`;
-    }
-    return '';
+    const on=S.activeId===m.id;
+    return `<button type="button" class="sl-nav-item sl-pin-item ${on?'on':''}" data-hub-pin-note="${esc(m.id)}" title="${esc(m.title)}">${ico('note',14)}<span class="sl-nav-txt">${esc(m.title)}</span></button>`;
   }).filter(Boolean).join('');
   if(!items)return '';
   return `<div class="nav-sec-lbl sl-rail-hide">Pinned <span class="pill pill-n" style="margin-left:4px">${pins.length}/5</span></div>${items}`;
@@ -7473,6 +7517,24 @@ function openPhoneCaptureSheet(opts={}){
 
 
 
+async function createFlowInProject(projId){
+  const targetProj=(projId?(S.projects||[]).find(p=>p.id===projId):null)||(S.railTreeOpen?(S.projects||[]).find(p=>p.id===S.railTreeOpen):null)||S.project||(S.projects||[])[0];
+  if(!targetProj){toast('Create a project first');if(typeof openProjectManager==='function')openProjectManager();return}
+  const existing=(S._diagsBlCache||S.diagrams||[]).filter(d=>d.projectId===targetProj.id);
+  const t=prompt('Walkthrough name','Walkthrough '+(existing.length+1));
+  if(!t||!t.trim())return;
+  const d={id:uid('flow'),projectId:targetProj.id,title:t.trim(),locked:true,viewport:{panX:40,panY:40,zoom:1}};
+  await dbPut('diagrams',d);
+  await dbPut('layers',{id:uid('layer'),diagramId:d.id,projectId:targetProj.id,name:'Main process',visible:true,order:0});
+  await dbPut('layers',{id:uid('layer'),diagramId:d.id,projectId:targetProj.id,name:'Ink / Sketch',visible:true,order:1,isInkLayer:true});
+  S.project=targetProj;S.wsProj=targetProj.id;S.module='flows';
+  S._diagsBlCache=await dbAll('diagrams');
+  await refreshFlow(d.id);
+  await refreshSnapshots();
+  await saveUI();
+  render();
+}
+
 function renderRailColumn(root){
   const bd=root.querySelector('#pc-rail-col-bd');
   if(!bd)return;
@@ -7483,7 +7545,7 @@ function renderRailColumn(root){
       dbAll('diagrams').then(list=>{S._diagsBlCache=list||[];render()}).catch(()=>{});
     }
     const st=S.railProjStatus||'all';
-    const statuses=[['all','All'],['active','Active'],['on-hold','On-hold'],['not-started','Not started'],['completed','Completed']];
+    const statuses=[['all','All','list'],['active','Active','checkSq'],['on-hold','On-hold','clock'],['not-started','Not started','openCircle'],['completed','Completed','check']];
     const projs=(S.projects||[]).filter(pr=>{
       const s=(pr.status||'active').toLowerCase();
       if(st==='all')return true;
@@ -7493,19 +7555,61 @@ function renderRailColumn(root){
       return s==='active';
     });
     const openId=S.railTreeOpen;
-    bd.innerHTML=`<div class="pc-float-dock pc-rail-status"><div class="pc-capsule-row">${statuses.map(([k,l])=>`<button type="button" class="pc-capsule ${st===k?'is-selected':''}" data-rail-ps="${k}">${l}</button>`).join('')}</div></div>
+    const grpState=S.railTreeGroups||(S.railTreeGroups={});
+    const isGrpOpen=(key)=>grpState[key]!==false;
+    bd.innerHTML=`<div class="pc-float-dock pc-rail-status"><div class="pc-capsule-row">${statuses.map(([k,l,ic])=>{const sel=st===k;return `<button type="button" class="pc-capsule ${sel?'is-selected':''}" data-rail-ps="${k}" aria-pressed="${sel?'true':'false'}" aria-label="${l}" title="${l}">${ico(ic,14)}<span class="pc-capsule-label">${l}</span></button>`;}).join('')}</div></div>
       <div class="pc-tree">${projs.map(pr=>{
         const kids=(S.allTasks||[]).filter(t=>t.projectId===pr.id&&!t.parentTaskId);
         const flows=(S._diagsBlCache||S.diagrams||[]).filter(d=>d.projectId===pr.id);
         const open=openId===pr.id;
         const n=kids.filter(t=>!isTaskDone(t)).length+flows.length;
-        const kidHtml=kids.map(t=>`<button type="button" class="pc-tree-kid ${S.activeId===t.id?'is-on':''}" data-tree-task="${t.id}"><span class="pc-tree-branch"></span>${esc(t.title||'Untitled')}</button>`).join('');
-        const flowHtml=flows.map(d=>`<button type="button" class="pc-tree-kid" data-tree-flow="${d.id}"><span class="pc-tree-branch"></span>${ico('flow',12)} ${esc(d.title||'Flow')}</button>`).join('');
-        return `<div class="pc-tree-proj ${open?'is-open':''} ${S.wsProj===pr.id?'is-on':''}">
-          <button type="button" class="pc-tree-code" data-tree-proj="${pr.id}" aria-expanded="${open?'true':'false'}"><span class="pc-tree-label">${esc(pr.code||pr.title||'Project')}</span><span class="pc-tree-n">${n||''}</span><span class="pc-tree-chev">${open?'⌃':'⌄'}</span></button>
-          ${open?`<div class="pc-tree-kids">${kidHtml}${flowHtml}`+(kidHtml||flowHtml?'':'<div class="pc-tree-empty">No items</div>')+`</div>`:''}
+        const flowsKey=pr.id+':flows', itemsKey=pr.id+':items';
+        const fOpen=isGrpOpen(flowsKey), iOpen=isGrpOpen(itemsKey);
+        const flowHtml=flows.map(d=>`<button type="button" class="pc-tree-kid pc-tree-l3-item ${S.diagram?.id===d.id?'is-on':''}" data-tree-flow="${d.id}" title="${esc(d.title||'Flow')}"><span class="pc-tree-branch"></span>${ico('flow',12)}<span class="pc-tree-kid-txt">${esc(d.title||'Flow')}</span></button>`).join('');
+        const kidHtml=kids.map(t=>`<button type="button" class="pc-tree-kid pc-tree-l3-item ${S.activeId===t.id?'is-on':''}" data-tree-task="${t.id}" title="${esc(t.title||'Untitled')}"><span class="pc-tree-branch"></span>${ico(t.isNote?'note':'checkSq',12)}<span class="pc-tree-kid-txt">${esc(t.title||'Untitled')}</span></button>`).join('');
+        const rawStatus=(pr.status||'active').toLowerCase();
+        const stLbl=rawStatus.replace(/-/g,' ');
+        const isArchived=rawStatus==='closed'||rawStatus==='completed'||rawStatus==='archived';
+        const ms=Array.isArray(pr.milestones)&&pr.milestones.length?pr.milestones:null;
+        const curIdx=ms?(ms.findIndex(m=>!m.done)): -1;
+        const stageName=isArchived?stLbl:(ms?(curIdx>=0?ms[curIdx].name:ms[ms.length-1].name):'No milestones');
+        const msLineHtml=ms?`<div class="pc-tree-ms-line" aria-label="Milestone progress: ${esc(stageName)}">
+            ${ms.map((m,i)=>`<span class="pc-tree-ms-seg ${m.done?'is-done':(i===curIdx?'is-cur':'')}" title="${esc(m.name)}${m.date?' · '+esc(m.date):''}"></span>`).join('')}
+          </div>`:'';
+        const dueStr=pr.targetDate?esc(pr.targetDate):'No target date';
+        const hasArtifacts=flows.length>0||kids.length>0;
+        const projCardHtml=`<div class="pc-tree-card ${isArchived?'is-archived':''}">
+          <div class="pc-tree-card-top">
+            <span class="pc-tree-card-code">${esc(pr.code||'PRJ')}</span>
+            <span class="pc-tree-card-st">${esc(stLbl)}</span>
+            <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm pc-tree-map-btn" data-tree-map="${pr.id}" title="Open Project Map" aria-label="Open Project Map">${ico('flow',11)} Map</button>
+          </div>
+          <div class="pc-tree-card-title" title="${esc(pr.title||pr.code||'Project')}">${esc(pr.title||pr.code||'Project')}</div>
+          <div class="pc-tree-ms-wrap">
+            ${msLineHtml}
+            <div class="pc-tree-ms-meta">
+              <span class="pc-tree-ms-stage">${esc(stageName)}</span>
+              <span class="pc-tree-ms-due">${ico('cal',10)} ${dueStr}</span>
+            </div>
+          </div>
         </div>`;
-      }).join('')||'<div class="pc-tree-empty">No projects</div>'}</div>`;
+        const grpHtml=hasArtifacts?`
+          <div class="pc-tree-grp ${fOpen?'is-open':''}">
+            <div class="pc-tree-grp-row">
+              <button type="button" class="pc-tree-grp-hd" data-tree-grp="${flowsKey}" aria-expanded="${fOpen?'true':'false'}">${ico('flow',12)}<span class="pc-tree-grp-lbl">Flows</span><span class="pc-tree-n">${flows.length}</span><span class="pc-tree-chev">${fOpen?'⌃':'⌄'}</span></button>
+              <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn pc-tree-grp-add" data-rail-new-flow="${pr.id}" title="New Flow in ${esc(pr.code||pr.title||'Project')}" aria-label="New Flow in ${esc(pr.code||pr.title||'Project')}">${ico('plus',11)}</button>
+            </div>
+            ${fOpen?`<div class="pc-tree-l3-list">${flowHtml||'<div class="pc-tree-empty">No flows yet</div>'}</div>`:''}
+          </div>
+          <div class="pc-tree-grp ${iOpen?'is-open':''}">
+            <button type="button" class="pc-tree-grp-hd" data-tree-grp="${itemsKey}" aria-expanded="${iOpen?'true':'false'}">${ico('note',12)}<span class="pc-tree-grp-lbl">Notes &amp; Tasks</span><span class="pc-tree-n">${kids.length}</span><span class="pc-tree-chev">${iOpen?'⌃':'⌄'}</span></button>
+            ${iOpen?`<div class="pc-tree-l3-list">${kidHtml||'<div class="pc-tree-empty">No notes or tasks yet</div>'}</div>`:''}
+          </div>`:`<div class="pc-tree-empty-box"><span>No artifacts yet</span><button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" data-rail-new-flow="${pr.id}" style="min-height:24px;padding:0 8px;font-size:11px">${ico('plus',11)} Flow</button></div>`;
+        return `<div class="pc-tree-proj ${open?'is-open':''} ${S.wsProj===pr.id?'is-on':''}">
+          <button type="button" class="pc-tree-code" data-tree-proj="${pr.id}" aria-expanded="${open?'true':'false'}">${ico('folder',13)}<span class="pc-tree-label">${esc(pr.code||pr.title||'Project')}</span><span class="pc-tree-n">${n||''}</span><span class="pc-tree-chev">${open?'⌃':'⌄'}</span></button>
+          ${open?`<div class="pc-tree-kids">${projCardHtml}${grpHtml}</div>`:''}
+        </div>`;
+      }).join('')||'<div class="pc-tree-empty">No projects match this filter</div>'}</div>`;
     return;
   }
   if(col==='tags'){
@@ -7520,78 +7624,92 @@ function renderRailColumn(root){
   }
   if(col==='pin'){
     const pins=(S.settings?.hubPins||[]).slice(0,10);
-    bd.innerHTML=pins.length?`<div class="pc-rail-pins">${pins.map((id,i)=>{
-      const t=(S.allTasks||[]).find(x=>x.id===id);
-      return `<div class="pc-pin-row" draggable="true" data-pin-id="${esc(id)}" data-pin-i="${i}"><span class="pc-pin-grip" title="Drag to reorder">⋮⋮</span><button type="button" class="pc-tree-kid" data-tree-task="${esc(id)}">${esc(t?.title||'Pinned item')}</button></div>`;
+    bd.innerHTML=pins.length?`<div class="pc-rail-pins">${pins.map((entry,i)=>{
+      const m=resolvePinnedMeta(entry);
+      const attr=m.type==='flow'?`data-hub-pin-flow="${esc(m.id)}" data-hub-pin-flow-pid="${esc(m.projectId||'')}"`:(m.type==='project'?`data-tree-proj="${esc(m.id)}"`:`data-tree-task="${esc(m.id)}"`);
+      return `<div class="pc-pin-row" draggable="true" data-pin-id="${esc(m.id)}" data-pin-i="${i}"><span class="pc-pin-grip" title="Drag to reorder">⋮⋮</span><button type="button" class="pc-tree-kid" ${attr}>${esc(m.title)}</button></div>`;
     }).join('')}</div>`:'<div class="pc-tree-empty">No pins yet. Pin up to 10 items. Drag to reorder.</div>';
     return;
   }
   if(col==='reminder'){
     const f=S.railRemFilter||'today';
-    const all=(S.allTasks||[]).filter(t=>!isTaskDone(t));
-    const focus=all.filter(t=>t.focus);
-    const selDay=S.railRemDay||now().slice(0,10);
-    const today=all.filter(t=>{const d=(t.fields?.dueDate||'').slice(0,10);return S.railRemDay?d===selDay:isTaskTodayOrOver(t)});
-    const waiting=all.filter(t=>typeof isWaitingOrDelegated==='function'&&isWaitingOrDelegated(t));
-    let list=[];
-    if(f==='today')list=[...focus,...today.filter(t=>!t.focus)];
-    else if(f==='waiting')list=waiting;
-    else {
-      const td=now().slice(0,10), tm=dayOff(1);
-      const month=td.slice(0,7);
-      const nextM=(()=>{const d=new Date();d.setMonth(d.getMonth()+1);return d.toISOString().slice(0,7)})();
-      const due=t=>(typeof taskEffectiveDueDate==='function'?taskEffectiveDueDate(t):(t.fields?.dueDate||'')).toString().slice(0,10);
-      const buckets={today:[],tm:[],month:[],next:[],rest:[]};
-      all.forEach(t=>{
-        const d=due(t);
-        if(d===td)buckets.today.push(t);
-        else if(d===tm)buckets.tm.push(t);
-        else if(d&&d.slice(0,7)===month)buckets.month.push(t);
-        else if(d&&d.slice(0,7)===nextM)buckets.next.push(t);
-        else buckets.rest.push(t);
-      });
-      list=[...buckets.today,...buckets.tm,...buckets.month,...buckets.next,...buckets.rest];
-    }
     const td=now().slice(0,10);
-    const base=S.railCalMonth?new Date(S.railCalMonth):new Date();
-    const y=base.getFullYear(), m=base.getMonth();
-    const firstDow=new Date(y,m,1).getDay();
-    const dim=new Date(y,m+1,0).getDate();
-    const pad=v=>String(v).padStart(2,'0');
-    const sel=S.railRemDay||td;
-    let cells='';
-    for(let i=0;i<firstDow;i++)cells+='<span class="pc-rail-blank"></span>';
-    for(let d=1;d<=dim;d++){
-      const ymd=`${y}-${pad(m+1)}-${pad(d)}`;
-      const mk=(()=>{const tasks=(S.allTasks||[]).filter(t=>!isTaskDone(t)&&((t.fields?.dueDate||t.followUpAt||'').slice(0,10)===ymd));return {od:tasks.some(t=>(t.fields?.dueDate||'').slice(0,10)<td),del:tasks.some(t=>typeof isWaitingOrDelegated==='function'&&isWaitingOrDelegated(t))}})();
-      const dots=[mk.od?'<span class="v95-mk mk-od"></span>':'',ymd===td?'<span class="v95-mk mk-td"></span>':'',mk.del?'<span class="v95-mk mk-del"></span>':''].filter(Boolean).join('');
-      cells+=`<button type="button" class="v95-cal-day ${ymd===sel?'sel':''} ${ymd===td?'today':''}" data-rail-day="${ymd}"><span class="dn">${d}</span><span class="v95-mks">${dots}</span></button>`;
-    }
-    const monthLbl=base.toLocaleString(undefined,{month:'short',year:'numeric'});
-    bd.innerHTML=`<form class="pc-rail-add" id="pc-rail-add"><input class="inp" id="pc-rail-add-in" placeholder="Add a reminder…" /><button type="submit" class="pc-btn pc-btn--primary pc-btn--sm">Add</button></form>
-      <div class="pc-rail-cal">
-        <div class="pc-rail-cal-hd"><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="pc-rail-cal-prev">‹</button><strong>${esc(monthLbl)}</strong><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="pc-rail-cal-next">›</button></div>
-        <div class="v95-cal-dow"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
-        <div class="v95-cal-grid is-month">${cells}</div>
-      </div>
+    const selDay=S.railRemDay||td;
+    const due=t=>(typeof taskEffectiveDueDate==='function'?taskEffectiveDueDate(t):(t.fields?.dueDate||'')).toString().slice(0,10);
+    const all=(S.allTasks||[]).filter(t=>!isTaskDone(t));
+    const overdue=all.filter(t=>{const d=due(t);return Boolean(d)&&d<td});
+    const waiting=all.filter(t=>typeof isWaitingOrDelegated==='function'&&isWaitingOrDelegated(t));
+    const todayOnly=all.filter(t=>{const d=due(t);return S.railRemDay?d===selDay:(d===td||t.focus)});
+    let list=[];
+    if(f==='overdue')list=overdue;
+    else if(f==='today')list=todayOnly;
+    else if(f==='waiting')list=waiting;
+    else list=all;
+    const emptyMsgs={
+      overdue:'No overdue items.',
+      today:selDay===td?'Nothing scheduled for today.':'Nothing scheduled for '+selDay+'.',
+      waiting:'Nothing waiting or delegated.',
+      all:'All clear! No pending reminders.'
+    };
+    const expId=S.railExpTaskId||null;
+    bd.innerHTML=`${typeof renderQuickAddHtml==='function'?renderQuickAddHtml({idPrefix:'pc-rail-qa',placeholder:'Add a reminder (@owner #proj ~monday)…',ariaLabel:'Add a reminder',dueDefault:(window.__railQaDue||'today'),projects:S.projects||[]}):''}
+      ${renderReminderCalendar('rail-day')}
       <div class="pc-float-dock pc-rail-status"><div class="pc-capsule-row">
-        ${[['today','Today & Focus'],['waiting','Waiting'],['all','All']].map(([k,l])=>`<button type="button" class="pc-capsule ${f===k?'is-selected':''}" data-rail-rem="${k}">${l}</button>`).join('')}
+        ${[['overdue','Overdue','clock'],['today','Today & Focus','star'],['waiting','Waiting','user'],['all','All','list']].map(([k,l,ic])=>{const sel=f===k;return `<button type="button" class="pc-capsule ${sel?'is-selected':''}" data-rail-rem="${k}" aria-pressed="${sel?'true':'false'}" aria-label="${l}" title="${l}">${ico(ic,14)}<span class="pc-capsule-label">${l}</span></button>`;}).join('')}
       </div></div>
-      <div class="pc-rail-tl">${(()=>{
-        const due=t=>(typeof taskEffectiveDueDate==='function'?taskEffectiveDueDate(t):(t.fields?.dueDate||'')).toString().slice(0,10);
-        const td=now().slice(0,10), tm=dayOff(1), month=td.slice(0,7);
-        const nm=(()=>{const d=new Date();d.setMonth(d.getMonth()+1);return d.toISOString().slice(0,7)})();
-        const groups=f==='all'?reminderGroups(list):[['Items',list]];
+      <div class="pc-rail-tl rem-hub-list-surface">${(()=>{
         const api=typeof ensureTasksHubInit==='function'?ensureTasksHubInit():null;
-        const card=(t,i)=>`<button type="button" class="pc-tree-kid" data-tree-task="${t.id}">${t.focus?'★ ':''}${esc(t.title||'Untitled')}</button>`;
-        return groups.map(([title,items])=>{
-          if(!items.length)return '';
-          const sorted=[...items].sort((a,b)=>due(a).localeCompare(due(b))||String(a.title||'').localeCompare(String(b.title||'')));
-          const body=api&&api.renderTimelineHtml
-            ? api.renderTimelineHtml(sorted.map(t=>({task:t})),(entry,idx)=>card(entry.task,idx),{includeNow:title==='Today'||title==='Items'})
-            : sorted.slice(0,30).map(card).join('');
-          return `<div class="pc-rail-sec"><div class="pc-rail-sec-h">${title}<span>${items.length}</span></div>${body}</div>`;
-        }).join('')||'<div class="pc-tree-empty">Nothing here</div>';
+        const card=(t,i)=>{
+          const dStr=due(t);
+          const isOd=Boolean(dStr)&&dStr<td;
+          const isTd=dStr===td;
+          const isWait=typeof isWaitingOrDelegated==='function'&&isWaitingOrDelegated(t);
+          const isExp=expId===t.id;
+          const dueLbl=isOd?`Overdue · ${dStr}`:(isTd?'Today':(dStr||'Unscheduled'));
+          const proj=t.projectId?(S.projects||[]).find(p=>p.id===t.projectId):null;
+          const projCode=proj?.code||'Unassigned';
+          const ownerStr=(t.assignee||t.waitingFor||t.fields?.owner||'').split(/[,;]/)[0].trim();
+          const ownerLbl=ownerStr?('@'+ownerStr):'Unassigned';
+          const focusLbl=t.focus?'Remove from Focus':'Add to Focus';
+          return `<div class="pc-rail-task-card ${isOd?'is-overdue':''} ${isWait?'is-waiting':''} ${isExp?'is-expanded':''}" data-rail-card="${t.id}">
+            <div class="pc-rail-task-row1">
+              <button type="button" class="pc-rail-task-chk" data-rail-done="${t.id}" aria-label="Complete ${esc(t.title||'task')}" title="Complete">${ico('openCircle',14)}</button>
+              <button type="button" class="pc-rail-task-title" data-rail-exp="${t.id}" aria-expanded="${isExp?'true':'false'}" title="${esc(t.title||'Untitled')}">${t.focus?'★ ':''}${esc(t.title||'Untitled')}</button>
+              <button type="button" class="pc-rail-task-more" data-rail-more="${t.id}" aria-label="More actions" title="More actions" aria-haspopup="menu">${ico('more',14)}</button>
+            </div>
+            ${isExp?`<div class="pc-rail-task-detail">
+              <div class="pc-rail-meta-lines">
+                <div class="pc-rail-meta-line"><span class="pc-rail-meta-k">Due</span><span class="pc-rail-due ${isOd?'is-od':(isTd?'is-td':'')}">${esc(dueLbl)}</span></div>
+                <div class="pc-rail-meta-line"><span class="pc-rail-meta-k">Project</span><span class="pc-rail-pill">${esc(projCode)}</span></div>
+                <div class="pc-rail-meta-line"><span class="pc-rail-meta-k">Owner</span><span class="pc-rail-owner">${esc(ownerLbl)}</span></div>
+              </div>
+              <div class="pc-rail-act-grp" role="group" aria-label="Task actions">
+                <button type="button" class="pc-rail-act-btn" data-tree-task="${t.id}" aria-label="Open ${esc(t.title||'task')}" title="Open detail">${ico('extWin',13)}</button>
+                <button type="button" class="pc-rail-act-btn ${t.focus?'is-on':''}" data-rail-focus="${t.id}" aria-pressed="${t.focus?'true':'false'}" aria-label="${focusLbl}" title="${focusLbl}">${ico('star',13)}</button>
+                <button type="button" class="pc-rail-act-btn" data-rail-more="${t.id}" aria-label="More actions" title="More actions" aria-haspopup="menu">${ico('more',13)}</button>
+              </div>
+            </div>`:''}
+          </div>`;
+        };
+        if(f==='all'){
+          const groups=reminderGroups(list).map(([t,arr])=>[t==='Remaining'?'Unscheduled':t,arr]);
+          return groups.map(([title,items])=>{
+            if(!items.length)return '';
+            const sorted=[...items].sort((a,b)=>(due(a)||'9999').localeCompare(due(b)||'9999')||String(a.title||'').localeCompare(String(b.title||'')));
+            const body=api&&api.renderTimelineHtml
+              ? api.renderTimelineHtml(sorted.map(t=>({task:t})),(entry,idx)=>card(entry.task,idx),{includeNow:title==='Today',stacked:true})
+              : sorted.slice(0,30).map(card).join('');
+            return `<div class="pc-rail-sec"><div class="pc-rail-sec-h">${title}<span>${items.length}</span></div>${body}</div>`;
+          }).join('')||`<div class="pc-tree-empty">${esc(emptyMsgs.all)}</div>`;
+        }
+        if(!list.length)return `<div class="pc-tree-empty">${esc(emptyMsgs[f]||'Nothing here')}</div>`;
+        const sorted=[...list].sort((a,b)=>(due(a)||'9999').localeCompare(due(b)||'9999')||String(a.title||'').localeCompare(String(b.title||'')));
+        const showNow=(f==='today'&&selDay===td);
+        const body=api&&api.renderTimelineHtml
+          ? api.renderTimelineHtml(sorted.map(t=>({task:t})),(entry,idx)=>card(entry.task,idx),{includeNow:showNow,stacked:true})
+          : sorted.slice(0,30).map(card).join('');
+        const secTitle=f==='overdue'?'Overdue':(f==='waiting'?'Waiting':(selDay===td?'Today & Focus':selDay));
+        return `<div class="pc-rail-sec"><div class="pc-rail-sec-h">${esc(secTitle)}<span>${sorted.length}</span></div>${body}</div>`;
       })()}</div>`;
     return;
   }
@@ -7608,11 +7726,15 @@ function wireRailColumn(root){
       if(k==='pin'){openPinSheet();return}
       return;
     }
-    S.railCol=S.railCol===k&&!S.railColPinned?null:k;
+    if(k==='projects'&&window.innerWidth>=960){
+      S.railCol='projects';
+      render();
+      return;
+    }
+    S.railCol=S.railCol===k?null:k;
     render();
   });
   root.querySelector('#pc-rail-close')?.addEventListener('click',()=>{S.railCol=null;S.railColPinned=false;render()});
-  root.querySelector('#pc-rail-pin')?.addEventListener('click',()=>{S.railColPinned=!S.railColPinned;render()});
   const rz=root.querySelector('#pc-rail-resize');
   if(rz){
     rz.onpointerdown=ev=>{
@@ -7638,18 +7760,20 @@ function openPinSheet(){
   if(!sh||!body)return;
   if(title)title.textContent='Pin';
   const pins=(S.settings?.hubPins||[]).slice(0,10);
-  body.innerHTML=pins.length?`<div class="pc-pin-sheet">${pins.map((id,i)=>{
-    const t=(S.allTasks||[]).find(x=>x.id===id);
-    const code=(S.projects||[]).find(p=>p.id===t?.projectId)?.code||'';
-    return `<div class="pc-pin-row" data-pin-id="${esc(id)}"><button type="button" class="pc-tree-kid" data-pin-open="${esc(id)}"><strong>${esc(t?.title||'Pinned item')}</strong>${code?`<span>${esc(code)}</span>`:''}</button><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" data-pin-remove="${esc(id)}" aria-label="Unpin">Unpin</button></div>`;
+  body.innerHTML=pins.length?`<div class="pc-pin-sheet">${pins.map((entry,i)=>{
+    const m=resolvePinnedMeta(entry);
+    return `<div class="pc-pin-row" data-pin-id="${esc(m.id)}"><button type="button" class="pc-tree-kid" data-pin-open="${esc(m.id)}" data-pin-type="${esc(m.type)}" data-pin-pid="${esc(m.projectId||'')}"><strong>${esc(m.title)}</strong>${m.projectCode?`<span>${esc(m.projectCode)}</span>`:''}</button><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" data-pin-remove="${esc(m.id)}" aria-label="Unpin">Unpin</button></div>`;
   }).join('')}</div>`:'<div class="pc-tree-empty">No pins yet. Pin up to 10 items.</div>';
-  body.querySelectorAll('[data-pin-open]').forEach(b=>b.onclick=()=>{
-    S.module='workspace';S.activeId=b.dataset.pinOpen;S.drawerOpen=false;
-    sh.classList.remove('open');render();
+  body.querySelectorAll('[data-pin-open]').forEach(b=>b.onclick=async()=>{
+    const id=b.dataset.pinOpen,tp=b.dataset.pinType,pid=b.dataset.pinPid;
+    S.drawerOpen=false;sh.classList.remove('open');
+    if(tp==='flow'){S.module='flows';if(pid){S.project=(S.projects||[]).find(p=>p.id===pid)||S.project;S.wsProj=pid}try{const d=await dbGet('diagrams',id);if(d){S.diagram=d;await refreshFlow()}}catch(_){}render();return}
+    if(tp==='project'){S.module='workspace';S.wsProj=id;S.project=(S.projects||[]).find(p=>p.id===id)||S.project;render();return}
+    S.module='workspace';S.activeId=id;render();
   });
   body.querySelectorAll('[data-pin-remove]').forEach(b=>b.onclick=async()=>{
     const id=b.dataset.pinRemove;
-    S.settings.hubPins=(S.settings.hubPins||[]).filter(x=>x!==id);
+    S.settings.hubPins=(S.settings.hubPins||[]).filter(x=>(typeof x==='object'?x.id:x)!==id);
     if(typeof saveSettings==='function')await saveSettings({hubPins:S.settings.hubPins});
     openPinSheet();
   });
@@ -7660,11 +7784,17 @@ function bindRailBody(root){
   root.querySelectorAll('[data-tree-proj]').forEach(b=>b.onclick=()=>{
     const id=b.dataset.treeProj;
     S.railTreeOpen=S.railTreeOpen===id?null:id;
-    S.wsProj=id;
-    const pr=(S.projects||[]).find(p=>p.id===id);
-    if(pr)S.project=pr;
-    if(S.module!=='workspace'){S.module='workspace';render();return}
     render();
+    requestAnimationFrame(()=>{
+      document.querySelector(`#pc-rail-col [data-tree-proj="${id}"]`)?.focus();
+    });
+  });
+  root.querySelectorAll('[data-tree-map]').forEach(b=>b.onclick=e=>{
+    e.stopPropagation();
+    const id=b.dataset.treeMap;
+    const pr=(S.projects||[]).find(p=>p.id===id);
+    if(pr){S.project=pr;S.wsProj=id;}
+    if(typeof openProjectMap==='function')openProjectMap();
   });
   root.querySelectorAll('[data-tree-task]').forEach(b=>b.onclick=()=>{
     S.module='workspace';S.activeId=b.dataset.treeTask;S.drawerOpen=false;render();
@@ -7685,8 +7815,9 @@ function bindRailBody(root){
     bindRailBody(root);
   });
   root.querySelectorAll('[data-rail-day]').forEach(b=>b.onclick=()=>{S.railRemDay=b.dataset.railDay;S.railRemFilter='today';render()});
-  root.querySelector('#pc-rail-cal-prev')?.addEventListener('click',()=>{const d=S.railCalMonth?new Date(S.railCalMonth):new Date();d.setMonth(d.getMonth()-1);S.railCalMonth=d.toISOString();render()});
-  root.querySelector('#pc-rail-cal-next')?.addEventListener('click',()=>{const d=S.railCalMonth?new Date(S.railCalMonth):new Date();d.setMonth(d.getMonth()+1);S.railCalMonth=d.toISOString();render()});
+  root.querySelector('#pc-rail-cal-toggle')?.addEventListener('click',()=>{S.railCalExpanded=!S.railCalExpanded;render()});
+  root.querySelector('#pc-rail-cal-prev')?.addEventListener('click',()=>{const d=S.railCalMonth?new Date(S.railCalMonth):new Date((S.railRemDay||now().slice(0,10))+'T12:00:00');if(S.railCalExpanded)d.setMonth(d.getMonth()-1);else d.setDate(d.getDate()-7);S.railCalMonth=d.toISOString();render()});
+  root.querySelector('#pc-rail-cal-next')?.addEventListener('click',()=>{const d=S.railCalMonth?new Date(S.railCalMonth):new Date((S.railRemDay||now().slice(0,10))+'T12:00:00');if(S.railCalExpanded)d.setMonth(d.getMonth()+1);else d.setDate(d.getDate()+7);S.railCalMonth=d.toISOString();render()});
   let pinFrom=null;
   root.querySelectorAll('[data-pin-id]').forEach(row=>{
     row.addEventListener('dragstart',()=>{pinFrom=row.dataset.pinId});
@@ -7703,12 +7834,130 @@ function bindRailBody(root){
       render();
     });
   });
-  root.querySelector('#pc-rail-add')?.addEventListener('submit',async ev=>{
-    ev.preventDefault();
-    const title=(root.querySelector('#pc-rail-add-in')?.value||'').trim();
-    if(!title)return;
-    if(typeof quickCreateNote==='function')await quickCreateNote({title,due:now().slice(0,10),open:false});
+  root.querySelectorAll('[data-tree-grp]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.treeGrp;
+    S.railTreeGroups=S.railTreeGroups||{};
+    S.railTreeGroups[k]=(S.railTreeGroups[k]===false);
     render();
+  });
+  root.querySelectorAll('[data-rail-new-flow]').forEach(b=>b.onclick=e=>{
+    e.stopPropagation();
+    createFlowInProject(b.dataset.railNewFlow);
+  });
+  try{
+    if(typeof wireQuickAdd==='function'){
+      wireQuickAdd(root,{
+        idPrefix:'pc-rail-qa',
+        source:'rail-reminder',
+        resolveDue:(choice)=>{
+          if(choice==='tomorrow')return dayOff(1);
+          if(window.__railQaDue)return window.__railQaDue;
+          return S.railRemDay||now().slice(0,10);
+        },
+        toast:'Reminder added',
+        onCreated:async()=>{renderRemBarSummary();render();}
+      });
+      root.querySelectorAll('[data-qa-due]').forEach(b=>b.addEventListener('click',()=>{
+        window.__railQaDue=b.dataset.qaDue==='tomorrow'?dayOff(1):now().slice(0,10);
+      }));
+    }
+  }catch(_){}
+  root.querySelectorAll('[data-rail-done]').forEach(b=>b.onclick=async e=>{
+    e.stopPropagation();
+    const id=b.dataset.railDone;
+    const t=(S.allTasks||[]).find(x=>x.id===id);
+    if(!t)return;
+    const done=!isTaskDone(t);
+    await toggleTaskComplete(id,done);
+    toast(done?'Completed':'Reopened');
+    if(typeof renderRemBarSummary==='function')renderRemBarSummary();
+    render();
+  });
+  root.querySelectorAll('[data-rail-exp]').forEach(b=>b.onclick=e=>{
+    e.stopPropagation();
+    const id=b.dataset.railExp;
+    S.railExpTaskId=S.railExpTaskId===id?null:id;
+    render();
+    requestAnimationFrame(()=>{
+      document.querySelector(`#pc-rail-col [data-rail-exp="${id}"]`)?.focus();
+    });
+  });
+  root.querySelectorAll('[data-rail-focus]').forEach(b=>b.onclick=async e=>{
+    e.stopPropagation();
+    const id=b.dataset.railFocus;
+    if(S.settings?.readOnly){toast('Read-only mode');return}
+    await toggleTaskFocus(id);
+    if(typeof renderRemBarSummary==='function')renderRemBarSummary();
+    render();
+    requestAnimationFrame(()=>{
+      document.querySelector(`#pc-rail-col [data-rail-focus="${id}"]`)?.focus();
+    });
+  });
+  root.querySelectorAll('[data-rail-more]').forEach(b=>b.onclick=e=>{
+    e.stopPropagation();
+    openRailTaskMenu(b.dataset.railMore,b);
+  });
+}
+
+function openRailTaskMenu(taskId,anchorEl){
+  if(typeof closeHubCardMenu==='function')closeHubCardMenu();
+  const t=(S.allTasks||[]).find(x=>x.id===taskId);
+  if(!t||!anchorEl)return;
+  const isDone=isTaskDone(t);
+  const menu=document.createElement('div');
+  menu.id='hub-card-menu';
+  menu.className='hub-card-menu';
+  menu.setAttribute('role','menu');
+  menu.innerHTML=`
+    <button type="button" class="pc-menu-item" role="menuitem" data-rtm="done"><span class="hcm-ico">${ico('check',15)}</span><span>${isDone?'Reopen':'Complete'}</span></button>
+    <button type="button" class="pc-menu-item" role="menuitem" data-rtm="today"><span class="hcm-ico">${ico('cal',15)}</span><span>Set Today</span></button>
+    <button type="button" class="pc-menu-item" role="menuitem" data-rtm="snooze"><span class="hcm-ico">${ico('clock',15)}</span><span>Snooze…</span></button>
+    <button type="button" class="pc-menu-item" role="menuitem" data-rtm="open"><span class="hcm-ico">${ico('extWin',15)}</span><span>Open detail</span></button>
+    <div class="pc-menu-sep" role="separator"></div>
+    <button type="button" class="pc-menu-item pc-menu-item--danger" role="menuitem" data-rtm="delete"><span class="hcm-ico">${ico('trash',15)}</span><span>Delete</span></button>`;
+  document.body.appendChild(menu);
+  const r=anchorEl.getBoundingClientRect();
+  const mw=196;
+  let top=r.bottom+6, left=Math.min(window.innerWidth-mw-8, Math.max(8, r.right-mw));
+  if(top+220>window.innerHeight)top=Math.max(8,r.top-220);
+  menu.style.top=top+'px';
+  menu.style.left=left+'px';
+  menu.style.minWidth=mw+'px';
+  document.addEventListener('mousedown',_hubMenuOutside,true);
+  menu.querySelectorAll('[data-rtm]').forEach(btn=>btn.onclick=async e=>{
+    e.stopPropagation();
+    const act=btn.dataset.rtm;
+    closeHubCardMenu();
+    if(act==='done'){
+      await toggleTaskComplete(t.id,!isDone);
+      toast(isDone?'Reopened':'Completed');
+      if(typeof renderRemBarSummary==='function')renderRemBarSummary();
+      render();
+      return;
+    }
+    if(act==='today'){
+      t.fields=t.fields||{};
+      t.fields.dueDate=now().slice(0,10);
+      t.fields.modified=now().replace('T',' ').slice(0,16);
+      t.nextRemindAt=taskNextRemindAtForSave(t)||null;
+      t.remindState=t.nextRemindAt?'scheduled':'none';
+      await dbPut('tasks',t);
+      await refreshWorkspaceData();
+      toast('Moved to Today');
+      if(typeof renderRemBarSummary==='function')renderRemBarSummary();
+      render();
+      return;
+    }
+    if(act==='snooze'){openHubTriageDock(t.id,{sub:'snooze'});return}
+    if(act==='open'){S.module='workspace';S.activeId=t.id;S.drawerOpen=false;render();return}
+    if(act==='delete'){
+      if(!confirm(`Move "${t.title||'task'}" to Recycle Bin?`))return;
+      await dbDel('tasks',t.id);
+      toast('Moved to Recycle Bin');
+      await refreshWorkspaceData();
+      if(typeof renderRemBarSummary==='function')renderRemBarSummary();
+      render();
+    }
   });
 }
 
@@ -7741,7 +7990,8 @@ async function renderWorkspace(){
       return{idx,key:sc,label:t.title||'Untitled',icoName:t.isNote?'note':'checkSq',active:S.activeId===t.id,sc};
     }
     const icoName=sc.objectType==='flow'?'flow':(sc.kind==='el-subtask'?'checkSq':'note');
-    return{idx,key:shortcutKey(sc),label:sc.label||'Pinned item',icoName,active:S.activeId===sc.objectId,sc};
+    const m=resolvePinnedMeta(sc);
+    return{idx,key:shortcutKey(sc),label:m.title,icoName,active:S.activeId===sc.objectId,sc};
   }).filter(Boolean);
   let projSummaryHtml='',pDiags=[];
   if(activeProj){
@@ -7790,7 +8040,6 @@ async function renderWorkspace(){
     <div class="sl-side-backdrop pc-sidebar-bd ${S.drawerOpen?'show':''}" id="sl-side-bd"></div>
     <aside class="sl-side ${S.railPinned?'pinned':''} ${S.drawerOpen?'open':''}">
       <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="sl-side-close" title="Close drawer" aria-label="Close drawer" style="display:none;align-self:flex-end;margin-bottom:4px">${ico('x',16)}</button>
-      <div class="nav-sec-lbl sl-rail-hide">Workspace</div>
       <div class="sl-nav-item ${S.wsView==='all'&&!S.railCol?'on':''}" data-wsv="all" title="All Actions" role="button" tabindex="0">${ico('checkSq',16)}<span class="sl-nav-txt">All Actions</span></div>
       <div class="sl-nav-item pc-rail-opens ${S.railCol==='projects'?'on':''}" data-rail="projects" title="Projects" role="button" tabindex="0">${ico('folder',16)}<span class="sl-nav-txt">Projects</span><span class="pc-rail-chev" aria-hidden="true">›</span></div>
       <div class="sl-nav-item pc-rail-opens ${S.railCol==='reminder'?'on':''}" data-rail="reminder" title="Reminder" role="button" tabindex="0">${ico('bell',16)}<span class="sl-nav-txt">Reminder</span><span class="pc-rail-chev" aria-hidden="true">›</span></div>
@@ -7808,10 +8057,7 @@ async function renderWorkspace(){
       <div class="pc-rail-resize" id="pc-rail-resize" title="Drag to resize"></div>
       <div class="pc-rail-col-hd">
         <strong>${({projects:'Projects',reminder:'Reminder',tags:'Tags',pin:'Pin'})[S.railCol]||''}</strong>
-        <span style="margin-left:auto;display:flex;gap:4px">
-          <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="pc-rail-pin" title="${S.railColPinned?'Unpin column':'Pin column'}" aria-pressed="${S.railColPinned?'true':'false'}">${ico('pin',14)}</button>
-          <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="pc-rail-close" title="Close" aria-label="Close column">${ico('x',14)}</button>
-        </span>
+        ${S.railCol!=='projects'?`<span style="margin-left:auto;display:flex;align-items:center;gap:4px"><button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="pc-rail-close" title="Close" aria-label="Close column">${ico('x',14)}</button></span>`:''}
       </div>
       <div class="pc-rail-col-bd" id="pc-rail-col-bd"></div>
     </aside>
@@ -9394,8 +9640,12 @@ async function renderDetailPane(host,optTaskId){
       editable:!isReadOnly,
       onUpdate:(json,html)=>{
         try{
-          const key='note_'+ (task.id||S.activeId||'anon');
-          saveDraft(key, html||json);
+          if(editorHydrating||_isLoadingEditor)return;
+          const key='note_'+(task.id||S.activeId||'anon');
+          const normCur=normalizeDraftHtml(html||'');
+          const normSaved=normalizeDraftHtml(task.richHtml||'');
+          if(normCur&&normCur!==normSaved){_dismissedDrafts.delete(key);saveDraft(key,html||json);}
+          else clearDraft(key);
         }catch(_){}
       },
       onSlashHost:(cmd,{editor:tipEd})=>{
@@ -9517,11 +9767,16 @@ async function renderDetailPane(host,optTaskId){
     try{
       const dkey='note_'+(task.id||S.activeId||'anon');
       const draft=loadDraft(dkey);
-      if(draft && draft.content && draft.ts && (Date.now()-draft.ts)<86400000*3){
+      const normDraft=normalizeDraftHtml(draft?.content);
+      const normSaved=normalizeDraftHtml(task.richHtml||'');
+      const docTs=Date.parse(task.updatedAt||task.fields?.modified||'')||0;
+      if(draft && normDraft && normDraft!==normSaved && draft.ts && (Date.now()-draft.ts)<86400000*3 && (!docTs||draft.ts>docTs) && !_dismissedDrafts.has(dkey)){
         showDraftRecoveryBar(dkey, (d)=>{
           try{ if(d&&d.content&&tip.setContent) tip.setContent(d.content); else if(d&&d.content) tip.commands.setContent(d.content); }catch(_){}
           clearDraft(dkey);
         }, ()=>clearDraft(dkey));
+      }else if(draft&&(!normDraft||normDraft===normSaved||(docTs&&draft.ts<=docTs))){
+        clearDraft(dkey);
       }
     }catch(_){}
     host._tipTapTaskId=taskId;
@@ -9642,6 +9897,8 @@ async function renderDetailPane(host,optTaskId){
       task.remindState=iso?(task.remindState==='done'?'done':'scheduled'):'none';
     }
     await dbPut('tasks',task);
+    clearDraft('note_'+taskId);
+    _dismissedDrafts.delete('note_'+taskId);
     scheduleReminderScan(true);
     if(Array.isArray(S.allTasks)){
       const ix=S.allTasks.findIndex(t=>t.id===taskId);
@@ -12035,7 +12292,6 @@ function renderCommentsCol(){
 
 async function renderCommentsHub(){
   if(!S.commentsOpen){closeGlobalSideSheet();return}
-  const filter=S.commentsFilter||'all';
   const archFilter=S.commentsArchFilter||'active';
   const q=(S.commentsQuery||'').trim().toLowerCase();
   const editCid=S.commentsEditCid||null;
@@ -12062,11 +12318,7 @@ async function renderCommentsHub(){
   const activeCnt=items.filter(x=>!x.archived).length;
   const archivedCnt=items.filter(x=>x.archived).length;
   const statusItems=items.filter(x=>archFilter==='archived'?x.archived:!x.archived);
-  const noteCnt=statusItems.filter(x=>x.source==='note').length;
-  const flowCnt=statusItems.filter(x=>x.source==='flow').length;
   const filtered=statusItems.filter(it=>{
-    if(filter==='notes'&&it.source!=='notes'&&it.source!=='note')return false;
-    if(filter==='flows'&&it.source!=='flow')return false;
     if(q){
       const hay=`${it.title} ${it.quote} ${it.cmt.text} ${it.cmt.author||''}`.toLowerCase();
       if(!hay.includes(q))return false;
@@ -12081,15 +12333,10 @@ async function renderCommentsHub(){
   const editRepKey=S.commentsEditRepKey||null;
   const body=openGlobalSideSheet(`${ico('comment',16)}<span>Comment Hub</span><span class="pill pill-b">${activeCnt}</span>`,`
     <div style="display:grid;gap:10px">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-        <div class="pc-float-dock"><div class="ch-toggle seg-tabs pc-capsule-row" role="tablist" aria-label="Comment status">
-          <button type="button" role="tab" data-ch-arch="active" aria-selected="${archFilter==='active'?'true':'false'}" class="${archFilter==='active'?'on':''}">Active (${activeCnt})</button>
-          <button type="button" role="tab" data-ch-arch="archived" aria-selected="${archFilter==='archived'?'true':'false'}" class="${archFilter==='archived'?'on':''}">Archived (${archivedCnt})</button>
-        </div>
-        </div><div class="pc-float-dock"><div class="ch-toggle seg-tabs pc-capsule-row" role="group" aria-label="Filter comments">
-          <button type="button" data-ch-f="all" class="${filter==='all'?'on':''}">All (${statusItems.length})</button>
-          <button type="button" data-ch-f="notes" class="${filter==='notes'?'on':''}">Notes (${noteCnt})</button>
-          <button type="button" data-ch-f="flows" class="${filter==='flows'?'on':''}">Flows (${flowCnt})</button>
+      <div class="ch-toolbar-row">
+        <div class="pc-float-dock pc-ch-dock"><div class="ch-toggle pc-capsule-row" role="tablist" aria-label="Comment status">
+          <button type="button" role="tab" data-ch-arch="active" aria-selected="${archFilter==='active'?'true':'false'}" aria-label="Active (${activeCnt})" title="Active (${activeCnt})" class="pc-capsule ${archFilter==='active'?'is-selected on':''}">${ico('checkSq',14)}<span class="pc-capsule-label">Active (${activeCnt})</span></button>
+          <button type="button" role="tab" data-ch-arch="archived" aria-selected="${archFilter==='archived'?'true':'false'}" aria-label="Archived (${archivedCnt})" title="Archived (${archivedCnt})" class="pc-capsule ${archFilter==='archived'?'is-selected on':''}">${ico('clock',14)}<span class="pc-capsule-label">Archived (${archivedCnt})</span></button>
         </div></div>
       </div>
       <input class="ch-field" id="ch-search" placeholder="Search comments, quotes, or elements…" value="${esc(S.commentsQuery||'')}"/>
@@ -12154,7 +12401,6 @@ async function renderCommentsHub(){
   document.getElementById('global-side-close')?.addEventListener('click',()=>{S.commentsOpen=false;syncChrome()},{once:true});
   document.getElementById('global-side-bd')?.addEventListener('click',()=>{S.commentsOpen=false;syncChrome()},{once:true});
   body.querySelectorAll('[data-ch-arch]').forEach(b=>b.onclick=()=>{S.commentsArchFilter=b.dataset.chArch;renderCommentsHub()});
-  body.querySelectorAll('[data-ch-f]').forEach(b=>b.onclick=()=>{S.commentsFilter=b.dataset.chF;renderCommentsHub()});
   const sIn=body.querySelector('#ch-search');
   if(sIn)sIn.oninput=()=>{S.commentsQuery=sIn.value;renderCommentsHub()};
 
@@ -12676,7 +12922,8 @@ function renderFlows(){
   const scItems=scList.map((sc,idx)=>{
     if(typeof sc==='string'){const t=S.allTasks.find(x=>x.id===sc);return t?{idx,key:sc,label:t.title||'Untitled',icoName:t.isNote?'note':'checkSq',active:false,sc}:null}
     const icoName=sc.objectType==='flow'?'flow':(sc.kind==='el-subtask'?'checkSq':'note');
-    return{idx,key:shortcutKey(sc),label:sc.label||'Pinned item',icoName,active:S.diagram?.id===sc.objectId,sc};
+    const m=resolvePinnedMeta(sc);
+    return{idx,key:shortcutKey(sc),label:m.title,icoName,active:S.diagram?.id===sc.objectId,sc};
   }).filter(Boolean);
   root.innerHTML=`<div class="fl-shell">
     <div class="sl-side-backdrop ${S.drawerOpen?'show':''}" id="fl-side-bd"></div>
@@ -12688,20 +12935,11 @@ function renderFlows(){
       <div class="sl-nav-item" data-wsv="flows" title="Flow's Notes">${ico('note',16)}<span class="sl-nav-txt">Flow's Notes</span></div>
       <div class="sl-nav-item" data-wsv="tasks" title="Tasks">${ico('checkSq',16)}<span class="sl-nav-txt">Tasks</span></div>
       <div class="sl-nav-item" data-wsv="memos" title="Notes">${ico('note',16)}<span class="sl-nav-txt">Notes</span></div>
-      <div class="pc-rail-sep"></div>
-      <div class="sl-sec"><span>${esc(S.project?.code||'Project')}</span><button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="fl-left-new-flow" style="min-height:22px;padding:0 7px;font-size:10.5px">${ico('plus',11)} Flow</button></div>
-      ${(S.diagrams||[]).length?(S.diagrams||[]).map(d=>`<div class="sl-nav-item ${S.diagram?.id===d.id?'on':''}" data-fl-sw="${d.id}" title="${esc(d.title||'Walkthrough')}">${ico('flow',14)}<span class="sl-nav-txt" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(d.title||'Walkthrough')}</span></div>`).join(''):'<div class="sc-empty" style="padding:4px 10px;font-size:11px;color:var(--text3)">No flows yet</div>'}
-
-      ${typeof renderHubPinsNavHtml==='function'?renderHubPinsNavHtml('flows'):''}
-
     </aside>
     <aside class="pc-rail-col" id="pc-rail-col" ${S.railCol?'':'hidden'} style="width:${S.railColW||280}px;flex-basis:${S.railColW||280}px" aria-label="Side column">
       <div class="pc-rail-resize" id="pc-rail-resize" title="Drag to resize"></div>
       <div class="pc-rail-col-hd"><strong>${({projects:'Projects',reminder:'Reminder',tags:'Tags',pin:'Pin'})[S.railCol]||''}</strong>
-        <span style="margin-left:auto;display:flex;gap:4px">
-          <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="pc-rail-pin">${ico('pin',14)}</button>
-          <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="pc-rail-close">${ico('x',14)}</button>
-        </span>
+        ${S.railCol!=='projects'?`<span style="margin-left:auto;display:flex;align-items:center;gap:4px"><button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="pc-rail-close" title="Close" aria-label="Close column">${ico('x',14)}</button></span>`:''}
       </div>
       <div class="pc-rail-col-bd" id="pc-rail-col-bd"></div>
     </aside>
@@ -14477,21 +14715,21 @@ function renderSettings(){
   const curPal=PC_PALETTES.find(p=>p.id===(S.settings.palette||'default'))||PC_PALETTES[0];
   const isGlass=(S.settings.chrome==='glass');
   const navItems=[
-    {id:'profile',label:'Profile',sub:S.settings.name||'Display name',icoName:'user',bg:'#006A6A',grp:1,grpLabel:'Account'},
-    {id:'appearance',label:'Appearance',sub:curPal.name,icoName:'sun',bg:'#4A4B9D',grp:1},
-    {id:'security',label:'Security & PIN',sub:S.settings.pinHash?'PIN enabled':'No PIN',icoName:'lock',bg:'var(--red)',grp:1},
-    {id:'milestones',label:'Milestone Stages',sub:`${(S.settings.defaultMilestoneStages||['Engagement','Planning','Fieldwork','Reporting']).length} stages`,icoName:'flag',bg:'#B8531E',grp:2,grpLabel:'Workspace'},
-    {id:'statuses',label:'Note Statuses',sub:`${getNoteStatuses().length} statuses`,icoName:'checkSq',bg:'var(--brand)',grp:2},
-    {id:'tags',label:'Shared Tags',sub:`${(S.tags||[]).length} tags`,icoName:'tag',bg:'#2A7B56',grp:2},
-    {id:'templates',label:'Note Templates',sub:`${normalizeNoteTemplates(S.settings.noteTemplates).filter(t=>!t.hidden).length} active`,icoName:'tpl',bg:'var(--brand)',grp:2},
-    {id:'backup',label:'Backup & Restore',sub:'AES-256-GCM',icoName:'download',bg:'#6750A4',grp:3,grpLabel:'Data'},
-    {id:'data',label:'Recycle Bin & Reset',sub:`${S.binCount} in bin`,icoName:'trash',bg:'var(--text2)',grp:3},
-    {id:'updates',label:'Version & Updates',sub:appVersionLabel(),icoName:'refresh',bg:'#4A7C9B',grp:4,grpLabel:'App'},
-    {id:'legal',label:'About & Legal',sub:'Copyright & Disclaimer',icoName:'note',bg:'#006A6A',grp:4}
+    {id:'profile',label:'Profile',sub:S.settings.name||'Display name',icoName:'user',grp:1,grpLabel:'Account'},
+    {id:'appearance',label:'Appearance',sub:curPal.name,icoName:'sun',grp:1},
+    {id:'security',label:'Security & PIN',sub:S.settings.pinHash?'PIN enabled':'No PIN',icoName:'lock',grp:1},
+    {id:'milestones',label:'Milestone Stages',sub:`${(S.settings.defaultMilestoneStages||['Engagement','Planning','Fieldwork','Reporting']).length} stages`,icoName:'flag',grp:2,grpLabel:'Workspace'},
+    {id:'statuses',label:'Note Statuses',sub:`${getNoteStatuses().length} statuses`,icoName:'checkSq',grp:2},
+    {id:'tags',label:'Shared Tags',sub:`${(S.tags||[]).length} tags`,icoName:'tag',grp:2},
+    {id:'templates',label:'Note Templates',sub:`${normalizeNoteTemplates(S.settings.noteTemplates).filter(t=>!t.hidden).length} active`,icoName:'tpl',grp:2},
+    {id:'backup',label:'Backup & Restore',sub:'AES-256-GCM',icoName:'download',grp:3,grpLabel:'Data'},
+    {id:'data',label:'Recycle Bin & Reset',sub:`${S.binCount} in bin`,icoName:'trash',grp:3},
+    {id:'updates',label:'Version & Updates',sub:appVersionLabel(),icoName:'refresh',grp:4,grpLabel:'App'},
+    {id:'legal',label:'About & Legal',sub:'Copyright & Disclaimer',icoName:'note',grp:4}
   ];
 
-  const renderNavRow=it=>`<button type="button" class="set-map-row ${sec===it.id?'on':''}" data-set-sec="${it.id}">
-    <span class="set-map-ico" style="background:${it.bg}">${ico(it.icoName,15)}</span>
+  const renderNavRow=it=>`<button type="button" class="set-map-row ${sec===it.id?'on is-active':''}" data-set-sec="${it.id}" data-grp="${it.grp}">
+    <span class="set-map-ico">${ico(it.icoName,15)}</span>
     <span style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${it.label}</div><div style="font-size:11.5px;color:var(--text3)">${esc(it.sub)}</div></span>
     <span style="color:var(--text3);font-size:14px">›</span>
   </button>`;
@@ -14675,7 +14913,7 @@ function renderSettings(){
             <div style="font-size:14px;font-weight:800">${esc(appVersionFull())}</div>
             <div style="font-size:12px;color:var(--text2)">Format: v[Significant].[Major].[Minor] · Offline Cache: pocketcards-pwa-${esc(appVersionLabel())}</div>
           </div>
-          <button type="button" class="pc-btn pc-btn--primary pc-btn--sm" id="set-chk-upd">${ico('refresh',14)} Check for Updates</button>
+          <button type="button" class="pc-btn pc-btn--primary pc-btn--sm set-upd-cta" id="set-chk-upd">${ico('refresh',14)} Check for Updates</button>
         </div>
         <div class="set-inset-row" id="set-upd-status" style="font-size:12.5px;color:var(--text2);flex-direction:column;align-items:flex-start;gap:10px">
           <div>${S.lastUpdateCheck?`Last checked: ${esc(S.lastUpdateCheck)}`:'Click "Check for Updates" to verify Service Worker & build status.'}</div>
@@ -14686,15 +14924,15 @@ function renderSettings(){
         <div class="set-inset-row" style="flex-direction:column;align-items:flex-start;gap:10px">
           <div style="font-size:13px;font-weight:700">Update Policy</div>
           <div style="font-size:12px;color:var(--text2);line-height:1.45">Choose how PocketCards behaves when a newer build is available. The app always runs fully offline on the currently installed build.</div>
-          <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;width:100%">
+          <label class="set-pol-opt ${pol==='prompt'?'is-selected':''}">
             <input type="radio" name="set-upd-pol" value="prompt" ${pol==='prompt'?'checked':''} style="margin-top:3px">
             <span><strong>Prompt me</strong> — Check when online and offer a non-blocking update banner. Recommended.</span>
           </label>
-          <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;width:100%">
+          <label class="set-pol-opt ${pol==='manual'?'is-selected':''}">
             <input type="radio" name="set-upd-pol" value="manual" ${pol==='manual'?'checked':''} style="margin-top:3px">
             <span><strong>Manual only</strong> — Never auto-check. Use the button above when you want to look for updates.</span>
           </label>
-          <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;width:100%">
+          <label class="set-pol-opt ${pol==='stay'?'is-selected':''}">
             <input type="radio" name="set-upd-pol" value="stay" ${pol==='stay'?'checked':''} style="margin-top:3px">
             <span><strong>Stay on current build</strong> — Ignore all updates until you change this setting. Full offline stability.</span>
           </label>
@@ -14750,17 +14988,20 @@ function renderSettings(){
       </div>`;
   }
 
-  const activeItem=sec==='profile'?{id:'profile',label:'Profile',icoName:'user',bg:'#006A6A'}:(navItems.find(x=>x.id===sec)||navItems[0]);
+  const activeItem=sec==='profile'?{id:'profile',label:'Profile',icoName:'user'}:(navItems.find(x=>x.id===sec)||navItems[0]);
+  const notifOn=S.settings.notificationsEnabled!==false;
+  const pinOn=!!S.settings.pinHash;
+  const bkOn=+(S.settings.backupEveryDays??7)!==0;
   root.innerHTML=`<div style="overflow:auto;height:100%"><div class="set-wrap">
     <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px">
       <div><h2 style="margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em">Settings</h2><p style="margin:2px 0 0;font-size:13px;color:var(--text2)">${demo?'Demo Mode: only Recycle Bin &amp; Reset are enabled in Settings.':'Apple-style preferences map · local-first &amp; offline ready'}</p></div>
       <span class="pill pill-n">${esc(appVersionLabel())}</span>
     </div>
     <div class="set-status-bar">
-      <button type="button" class="set-status-item" data-jump-sec="profile" title="Open Profile / Notifications">${ico('bell',13)} ${S.settings.notificationsEnabled!==false?'On':'Off'}</button>
-      <button type="button" class="set-status-item" data-jump-sec="security" title="Open Security & PIN">${ico('lock',13)} ${S.settings.pinHash?'On':'Off'}</button>
-      <button type="button" class="set-status-item" data-jump-sec="backup" title="Open Backup & Restore">${ico('download',13)} ${+(S.settings.backupEveryDays??7)===0?'Off':`Every ${S.settings.backupEveryDays??7}d`}</button>
-      <button type="button" class="set-status-item" data-jump-sec="updates" title="Open Version & Updates">${ico('refresh',13)} ${({prompt:'Prompt',manual:'Manual',stay:'Stay'}[S.settings.updatePolicy||'prompt'])||'Prompt'}${S.updateAvailable?' · Update':''}</button>
+      <button type="button" class="set-status-item ${notifOn?'is-on':'is-off'}" data-jump-sec="profile" title="Open Profile / Notifications"><span class="set-status-dot"></span>${ico('bell',13)} ${notifOn?'On':'Off'}</button>
+      <button type="button" class="set-status-item ${pinOn?'is-on':'is-off'}" data-jump-sec="security" title="Open Security & PIN"><span class="set-status-dot"></span>${ico('lock',13)} ${pinOn?'On':'Off'}</button>
+      <button type="button" class="set-status-item ${bkOn?'is-on':'is-off'}" data-jump-sec="backup" title="Open Backup & Restore"><span class="set-status-dot"></span>${ico('download',13)} ${!bkOn?'Off':`Every ${S.settings.backupEveryDays??7}d`}</button>
+      <button type="button" class="set-status-item is-info" data-jump-sec="updates" title="Open Version & Updates"><span class="set-status-dot"></span>${ico('refresh',13)} ${({prompt:'Prompt',manual:'Manual',stay:'Stay'}[S.settings.updatePolicy||'prompt'])||'Prompt'}${S.updateAvailable?' · Update':''}</button>
     </div>
     <div class="set-map ${S.setMobileDetail?'has-detail':''}">
       <nav class="set-map-nav" aria-label="Settings sections">
@@ -14776,7 +15017,7 @@ function renderSettings(){
       <div class="set-map-detail ${locked?'demo-locked':''}">
         <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm set-map-back" id="set-map-back">${ico('chevL',14)} All Settings</button>
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
-          <span class="set-map-ico" style="background:${activeItem.bg}">${ico(activeItem.icoName,15)}</span>
+          <span class="set-map-ico is-detail">${ico(activeItem.icoName,15)}</span>
           <h3 style="margin:0;font-size:18px;font-weight:800">${activeItem.label}</h3>
           ${locked?'<span class="demo-lock-tag" style="margin-left:auto">Demo Mode</span>':''}
         </div>
@@ -14909,6 +15150,10 @@ function renderSettings(){
   if(sec==='updates'){
     root.querySelectorAll('input[name="set-upd-pol"]').forEach(r=>{
       r.onchange=async()=>{
+        root.querySelectorAll('.set-pol-opt').forEach(lb=>{
+          const inp=lb.querySelector('input[name="set-upd-pol"]');
+          lb.classList.toggle('is-selected',!!(inp&&inp.checked));
+        });
         S.settings.updatePolicy=r.value;
         if(r.value!=='stay')S.settings.dismissedUpdateVersion=null;
         await saveSettings({updatePolicy:r.value,dismissedUpdateVersion:S.settings.dismissedUpdateVersion});
@@ -15015,6 +15260,7 @@ function initChromeIcons(){
     const w=fnav.querySelector('[data-mod="workspace"]');if(w)w.innerHTML=`${ico('hub',14)} Workspace`;
     const fl=fnav.querySelector('[data-mod="flows"]');if(fl)fl.innerHTML=`${ico('flow',14)} Flows`;
     const nc=fnav.querySelector('#nav-comments');if(nc)nc.innerHTML=ico('comment',15);
+    const mnc=document.getElementById('mob-nav-comments');if(mnc)mnc.innerHTML=ico('comment',16);
     const nr=fnav.querySelector('#nav-reminders');
     if(nr){nr.innerHTML=ico('bell',15);nr.hidden=false;nr.style.display=''}
     /* re-apply reminder badge after icon innerHTML wipe */
@@ -15298,11 +15544,9 @@ document.addEventListener('click',e=>{
 initChromeIcons();
 document.getElementById('btn-theme').onclick=async()=>{S.settings.theme=S.settings.theme==='dark'?'light':'dark';applyTheme(S.settings.theme);await saveSettings();syncChrome();if(S.module==='settings')renderSettings()};
 document.getElementById('btn-mob-menu').onclick=async()=>{if(isMobile()){S.drawerOpen=!S.drawerOpen}else{S.railPinned=!S.railPinned;await saveUI()}if(S.module==='flows')renderFlows();else renderWorkspace()};
-document.getElementById('nav-comments').onclick=async()=>{
-  S.commentsOpen=!S.commentsOpen;
-  syncChrome();
-  await renderCommentsHub();
-};
+const openComments=async()=>{S.commentsOpen=!S.commentsOpen;syncChrome();await renderCommentsHub()};
+document.getElementById('nav-comments').onclick=openComments;
+document.getElementById('mob-nav-comments')?.addEventListener('click',openComments);
 document.getElementById('nav-reminders').onclick=()=>{if(window.innerWidth>=768){S.module='workspace';S.railCol='reminder';render()}else openReminderHub()};
 const mobRemBtn=document.getElementById('mob-nav-reminders');if(mobRemBtn)mobRemBtn.onclick=()=>openReminderHub();
 document.getElementById('btn-cmd').onclick=()=>openQuickJump();
