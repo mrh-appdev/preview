@@ -418,9 +418,17 @@
         '</div>' +
       '</div>';
 
-    var modalObj = x.openModal('Project Map', bodyHtml, { hideSave: true, center: true });
+    var cy = null;
+    function destroyCy() {
+      if (cy && typeof cy.destroyed === 'function' && !cy.destroyed()) {
+        try { cy.destroy(); } catch (_) {}
+      }
+      cy = null;
+    }
+    var modalObj = x.openModal('Project Map', bodyHtml, { hideSave: true, center: true, onCancel: destroyCy });
     var m = modalObj.m;
-    var close = modalObj.close;
+    var rawClose = modalObj.close;
+    var close = function () { destroyCy(); return rawClose.apply(this, arguments); };
     var sheet = m.querySelector('.sheet');
     if (sheet) sheet.classList.add('pm-map-sheet');
 

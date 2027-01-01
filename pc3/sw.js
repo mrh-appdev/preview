@@ -1,21 +1,21 @@
 'use strict';
 
-const CACHE_NAME = 'pocketcards-pwa-v7.6.13';
+const CACHE_NAME = 'pocketcards-pwa-v7.6.14';
 /* Runtime precache only — no design source (icon-source) or oversized 1024px asset */
-/* Asset query params MUST match index.html (?v=7.6.13) to avoid mixed shell/editor loads */
+/* Asset query params MUST match index.html (?v=7.6.14) to avoid mixed shell/editor loads */
 const APP_SHELL = [
   './',
   './index.html',
-  './manifest.webmanifest?v=7.6.13',
+  './manifest.webmanifest?v=7.6.14',
   './favicon.ico',
-  './styles/tokens.css?v=7.6.13',
-  './styles/components.css?v=7.6.13',
-  './src/ui-components.js?v=7.6.13',
-  './src/tasks-hub.js?v=7.6.13',
-  './src/project-map.js?v=7.6.13',
-  './src/table-export.js?v=7.6.13',
-  './vendor/tiptap-note-editor.js?v=7.6.13',
-  './vendor/cytoscape.min.js?v=7.6.13',
+  './styles/tokens.css?v=7.6.14',
+  './styles/components.css?v=7.6.14',
+  './src/ui-components.js?v=7.6.14',
+  './src/tasks-hub.js?v=7.6.14',
+  './src/project-map.js?v=7.6.14',
+  './src/table-export.js?v=7.6.14',
+  './vendor/tiptap-note-editor.js?v=7.6.14',
+  './vendor/cytoscape.min.js?v=7.6.14',
   './icons/icon-32.png',
   './icons/icon-120.png',
   './icons/icon-152.png',
@@ -78,7 +78,7 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
         }
         return res;
-      }).catch(() => caches.match(req))
+      }).catch(() => caches.match(req).then((c) => c || new Response('', { status: 503, statusText: 'Offline' })))
     );
     return;
   }
@@ -93,7 +93,7 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
         }
         return res;
-      });
+      }).catch(() => new Response('', { status: 503, statusText: 'Offline' }));
     })
   );
 });

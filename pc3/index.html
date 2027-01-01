@@ -11,7 +11,7 @@
 <meta charset="UTF-8" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self';" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="var(--brand)" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#2A3F5F" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#121514" media="(prefers-color-scheme: dark)" />
 <meta name="color-scheme" content="light dark" />
 <meta name="format-detection" content="telephone=no" />
@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=7.6.13" />
-<script src="./vendor/tiptap-note-editor.js?v=7.6.13" defer></script>
-<script src="./vendor/cytoscape.min.js?v=7.6.13" defer></script>
-<script src="./src/ui-components.js?v=7.6.13" defer></script>
-<script src="./src/tasks-hub.js?v=7.6.13" defer></script>
-<script src="./src/project-map.js?v=7.6.13" defer></script>
-<script src="./src/table-export.js?v=7.6.13" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=7.6.13" />
-<link rel="stylesheet" href="./styles/components.css?v=7.6.13" />
+<link rel="manifest" href="./manifest.webmanifest?v=7.6.14" />
+<script src="./vendor/tiptap-note-editor.js?v=7.6.14" defer></script>
+<script src="./vendor/cytoscape.min.js?v=7.6.14" defer></script>
+<script src="./src/ui-components.js?v=7.6.14" defer></script>
+<script src="./src/tasks-hub.js?v=7.6.14" defer></script>
+<script src="./src/project-map.js?v=7.6.14" defer></script>
+<script src="./src/table-export.js?v=7.6.14" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=7.6.14" />
+<link rel="stylesheet" href="./styles/components.css?v=7.6.14" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -462,7 +462,8 @@ html[data-theme="dark"] .dash-metric .m-ico,html[data-theme="dark"] .dash-metric
   .dash-metric .m-spark{display:none}
   .dash-metric .m-sub{min-height:0}
 }
-@media(max-width:860px){.float-nav{display:none}.bnav{display:flex}.hide-sm{display:none!important}}
+@media(max-width:640px){.float-nav{display:none}.hide-sm{display:none!important}}
+@media(max-width:767px){.bnav{display:flex}}
 
 /* Legacy .btn* and .inp/.sel rules unified into ./styles/components.css */
 [data-rm-tg],[data-rm-own],[data-att-rm],[data-sc-rm],[data-rmt],[data-dl],[data-rmi],[data-rmtag],[data-rm-cmt]{color:var(--red)!important;opacity:1!important}
@@ -1791,7 +1792,7 @@ html[data-low-end="true"][data-chrome="glass"] .fl-tr{
 .ps-back{position:fixed;inset:0;z-index:270;background:rgba(15,23,28,.38);display:flex;align-items:center;justify-content:center;padding:16px}
 .ps-back[hidden]{display:none!important}
 .ps-dialog{width:min(760px,100%);max-height:82vh;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--pc-shadow-pop);overflow:hidden}
-html[data-chrome="glass"] .ps-dialog{background:var(--pc-glass-bg-strong);backdrop-filter:blur(var(--pc-glass-blur)) saturate(1.18);-webkit-backdrop-filter:blur(var(--pc-glass-blur)) saturate(1.18);border-color:var(--pc-glass-border);box-shadow:var(--pc-glass-shadow),var(--pc-glass-specular)}
+html[data-chrome="glass"] .ps-dialog{background:var(--pc-glass-bg-strong);backdrop-filter:var(--pc-glass-blur);-webkit-backdrop-filter:var(--pc-glass-blur);border-color:var(--pc-glass-border);box-shadow:var(--pc-glass-shadow),var(--pc-glass-specular)}
 html[data-low-end="true"] .ps-dialog{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--card)!important}
 @media(prefers-reduced-motion:reduce){.ps-dialog{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--card)!important}}
 .ps-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
@@ -1804,14 +1805,14 @@ html[data-low-end="true"] .ps-dialog{backdrop-filter:none!important;-webkit-back
 .ps-card-top{display:flex;align-items:center;gap:6px}
 .ps-card-code{font-size:11px;font-weight:800;font-family:var(--font-mono);color:var(--pc-brand);letter-spacing:.03em;text-transform:uppercase}
 .ps-card-star{margin-left:auto;border:none;background:transparent;cursor:pointer;font-size:14px;line-height:1;color:var(--text3);padding:2px 4px;border-radius:6px}
-.ps-card-star.on{color:var(--pc-amber,var(--pc-amber,#D97706))}
+.ps-card-star.on{color:var(--pc-amber,#D97706)}
 .ps-card-title{font-size:13.5px;font-weight:700;color:var(--text);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:35px}
 .ps-card-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--text3)}
 .ps-card-counts{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text2);font-family:var(--font-mono);margin-top:auto}
 .ps-card-acts{display:flex;align-items:center;gap:6px;padding-top:4px;border-top:1px solid var(--line)}
 .ps-popover{padding:10px 16px;border-top:1px solid var(--line);background:var(--paper);display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--text2)}
 .ps-foot{display:flex;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
-@media(max-width:760px){
+@media(max-width:767px){
   .ps-back{align-items:flex-end;padding:8px 8px calc(var(--bnav-h) + env(safe-area-inset-bottom,0px) + 10px)}
   .ps-dialog{width:100%;max-height:calc(100dvh - var(--bnav-h) - env(safe-area-inset-bottom,0px) - 24px);border-radius:16px}
   .ps-card{flex:0 0 min(240px,76vw)}
@@ -1828,11 +1829,13 @@ html[data-low-end="true"] .ps-dialog{backdrop-filter:none!important;-webkit-back
   --z-lv4:300;
   --z-lv5:400;
 }
-/* Lv1: background — no z-index needed */
-/* Lv2: main content, nav, buttons */
-.topbar,.bnav,.sl-side,.dash-main{z-index:var(--z-lv2)}
-/* Lv3: floating bars, meta menus */
-.fl-dock,.inapp-pop,.inline-pop{z-index:var(--z-lv3)}
+/* Lv2: topbar above sticky headers & rail columns so #pc-plus-menu is never trapped behind content */
+.topbar{z-index:75}
+.bnav{z-index:60}
+.sl-side,.dash-main{z-index:var(--z-lv2)}
+/* Lv3: floating popovers above chrome, dock below side sheets & reminder bar */
+.fl-dock{z-index:40}
+.inapp-pop,.inline-pop{z-index:var(--z-lv3)}
 /* Lv4: sheets, modals */
 .backdrop,.sheet,.dock-stack,.cmd-box{z-index:var(--z-lv4)}
 /* Lv5: toasts, notifications */
@@ -1842,7 +1845,7 @@ html[data-low-end="true"] .ps-dialog{backdrop-filter:none!important;-webkit-back
 <body>
 <div class="app" id="app">
 <header class="topbar">
-  <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn mob-menu-btn" id="btn-mob-menu" title="Navigation Drawer" aria-label="Toggle navigation drawer"></button>
+  <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn mob-menu-btn" id="btn-mob-menu" title="Navigation Drawer" aria-label="Toggle navigation drawer" aria-expanded="false"></button>
   <div class="brand"><div class="brand-mark" id="brand-mark"></div><span>PocketCards</span></div>
   <nav class="float-nav" id="float-nav" aria-label="Main navigation">
     <button type="button" data-mod="dashboard" aria-label="Home" title="Home"></button>
@@ -1864,12 +1867,12 @@ html[data-low-end="true"] .ps-dialog{backdrop-filter:none!important;-webkit-back
     <button type="button" class="pc-btn pc-btn--primary" id="btn-install" hidden title="Install PocketCards App">Install App</button>
     <input id="input-import" type="file" accept=".json,application/json" hidden />
     <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="btn-theme" title="Toggle Day / Night mode" aria-label="Toggle Day or Night mode"></button>
-    <button type="button" class="top-profile" id="top-profile" title="Profile &amp; Menu" aria-label="Profile and Menu"></button>
+    <button type="button" class="top-profile" id="top-profile" title="Profile &amp; Menu" aria-label="Profile and Menu" aria-haspopup="menu" aria-expanded="false" aria-controls="user-menu"></button>
   </div>
 </header>
-<div class="user-menu" id="user-menu" hidden></div>
+<div class="user-menu" id="user-menu" role="menu" aria-label="Account menu" hidden></div>
 <div class="side-sheet-bd" id="global-side-bd" style="z-index:249" hidden></div>
-<aside class="global-side-sheet" id="global-side-sheet"><div class="drawer-h"><div id="global-side-title">Panel</div><button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="global-side-close" title="Close" aria-label="Close panel"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><div class="drawer-b" id="global-side-body"></div></aside>
+<aside class="global-side-sheet" id="global-side-sheet" aria-labelledby="global-side-title"><div class="drawer-h"><div id="global-side-title">Panel</div><button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="global-side-close" title="Close" aria-label="Close panel"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><div class="drawer-b" id="global-side-body"></div></aside>
 <div class="demo-banner" id="demo-banner" hidden>
   <span class="badge">DEMO</span>
   <span class="demo-banner-full" style="flex:1">Exploring sample data. Workspace &amp; Flows work normally; Settings are limited to Recycle Bin &amp; Reset.</span>
@@ -1895,10 +1898,10 @@ html[data-low-end="true"] .ps-dialog{backdrop-filter:none!important;-webkit-back
   </div>
 </div>
 <button type="button" class="quick-note-fab" id="quick-note-fab" title="Quick note" aria-label="New quick note" hidden></button>
-<nav class="bnav" id="bnav">
-  <button type="button" data-mod="dashboard"></button>
-  <button type="button" data-mod="workspace" class="on"></button>
-  <button type="button" data-mod="flows"></button>
+<nav class="bnav" id="bnav" aria-label="Mobile navigation">
+  <button type="button" data-mod="dashboard" aria-label="Home"></button>
+  <button type="button" data-mod="workspace" class="on" aria-label="Workspace" aria-current="page"></button>
+  <button type="button" data-mod="flows" aria-label="Flows"></button>
 </nav>
 </div>
 <div id="cmd-back" class="cmd-back" role="dialog" aria-modal="true" aria-label="Search" hidden>
@@ -1914,9 +1917,9 @@ html[data-low-end="true"] .ps-dialog{backdrop-filter:none!important;-webkit-back
 <div id="inapp-pop" class="inapp-pop" hidden></div>
 <div id="inline-pop" class="inline-pop" hidden></div>
 <div id="modal" class="backdrop" hidden></div>
-<div id="toasts" class="toast-h"></div>
-<div id="lock-screen" class="lock" hidden></div>
-<div id="onboarding" class="onb-back" hidden></div>
+<div id="toasts" class="toast-h" role="status" aria-live="polite"></div>
+<div id="lock-screen" class="lock" role="dialog" aria-modal="true" aria-label="App lock screen" hidden></div>
+<div id="onboarding" class="onb-back" role="dialog" aria-modal="true" aria-label="Welcome to PocketCards" hidden></div>
 <script>
 (function(){
 'use strict';
@@ -2519,15 +2522,15 @@ function setDeviceLabel(lab){
 }
 function promptDeviceLabel(){
   const cur=getDeviceLabel()||'';
-  openModal('為此裝置命名','<div class="field"><label>裝置名稱</label><input class="inp" id="dev-lab" value="'+esc(cur)+'" placeholder="例如：辦公室PC / 個人iPad"/></div><p style="margin:8px 0 0;font-size:12.5px;color:var(--text2)">方便換機交接時識別版本。</p>',{
-    saveLabel:'儲存', cancelLabel:'取消', center:true,
+  openModal('Name This Device','<div class="field"><label>Device name</label><input class="inp" id="dev-lab" value="'+esc(cur)+'" placeholder="e.g., Office PC / Personal iPad"/></div><p style="margin:8px 0 0;font-size:12.5px;color:var(--text2)">Helps identify backups when switching devices.</p>',{
+    saveLabel:'Save', cancelLabel:'Cancel', center:true,
     onSave:(m,cl)=>{
       const v=(m.querySelector('#dev-lab')?.value||'').trim();
-      if(!v){toast('請輸入裝置名稱');return}
+      if(!v){toast('Please enter a device name');return}
       setDeviceLabel(v);
       try{localStorage.setItem('pc_device_tip_dismissed','1')}catch(_){}
       cl();
-      toast('已命名為「'+v+'」');
+      toast('Device named "'+v+'"');
       if(S.module==='settings')try{renderSettings()}catch(_){}
       if(S.module==='workspace')try{renderWorkspace()}catch(_){}
       if(S.module==='flows')try{renderFlows()}catch(_){}
@@ -2680,7 +2683,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:7,major:6,minor:13,build:'20270101.1708'};
+const APP_VER={significant:7,major:6,minor:14,build:'20270101.1735'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -2866,7 +2869,7 @@ async function loadTags(){const rec=await dbGet('kv','tags');S.tags=rec?.list||[
 async function saveTags(){await dbPut('kv',{id:'tags',list:S.tags||[]})}
 function tagChip(name,color,onX){const c=color||'var(--brand)';return`<span class="tag-chip" style="background:${c}22;color:${c}">#${esc(name)}${onX?`<button type="button" class="pc-inline-icon-btn pc-inline-icon-btn--danger" data-rmtag="${esc(name)}" aria-label="Remove tag ${esc(name)}">${ico('x',14)}</button>`:''}</span>`}
 const TAG_PALETTE=['var(--brand)','#7CC4A4','#EE8249','var(--pc-clay,#D94F45)','#7C6AA6','#4A7C9B','#B8531E'];
-function getTagColor(name){const n=String(name||'').replace(/^#/,'').trim().toLowerCase();const f=(S.tags||[]).find(t=>t.name.toLowerCase()===n);if(f?.color)return f.color;let h=0;for(let i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))>>>0;return TAG_PALETTE[h%TAG_PALETTE.length]}
+function getTagColor(name){const n=String(name||'').replace(/^#/,'').trim().toLowerCase();const f=(S.tags||[]).find(t=>t.name.toLowerCase()===n);if(f?.color&&/^#[0-9a-f]{3,8}$/i.test(String(f.color).trim()))return String(f.color).trim();let h=0;for(let i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))>>>0;return TAG_PALETTE[h%TAG_PALETTE.length]}
 async function ensureTag(name){await loadTags();const n=name.replace(/^#/,'').trim().toLowerCase().replace(/\s+/g,'_');if(!n)return null;if(!(S.tags||[]).some(t=>t.name===n)){const colors=['var(--brand)','#7CC4A4','#EE8249','var(--pc-clay,#D94F45)','#7C6AA6'];S.tags.push({id:uid('tag'),name:n,color:colors[S.tags.length%colors.length]});await saveTags()}return S.tags.find(t=>t.name===n)}
 
 function taskSource(t){if(t.walkthroughNodeId||t.walkthroughTodoId)return'flows';if(t.isNote||t.fields?.category==='Note')return'notes';return'manual'}
@@ -4439,8 +4442,19 @@ function buildImportPlan(data){
       if(!row||typeof row!=='object'||Array.isArray(row)){errors.push(`"${k}"[${i}] is not an object`);return}
       let rec=row;
       if(rec.id==null||rec.id==='')rec={...rec,id:uid(k.slice(0,3))};
-      if(k==='tasks'&&rec.fields&&Array.isArray(rec.fields.tags)){
-        rec={...rec,fields:{...rec.fields,tags:rec.fields.tags.join(', ')}};
+      if(k==='tasks'){
+        if(rec.fields&&Array.isArray(rec.fields.tags)){
+          rec={...rec,fields:{...rec.fields,tags:rec.fields.tags.join(', ')}};
+        }
+        if(typeof rec.richHtml==='string'&&rec.richHtml){
+          rec={...rec,richHtml:sanitizeHtmlFragment(rec.richHtml)};
+        }
+        if(rec.coverImage&&!isSafeRasterDataUrl(rec.coverImage)){
+          rec={...rec,coverImage:''};
+        }
+      }
+      if(k==='nodes'&&rec.imageData&&!isSafeRasterDataUrl(rec.imageData)){
+        rec={...rec,imageData:''};
       }
       if(k==='attachments'){
         try{rec={...rec,blob:rec.blobData?dataUrlToBlob(rec.blobData):undefined,blobData:undefined}}
@@ -4450,7 +4464,10 @@ function buildImportPlan(data){
     });
   }
   if(data.tags&&data.scope!=='flow'&&data.scope!=='project'){
-    if(Array.isArray(data.tags))writes.push({store:'kv',rec:{id:'tags',list:data.tags}});
+    if(Array.isArray(data.tags)){
+      const safeTags=data.tags.map(tg=>tg&&typeof tg==='object'?{...tg,color:/^#[0-9a-f]{3,8}$/i.test(String(tg.color||'').trim())?String(tg.color).trim():TAG_PALETTE[0]}:tg);
+      writes.push({store:'kv',rec:{id:'tags',list:safeTags}});
+    }
     else errors.push('"tags" is not an array');
   }
   if(data.settings&&data.scope!=='project'&&data.scope!=='flow'){
@@ -5354,14 +5371,16 @@ function showShortcutsModal(){
 
 function closeGlobalSideSheet(){
   const s=document.getElementById('global-side-sheet'),bd=document.getElementById('global-side-bd');
-  if(s){s.classList.remove('open','rem-hub-sheet');s.removeAttribute('aria-modal');document.getElementById('global-side-body').innerHTML=''}
+  if(s){s.classList.remove('open','rem-hub-sheet');s.removeAttribute('aria-modal');s.removeAttribute('aria-label');document.getElementById('global-side-body').innerHTML=''}
   if(bd)bd.hidden=true;
+  if(S.commentsOpen){S.commentsOpen=false;if(typeof syncChrome==='function')syncChrome()}
   document.body.classList.remove('rh-open');
   try{if(typeof window.__remHubFocusRestore==='function')window.__remHubFocusRestore()}catch{}
 }
 function openGlobalSideSheet(title,html){
   const s=document.getElementById('global-side-sheet'),b=document.getElementById('global-side-body'),t=document.getElementById('global-side-title'),bd=document.getElementById('global-side-bd');
   if(!s||!b)return null;
+  s.removeAttribute('aria-label');
   if(t)t.innerHTML=title;
   b.innerHTML=html;
   s.classList.add('open');
@@ -5612,14 +5631,14 @@ async function getUnifiedElementIndex(){
       items.push({key:t.id,id:t.id,group:'object',kind:t.isNote?'note':'action',badge:t.isNote?'Note':'Action',pill:t.isNote?'pill-g':'pill-b',label:t.title||'Untitled',sub,body,projectId:t.projectId,objectId:t.id,objectType:'note',hay:[t.title,sub,t.fields?.owner,t.fields?.tags,body,p?.title].join(' ').toLowerCase(),obj:t});
     }
     if(t.richHtml){
-      tmp.innerHTML=t.richHtml;
-      tmp.querySelectorAll('.note-db-block').forEach((db,idx)=>{
+      const doc=new DOMParser().parseFromString(t.richHtml,'text/html');
+      doc.body.querySelectorAll('.note-db-block').forEach((db,idx)=>{
         let title='Database Block';try{const d=JSON.parse(db.getAttribute('data-db-json')||'{}');if(d.title)title=d.title}catch{}
         const dbId=db.getAttribute('data-db-id')||('db_'+idx);
         const sel=db.getAttribute('data-db-id')?`.note-db-block[data-db-id="${db.getAttribute('data-db-id')}"]`:`.note-db-block`;
         items.push({key:`db:${t.id}:${dbId}`,id:dbId,group:'element',kind:'el-database',badge:'Database',pill:'pill-b',label:title,sub:(p?.code||'')+' · '+(t.title||'Note'),projectId:t.projectId,objectId:t.id,objectType:'note',selector:sel,hay:`${title} database ${t.title} ${p?.code||''}`.toLowerCase(),obj:t});
       });
-      tmp.querySelectorAll('.note-timeline').forEach((tl,idx)=>{
+      doc.body.querySelectorAll('.note-timeline').forEach((tl,idx)=>{
         const lbls=[...tl.querySelectorAll('.note-tl-lbl')].map(x=>x.textContent.trim()).filter(Boolean).join(' → ')||'Timeline';
         items.push({key:`tl:${t.id}:${idx}`,id:`tl_${idx}`,group:'element',kind:'el-timeline',badge:'Timeline',pill:'pill-b',label:lbls,sub:(p?.code||'')+' · '+(t.title||'Note'),projectId:t.projectId,objectId:t.id,objectType:'note',selector:`.note-timeline`,hay:`${lbls} timeline ${t.title} ${p?.code||''}`.toLowerCase(),obj:t});
       });
@@ -7130,7 +7149,7 @@ function getGroupInfo(t,mode){
 
 function extractNoteTimelineSteps(richHtml){
   if(!richHtml||!richHtml.includes('note-timeline'))return[];
-  const tmp=document.createElement('div');tmp.innerHTML=richHtml;
+  const tmp=new DOMParser().parseFromString(richHtml,'text/html').body;
   const steps=[];
   tmp.querySelectorAll('.note-timeline .note-tl-step').forEach(el=>{
     steps.push({label:el.querySelector('.note-tl-lbl')?.textContent?.trim()||'',done:el.classList.contains('done')});
@@ -7541,8 +7560,9 @@ function renderRailColumn(root){
   const col=S.railCol;
   if(!col){bd.innerHTML='';return}
   if(col==='projects'){
-    if(!(S._diagsBlCache||[]).length && typeof dbAll==='function'){
-      dbAll('diagrams').then(list=>{S._diagsBlCache=list||[];render()}).catch(()=>{});
+    if(S._diagsBlCache==null && !S._diagsBlLoading && typeof dbAll==='function'){
+      S._diagsBlLoading=true;
+      dbAll('diagrams').then(list=>{S._diagsBlCache=list||[];S._diagsBlLoading=false;render()}).catch(()=>{S._diagsBlCache=[];S._diagsBlLoading=false});
     }
     const st=S.railProjStatus||'all';
     const statuses=[['all','All','list'],['active','Active','checkSq'],['on-hold','On-hold','clock'],['not-started','Not started','openCircle'],['completed','Completed','check']];
@@ -7606,7 +7626,7 @@ function renderRailColumn(root){
             ${iOpen?`<div class="pc-tree-l3-list">${kidHtml||'<div class="pc-tree-empty">No notes or tasks yet</div>'}</div>`:''}
           </div>`:`<div class="pc-tree-empty-box"><span>No artifacts yet</span><button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" data-rail-new-flow="${pr.id}" style="min-height:24px;padding:0 8px;font-size:11px">${ico('plus',11)} Flow</button></div>`;
         return `<div class="pc-tree-proj ${open?'is-open':''} ${S.wsProj===pr.id?'is-on':''}">
-          <button type="button" class="pc-tree-code" data-tree-proj="${pr.id}" aria-expanded="${open?'true':'false'}">${ico('folder',13)}<span class="pc-tree-label">${esc(pr.code||pr.title||'Project')}</span><span class="pc-tree-n">${n||''}</span><span class="pc-tree-chev">${open?'⌃':'⌄'}</span></button>
+          <button type="button" class="pc-tree-code" data-tree-proj="${pr.id}" aria-expanded="${open?'true':'false'}">${ico('folder',13)}<span class="pc-tree-label">${esc(pr.code||pr.title||'Project')}</span><span class="pc-tree-n">${n}</span><span class="pc-tree-chev">${open?'⌃':'⌄'}</span></button>
           ${open?`<div class="pc-tree-kids">${projCardHtml}${grpHtml}</div>`:''}
         </div>`;
       }).join('')||'<div class="pc-tree-empty">No projects match this filter</div>'}</div>`;
@@ -7626,7 +7646,7 @@ function renderRailColumn(root){
     const pins=(S.settings?.hubPins||[]).slice(0,10);
     bd.innerHTML=pins.length?`<div class="pc-rail-pins">${pins.map((entry,i)=>{
       const m=resolvePinnedMeta(entry);
-      const attr=m.type==='flow'?`data-hub-pin-flow="${esc(m.id)}" data-hub-pin-flow-pid="${esc(m.projectId||'')}"`:(m.type==='project'?`data-tree-proj="${esc(m.id)}"`:`data-tree-task="${esc(m.id)}"`);
+      const attr=m.type==='flow'?`data-hub-pin-flow="${esc(m.id)}" data-hub-pin-flow-pid="${esc(m.projectId||'')}"`:(m.type==='project'?`data-hub-pin-proj="${esc(m.id)}"`:`data-tree-task="${esc(m.id)}"`);
       return `<div class="pc-pin-row" draggable="true" data-pin-id="${esc(m.id)}" data-pin-i="${i}"><span class="pc-pin-grip" title="Drag to reorder">⋮⋮</span><button type="button" class="pc-tree-kid" ${attr}>${esc(m.title)}</button></div>`;
     }).join('')}</div>`:'<div class="pc-tree-empty">No pins yet. Pin up to 10 items. Drag to reorder.</div>';
     return;
@@ -7720,7 +7740,9 @@ function wireRailColumn(root){
   root.querySelectorAll('[data-rail]').forEach(el=>el.onclick=()=>{
     const k=el.dataset.rail;
     if(compact){
+      S.mobSideOpen=false;
       S.drawerOpen=false;
+      document.querySelectorAll('.sl-side.open,.fl-side.open,.side-sheet-bd.open').forEach(x=>x.classList.remove('open'));
       if(k==='projects'){openProjectManager();return}
       if(k==='reminder'){openReminderHub();return}
       if(k==='pin'){openPinSheet();return}
@@ -7729,7 +7751,7 @@ function wireRailColumn(root){
     S.railCol=S.railCol===k?null:k;
     render();
   });
-  root.querySelector('#pc-rail-close')?.addEventListener('click',()=>{S.railCol=null;S.railColPinned=false;render()});
+  root.querySelector('#pc-rail-close')?.addEventListener('click',()=>{S.railCol=null;render()});
   const rz=root.querySelector('#pc-rail-resize');
   if(rz){
     rz.onpointerdown=ev=>{
@@ -7753,6 +7775,7 @@ function openPinSheet(){
   const body=document.getElementById('global-side-body');
   const title=document.getElementById('global-side-title');
   if(!sh||!body)return;
+  sh.removeAttribute('aria-label');
   if(title)title.textContent='Pin';
   const pins=(S.settings?.hubPins||[]).slice(0,10);
   body.innerHTML=pins.length?`<div class="pc-pin-sheet">${pins.map((entry,i)=>{
@@ -7761,7 +7784,7 @@ function openPinSheet(){
   }).join('')}</div>`:'<div class="pc-tree-empty">No pins yet. Pin up to 10 items.</div>';
   body.querySelectorAll('[data-pin-open]').forEach(b=>b.onclick=async()=>{
     const id=b.dataset.pinOpen,tp=b.dataset.pinType,pid=b.dataset.pinPid;
-    S.drawerOpen=false;sh.classList.remove('open');
+    S.mobSideOpen=false;S.drawerOpen=false;sh.classList.remove('open');
     if(tp==='flow'){S.module='flows';if(pid){S.project=(S.projects||[]).find(p=>p.id===pid)||S.project;S.wsProj=pid}try{const d=await dbGet('diagrams',id);if(d){S.diagram=d;await refreshFlow()}}catch(_){}render();return}
     if(tp==='project'){S.module='workspace';S.wsProj=id;S.project=(S.projects||[]).find(p=>p.id===id)||S.project;render();return}
     S.module='workspace';S.activeId=id;render();
@@ -7775,13 +7798,14 @@ function openPinSheet(){
   sh.classList.add('open');
 }
 function bindRailBody(root){
+  if(typeof wireHubPinsNav==='function')wireHubPinsNav(root);
   root.querySelectorAll('[data-rail-ps]').forEach(b=>b.onclick=()=>{S.railProjStatus=b.dataset.railPs;render()});
   root.querySelectorAll('[data-tree-proj]').forEach(b=>b.onclick=()=>{
     const id=b.dataset.treeProj;
     S.railTreeOpen=S.railTreeOpen===id?null:id;
     render();
     requestAnimationFrame(()=>{
-      document.querySelector(`#pc-rail-col [data-tree-proj="${id}"]`)?.focus();
+      root.querySelector(`[data-tree-proj="${id}"]`)?.focus();
     });
   });
   root.querySelectorAll('[data-tree-map]').forEach(b=>b.onclick=e=>{
@@ -7792,10 +7816,10 @@ function bindRailBody(root){
     if(typeof openProjectMap==='function')openProjectMap();
   });
   root.querySelectorAll('[data-tree-task]').forEach(b=>b.onclick=()=>{
-    S.module='workspace';S.activeId=b.dataset.treeTask;S.drawerOpen=false;render();
+    S.module='workspace';S.activeId=b.dataset.treeTask;S.mobSideOpen=false;S.drawerOpen=false;render();
   });
   root.querySelectorAll('[data-tree-flow]').forEach(b=>b.onclick=async()=>{
-    S.module='flows';S.drawerOpen=false;
+    S.module='flows';S.mobSideOpen=false;S.drawerOpen=false;
     await refreshFlow(b.dataset.treeFlow);await refreshSnapshots();await saveUI();render();
   });
   root.querySelectorAll('[data-rail-tag]').forEach(b=>b.onclick=()=>{
@@ -7805,11 +7829,14 @@ function bindRailBody(root){
   });
   root.querySelectorAll('[data-rail-rem]').forEach(b=>b.onclick=()=>{S.railRemFilter=b.dataset.railRem;render()});
   root.querySelector('#pc-rail-tag-q')?.addEventListener('input',e=>{
+    const pos=e.target.selectionStart;
     S.railTagQ=e.target.value;
     renderRailColumn(root);
     bindRailBody(root);
+    const inp=root.querySelector('#pc-rail-tag-q');
+    if(inp){inp.focus();try{inp.setSelectionRange(pos,pos)}catch(_){}}
   });
-  root.querySelectorAll('[data-rail-day]').forEach(b=>b.onclick=()=>{S.railRemDay=b.dataset.railDay;S.railRemFilter='today';render()});
+  root.querySelectorAll('[data-rail-day]').forEach(b=>b.onclick=()=>{S.railRemDay=b.dataset.railDay;window.__railQaDue=null;S.railRemFilter='today';render()});
   root.querySelector('#pc-rail-cal-toggle')?.addEventListener('click',()=>{S.railCalExpanded=!S.railCalExpanded;render()});
   root.querySelector('#pc-rail-cal-prev')?.addEventListener('click',()=>{const d=S.railCalMonth?new Date(S.railCalMonth):new Date((S.railRemDay||now().slice(0,10))+'T12:00:00');if(S.railCalExpanded)d.setMonth(d.getMonth()-1);else d.setDate(d.getDate()-7);S.railCalMonth=d.toISOString();render()});
   root.querySelector('#pc-rail-cal-next')?.addEventListener('click',()=>{const d=S.railCalMonth?new Date(S.railCalMonth):new Date((S.railRemDay||now().slice(0,10))+'T12:00:00');if(S.railCalExpanded)d.setMonth(d.getMonth()+1);else d.setDate(d.getDate()+7);S.railCalMonth=d.toISOString();render()});
@@ -7821,7 +7848,8 @@ function bindRailBody(root){
       e.preventDefault();
       const to=row.dataset.pinId;
       const list=[...(S.settings.hubPins||[])];
-      const a=list.indexOf(pinFrom), b=list.indexOf(to);
+      const pidOf=x=>(typeof x==='object'&&x?x.id:x);
+      const a=list.findIndex(x=>pidOf(x)===pinFrom), b=list.findIndex(x=>pidOf(x)===to);
       if(a<0||b<0||a===b)return;
       list.splice(b,0,list.splice(a,1)[0]);
       S.settings.hubPins=list.slice(0,10);
@@ -7874,18 +7902,17 @@ function bindRailBody(root){
     S.railExpTaskId=S.railExpTaskId===id?null:id;
     render();
     requestAnimationFrame(()=>{
-      document.querySelector(`#pc-rail-col [data-rail-exp="${id}"]`)?.focus();
+      root.querySelector(`[data-rail-exp="${id}"]`)?.focus();
     });
   });
   root.querySelectorAll('[data-rail-focus]').forEach(b=>b.onclick=async e=>{
     e.stopPropagation();
     const id=b.dataset.railFocus;
-    if(S.settings?.readOnly){toast('Read-only mode');return}
     await toggleTaskFocus(id);
     if(typeof renderRemBarSummary==='function')renderRemBarSummary();
     render();
     requestAnimationFrame(()=>{
-      document.querySelector(`#pc-rail-col [data-rail-focus="${id}"]`)?.focus();
+      root.querySelector(`[data-rail-focus="${id}"]`)?.focus();
     });
   });
   root.querySelectorAll('[data-rail-more]').forEach(b=>b.onclick=e=>{
@@ -8896,7 +8923,9 @@ async function openOrDownloadAttachment(attId,{download=false}={}){
     const blob=await resolveAttachmentBlob(a);
     if(!blob){toast('Attachment file unavailable');return}
     const u=URL.createObjectURL(blob);
-    if(download){
+    const mime=String(a.type||blob.type||'').toLowerCase();
+    const activeMime=/^(text\/html|application\/xhtml\+xml|image\/svg\+xml|text\/xml|application\/xml|application\/javascript|text\/javascript)/.test(mime)||/\.(html?|xhtml|svg|xml|js)$/i.test(a.name||'');
+    if(download||activeMime){
       const link=document.createElement('a');
       link.href=u;link.download=a.name||'file';link.click();
     }else{
@@ -8980,13 +9009,13 @@ function wireInlineShortcuts(ed,onTagAdded,sched,onCheckbox,onSubTaskAdded){
           }
         }
         if(t.richHtml){
-          tmpEl.innerHTML=t.richHtml;
-          tmpEl.querySelectorAll('.note-db-block').forEach((db,idx)=>{
+          const doc=new DOMParser().parseFromString(t.richHtml,'text/html').body;
+          doc.querySelectorAll('.note-db-block').forEach((db,idx)=>{
             let title='Database Block';try{const d=JSON.parse(db.getAttribute('data-db-json')||'{}');if(d.title)title=d.title}catch{}
             const dbId=db.getAttribute('data-db-id')||('db_'+idx);
             if(!ql||title.toLowerCase().includes(ql))refs.push({refKind:'el-database',refId:dbId,objId:t.id,projId:t.projectId,sel:db.getAttribute('data-db-id')?`.note-db-block[data-db-id="${dbId}"]`:'.note-db-block',label:title,icoTxt:'⊞',badge:'Database',sub:t.title||''});
           });
-          tmpEl.querySelectorAll('.note-timeline').forEach((tl,idx)=>{
+          doc.querySelectorAll('.note-timeline').forEach((tl,idx)=>{
             const lbl=[...tl.querySelectorAll('.note-tl-lbl')].map(x=>x.textContent.trim()).filter(Boolean).join(' → ')||'Timeline';
             if(!ql||lbl.toLowerCase().includes(ql))refs.push({refKind:'el-timeline',refId:'tl_'+idx,objId:t.id,projId:t.projectId,sel:'.note-timeline',label:lbl,icoTxt:'⏱',badge:'Timeline',sub:t.title||''});
           });
@@ -9295,7 +9324,7 @@ function markdownToHtml(md){
     const ln=lines[i];
     if(!ln.trim()){i++;continue}
     if(ln.trim()==='<!-- smart-table -->'){nextSmart=true;i++;continue}
-    if(/^<div class="note-timeline"/.test(ln.trim())){out.push(ln.trim());i++;continue}
+    if(/^<div class="note-timeline"/.test(ln.trim())){out.push(sanitizeHtmlFragment(ln.trim()));i++;continue}
     if(/^---+$/.test(ln.trim())){out.push('<hr class="note-hr"/>');i++;continue}
     if(/^###\s+(.+)/.test(ln)){out.push(`<h3>${fmtInline(ln.replace(/^###\s+/,''))}</h3>`);i++;continue}
     if(/^##\s+(.+)/.test(ln)){out.push(`<h2>${fmtInline(ln.replace(/^##\s+/,''))}</h2>`);i++;continue}
@@ -9499,7 +9528,7 @@ async function renderDetailPane(host,optTaskId){
     </div>
     <div class="sl-det-body" id="dt-scroll-body">
       <input type="file" id="dt-cover-in" accept="image/*" hidden/>
-      ${task.coverImage?`<div class="note-cover-wrap" id="dt-cover-wrap"><img id="dt-cover-img" src="${task.coverImage}" alt="Cover" style="object-position:center ${task.coverPos??50}%"/><div class="note-cover-hint" id="dt-cover-hint" hidden>Drag vertically to reposition</div><div class="note-cover-actions"><button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="dt-cover-pos">Reposition</button><button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="dt-cover-chg">Change</button><button type="button" class="pc-btn pc-btn--destructive pc-btn--sm" id="dt-cover-rm">Remove</button></div></div>`:''}
+      ${task.coverImage&&isSafeRasterDataUrl(task.coverImage)?`<div class="note-cover-wrap" id="dt-cover-wrap"><img id="dt-cover-img" src="${esc(task.coverImage)}" alt="Cover" style="object-position:center ${Number(task.coverPos??50)}%"/><div class="note-cover-hint" id="dt-cover-hint" hidden>Drag vertically to reposition</div><div class="note-cover-actions"><button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="dt-cover-pos">Reposition</button><button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="dt-cover-chg">Change</button><button type="button" class="pc-btn pc-btn--destructive pc-btn--sm" id="dt-cover-rm">Remove</button></div></div>`:''}
       <div class="sl-det-inner">
         <div class="sl-det-title-row">
           <div class="sl-chk ${done?'done':''}" id="dt-chk" role="checkbox" tabindex="0" aria-checked="${done?'true':'false'}" aria-label="Mark complete" style="margin-top:5px">${done?ico('check',12):''}</div>
@@ -9757,7 +9786,7 @@ async function renderDetailPane(host,optTaskId){
       editorHydrating=false;_isLoadingEditor=false;
     }
     if(tip.editor&&typeof tip.editor.setEditable==='function'){
-      tip.editor.setEditable(true);
+      tip.editor.setEditable(!isReadOnly);
     }
     host._tipTapNote=tip;
 
@@ -9769,8 +9798,12 @@ async function renderDetailPane(host,optTaskId){
       const docTs=Date.parse(task.updatedAt||task.fields?.modified||'')||0;
       if(draft && normDraft && normDraft!==normSaved && draft.ts && (Date.now()-draft.ts)<86400000*3 && (!docTs||draft.ts>docTs) && !_dismissedDrafts.has(dkey)){
         showDraftRecoveryBar(dkey, (d)=>{
-          try{ if(d&&d.content&&tip.setContent) tip.setContent(d.content); else if(d&&d.content) tip.commands.setContent(d.content); }catch(_){}
-          clearDraft(dkey);
+          let ok=false;
+          try{
+            if(d&&d.content&&typeof tip.load==='function'){ tip.load(d.content); ok=true; }
+            else if(d&&d.content&&tip.editor?.commands?.setContent){ tip.editor.commands.setContent(d.content); ok=true; }
+          }catch(_){}
+          if(ok){ clearDraft(dkey); try{sched()}catch(_){} }
         }, ()=>clearDraft(dkey));
       }else if(draft&&(!normDraft||normDraft===normSaved||(docTs&&draft.ts<=docTs))){
         clearDraft(dkey);
@@ -10215,8 +10248,9 @@ async function renderDetailPane(host,optTaskId){
     };
   });
   /* When Tiptap is active, rebind structure / format toolbar buttons to schema commands */
-  if(S._tipTapNote){
-    const tip=S._tipTapNote;
+  const _activeTip=host._tipTapNote||S._tipTapNote;
+  if(_activeTip){
+    const tip=_activeTip;
     const syncToolbarActive=()=>{
       const edInst=tip.editor;if(!edInst||typeof edInst.isActive!=='function')return;
       const setAct=(sel,on)=>{
@@ -10564,6 +10598,7 @@ async function renderDetailPane(host,optTaskId){
             withTipSel(sel,chain=>chain.setHighlight({color:'rgba(238,130,73,.35)'}));
             task.comments=task.comments||[];
             task.comments.push({id:cid,quote:quote||'(Note)',text:txt,author:S.settings.name||'User',createdAt:now().slice(0,16).replace('T',' '),replies:[]});
+            try{clearDraft('cmt_'+(task.id||S.activeId||'note'))}catch(_){}
             close();
             await saveTask(true);
             if(S.commentsOpen&&typeof renderCommentsHub==='function')await renderCommentsHub();
@@ -10676,7 +10711,7 @@ async function renderDetailPane(host,optTaskId){
     coverWrap.addEventListener('pointerup',finishDrag);
     coverWrap.addEventListener('pointercancel',finishDrag);
   }
-  host.querySelector('#dt-cover-in').onchange=e=>{const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=async()=>{task.coverImage=r.result;task.coverPos=50;await dbPut('tasks',task);await refreshWorkspaceData();renderWorkspace();toast('Cover updated')};r.readAsDataURL(f)};
+  host.querySelector('#dt-cover-in').onchange=e=>{const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=async()=>{if(!isSafeRasterDataUrl(r.result)){toast('Please choose a PNG, JPG, GIF, or WebP image');return}task.coverImage=r.result;task.coverPos=50;await dbPut('tasks',task);await refreshWorkspaceData();renderWorkspace();toast('Cover updated')};r.readAsDataURL(f)};
 
   // Function Bar actions
 
@@ -12395,11 +12430,16 @@ async function renderCommentsHub(){
       }).join(''):`<div style="text-align:center;padding:28px 12px;color:var(--text3);font-size:12.5px">${archFilter==='archived'?'No archived comments.':'No active comments found.<br/>Select text in a Note or select a Flow element to add comments.'}</div>`}
     </div>`);
   if(!body)return;
-  document.getElementById('global-side-close')?.addEventListener('click',()=>{S.commentsOpen=false;syncChrome()},{once:true});
-  document.getElementById('global-side-bd')?.addEventListener('click',()=>{S.commentsOpen=false;syncChrome()},{once:true});
   body.querySelectorAll('[data-ch-arch]').forEach(b=>b.onclick=()=>{S.commentsArchFilter=b.dataset.chArch;renderCommentsHub()});
   const sIn=body.querySelector('#ch-search');
-  if(sIn)sIn.oninput=()=>{S.commentsQuery=sIn.value;renderCommentsHub()};
+  if(sIn)sIn.oninput=()=>{
+    const pos=sIn.selectionStart;
+    S.commentsQuery=sIn.value;
+    renderCommentsHub().then(()=>{
+      const next=document.getElementById('ch-search');
+      if(next){next.focus();try{next.setSelectionRange(pos,pos)}catch(_){}}
+    });
+  };
 
   body.querySelector('#ch-quick-add')?.addEventListener('click',async()=>{
     const txt=body.querySelector('#ch-quick-in')?.value.trim();if(!txt){toast('Enter a comment');return}
@@ -14580,7 +14620,7 @@ async function buildFlowStandaloneHtml(opts={}){
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>${esc(title)} — PocketCards Flow</title>
 <style>
-:root{color-scheme:light;--bg:#FAF9F5;--surface:#FFFFFF;--line:#E2DFD7;--text:#1E293B;--text2:#475569;--text3:#64748B;--brand:var(--brand);--brand-soft:#E6F2F0}
+:root{color-scheme:light;--bg:#FAF9F5;--surface:#FFFFFF;--line:#E2DFD7;--text:#1E293B;--text2:#475569;--text3:#64748B;--brand:#2A3F5F;--brand-soft:#E6F2F0}
 *{box-sizing:border-box}
 body{margin:0;padding:24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;overflow-x:hidden}
 .wrap{max-width:1200px;margin:0 auto;display:grid;gap:20px}
@@ -14796,10 +14836,10 @@ function renderSettings(){
             <input class="pc-input" id="set-name" value="${esc(S.settings.name)}" placeholder="Display name"/>
             <label style="display:block;font-size:11px;font-weight:700;color:var(--text3);margin:12px 0 4px">DEVICE NAME</label>
             <div style="display:flex;gap:8px;align-items:center">
-              <input class="pc-input" id="set-device-label" value="${esc(typeof getDeviceLabel==='function'?getDeviceLabel():'')}" placeholder="例如：辦公室PC / 個人iPad" style="flex:1"/>
+              <input class="pc-input" id="set-device-label" value="${esc(typeof getDeviceLabel==='function'?getDeviceLabel():'')}" placeholder="e.g., Office PC / Personal iPad" style="flex:1"/>
               <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="set-device-save">Save</button>
             </div>
-            <div style="font-size:11.5px;color:var(--text3);margin-top:4px">用於換機交接時識別版本</div>
+            <div style="font-size:11.5px;color:var(--text3);margin-top:4px">Helps identify backups when switching devices</div>
           </div>
         </div>
         <div class="set-inset-row" style="flex-direction:column;align-items:stretch">
@@ -15026,11 +15066,12 @@ function renderSettings(){
   </div></div>`;
 
   root.querySelector('#set-device-save')?.addEventListener('click',()=>{
+    if(locked){toast('Demo Mode: device name changes are disabled');return}
     const v=(root.querySelector('#set-device-label')?.value||'').trim();
-    if(!v){toast('請輸入裝置名稱');return}
+    if(!v){toast('Please enter a device name');return}
     setDeviceLabel(v);
     try{localStorage.setItem('pc_device_named','1')}catch(_){}
-    toast('裝置已命名為「'+v+'」');
+    toast('Device named "'+v+'"');
   });
   root.querySelectorAll('[data-set-sec]').forEach(b=>b.onclick=()=>{S.setSection=b.dataset.setSec;S.setMobileDetail=true;renderSettings()});
   root.querySelectorAll('[data-jump-sec]').forEach(b=>b.onclick=()=>{S.setSection=b.dataset.jumpSec;S.setMobileDetail=true;renderSettings()});
@@ -16418,22 +16459,7 @@ async function bootApp(){
   try{await saveRecoverySnapshot('開機自動備份');}catch(e){console.warn('startup snapshot',e);}
   try{
     getOrCreateDeviceId();
-    const lab=getDeviceLabel();
-    if(!localStorage.getItem('pc_device_named') && !localStorage.getItem('pc_device_tip_dismissed')){
-      setTimeout(()=>{
-        openModal('為此裝置命名','<p style="margin:0 0 10px">建議為此裝置命名（例如：辦公室PC / 個人iPad），方便換機時識別版本。</p><div class="field"><input class="inp" id="dev-lab-boot" value="'+esc(getDeviceLabel()||'')+'" placeholder="裝置名稱"/></div>',{
-          saveLabel:'儲存名稱', cancelLabel:'稍後', center:true,
-          onSave:(m,cl)=>{
-            const v=(m.querySelector('#dev-lab-boot')?.value||'').trim();
-            if(v){setDeviceLabel(v);try{localStorage.setItem('pc_device_named','1')}catch(_){}}
-            try{localStorage.setItem('pc_device_tip_dismissed','1')}catch(_){}
-            cl();
-            if(v)toast('已命名為「'+v+'」');
-          },
-          onCancel:()=>{try{localStorage.setItem('pc_device_tip_dismissed','1')}catch(_){}}
-        });
-      }, 1200);
-    }
+    getDeviceLabel();
   }catch(e){console.warn('device init',e);}
 
   try{
@@ -16547,7 +16573,9 @@ if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname
   });
 }
 
-main().catch(err=>{console.error(err);toast('Start failed: '+(err.message||err))});
+const _bootMain=()=>main().catch(err=>{console.error(err);toast('Start failed: '+(err.message||err))});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',_bootMain,{once:true});
+else _bootMain();
 
 /* expose for tests & external hooks */
 window.RemHub=RemHub;

@@ -1607,7 +1607,7 @@
 .rem-bar-btn:active{transform:scale(.97)}
 .rem-bar-btn--done{
   background:#fff;
-  color:var(--pc-ink)!important;
+  color:#151917!important;
   border-color:#fff;
 }
 .rem-bar-btn--done:hover{background:var(--pc-surface-med)}
@@ -4472,19 +4472,8 @@ button.pc-btn,
   .pc-pin-sheet .pc-tree-kid span { font-size: 11px; color: var(--text3); }
 }
 
-@media (max-width: 1023px) {
-  .sl-side { width: 200px !important; }
-  .sl-side .sl-nav-item {
-    flex-direction: row;
-    justify-content: flex-start;
-    gap: 10px;
-    min-height: 44px;
-    padding: 8px 12px;
-    text-align: left;
-  }
-  .sl-side .sl-nav-txt { font-size: 13px; white-space: nowrap; }
-}
-@media (min-width: 1024px) {
+/* ===== v7.6.14 Unified 4-tier rail width (768px+ narrow 84px rail; <=767px wide mobile overlay below) ===== */
+@media (min-width: 768px) {
   .sl-side { width: 84px !important; }
 }
 
@@ -4510,61 +4499,12 @@ button.pc-btn,
     background: var(--pc-iris-soft) !important;
   }
 }
-@media (max-width: 1023px) {
-  html[data-ui-set] .sl-side,
-  html[data-ui-set="compact"] .sl-side,
-  .sl-side {
-    width: 200px !important;
-    --tree-w: 200px;
-  }
-  .sl-side .sl-nav-item {
-    flex-direction: row !important;
-    justify-content: flex-start !important;
-    align-items: center !important;
-    gap: 10px;
-    min-height: 44px;
-    padding: 8px 12px !important;
-    text-align: left;
-  }
-  .sl-side .sl-nav-txt {
-    font-size: 13px !important;
-    white-space: nowrap !important;
-    display: block !important;
-    opacity: 1 !important;
-    width: auto !important;
-  }
-}
-@media (min-width: 1024px) {
-  .sl-side { width: 84px !important; }
-}
 
 /* ===== v7.6.4 scroll + one menu width ===== */
 @layer components {
   .global-side-sheet.rem-hub-sheet .drawer-b { overflow: hidden; }
   .rem-hub-scroll { overflow-y: auto; }
   .pc-rail-col-bd { overflow-y: auto; }
-}
-@media (max-width: 1023px) {
-  html[data-ui-set] .sl-side,
-  html[data-ui-set="compact"] .sl-side.open,
-  html[data-ui-set="compact"] .sl-side,
-  .sl-side.open,
-  .sl-side {
-    width: 220px !important;
-    min-width: 220px !important;
-    max-width: 78vw !important;
-    --tree-w: 220px;
-  }
-  .sl-side .sl-nav-txt,
-  .sl-side:not(.pinned) .sl-nav-txt {
-    display: block !important;
-    opacity: 1 !important;
-    width: auto !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    white-space: nowrap !important;
-    font-size: 13px !important;
-  }
 }
 
 /* ===== v7.6.5 Mobile Drawer, Reminder Surfaces, Single-Row Comments & Settings Warm Paper ===== */
@@ -4846,19 +4786,19 @@ button.pc-btn,
     opacity: .65;
   }
   #pane-settings .set-status-item.is-on {
-    color: #2A6F4E;
-    border-color: rgba(42, 111, 78, 0.28);
-    background: rgba(42, 111, 78, 0.08);
+    color: var(--pc-sage, #2A6F4E);
+    border-color: color-mix(in oklch, var(--pc-sage, #2A6F4E) 28%, transparent);
+    background: color-mix(in oklch, var(--pc-sage, #2A6F4E) 10%, transparent);
   }
   #pane-settings .set-status-item.is-on .set-status-dot { opacity: 1; }
   #pane-settings .set-status-item.is-off {
-    color: #5C6275;
-    opacity: .8;
+    color: var(--pc-ink-3, #5C6275);
+    opacity: .85;
   }
   #pane-settings .set-status-item.is-info {
-    color: #4A4B9D;
-    border-color: rgba(74, 75, 157, 0.26);
-    background: rgba(74, 75, 157, 0.09);
+    color: var(--pc-brand, #4A4B9D);
+    border-color: color-mix(in oklch, var(--pc-brand, #4A4B9D) 26%, transparent);
+    background: color-mix(in oklch, var(--pc-brand, #4A4B9D) 10%, transparent);
   }
   #pane-settings .set-pol-opt {
     display: flex;
@@ -4872,8 +4812,11 @@ button.pc-btn,
     box-sizing: border-box;
     transition: background .12s, border-color .12s;
   }
-  #pane-settings .set-pol-opt:hover {
+  html:not([data-theme="dark"]) #pane-settings .set-pol-opt:hover {
     background: #EFE9DC;
+  }
+  html[data-theme="dark"] #pane-settings .set-pol-opt:hover {
+    background: var(--hover);
   }
   #pane-settings .set-pol-opt.is-selected {
     background: rgba(74, 75, 157, 0.09);
@@ -5403,3 +5346,87 @@ button.pc-btn,
     }
   }
 }
+
+/* ===== v7.6.14 Full QA Polish (unlayered to beat legacy index.html inline rules) ===== */
+/* 1. Settings left-rail Warm Paper & high-contrast group-coded icons */
+html:not([data-theme="dark"]) #pane-settings .set-map-nav {
+  background: #F4EFE4;
+}
+html:not([data-theme="dark"]) #pane-settings .set-map-ico {
+  background: rgba(74, 75, 157, 0.12);
+  color: #3D3E8A;
+}
+html:not([data-theme="dark"]) #pane-settings .set-map-row[data-grp="1"] .set-map-ico,
+html:not([data-theme="dark"]) #pane-settings .set-map-row[data-grp="4"] .set-map-ico {
+  background: rgba(74, 75, 157, 0.12);
+  color: #3D3E8A;
+}
+html:not([data-theme="dark"]) #pane-settings .set-map-row[data-grp="2"] .set-map-ico {
+  background: rgba(47, 111, 115, 0.12);
+  color: #255A5D;
+}
+html:not([data-theme="dark"]) #pane-settings .set-map-row[data-grp="3"] .set-map-ico {
+  background: rgba(138, 83, 56, 0.12);
+  color: #73432B;
+}
+html:not([data-theme="dark"]) #pane-settings .set-map-row.on .set-map-ico,
+html:not([data-theme="dark"]) #pane-settings .set-map-row.is-active .set-map-ico,
+html:not([data-theme="dark"]) #pane-settings .set-map-ico.is-detail {
+  background: #4A4B9D;
+  color: #FFFFFF;
+}
+
+/* 2. Detail pane metadata bar & toolbar safe wrapping on tablet and mobile */
+@media (max-width: 1199px) {
+  .sl-chips.dt-meta-primary {
+    flex-wrap: wrap !important;
+    gap: 6px;
+  }
+  .dt-meta-left {
+    flex-wrap: wrap !important;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .dt-meta-right {
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+  .sl-det-bar {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+}
+
+/* 3. Dark-mode WCAG contrast for brand buttons & active rail focus button */
+html[data-theme="dark"] .pc-plus-main {
+  color: var(--pc-on-brand, #0B1220);
+}
+html[data-theme="dark"] .pc-rail-act-btn.is-on {
+  color: var(--pc-brand);
+}
+html[data-theme="dark"] .upd-bar {
+  color: var(--pc-on-brand, #0B1220);
+}
+
+/* 4. Visible keyboard focus rings */
+.pm-out-row:focus-visible {
+  outline: 2px solid var(--pc-brand) !important;
+  outline-offset: -2px;
+}
+.pc-rounded-input:focus-visible {
+  outline: 2px solid var(--pc-brand) !important;
+  outline-offset: 1px;
+}
+
+/* 5. Mobile touch target comfort */
+@media (max-width: 767px) {
+  .pc-rail-act-btn {
+    min-width: 38px;
+    min-height: 36px;
+  }
+  .pc-tree-grp-add {
+    min-width: 32px !important;
+    min-height: 32px !important;
+  }
+}
+

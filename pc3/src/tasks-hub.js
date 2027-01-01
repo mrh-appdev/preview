@@ -378,7 +378,7 @@
     var el = document.createElement('div');
     el.className = 'toast';
     el.style.cssText = 'display:flex;align-items:center;gap:10px;pointer-events:auto';
-    el.innerHTML = '<span>' + x.esc(msg) + '</span><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="rh-undo-btn" style="color:#fff;border:1px solid rgba(255,255,255,.35);min-height:28px">Undo</button>';
+    el.innerHTML = '<span>' + x.esc(msg) + '</span><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="rh-undo-btn" style="color:var(--paper);border:1px solid color-mix(in oklch,var(--paper) 35%,transparent);min-height:32px">Undo</button>';
     h.appendChild(el);
     var done = false;
     var rm = function () {
@@ -752,9 +752,24 @@
     };
     var scrollHost = rowEl.closest && rowEl.closest('.rem-hub-scroll, .dash-main, .drawer-b');
     if (scrollHost) {
-      scrollHost.addEventListener('scroll', function () {
-        if (active || locked || rowEl.style.transform) clearTransformNow();
-      }, { passive: true });
+      if (!scrollHost._pcSwipeRows) {
+        scrollHost._pcSwipeRows = new Set();
+        scrollHost.addEventListener('scroll', function () {
+          scrollHost._pcSwipeRows.forEach(function (entry) {
+            if (!entry.el.isConnected) {
+              scrollHost._pcSwipeRows.delete(entry);
+              return;
+            }
+            entry.onScroll();
+          });
+        }, { passive: true });
+      }
+      scrollHost._pcSwipeRows.add({
+        el: rowEl,
+        onScroll: function () {
+          if (active || locked || rowEl.style.transform) clearTransformNow();
+        }
+      });
     }
     rowEl.addEventListener('touchstart', function (e) {
       if (!e.touches || e.touches.length !== 1) return;
