@@ -862,10 +862,104 @@
     await refreshModelAndRender();
   }
 
+  function normProjStatus(raw) {
+    var s = String(raw || '').trim().toLowerCase().replace(/[\s_]+/g, '-');
+    if (!s || s === 'open' || s === 'todo' || s === 'in-progress' || s === 'active') return 'active';
+    if (s === 'closed' || s === 'completed' || s === 'done' || s === 'archived') return 'completed';
+    if (s === 'on-hold' || s === 'hold' || s === 'paused' || s === 'waiting') return 'on-hold';
+    if (s === 'not-started' || s === 'planned' || s === 'draft') return 'not-started';
+    return 'active';
+  }
+
+  function buildProjectTree(state) {
+    var s = state || {};
+    var rawFilter = String(s.statusFilter || 'all').trim().toLowerCase().replace(/[\s_]+/g, '-');
+    var statusFilter = ['all', 'active', 'on-hold', 'not-started', 'completed'].indexOf(rawFilter) >= 0 ? rawFilter : 'all';
+    var allProjects = Array.isArray(s.projects) ? s.projects : [];
+    var allTasks = Array.isArray(s.allTasks) ? s.allTasks : [];
+    var allDiagrams = Array.isArray(s.diagrams) ? s.diagrams : [];
+    var expandedId = s.expandedProjectId || null;
+    var hasActiveScope = !!(s.activeProjectId && allProjects.some(function (p) { return p && p.id === s.activeProjectId; }));
+    var activeProjectId = hasActiveScope ? s.activeProjectId : null;
+    var activeTaskId = s.activeTaskId || null;
+    var activeDiagramId = s.activeDiagramId || null;
+    var groupState = (s.groupState && typeof s.groupState === 'object') ? s.groupState : {};
+    var checkDone = typeof s.isTaskDone === 'function'
+      ? s.isTaskDone
+      : function (t) {
+          var st = String((t && t.fields && t.fields.status) || '01. Todo').toLowerCase();
+          return !!(t && (t.done || /done|complete|closed/i.test(st)));
+        };
+
+    var filtered = allProjects.filter(function (pr) {
+      var st = normProjStatus(pr && pr.status);
+      if (statusFilter === 'all') return true;
+      return st === statusFilter;
+    });
+
+    return filtered.map(function (pr) {
+      var kids = allTasks.filter(function (t) { return t && t.projectId === pr.id && !t.parentTaskId; });
+      var flows = allDiagrams.filter(function (d) { return d && d.projectId === pr.id; });
+      var open = expandedId === pr.id;
+      var openCount = kids.filter(function (t) { return !checkDone(t); }).length + flows.length;
+      var flowsKey = pr.id + ':flows';
+      var itemsKey = pr.id + ':items';
+      var fOpen = groupState[flowsKey] !== false;
+      var iOpen = groupState[itemsKey] !== false;
+      var rawStatus = normProjStatus(pr && pr.status);
+      var stLbl = rawStatus.replace(/-/g, ' ');
+      var isArchived = rawStatus === 'completed';
+      var ms = Array.isArray(pr.milestones) && pr.milestones.length ? pr.milestones : null;
+      var curIdx = ms ? ms.findIndex(function (m) { return !m.done; }) : -1;
+      var stageName = isArchived ? stLbl : (ms ? (curIdx >= 0 ? ms[curIdx].name : ms[ms.length - 1].name) : 'No milestones');
+
+      return {
+        id: pr.id,
+        code: pr.code || 'PRJ',
+        title: pr.title || pr.code || 'Project',
+        rawStatus: rawStatus,
+        statusLabel: stLbl,
+        isArchived: isArchived,
+        targetDate: pr.targetDate || '',
+        milestones: ms,
+        currentStageIndex: curIdx,
+        currentStageName: stageName,
+        count: openCount,
+        expanded: open,
+        isActiveProject: activeProjectId === pr.id,
+        flowsKey: flowsKey,
+        itemsKey: itemsKey,
+        flowsOpen: fOpen,
+        itemsOpen: iOpen,
+        hasArtifacts: flows.length > 0 || kids.length > 0,
+        flows: flows.map(function (d) {
+          return {
+            id: d.id,
+            projectId: pr.id,
+            title: d.title || 'Flow',
+            kind: 'flow',
+            active: activeDiagramId === d.id
+          };
+        }),
+        items: kids.map(function (t) {
+          return {
+            id: t.id,
+            projectId: pr.id,
+            title: t.title || 'Untitled',
+            kind: t.isNote ? 'note' : 'task',
+            isNote: !!t.isNote,
+            active: activeTaskId === t.id
+          };
+        })
+      };
+    });
+  }
+
   global.PCProjectMap = {
     init: init,
     buildMapModel: buildMapModel,
     buildProjectGraph: buildMapModel,
+    buildProjectTree: buildProjectTree,
     openProjectMap: openProjectMap
   };
 })(typeof window !== 'undefined' ? window : globalThis);
