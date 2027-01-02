@@ -44,8 +44,8 @@
     --pc-btn-font: 600 14px/1 var(--pc-font-sans);
 
     /* Typography scale & roles */
-    --pc-font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --pc-font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+    --pc-font-sans: Helvetica, Arial, sans-serif;
+    --pc-font-serif: Helvetica, Arial, sans-serif;
     --pc-font-mono: ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, monospace;
     --pc-text-xs: 0.75rem;    /* 12px caption / mono meta */
     --pc-text-sm: 0.84375rem; /* 13.5px body compact */
@@ -89,7 +89,7 @@
     --pc-ink-3: oklch(47% 0.014 162);       /* #5B635F (>= 4.5:1 AA) */
     --pc-text-primary: var(--pc-ink);
     --pc-text-secondary: var(--pc-ink-2);
-    --pc-paper: oklch(98.2% 0.004 110);     /* #F9F9F6 canvas */
+    --pc-paper: #E8E6D9;                   /* 月白 */
     --pc-surface: oklch(100% 0 0);          /* #FFFFFF card */
     --pc-surface-med: oklch(95.8% 0.004 110); /* #F2F2EE subtle surface */
     --pc-surface-high: oklch(93.2% 0.005 110);
@@ -98,12 +98,14 @@
     --pc-chip-bg: oklch(95.4% 0.004 162);   /* desaturated non-semantic chip */
     --pc-chip-fg: var(--pc-ink-2);
 
-    --pc-brand: oklch(42% 0.085 178);       /* #0F5B54 */
+    --pc-brand: #2A3F5F;                   /* 黛藍 */
     --pc-brand-hover: color-mix(in oklch, var(--pc-brand) 88%, black);
     --pc-brand-soft: color-mix(in oklch, var(--pc-brand) 9.5%, var(--pc-surface));
     --pc-on-brand: oklch(99% 0.003 178);
     --pc-on-brand-soft: oklch(30% 0.075 178);
 
+    --pc-sakura: #FDE8EE;
+    --pc-sakura-ink: #5A3340;
     --pc-clay: oklch(49% 0.125 36);         /* #A34727 */
     --pc-clay-soft: color-mix(in oklch, var(--pc-clay) 10%, var(--pc-surface));
     --pc-amber: oklch(51% 0.112 75);        /* #875906 */
@@ -118,6 +120,14 @@
     --pc-shadow-2: 0 4px 14px color-mix(in oklch, var(--pc-ink) 7%, transparent), 0 1px 3px color-mix(in oklch, var(--pc-ink) 4%, transparent);
     --pc-shadow-3: 0 12px 30px color-mix(in oklch, var(--pc-ink) 11%, transparent), 0 2px 8px color-mix(in oklch, var(--pc-ink) 5%, transparent);
     --pc-shadow-pop: 0 16px 44px color-mix(in oklch, var(--pc-ink) 15%, transparent);
+    
+    /* v7.0.0 capsule + semantic accents */
+    --pc-capsule-h: 38px;
+    --pc-capsule-h-sel: 40px;
+    --od: var(--pc-clay);
+    --wait: var(--pc-iris);
+    --done: var(--pc-sage);
+    --pc-elev-chrome: 0 2px 8px color-mix(in oklch, var(--pc-ink) 8%, transparent), 0 0 0 1px color-mix(in oklch, var(--pc-ink) 6%, transparent);
     --pc-focus-ring: 0 0 0 3px color-mix(in oklch, var(--pc-brand) 28%, transparent);
 
     /* Legacy token bridge (keeps all existing rules in sync) */
@@ -182,7 +192,7 @@
     --purple-bg: var(--pc-iris-soft);
     --shadow: var(--pc-shadow-1);
     --shadow2: var(--pc-shadow-3);
-    --touch: var(--pc-touch);
+    --touch: 44px;
     --ease: var(--pc-ease);
     --font: var(--pc-font-sans);
     --font-serif: var(--pc-font-serif);
@@ -203,19 +213,19 @@
 
   /* Night mode via explicit toggle OR system preference when not overridden */
   html[data-theme="dark"] {
-    --pc-ink: oklch(95% 0.006 162);
-    --pc-ink-2: oklch(82% 0.01 162);
-    --pc-ink-3: oklch(70% 0.01 162);
-    --pc-paper: oklch(16.5% 0.008 162);
-    --pc-surface: oklch(21.5% 0.01 162);
-    --pc-surface-med: oklch(26% 0.011 162);
-    --pc-surface-high: oklch(31% 0.012 162);
+    --pc-ink: oklch(96.5% 0.005 162);
+    --pc-ink-2: oklch(86% 0.008 162);
+    --pc-ink-3: oklch(72% 0.01 162);
+    --pc-paper: oklch(14.5% 0.01 162);
+    --pc-surface: oklch(19% 0.012 162);
+    --pc-surface-med: oklch(24% 0.012 162);
+    --pc-surface-high: oklch(29.5% 0.013 162);
     --pc-line: color-mix(in oklch, var(--pc-ink) 14%, transparent);
     --pc-line-strong: color-mix(in oklch, var(--pc-ink) 26%, transparent);
     --pc-chip-bg: oklch(26.5% 0.01 162);
     --pc-chip-fg: var(--pc-ink-2);
 
-    --pc-brand: oklch(78% 0.095 178);
+    --pc-brand: #8FA4C4;
     --pc-brand-hover: color-mix(in oklch, var(--pc-brand) 88%, white);
     --pc-brand-soft: color-mix(in oklch, var(--pc-brand) 16%, var(--pc-surface));
     --pc-on-brand: oklch(17% 0.03 178);
@@ -259,7 +269,7 @@
       --pc-line-strong: color-mix(in oklch, var(--pc-ink) 26%, transparent);
       --pc-chip-bg: oklch(26.5% 0.01 162);
       --pc-chip-fg: var(--pc-ink-2);
-      --pc-brand: oklch(78% 0.095 178);
+      --pc-brand: #8FA4C4;
       --pc-brand-hover: color-mix(in oklch, var(--pc-brand) 88%, white);
       --pc-brand-soft: color-mix(in oklch, var(--pc-brand) 16%, var(--pc-surface));
       --pc-on-brand: oklch(17% 0.03 178);
@@ -273,23 +283,20 @@
       --pc-iris: oklch(76% 0.09 288);
       --pc-iris-soft: color-mix(in oklch, var(--pc-iris) 18%, var(--pc-surface));
       --pc-shadow-1: 0 1px 3px oklch(5% 0 0 / 0.44), 0 0 0 1px oklch(100% 0 0 / 0.05);
-      --pc-shadow-2: 0 5px 16px oklch(5% 0 0 / 0.52), 0 0 0 1px oklch(100% 0 0 / 0.06);
-      --pc-shadow-3: 0 12px 32px oklch(5% 0 0 / 0.6), 0 0 0 1px oklch(100% 0 0 / 0.07);
-      --pc-shadow-pop: 0 16px 46px oklch(5% 0 0 / 0.68);
+      --pc-shadow-2: 0 4px 14px oklch(5% 0 0 / 0.48);
+      --pc-shadow-3: 0 10px 30px oklch(5% 0 0 / 0.56);
+      --pc-shadow-pop: 0 14px 44px oklch(5% 0 0 / 0.65);
       --pc-glass-bg: color-mix(in srgb, var(--pc-surface) 74%, transparent);
       --pc-glass-bg-strong: color-mix(in srgb, var(--pc-surface) 84%, transparent);
       --pc-glass-border: color-mix(in srgb, white 16%, var(--pc-line));
       --pc-glass-specular: inset 0 1px 0.5px rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
       --pc-glass-shadow: 0 14px 34px oklch(5% 0 0 / 0.48), var(--pc-glass-specular);
-      --md-inverse-surface: oklch(94% 0.008 162);
-      --md-inverse-on-surface: oklch(17% 0.008 162);
-      --hover: color-mix(in oklch, var(--pc-brand) 13%, transparent);
     }
   }
 
   /* Optional Accent Palettes (CoreUI Liquid Glass inspired, AA >= 4.5:1 verified) */
   html[data-palette="indigo"] {
-    --pc-brand: #4A4B9D;
+    --pc-brand: #2A3F5F;
     --pc-brand-hover: color-mix(in oklch, var(--pc-brand) 88%, black);
     --pc-brand-soft: color-mix(in oklch, var(--pc-brand) 10%, var(--pc-surface));
     --pc-on-brand: #FFFFFF;
@@ -424,77 +431,8 @@
     --hover: color-mix(in oklch, var(--pc-brand) 13%, transparent);
   }
 
-  @media (prefers-color-scheme: dark) {
-    html:not([data-theme="light"])[data-palette="indigo"] {
-      --pc-brand: #8D8FEF;
-      --pc-brand-hover: color-mix(in oklch, var(--pc-brand) 88%, white);
-      --pc-brand-soft: color-mix(in oklch, var(--pc-brand) 16%, var(--pc-surface));
-      --pc-on-brand: #0E0E16;
-      --pc-on-brand-soft: #E2E3FC;
-      --pc-sage: #66CA9E;
-      --pc-sage-soft: color-mix(in oklch, var(--pc-sage) 18%, var(--pc-surface));
-      --pc-clay: #F2827D;
-      --pc-clay-soft: color-mix(in oklch, var(--pc-clay) 18%, var(--pc-surface));
-      --pc-amber: #F3B842;
-      --pc-amber-soft: color-mix(in oklch, var(--pc-amber) 18%, var(--pc-surface));
-      --pc-iris: #B8B0F5;
-      --pc-iris-soft: color-mix(in oklch, var(--pc-iris) 18%, var(--pc-surface));
-      --hover: color-mix(in oklch, var(--pc-brand) 13%, transparent);
-    }
-    html:not([data-theme="light"])[data-palette="slate"] {
-      --pc-brand: #7DB0C4;
-      --pc-brand-hover: color-mix(in oklch, var(--pc-brand) 88%, white);
-      --pc-brand-soft: color-mix(in oklch, var(--pc-brand) 16%, var(--pc-surface));
-      --pc-on-brand: #0E151A;
-      --pc-on-brand-soft: #D9EEF5;
-      --pc-sage: #72B9BD;
-      --pc-sage-soft: color-mix(in oklch, var(--pc-sage) 18%, var(--pc-surface));
-      --pc-clay: #DE8F68;
-      --pc-clay-soft: color-mix(in oklch, var(--pc-clay) 18%, var(--pc-surface));
-      --pc-amber: #E1C86A;
-      --pc-amber-soft: color-mix(in oklch, var(--pc-amber) 18%, var(--pc-surface));
-      --pc-iris: #9EAAC9;
-      --pc-iris-soft: color-mix(in oklch, var(--pc-iris) 18%, var(--pc-surface));
-      --hover: color-mix(in oklch, var(--pc-brand) 13%, transparent);
-    }
-    html:not([data-theme="light"])[data-palette="moss"] {
-      --pc-brand: #C1DE3A;
-      --pc-brand-hover: color-mix(in oklch, var(--pc-brand) 88%, white);
-      --pc-brand-soft: color-mix(in oklch, var(--pc-brand) 16%, var(--pc-surface));
-      --pc-on-brand: #182006;
-      --pc-on-brand-soft: #E8F4AD;
-      --pc-sage: #9FD455;
-      --pc-sage-soft: color-mix(in oklch, var(--pc-sage) 18%, var(--pc-surface));
-      --pc-clay: #F08860;
-      --pc-clay-soft: color-mix(in oklch, var(--pc-clay) 18%, var(--pc-surface));
-      --pc-amber: #E3B94F;
-      --pc-amber-soft: color-mix(in oklch, var(--pc-amber) 18%, var(--pc-surface));
-      --pc-iris: #B5A8DA;
-      --pc-iris-soft: color-mix(in oklch, var(--pc-iris) 18%, var(--pc-surface));
-      --hover: color-mix(in oklch, var(--pc-brand) 13%, transparent);
-    }
-    html:not([data-theme="light"])[data-palette="rouge"] {
-      --pc-brand: #E08AB5;
-      --pc-brand-hover: color-mix(in oklch, var(--pc-brand) 88%, white);
-      --pc-brand-soft: color-mix(in oklch, var(--pc-brand) 16%, var(--pc-surface));
-      --pc-on-brand: #181114;
-      --pc-on-brand-soft: #F8DCE9;
-      --pc-sage: #73B8A2;
-      --pc-sage-soft: color-mix(in oklch, var(--pc-sage) 18%, var(--pc-surface));
-      --pc-clay: #EE7E6E;
-      --pc-clay-soft: color-mix(in oklch, var(--pc-clay) 18%, var(--pc-surface));
-      --pc-amber: #E6B75A;
-      --pc-amber-soft: color-mix(in oklch, var(--pc-amber) 18%, var(--pc-surface));
-      --pc-iris: #C19ED6;
-      --pc-iris-soft: color-mix(in oklch, var(--pc-iris) 18%, var(--pc-surface));
-      --hover: color-mix(in oklch, var(--pc-brand) 13%, transparent);
-    }
-  }
-
   @media (prefers-contrast: more) {
-    :root,
-    html[data-theme="dark"],
-    html[data-theme="light"] {
+    :root {
       --pc-line: color-mix(in oklch, var(--pc-ink) 34%, transparent);
       --pc-line-strong: color-mix(in oklch, var(--pc-ink) 55%, transparent);
       --pc-ink-2: var(--pc-ink);
@@ -509,9 +447,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    :root,
-    html[data-theme="dark"],
-    html[data-theme="light"] {
+    :root {
       --pc-dur-fast: 0.01ms;
       --pc-dur-med: 0.01ms;
       --pc-dur-slow: 0.01ms;
