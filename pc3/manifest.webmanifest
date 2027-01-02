@@ -6,7 +6,7 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0F2321",
+  "background_color": "#F0ECE3",
   "theme_color": "#3A5751",
   "categories": ["productivity", "business", "utilities"],
   "icons": [
