@@ -5542,18 +5542,22 @@ html[data-theme="dark"] .upd-bar {
 #mob-btn-cmd.has-parked-draft {
   position: relative;
 }
-#btn-cmd.has-parked-draft::after,
-#mob-btn-cmd.has-parked-draft::after {
+#btn-cmd.has-parked-draft::before,
+#mob-btn-cmd.has-parked-draft::before {
   content: "";
   position: absolute;
-  top: 5px;
-  right: 5px;
+  inset: auto;
+  top: 4px;
+  right: 4px;
   width: 7px;
   height: 7px;
+  min-width: 0;
+  min-height: 0;
   border-radius: 50%;
   background: var(--pc-brand);
   box-shadow: 0 0 0 2px var(--pc-surface);
   pointer-events: none;
+  z-index: 1;
 }
 .rh-quick-add-btn,
 .pc-rail-rem-add {
