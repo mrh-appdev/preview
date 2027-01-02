@@ -378,7 +378,7 @@
     var el = document.createElement('div');
     el.className = 'toast';
     el.style.cssText = 'display:flex;align-items:center;gap:10px;pointer-events:auto';
-    el.innerHTML = '<span>' + x.esc(msg) + '</span><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="rh-undo-btn" style="color:#fff;border:1px solid rgba(255,255,255,.35);min-height:28px">Undo</button>';
+    el.innerHTML = '<span>' + x.esc(msg) + '</span><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="rh-undo-btn" style="color:var(--paper);border:1px solid color-mix(in oklch,var(--paper) 35%,transparent);min-height:32px">Undo</button>';
     h.appendChild(el);
     var done = false;
     var rm = function () {
@@ -420,22 +420,53 @@
     var dueDate = '';
     var dueTime = '';
     var recurrence = '';
+    var tags = [];
+    var warnings = [];
     var plist = Array.isArray(projects) ? projects : (x.getState().projects || []);
 
+    function localTodayStr() {
+      var d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
     function normDate(y, m, d) {
-      var yy = String(y).padStart(4, '0');
-      var mm = String(Number(m)).padStart(2, '0');
-      var dd = String(Number(d)).padStart(2, '0');
-      if (Number(mm) < 1 || Number(mm) > 12 || Number(dd) < 1 || Number(dd) > 31) return '';
-      return yy + '-' + mm + '-' + dd;
+      var yn = Number(y), mn = Number(m), dn = Number(d);
+      if (yn < 100) yn += 2000;
+      if (mn < 1 || mn > 12 || dn < 1 || dn > 31) return '';
+      var dt = new Date(yn, mn - 1, dn);
+      if (dt.getFullYear() !== yn || dt.getMonth() !== mn - 1 || dt.getDate() !== dn) return '';
+      return String(yn).padStart(4, '0') + '-' + String(mn).padStart(2, '0') + '-' + String(dn).padStart(2, '0');
     }
     function parseDateToken(tok) {
       var s = String(tok || '').trim();
       var m = s.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/);
       if (m) return normDate(m[1], m[2], m[3]);
-      m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
-      if (m) return normDate(m[3], m[1], m[2]);
+      m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);
+      if (m) {
+        var a = Number(m[1]), b = Number(m[2]), yr = Number(m[3]);
+        /* DD/MM/YYYY convention by default; fallback to MM/DD only when b > 12 and a <= 12 */
+        if (b > 12 && a <= 12) return normDate(yr, a, b);
+        return normDate(yr, b, a);
+      }
+      m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})$/);
+      if (m) {
+        var d0 = new Date();
+        var da = Number(m[1]), db = Number(m[2]);
+        if (db > 12 && da <= 12) return normDate(d0.getFullYear(), da, db);
+        return normDate(d0.getFullYear(), db, da);
+      }
       return '';
+    }
+    function parseTimeParts(hh, mm, ap) {
+      var h = Number(hh), m = Number(mm || 0);
+      if (ap) {
+        var p = String(ap).toLowerCase();
+        if (h < 1 || h > 12 || m < 0 || m > 59) return '';
+        if (p === 'pm' && h < 12) h += 12;
+        if (p === 'am' && h === 12) h = 0;
+      } else if (h < 0 || h > 23 || m < 0 || m > 59) {
+        return '';
+      }
+      return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
     }
     function normRecur(r) {
       var k = String(r || '').toLowerCase().trim();
@@ -448,28 +479,53 @@
       return '';
     }
 
-    /* ~on 2026/12/29 09:30 yearly  |  ~on 2026-12-29  |  ~on 29/12/2026 monthly */
-    text = text.replace(/(?:^|\s)~on\s+(\d{1,4}[\/\-.]\d{1,2}[\/\-.]\d{1,4})(?:\s+([01]?\d|2[0-3]):([0-5]\d))?(?:\s+(daily|weekly|monthly|yearly|weekdays|day|week|month|year))?\b/gi, function (_, dtok, hh, mm, rec) {
+    /* ~on 2026/12/29 09:30 yearly  |  on 3/1/2026 weekly  |  ~on 29/12/2026 monthly */
+    text = text.replace(/(?:^|\s)~?on\s+(\d{1,4}[\/\-.]\d{1,2}(?:[\/\-.]\d{2,4})?)(?:\s+(?:at\s+)?(?:([01]?\d|2[0-3]):([0-5]\d)|([01]\d|2[0-3])([0-5]\d)))?(?:\s+(daily|weekly|monthly|yearly|weekdays|day|week|month|year))?\b/gi, function (full, dtok, hh, mm, h4, m4, rec) {
       var iso = parseDateToken(dtok);
-      if (iso) dueDate = iso;
-      if (hh != null && mm != null) dueTime = String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+      if (iso) {
+        dueDate = iso;
+      } else {
+        warnings.push('Unrecognised date "' + dtok + '" (expected DD/MM/YYYY)');
+      }
+      if (hh != null && mm != null) dueTime = parseTimeParts(hh, mm) || dueTime;
+      else if (h4 != null && m4 != null) dueTime = parseTimeParts(h4, m4) || dueTime;
       if (rec) recurrence = normRecur(rec) || recurrence;
+      return iso ? ' ' : full;
+    });
+    /* ~today / ~tomorrow / on today / today / tomorrow */
+    text = text.replace(/(?:^|\s)(?:~|on\s+)?(today|tomorrow|tmr)\b/gi, function (full, kw) {
+      if (dueDate) return full;
+      dueDate = String(kw).toLowerCase() === 'today' ? x.dayOff(0) : x.dayOff(1);
       return ' ';
     });
-    /* ~2026-12-29 or ~12/29/2026 (date only) */
-    text = text.replace(/(?:^|\s)~(\d{1,4}[\/\-.]\d{1,2}[\/\-.]\d{1,4})\b/g, function (_, dtok) {
+    /* ~2026-12-29 or ~3/1/2026 (date only) */
+    text = text.replace(/(?:^|\s)~(\d{1,4}[\/\-.]\d{1,2}(?:[\/\-.]\d{2,4})?)\b/g, function (_, dtok) {
       var iso = parseDateToken(dtok);
       if (iso) { dueDate = iso; return ' '; }
+      warnings.push('Unrecognised date "' + dtok + '"');
       return ' ~' + dtok;
     });
     /* ~09:30 or ~9:30 — time of day */
     text = text.replace(/(?:^|\s)~([01]?\d|2[0-3]):([0-5]\d)\b/g, function (_, hh, mm) {
-      dueTime = String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+      dueTime = parseTimeParts(hh, mm) || dueTime;
       return ' ';
     });
-    /* at 9:30 / at 14:00 */
+    /* at 9:30 / at 14:00 / at 2:30pm / at 10am */
+    text = text.replace(/(?:^|\s)at\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/gi, function (full, hh, mm, ap) {
+      var tm = parseTimeParts(hh, mm || '00', ap);
+      if (!tm) { warnings.push('Invalid time "' + full.trim() + '"'); return full; }
+      dueTime = tm;
+      return ' ';
+    });
     text = text.replace(/(?:^|\s)at\s+([01]?\d|2[0-3]):([0-5]\d)\b/gi, function (_, hh, mm) {
-      dueTime = String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+      dueTime = parseTimeParts(hh, mm) || dueTime;
+      return ' ';
+    });
+    /* at 1000 / at 0930 / at 1430 (4-digit 24h time) */
+    text = text.replace(/(?:^|\s)at\s+(\d{4})\b/gi, function (full, hhmm) {
+      var tm = parseTimeParts(hhmm.slice(0, 2), hhmm.slice(2, 4));
+      if (!tm) { warnings.push('Invalid time "' + hhmm + '"'); return full; }
+      dueTime = tm;
       return ' ';
     });
     /* ~3d relative due */
@@ -516,7 +572,7 @@
       recurrence = normRecur(rec) || recurrence;
       return ' ';
     });
-    /* trailing bare keyword after remaining text: "… yearly" only when alone as last token */
+    /* trailing bare keyword after remaining text: "… weekly" */
     text = text.replace(/(?:^|\s)(daily|weekly|monthly|yearly|weekdays)\s*$/i, function (_, rec) {
       if (!recurrence) recurrence = normRecur(rec);
       return ' ';
@@ -535,8 +591,13 @@
         projectId = hit.id;
         return ' ';
       }
-      return full;
+      if (q && tags.indexOf(q) < 0) tags.push(q);
+      return ' ';
     });
+
+    if (dueDate && dueDate < localTodayStr()) {
+      warnings.push('Date ' + dueDate + ' is in the past');
+    }
 
     var cleanTitle = text.replace(/\s+/g, ' ').trim();
     return {
@@ -545,7 +606,9 @@
       projectId: projectId,
       dueDate: dueDate,
       dueTime: dueTime || '',
-      recurrence: recurrence || ''
+      recurrence: recurrence || '',
+      tags: tags,
+      warnings: warnings
     };
   }
 
@@ -752,9 +815,24 @@
     };
     var scrollHost = rowEl.closest && rowEl.closest('.rem-hub-scroll, .dash-main, .drawer-b');
     if (scrollHost) {
-      scrollHost.addEventListener('scroll', function () {
-        if (active || locked || rowEl.style.transform) clearTransformNow();
-      }, { passive: true });
+      if (!scrollHost._pcSwipeRows) {
+        scrollHost._pcSwipeRows = new Set();
+        scrollHost.addEventListener('scroll', function () {
+          scrollHost._pcSwipeRows.forEach(function (entry) {
+            if (!entry.el.isConnected) {
+              scrollHost._pcSwipeRows.delete(entry);
+              return;
+            }
+            entry.onScroll();
+          });
+        }, { passive: true });
+      }
+      scrollHost._pcSwipeRows.add({
+        el: rowEl,
+        onScroll: function () {
+          if (active || locked || rowEl.style.transform) clearTransformNow();
+        }
+      });
     }
     rowEl.addEventListener('touchstart', function (e) {
       if (!e.touches || e.touches.length !== 1) return;
@@ -816,7 +894,8 @@
       }
     }
     var idx = 0;
-    return '<div class="tl-list">' + items.map(function (entry) {
+    var stacked = Boolean(o.stacked);
+    return '<div class="tl-list' + (stacked ? ' is-stacked' : '') + '">' + items.map(function (entry) {
       if (entry.kind === 'now') {
         return '<div class="tl-now-row" role="separator" aria-label="' + x.esc(entry.label) + '"><span>' + x.esc(entry.label) + '</span></div>';
       }
@@ -831,6 +910,15 @@
       var isDel = entry.kind !== 'flow' && x.isWaitingOrDelegated(t);
       var barCls = isOd ? ' is-od' : (isDel ? ' is-del' : '');
       var cardHtml = typeof renderCardFn === 'function' ? renderCardFn(entry, idx++) : '';
+      if (stacked) {
+        return '<div class="tl-row is-stacked">' +
+          (tm ? '<div class="tl-time-top">' + x.esc(tm) + '</div>' : '') +
+          '<div class="tl-stacked-body">' +
+            '<div class="tl-rail" aria-hidden="true"><span class="tl-bar' + barCls + '"></span><span class="tl-line"></span></div>' +
+            '<div class="tl-card-slot">' + cardHtml + '</div>' +
+          '</div>' +
+        '</div>';
+      }
       return '<div class="tl-row">' +
         '<div class="tl-time' + (tm ? '' : ' is-any') + '">' + x.esc(timeLbl) + '</div>' +
         '<div class="tl-rail" aria-hidden="true"><span class="tl-bar' + barCls + '"></span><span class="tl-line"></span></div>' +

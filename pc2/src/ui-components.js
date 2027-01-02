@@ -198,9 +198,7 @@
   var UI_SET_KEY = 'pc_ui_set_v1';
   function computeUiSet(w, h) {
     w = w || window.innerWidth || 0;
-    h = h || window.innerHeight || 0;
-    var portrait = h > w;
-    if (w <= 599) return 'compact';
+    if (w <= 767) return 'compact';
     if (w <= 959) return 'folio-sm';
     if (w <= 1199) return 'folio-lg';
     return 'desk';
