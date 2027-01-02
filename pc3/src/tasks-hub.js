@@ -612,19 +612,48 @@
     };
   }
 
-  function compareByDue(a, b) {
+  function parseLocalDueDateMs(raw) {
+    if (raw == null || raw === '') return Infinity;
+    if (raw instanceof Date) {
+      if (isNaN(raw.getTime())) return Infinity;
+      return new Date(raw.getFullYear(), raw.getMonth(), raw.getDate()).getTime();
+    }
+    var s = String(raw).trim();
+    if (!s) return Infinity;
+    var m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m) {
+      var y = parseInt(m[1], 10);
+      var mo = parseInt(m[2], 10);
+      var d = parseInt(m[3], 10);
+      var dt = new Date(y, mo - 1, d);
+      if (dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d) {
+        return dt.getTime();
+      }
+      return Infinity;
+    }
+    var parsed = new Date(s);
+    if (isNaN(parsed.getTime())) return Infinity;
+    return new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate()).getTime();
+  }
+
+  function compareTasksByDueDateAsc(a, b) {
     var ta = (a && a.task) || a || {};
     var tb = (b && b.task) || b || {};
-    var da = ((ta.fields && ta.fields.dueDate) || ta.followUpAt || a.follow || a.due || '9999-99-99').slice(0, 10);
-    var db = ((tb.fields && tb.fields.dueDate) || tb.followUpAt || b.follow || b.due || '9999-99-99').slice(0, 10);
-    if (da !== db) return da.localeCompare(db);
+    var da = (ta.fields && ta.fields.dueDate) || ta.followUpAt || (a && (a.follow || a.due)) || '';
+    var db = (tb.fields && tb.fields.dueDate) || tb.followUpAt || (b && (b.follow || b.due)) || '';
+    var ma = parseLocalDueDateMs(da);
+    var mb = parseLocalDueDateMs(db);
+    if (ma !== mb) return ma < mb ? -1 : 1;
     var tma = ((ta.fields && ta.fields.dueTime) || '99:99').slice(0, 5);
     var tmb = ((tb.fields && tb.fields.dueTime) || '99:99').slice(0, 5);
     if (tma !== tmb) return tma.localeCompare(tmb);
-    var ttl = String(ta.title || '').localeCompare(String(tb.title || ''));
-    if (ttl !== 0) return ttl;
+    var ca = ta.createdAt ? String(ta.createdAt) : '9999-99-99T99:99:99Z';
+    var cb = tb.createdAt ? String(tb.createdAt) : '9999-99-99T99:99:99Z';
+    if (ca !== cb) return ca.localeCompare(cb);
     return String(ta.id || '').localeCompare(String(tb.id || ''));
   }
+
+  var compareByDue = compareTasksByDueDateAsc;
 
   var CATEGORY_SPECS = [
     {
@@ -1056,6 +1085,8 @@
     getHomeSummary: getHomeSummary,
     showHubUndoToast: showHubUndoToast,
     parseQuickAddShorthand: parseQuickAddShorthand,
+    parseLocalDueDateMs: parseLocalDueDateMs,
+    compareTasksByDueDateAsc: compareTasksByDueDateAsc,
     compareByDue: compareByDue,
     getCategoryIcon: getCategoryIcon,
     parseTimeMins: parseTimeMins,
@@ -1067,4 +1098,5 @@
     startTimelineClock: startTimelineClock,
     refreshQueue: refreshQueue
   };
+  global.compareTasksByDueDateAsc = compareTasksByDueDateAsc;
 })(typeof window !== 'undefined' ? window : globalThis);
