@@ -83,37 +83,54 @@
     --pc-touch: 48px;
     --pc-control-h: 40px;
 
-    /* Core OKLCH Palette — Day (Light) AA-first, restrained borders & calm surfaces */
-    --pc-ink: oklch(20% 0.014 162);         /* #151917 */
-    --pc-ink-2: oklch(40% 0.016 162);       /* #48514D */
-    --pc-ink-3: oklch(47% 0.014 162);       /* #5B635F (>= 4.5:1 AA) */
+    /* Core Lotus Palette Tokens — v7.6.19 (AA-first) */
+    --pc-lotus-ink: #3A5751;                /* Primary ink / strong actions */
+    --pc-pond-jade: #78988B;                /* Secondary accents / active chips */
+    --pc-pale-leaf: #B0BEA2;                /* Subtle borders / secondary fills */
+    --pc-lotus-blush: #D4B0AB;              /* Warnings / past-date alerts */
+    --pc-lake-ivory: #EEEBDE;               /* Surfaces / cards canvas */
+    --pc-mauve-haze: #ACA3B5;               /* Auxiliary / muted slate-lavender accents */
+
+    /* Day (Light) Semantic Tokens — AA >= 4.5:1 verified */
+    --pc-ink: #1E2C29;                      /* Deep Lotus Ink (>= 12:1 on Lake Ivory & white) */
+    --pc-ink-2: var(--pc-lotus-ink);        /* #3A5751 (7.89:1 on white, 6.60:1 on Lake Ivory) */
+    --pc-ink-3: #4A5F5A;                    /* 5.71:1 on Lake Ivory, 6.83:1 on white */
     --pc-text-primary: var(--pc-ink);
     --pc-text-secondary: var(--pc-ink-2);
-    --pc-paper: #E8E6D9;                   /* 月白 */
-    --pc-surface: oklch(100% 0 0);          /* #FFFFFF card */
-    --pc-surface-med: oklch(95.8% 0.004 110); /* #F2F2EE subtle surface */
-    --pc-surface-high: oklch(93.2% 0.005 110);
-    --pc-line: color-mix(in oklch, var(--pc-ink) 9%, transparent);
-    --pc-line-strong: color-mix(in oklch, var(--pc-ink) 17%, transparent);
-    --pc-chip-bg: oklch(95.4% 0.004 162);   /* desaturated non-semantic chip */
-    --pc-chip-fg: var(--pc-ink-2);
+    --pc-paper: var(--pc-lake-ivory);       /* #EEEBDE Lake Ivory */
+    --pc-surface: #FFFFFF;                  /* #FFFFFF crisp card surface */
+    --pc-surface-med: color-mix(in srgb, var(--pc-lake-ivory) 82%, #FFFFFF);
+    --pc-surface-high: color-mix(in srgb, var(--pc-pale-leaf) 24%, var(--pc-lake-ivory));
+    --pc-line: color-mix(in srgb, var(--pc-pale-leaf) 48%, color-mix(in srgb, var(--pc-lotus-ink) 14%, transparent));
+    --pc-line-strong: color-mix(in srgb, var(--pc-pale-leaf) 62%, color-mix(in srgb, var(--pc-lotus-ink) 28%, transparent));
+    --pc-chip-bg: color-mix(in srgb, var(--pc-pale-leaf) 22%, var(--pc-lake-ivory));
+    --pc-chip-fg: var(--pc-lotus-ink);
 
-    --pc-brand: #2A3F5F;                   /* 黛藍 */
-    --pc-brand-hover: color-mix(in oklch, var(--pc-brand) 88%, black);
-    --pc-brand-soft: color-mix(in oklch, var(--pc-brand) 9.5%, var(--pc-surface));
-    --pc-on-brand: oklch(99% 0.003 178);
-    --pc-on-brand-soft: oklch(30% 0.075 178);
+    --pc-brand: var(--pc-lotus-ink);        /* #3A5751 Lotus Ink */
+    --pc-brand-hover: color-mix(in oklch, var(--pc-brand) 86%, black);
+    --pc-brand-soft: color-mix(in srgb, var(--pc-pond-jade) 18%, var(--pc-surface));
+    --pc-on-brand: #FFFFFF;                 /* 7.89:1 on Lotus Ink */
+    --pc-on-brand-soft: #1E2C29;            /* Deep Lotus Ink on Pond Jade tint */
 
-    --pc-sakura: #FDE8EE;
-    --pc-sakura-ink: #5A3340;
-    --pc-clay: oklch(49% 0.125 36);         /* #A34727 */
-    --pc-clay-soft: color-mix(in oklch, var(--pc-clay) 10%, var(--pc-surface));
+    --pc-accent-2: var(--pc-pond-jade);     /* #78988B Pond Jade */
+    --pc-accent-2-ink: #1E2C29;             /* 4.60:1 on Pond Jade */
+    --pc-aux: var(--pc-mauve-haze);         /* #ACA3B5 Mauve Haze */
+    --pc-aux-soft: color-mix(in srgb, var(--pc-mauve-haze) 22%, var(--pc-surface));
+    --pc-aux-ink: #2C2533;                  /* 6.10:1 on Mauve Haze */
+    --pc-warn-bg: color-mix(in srgb, var(--pc-lotus-blush) 45%, var(--pc-lake-ivory));
+    --pc-warn-border: var(--pc-lotus-blush);
+    --pc-warn-ink: #3A1F1D;                 /* 7.60:1 on Lotus Blush */
+
+    --pc-sakura: #F5E1DE;
+    --pc-sakura-ink: #4A2523;
+    --pc-clay: #7A342E;                     /* Deep Lotus Blush/Clay (>= 6.5:1) */
+    --pc-clay-soft: color-mix(in srgb, var(--pc-lotus-blush) 32%, var(--pc-surface));
     --pc-amber: oklch(51% 0.112 75);        /* #875906 */
     --pc-amber-soft: color-mix(in oklch, var(--pc-amber) 11%, var(--pc-surface));
-    --pc-sage: oklch(46% 0.084 154);        /* #2D684C */
-    --pc-sage-soft: color-mix(in oklch, var(--pc-sage) 10%, var(--pc-surface));
-    --pc-iris: oklch(44% 0.082 288);        /* #54467F */
-    --pc-iris-soft: color-mix(in oklch, var(--pc-iris) 10%, var(--pc-surface));
+    --pc-sage: #2E5245;                     /* Deep Pond Jade (>= 7.2:1) */
+    --pc-sage-soft: color-mix(in srgb, var(--pc-pond-jade) 20%, var(--pc-surface));
+    --pc-iris: #564B63;                     /* Deep Mauve Haze (>= 6.8:1) */
+    --pc-iris-soft: color-mix(in srgb, var(--pc-mauve-haze) 24%, var(--pc-surface));
 
     /* 3-Level Soft Depth Shadows (card / raised / overlay) */
     --pc-shadow-1: 0 1px 2px color-mix(in oklch, var(--pc-ink) 5%, transparent), 0 0 0 1px color-mix(in oklch, var(--pc-ink) 4%, transparent);
@@ -225,19 +242,28 @@
     --pc-chip-bg: oklch(26.5% 0.01 162);
     --pc-chip-fg: var(--pc-ink-2);
 
-    --pc-brand: #8FA4C4;
+    --pc-brand: #8FB8AA;                    /* Luminous Pond Jade */
     --pc-brand-hover: color-mix(in oklch, var(--pc-brand) 88%, white);
     --pc-brand-soft: color-mix(in oklch, var(--pc-brand) 16%, var(--pc-surface));
-    --pc-on-brand: oklch(17% 0.03 178);
-    --pc-on-brand-soft: oklch(93% 0.04 178);
+    --pc-on-brand: #131E1B;
+    --pc-on-brand-soft: #E0EFEA;
 
-    --pc-clay: oklch(74% 0.115 36);
+    --pc-accent-2: #78988B;
+    --pc-accent-2-ink: #131E1B;
+    --pc-aux: #ACA3B5;
+    --pc-aux-soft: color-mix(in srgb, var(--pc-mauve-haze) 20%, var(--pc-surface));
+    --pc-aux-ink: #EAE4F0;
+    --pc-warn-bg: color-mix(in srgb, var(--pc-lotus-blush) 20%, var(--pc-surface));
+    --pc-warn-border: color-mix(in srgb, var(--pc-lotus-blush) 48%, transparent);
+    --pc-warn-ink: #F5DDD9;
+
+    --pc-clay: #E8A69E;
     --pc-clay-soft: color-mix(in oklch, var(--pc-clay) 18%, var(--pc-surface));
     --pc-amber: oklch(80% 0.105 78);
     --pc-amber-soft: color-mix(in oklch, var(--pc-amber) 18%, var(--pc-surface));
-    --pc-sage: oklch(76% 0.095 154);
+    --pc-sage: #8FB8AA;
     --pc-sage-soft: color-mix(in oklch, var(--pc-sage) 18%, var(--pc-surface));
-    --pc-iris: oklch(76% 0.09 288);
+    --pc-iris: #C4BCD0;
     --pc-iris-soft: color-mix(in oklch, var(--pc-iris) 18%, var(--pc-surface));
 
     --pc-shadow-1: 0 1px 3px oklch(5% 0 0 / 0.44), 0 0 0 1px oklch(100% 0 0 / 0.05);
@@ -269,18 +295,26 @@
       --pc-line-strong: color-mix(in oklch, var(--pc-ink) 26%, transparent);
       --pc-chip-bg: oklch(26.5% 0.01 162);
       --pc-chip-fg: var(--pc-ink-2);
-      --pc-brand: #8FA4C4;
+      --pc-brand: #8FB8AA;
       --pc-brand-hover: color-mix(in oklch, var(--pc-brand) 88%, white);
       --pc-brand-soft: color-mix(in oklch, var(--pc-brand) 16%, var(--pc-surface));
-      --pc-on-brand: oklch(17% 0.03 178);
-      --pc-on-brand-soft: oklch(93% 0.04 178);
-      --pc-clay: oklch(74% 0.115 36);
+      --pc-on-brand: #131E1B;
+      --pc-on-brand-soft: #E0EFEA;
+      --pc-accent-2: #78988B;
+      --pc-accent-2-ink: #131E1B;
+      --pc-aux: #ACA3B5;
+      --pc-aux-soft: color-mix(in srgb, var(--pc-mauve-haze) 20%, var(--pc-surface));
+      --pc-aux-ink: #EAE4F0;
+      --pc-warn-bg: color-mix(in srgb, var(--pc-lotus-blush) 20%, var(--pc-surface));
+      --pc-warn-border: color-mix(in srgb, var(--pc-lotus-blush) 48%, transparent);
+      --pc-warn-ink: #F5DDD9;
+      --pc-clay: #E8A69E;
       --pc-clay-soft: color-mix(in oklch, var(--pc-clay) 18%, var(--pc-surface));
       --pc-amber: oklch(80% 0.105 78);
       --pc-amber-soft: color-mix(in oklch, var(--pc-amber) 18%, var(--pc-surface));
-      --pc-sage: oklch(76% 0.095 154);
+      --pc-sage: #8FB8AA;
       --pc-sage-soft: color-mix(in oklch, var(--pc-sage) 18%, var(--pc-surface));
-      --pc-iris: oklch(76% 0.09 288);
+      --pc-iris: #C4BCD0;
       --pc-iris-soft: color-mix(in oklch, var(--pc-iris) 18%, var(--pc-surface));
       --pc-shadow-1: 0 1px 3px oklch(5% 0 0 / 0.44), 0 0 0 1px oklch(100% 0 0 / 0.05);
       --pc-shadow-2: 0 4px 14px oklch(5% 0 0 / 0.48);
