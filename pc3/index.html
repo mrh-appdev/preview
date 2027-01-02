@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=7.6.19" />
-<script src="./vendor/tiptap-note-editor.js?v=7.6.19" defer></script>
-<script src="./vendor/cytoscape.min.js?v=7.6.19" defer></script>
-<script src="./src/ui-components.js?v=7.6.19" defer></script>
-<script src="./src/tasks-hub.js?v=7.6.19" defer></script>
-<script src="./src/project-map.js?v=7.6.19" defer></script>
-<script src="./src/table-export.js?v=7.6.19" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=7.6.19" />
-<link rel="stylesheet" href="./styles/components.css?v=7.6.19" />
+<link rel="manifest" href="./manifest.webmanifest?v=7.6.20" />
+<script src="./vendor/tiptap-note-editor.js?v=7.6.20" defer></script>
+<script src="./vendor/cytoscape.min.js?v=7.6.20" defer></script>
+<script src="./src/ui-components.js?v=7.6.20" defer></script>
+<script src="./src/tasks-hub.js?v=7.6.20" defer></script>
+<script src="./src/project-map.js?v=7.6.20" defer></script>
+<script src="./src/table-export.js?v=7.6.20" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=7.6.20" />
+<link rel="stylesheet" href="./styles/components.css?v=7.6.20" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -677,7 +677,6 @@ html[data-theme="dark"] .sl-side{
 .sl-det-back{display:none;align-items:center;gap:4px}
 .sl-det-back-lbl{font-weight:600}
 #dt-popout-host .sl-det-back{display:none!important}
-#dt-popout-host .sl-det-top #dt-del{display:inline-flex!important}
 .sl-det-body{flex:1;overflow:auto;padding:0;position:relative}
 .sl-det-inner{padding:18px 22px}
 .sl-det-foot{padding:6px 14px;border-top:1px solid var(--line);font-size:11px;color:var(--text3);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0;background:var(--surface);flex-wrap:wrap;font-family:var(--font-mono)}
@@ -2688,7 +2687,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:7,major:6,minor:19,build:'20270102.0805'};
+const APP_VER={significant:7,major:6,minor:20,build:'20270102.1215'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -5562,17 +5561,40 @@ function clearMobileDrawerBackdrops(){
 }
 function closeGlobalSideSheet(){
   const s=document.getElementById('global-side-sheet'),bd=document.getElementById('global-side-bd');
-  if(s){s.classList.remove('open','rem-hub-sheet');s.removeAttribute('aria-modal');s.removeAttribute('aria-label');document.getElementById('global-side-body').innerHTML=''}
-  if(bd)bd.hidden=true;
+  if(s){
+    s.classList.remove('open','rem-hub-sheet');
+    s.removeAttribute('aria-modal');
+    s.removeAttribute('aria-label');
+    s.setAttribute('aria-hidden','true');
+    s.inert=true;
+    const b=document.getElementById('global-side-body');
+    if(b)b.innerHTML='';
+  }
+  if(bd){bd.hidden=true;bd.onclick=null}
   if(S.commentsOpen){S.commentsOpen=false;if(typeof syncChrome==='function')syncChrome()}
   clearMobileDrawerBackdrops();
   document.body.classList.remove('rh-open');
-  try{if(typeof window.__remHubFocusRestore==='function')window.__remHubFocusRestore()}catch{}
+  const ret=window.__globalSideReturnFocusEl;
+  window.__globalSideReturnFocusEl=null;
+  try{if(typeof window.__remHubFocusRestore==='function'){window.__remHubFocusRestore();return}}catch(_){}
+  if(ret&&ret!==document.body&&document.contains(ret)&&typeof ret.focus==='function'){
+    try{requestAnimationFrame(()=>ret.focus())}catch(_){}
+  }
 }
-function openGlobalSideSheet(title,html){
+function openGlobalSideSheet(title,html,opts={}){
   const s=document.getElementById('global-side-sheet'),b=document.getElementById('global-side-body'),t=document.getElementById('global-side-title'),bd=document.getElementById('global-side-bd');
   if(!s||!b)return null;
-  s.removeAttribute('aria-label');
+  if(!s.classList.contains('open')){
+    window.__globalSideReturnFocusEl=opts?.returnFocusEl||document.activeElement;
+  }else if(opts?.returnFocusEl){
+    window.__globalSideReturnFocusEl=opts.returnFocusEl;
+  }
+  s.removeAttribute('aria-hidden');
+  s.inert=false;
+  s.setAttribute('role','dialog');
+  s.setAttribute('aria-modal','true');
+  if(opts?.ariaLabel)s.setAttribute('aria-label',opts.ariaLabel);
+  else s.removeAttribute('aria-label');
   if(t)t.innerHTML=title;
   b.innerHTML=html;
   s.classList.add('open');
@@ -6076,6 +6098,15 @@ function recordCmdRecentKey(key){
     const next=[key,...getCmdRecentKeys().filter(k=>k!==key)].slice(0,6);
     localStorage.setItem(CMD_RECENT_KEY,JSON.stringify(next));
   }catch{}
+}
+
+function openTaskQuickAdd({source='quick-add',returnFocusEl=null,context=null}={}){
+  return openQuickJump({
+    seed:['create','task'],
+    source,
+    returnFocusEl:returnFocusEl||document.activeElement,
+    context:context||{source,dueDate:now().slice(0,10),filter:S.dashQueueTab||'today',focus:(S.dashQueueTab||'today')==='today'}
+  });
 }
 
 async function openQuickJump(opts={}){
@@ -8315,6 +8346,76 @@ async function createFlowInProject(projId){
   render();
 }
 
+function renderProjectTreeHtml(opts={}){
+  const st=opts.statusFilter||(S.railProjStatus||'all');
+  const statuses=[['all','All','list'],['active','Active','checkSq'],['on-hold','On-hold','clock'],['not-started','Not started','openCircle'],['completed','Completed','check']];
+  const openId=opts.expandedProjectId!==undefined?opts.expandedProjectId:S.railTreeOpen;
+  const grpState=S.railTreeGroups||(S.railTreeGroups={});
+  const tree=(window.PCProjectMap&&typeof window.PCProjectMap.buildProjectTree==='function')
+    ? window.PCProjectMap.buildProjectTree({
+        projects:S.projects||[],
+        allTasks:S.allTasks||[],
+        diagrams:S._diagsBlCache||S.diagrams||[],
+        statusFilter:st,
+        activeProjectId:S.wsProj,
+        activeTaskId:S.activeId,
+        activeDiagramId:S.diagram?.id||null,
+        expandedProjectId:openId,
+        groupState:grpState,
+        isTaskDone
+      })
+    : [];
+  const filterHtml=`<div class="pc-float-dock pc-rail-status"><div class="pc-capsule-row">${statuses.map(([k,l,ic])=>{const sel=st===k;return `<button type="button" class="pc-capsule ${sel?'is-selected':''}" data-rail-ps="${k}" aria-pressed="${sel?'true':'false'}" aria-label="${l}" title="${l}">${ico(ic,14)}<span class="pc-capsule-label">${l}</span></button>`;}).join('')}</div></div>`;
+  const treeHtml=tree.map(node=>{
+    const flowHtml=node.flows.map(d=>`<button type="button" class="pc-tree-kid pc-tree-l3-item ${d.active?'is-on':''}" data-tree-flow="${d.id}" title="${esc(d.title)}"><span class="pc-tree-branch"></span>${ico('flow',12)}<span class="pc-tree-kid-txt">${esc(d.title)}</span></button>`).join('');
+    const kidHtml=node.items.map(t=>`<button type="button" class="pc-tree-kid pc-tree-l3-item ${t.active?'is-on':''}" data-tree-task="${t.id}" title="${esc(t.title)}"><span class="pc-tree-branch"></span>${ico(t.isNote?'note':'checkSq',12)}<span class="pc-tree-kid-txt">${esc(t.title)}</span></button>`).join('');
+    const ms=node.milestones;
+    const msLineHtml=ms?`<div class="pc-tree-ms-line" aria-label="Milestone progress: ${esc(node.currentStageName)}">
+        ${ms.map((m,i)=>`<button type="button" class="pc-tree-ms-seg ${m.done?'is-done':(i===node.currentStageIndex?'is-cur':'')}" data-tree-ms-toggle="${node.id}|${i}" aria-pressed="${m.done?'true':'false'}" title="Toggle ${esc(m.name)}${m.date?' · '+esc(m.date):''}"></button>`).join('')}
+      </div>`:'';
+    const projCardHtml=`<div class="pc-tree-card ${node.isArchived?'is-archived':''}">
+      <div class="pc-tree-card-top">
+        <span class="pc-tree-card-code">${esc(node.code)}</span>
+        <select class="pc-tree-st-sel" data-tree-status="${node.id}" aria-label="Project status" title="Change project status">
+          <option value="active" ${node.rawStatus==='active'?'selected':''}>Active</option>
+          <option value="not-started" ${node.rawStatus==='not-started'?'selected':''}>Not started</option>
+          <option value="on-hold" ${node.rawStatus==='on-hold'?'selected':''}>On-hold</option>
+          <option value="completed" ${(node.rawStatus==='completed'||node.rawStatus==='closed')?'selected':''}>Completed</option>
+        </select>
+        <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm pc-tree-map-btn" data-tree-map="${node.id}" title="Open Project Map" aria-label="Open Project Map">${ico('flow',11)} Map</button>
+      </div>
+      <div class="pc-tree-card-title" title="${esc(node.title)}">${esc(node.title)}</div>
+      <div class="pc-tree-ms-wrap">
+        ${msLineHtml}
+        <div class="pc-tree-ms-meta">
+          <span class="pc-tree-ms-stage-wrap">
+            <span class="pc-tree-ms-stage" title="${esc(node.currentStageName)}">${esc(node.currentStageName)}</span>
+            <button type="button" class="pc-tree-ms-edit" data-tree-edit-ms="${node.id}" title="Edit milestones, status &amp; due date" aria-label="Edit milestones">${ico('annotate',11)}</button>
+          </span>
+          <label class="pc-tree-ms-due" title="Edit due date">${ico('cal',10)}<input type="date" class="pc-tree-due-in" data-tree-due="${node.id}" value="${esc(node.targetDate)}" aria-label="Project due date"/></label>
+        </div>
+      </div>
+    </div>`;
+    const grpHtml=node.hasArtifacts?`
+      <div class="pc-tree-grp ${node.flowsOpen?'is-open':''}">
+        <div class="pc-tree-grp-row">
+          <button type="button" class="pc-tree-grp-hd" data-tree-grp="${node.flowsKey}" aria-expanded="${node.flowsOpen?'true':'false'}">${ico('flow',12)}<span class="pc-tree-grp-lbl">Flows</span><span class="pc-tree-n">${node.flows.length}</span><span class="pc-tree-chev">${node.flowsOpen?'⌃':'⌄'}</span></button>
+          <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn pc-tree-grp-add" data-rail-new-flow="${node.id}" title="New Flow in ${esc(node.title)}" aria-label="New Flow in ${esc(node.title)}">${ico('plus',11)}</button>
+        </div>
+        ${node.flowsOpen?`<div class="pc-tree-l3-list">${flowHtml||'<div class="pc-tree-empty">No flows yet</div>'}</div>`:''}
+      </div>
+      <div class="pc-tree-grp ${node.itemsOpen?'is-open':''}">
+        <button type="button" class="pc-tree-grp-hd" data-tree-grp="${node.itemsKey}" aria-expanded="${node.itemsOpen?'true':'false'}">${ico('note',12)}<span class="pc-tree-grp-lbl">Notes &amp; Tasks</span><span class="pc-tree-n">${node.items.length}</span><span class="pc-tree-chev">${node.itemsOpen?'⌃':'⌄'}</span></button>
+        ${node.itemsOpen?`<div class="pc-tree-l3-list">${kidHtml||'<div class="pc-tree-empty">No notes or tasks yet</div>'}</div>`:''}
+      </div>`:`<div class="pc-tree-empty-box"><span>No artifacts yet</span><button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" data-rail-new-flow="${node.id}" style="min-height:24px;padding:0 8px;font-size:11px">${ico('plus',11)} Flow</button></div>`;
+    return `<div class="pc-tree-proj ${node.expanded?'is-open':''} ${node.isActiveProject?'is-on':''}">
+      <button type="button" class="pc-tree-code" data-tree-proj="${node.id}" aria-expanded="${node.expanded?'true':'false'}">${ico('folder',13)}<span class="pc-tree-label">${esc(node.code)}</span><span class="pc-tree-n">${node.count}</span><span class="pc-tree-chev">${node.expanded?'⌃':'⌄'}</span></button>
+      ${node.expanded?`<div class="pc-tree-kids">${projCardHtml}${grpHtml}</div>`:''}
+    </div>`;
+  }).join('')||'<div class="pc-tree-empty">No projects match this filter</div>';
+  return `${filterHtml}<div class="pc-tree">${treeHtml}</div>`;
+}
+
 function renderRailColumn(root){
   const bd=root.querySelector('#pc-rail-col-bd');
   if(!bd)return;
@@ -8325,79 +8426,7 @@ function renderRailColumn(root){
       S._diagsBlLoading=true;
       dbAll('diagrams').then(list=>{S._diagsBlCache=list||[];S._diagsBlLoading=false;render()}).catch(()=>{S._diagsBlCache=[];S._diagsBlLoading=false});
     }
-    const st=S.railProjStatus||'all';
-    const statuses=[['all','All','list'],['active','Active','checkSq'],['on-hold','On-hold','clock'],['not-started','Not started','openCircle'],['completed','Completed','check']];
-    const projs=(S.projects||[]).filter(pr=>{
-      const s=(pr.status||'active').toLowerCase();
-      if(st==='all')return true;
-      if(st==='completed')return s==='closed'||s==='completed';
-      if(st==='on-hold')return s==='on-hold';
-      if(st==='not-started')return s==='not-started';
-      return s==='active';
-    });
-    const openId=S.railTreeOpen;
-    const grpState=S.railTreeGroups||(S.railTreeGroups={});
-    const isGrpOpen=(key)=>grpState[key]!==false;
-    bd.innerHTML=`<div class="pc-float-dock pc-rail-status"><div class="pc-capsule-row">${statuses.map(([k,l,ic])=>{const sel=st===k;return `<button type="button" class="pc-capsule ${sel?'is-selected':''}" data-rail-ps="${k}" aria-pressed="${sel?'true':'false'}" aria-label="${l}" title="${l}">${ico(ic,14)}<span class="pc-capsule-label">${l}</span></button>`;}).join('')}</div></div>
-      <div class="pc-tree">${projs.map(pr=>{
-        const kids=(S.allTasks||[]).filter(t=>t.projectId===pr.id&&!t.parentTaskId);
-        const flows=(S._diagsBlCache||S.diagrams||[]).filter(d=>d.projectId===pr.id);
-        const open=openId===pr.id;
-        const n=kids.filter(t=>!isTaskDone(t)).length+flows.length;
-        const flowsKey=pr.id+':flows', itemsKey=pr.id+':items';
-        const fOpen=isGrpOpen(flowsKey), iOpen=isGrpOpen(itemsKey);
-        const flowHtml=flows.map(d=>`<button type="button" class="pc-tree-kid pc-tree-l3-item ${S.diagram?.id===d.id?'is-on':''}" data-tree-flow="${d.id}" title="${esc(d.title||'Flow')}"><span class="pc-tree-branch"></span>${ico('flow',12)}<span class="pc-tree-kid-txt">${esc(d.title||'Flow')}</span></button>`).join('');
-        const kidHtml=kids.map(t=>`<button type="button" class="pc-tree-kid pc-tree-l3-item ${S.activeId===t.id?'is-on':''}" data-tree-task="${t.id}" title="${esc(t.title||'Untitled')}"><span class="pc-tree-branch"></span>${ico(t.isNote?'note':'checkSq',12)}<span class="pc-tree-kid-txt">${esc(t.title||'Untitled')}</span></button>`).join('');
-        const rawStatus=(pr.status||'active').toLowerCase();
-        const stLbl=rawStatus.replace(/-/g,' ');
-        const isArchived=rawStatus==='closed'||rawStatus==='completed'||rawStatus==='archived';
-        const ms=Array.isArray(pr.milestones)&&pr.milestones.length?pr.milestones:null;
-        const curIdx=ms?(ms.findIndex(m=>!m.done)): -1;
-        const stageName=isArchived?stLbl:(ms?(curIdx>=0?ms[curIdx].name:ms[ms.length-1].name):'No milestones');
-        const msLineHtml=ms?`<div class="pc-tree-ms-line" aria-label="Milestone progress: ${esc(stageName)}">
-            ${ms.map((m,i)=>`<button type="button" class="pc-tree-ms-seg ${m.done?'is-done':(i===curIdx?'is-cur':'')}" data-tree-ms-toggle="${pr.id}|${i}" aria-pressed="${m.done?'true':'false'}" title="Toggle ${esc(m.name)}${m.date?' · '+esc(m.date):''}"></button>`).join('')}
-          </div>`:'';
-        const hasArtifacts=flows.length>0||kids.length>0;
-        const projCardHtml=`<div class="pc-tree-card ${isArchived?'is-archived':''}">
-          <div class="pc-tree-card-top">
-            <span class="pc-tree-card-code">${esc(pr.code||'PRJ')}</span>
-            <select class="pc-tree-st-sel" data-tree-status="${pr.id}" aria-label="Project status" title="Change project status">
-              <option value="active" ${rawStatus==='active'?'selected':''}>Active</option>
-              <option value="not-started" ${rawStatus==='not-started'?'selected':''}>Not started</option>
-              <option value="on-hold" ${rawStatus==='on-hold'?'selected':''}>On-hold</option>
-              <option value="completed" ${(rawStatus==='completed'||rawStatus==='closed')?'selected':''}>Completed</option>
-            </select>
-            <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm pc-tree-map-btn" data-tree-map="${pr.id}" title="Open Project Map" aria-label="Open Project Map">${ico('flow',11)} Map</button>
-          </div>
-          <div class="pc-tree-card-title" title="${esc(pr.title||pr.code||'Project')}">${esc(pr.title||pr.code||'Project')}</div>
-          <div class="pc-tree-ms-wrap">
-            ${msLineHtml}
-            <div class="pc-tree-ms-meta">
-              <span class="pc-tree-ms-stage-wrap">
-                <span class="pc-tree-ms-stage" title="${esc(stageName)}">${esc(stageName)}</span>
-                <button type="button" class="pc-tree-ms-edit" data-tree-edit-ms="${pr.id}" title="Edit milestones, status &amp; due date" aria-label="Edit milestones">${ico('annotate',11)}</button>
-              </span>
-              <label class="pc-tree-ms-due" title="Edit due date">${ico('cal',10)}<input type="date" class="pc-tree-due-in" data-tree-due="${pr.id}" value="${esc(pr.targetDate||'')}" aria-label="Project due date"/></label>
-            </div>
-          </div>
-        </div>`;
-        const grpHtml=hasArtifacts?`
-          <div class="pc-tree-grp ${fOpen?'is-open':''}">
-            <div class="pc-tree-grp-row">
-              <button type="button" class="pc-tree-grp-hd" data-tree-grp="${flowsKey}" aria-expanded="${fOpen?'true':'false'}">${ico('flow',12)}<span class="pc-tree-grp-lbl">Flows</span><span class="pc-tree-n">${flows.length}</span><span class="pc-tree-chev">${fOpen?'⌃':'⌄'}</span></button>
-              <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn pc-tree-grp-add" data-rail-new-flow="${pr.id}" title="New Flow in ${esc(pr.code||pr.title||'Project')}" aria-label="New Flow in ${esc(pr.code||pr.title||'Project')}">${ico('plus',11)}</button>
-            </div>
-            ${fOpen?`<div class="pc-tree-l3-list">${flowHtml||'<div class="pc-tree-empty">No flows yet</div>'}</div>`:''}
-          </div>
-          <div class="pc-tree-grp ${iOpen?'is-open':''}">
-            <button type="button" class="pc-tree-grp-hd" data-tree-grp="${itemsKey}" aria-expanded="${iOpen?'true':'false'}">${ico('note',12)}<span class="pc-tree-grp-lbl">Notes &amp; Tasks</span><span class="pc-tree-n">${kids.length}</span><span class="pc-tree-chev">${iOpen?'⌃':'⌄'}</span></button>
-            ${iOpen?`<div class="pc-tree-l3-list">${kidHtml||'<div class="pc-tree-empty">No notes or tasks yet</div>'}</div>`:''}
-          </div>`:`<div class="pc-tree-empty-box"><span>No artifacts yet</span><button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" data-rail-new-flow="${pr.id}" style="min-height:24px;padding:0 8px;font-size:11px">${ico('plus',11)} Flow</button></div>`;
-        return `<div class="pc-tree-proj ${open?'is-open':''} ${S.wsProj===pr.id?'is-on':''}">
-          <button type="button" class="pc-tree-code" data-tree-proj="${pr.id}" aria-expanded="${open?'true':'false'}">${ico('folder',13)}<span class="pc-tree-label">${esc(pr.code||pr.title||'Project')}</span><span class="pc-tree-n">${n}</span><span class="pc-tree-chev">${open?'⌃':'⌄'}</span></button>
-          ${open?`<div class="pc-tree-kids">${projCardHtml}${grpHtml}</div>`:''}
-        </div>`;
-      }).join('')||'<div class="pc-tree-empty">No projects match this filter</div>'}</div>`;
+    bd.innerHTML=renderProjectTreeHtml();
     return;
   }
   if(col==='tags'){
@@ -8515,9 +8544,9 @@ function wireRailColumn(root){
     const k=el.dataset.rail;
     if(compact){
       clearMobileDrawerBackdrops();
-      if(k==='projects'){openProjectManager();return}
+      if(k==='projects'){openProjectTreeSheet({returnFocusEl:el});return}
       if(k==='reminder'){openReminderHub();return}
-      if(k==='pin'){openPinSheet();return}
+      if(k==='pin'){openPinSheet({returnFocusEl:el});return}
       return;
     }
     S.railCol=S.railCol===k?null:k;
@@ -8526,8 +8555,7 @@ function wireRailColumn(root){
   root.querySelector('#pc-rail-pm-btn')?.addEventListener('click',()=>{if(typeof openProjectManager==='function')openProjectManager()});
   root.querySelector('#pc-rail-rem-add')?.addEventListener('click',e=>{
     const btn=e.currentTarget;
-    openQuickJump({
-      seed:['create','task'],
+    openTaskQuickAdd({
       source:'reminder',
       returnFocusEl:btn,
       context:{source:'reminder',dueDate:S.railRemDay||now().slice(0,10),filter:S.railRemFilter||'today',focus:(S.railRemFilter||'today')==='today'}
@@ -8552,21 +8580,18 @@ function wireRailColumn(root){
   redraw();
 }
 
-function openPinSheet(){
-  const sh=document.getElementById('global-side-sheet');
-  const body=document.getElementById('global-side-body');
-  const title=document.getElementById('global-side-title');
-  if(!sh||!body)return;
-  sh.removeAttribute('aria-label');
-  if(title)title.textContent='Pin';
+function openPinSheet(opts={}){
   const pins=(S.settings?.hubPins||[]).slice(0,10);
-  body.innerHTML=pins.length?`<div class="pc-pin-sheet">${pins.map((entry,i)=>{
+  const html=pins.length?`<div class="pc-pin-sheet">${pins.map((entry)=>{
     const m=resolvePinnedMeta(entry);
     return `<div class="pc-pin-row" data-pin-id="${esc(m.id)}"><button type="button" class="pc-tree-kid" data-pin-open="${esc(m.id)}" data-pin-type="${esc(m.type)}" data-pin-pid="${esc(m.projectId||'')}"><strong>${esc(m.title)}</strong>${m.projectCode?`<span>${esc(m.projectCode)}</span>`:''}</button><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" data-pin-remove="${esc(m.id)}" aria-label="Unpin">Unpin</button></div>`;
   }).join('')}</div>`:'<div class="pc-tree-empty">No pins yet. Pin up to 10 items.</div>';
+  const body=openGlobalSideSheet('Pin',html,{returnFocusEl:opts.returnFocusEl||document.activeElement,ariaLabel:'Pin'});
+  if(!body)return;
   body.querySelectorAll('[data-pin-open]').forEach(b=>b.onclick=async()=>{
     const id=b.dataset.pinOpen,tp=b.dataset.pinType,pid=b.dataset.pinPid;
-    S.mobSideOpen=false;S.drawerOpen=false;sh.classList.remove('open');
+    S.mobSideOpen=false;S.drawerOpen=false;
+    closeGlobalSideSheet();
     if(tp==='flow'){S.module='flows';if(pid){S.project=(S.projects||[]).find(p=>p.id===pid)||S.project;S.wsProj=pid}try{const d=await dbGet('diagrams',id);if(d){S.diagram=d;await refreshFlow()}}catch(_){}render();return}
     if(tp==='project'){S.module='workspace';S.wsProj=id;S.project=(S.projects||[]).find(p=>p.id===id)||S.project;render();return}
     S.module='workspace';S.activeId=id;render();
@@ -8575,9 +8600,97 @@ function openPinSheet(){
     const id=b.dataset.pinRemove;
     S.settings.hubPins=(S.settings.hubPins||[]).filter(x=>(typeof x==='object'?x.id:x)!==id);
     if(typeof saveSettings==='function')await saveSettings({hubPins:S.settings.hubPins});
-    openPinSheet();
+    openPinSheet({returnFocusEl:window.__globalSideReturnFocusEl});
   });
-  sh.classList.add('open');
+}
+
+function openProjectTreeSheet(opts={}){
+  if(S._diagsBlCache==null&&!S._diagsBlLoading&&typeof dbAll==='function'){
+    S._diagsBlLoading=true;
+    dbAll('diagrams').then(list=>{
+      S._diagsBlCache=list||[];
+      S._diagsBlLoading=false;
+      const listEl=document.getElementById('pc-proj-tree-sheet-list');
+      if(listEl)paintSheet();
+    }).catch(()=>{S._diagsBlCache=[];S._diagsBlLoading=false});
+  }
+  const{m,close}=openModal('Project File Tree',`
+    <div class="pc-proj-tree-sheet-bar">
+      <span style="font-size:12px;color:var(--text2)">Select a flow, note, or task</span>
+      <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="pc-pts-manage">${ico('settings',13)} Manage</button>
+    </div>
+    <div class="pc-proj-tree-sheet-list" id="pc-proj-tree-sheet-list"></div>
+  `,{
+    hideSave:true,
+    center:false,
+    cancelLabel:'Close',
+    returnFocusEl:opts.returnFocusEl||document.activeElement
+  });
+  const sheet=m.querySelector('.sheet');
+  if(sheet){
+    sheet.setAttribute('role','dialog');
+    sheet.setAttribute('aria-modal','true');
+    sheet.setAttribute('aria-label','Project file tree');
+  }
+  m.querySelector('#pc-pts-manage')?.addEventListener('click',()=>{
+    close();
+    if(typeof openProjectManager==='function')openProjectManager();
+  });
+  const paintSheet=()=>{
+    const listEl=m.querySelector('#pc-proj-tree-sheet-list');
+    if(!listEl)return;
+    listEl.innerHTML=renderProjectTreeHtml();
+    listEl.querySelectorAll('[data-rail-ps]').forEach(b=>b.onclick=()=>{S.railProjStatus=b.dataset.railPs;paintSheet()});
+    listEl.querySelectorAll('[data-tree-proj]').forEach(b=>b.onclick=()=>{
+      const id=b.dataset.treeProj;
+      S.railTreeOpen=S.railTreeOpen===id?null:id;
+      paintSheet();
+      requestAnimationFrame(()=>listEl.querySelector(`[data-tree-proj="${id}"]`)?.focus());
+    });
+    listEl.querySelectorAll('[data-tree-grp]').forEach(b=>b.onclick=e=>{
+      e.stopPropagation();
+      const k=b.dataset.treeGrp;
+      S.railTreeGroups=S.railTreeGroups||{};
+      S.railTreeGroups[k]=(S.railTreeGroups[k]===false);
+      paintSheet();
+    });
+    listEl.querySelectorAll('[data-tree-map]').forEach(b=>b.onclick=e=>{
+      e.stopPropagation();
+      const id=b.dataset.treeMap;
+      const pr=(S.projects||[]).find(p=>p.id===id);
+      if(pr){S.project=pr;S.wsProj=id;}
+      close();
+      if(typeof openProjectMap==='function')openProjectMap();
+    });
+    listEl.querySelectorAll('[data-rail-new-flow]').forEach(b=>b.onclick=e=>{
+      e.stopPropagation();
+      const pid=b.dataset.railNewFlow;
+      close();
+      if(typeof openCreateFlowModal==='function')openCreateFlowModal({projectId:pid});
+    });
+    listEl.querySelectorAll('[data-tree-flow]').forEach(b=>b.onclick=async e=>{
+      e.stopPropagation();
+      const id=b.dataset.treeFlow;
+      const diag=(S._diagsBlCache||S.diagrams||[]).find(d=>d.id===id)||await dbGet('diagrams',id);
+      close();
+      if(diag){
+        S.project=(S.projects||[]).find(p=>p.id===diag.projectId)||S.project;
+        S.wsProj=diag.projectId||S.wsProj;
+        S.module='flows';S.diagram=diag;
+        await refreshFlow(id);await saveUI();render();
+      }
+    });
+    listEl.querySelectorAll('[data-tree-task]').forEach(b=>b.onclick=async e=>{
+      e.stopPropagation();
+      const id=b.dataset.treeTask;
+      const t=(S.allTasks||[]).find(x=>x.id===id);
+      close();
+      S.module='workspace';S.activeId=id;
+      if(t?.projectId){S.wsProj=t.projectId;S.project=(S.projects||[]).find(p=>p.id===t.projectId)||S.project}
+      await saveUI();render();
+    });
+  };
+  paintSheet();
 }
 function bindRailBody(root){
   if(typeof wireHubPinsNav==='function')wireHubPinsNav(root);
@@ -8900,6 +9013,7 @@ async function renderWorkspace(){
           ${S.wsView==='today'?`<span class="sub" style="flex-shrink:0">${esc(todayLabel)}</span>`:''}
           ${S.wsView==='followup'?`<span class="sub" style="flex-shrink:0">Captures + in progress</span>`:''}
           <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm hide-sm" id="sl-map-btn" title="Project Map" style="margin-left:auto;min-height:28px;padding:0 9px;font-size:11.5px;flex-shrink:0">Map</button>
+          <button type="button" class="pc-btn pc-btn--primary pc-icon-btn" id="sl-ws-add-task" title="Add task" aria-label="Add task" style="margin-left:auto;flex-shrink:0;width:30px;height:30px;min-width:30px">${ico('plus',15)}</button>
           <button type="button" class="pc-btn ${S.wsFiltersOpen?'pc-btn--primary':'pc-btn--secondary'} pc-icon-btn" id="sl-filters-toggle" aria-expanded="${S.wsFiltersOpen?'true':'false'}" aria-haspopup="true" aria-label="Filters" title="${S.wsFiltersOpen?'Close filters':'Filters & view'}" style="flex-shrink:0;width:30px;height:30px;min-width:30px;position:relative">
             ${filterIco}${hasActiveFilter?'<span style="position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:var(--pc-brand)"></span>':''}
           </button>
@@ -10320,13 +10434,14 @@ async function renderDetailPane(host,optTaskId){
   const owners=parseOwners(task.fields?.owner);
   const curStatusKey=Status.normalize(task.fields?.status||'01. Todo');
   const isFs=host.id==='dt-popout-host';
+  host.setAttribute('data-editor-mode',isFs?'fullscreen':'inline');
   const isReadOnly=false; /* split-screen removed — detail is always editable */
   const taskProj=task.projectId?S.projects.find(p=>p.id===task.projectId):null;
 
   host.innerHTML=`
     <div class="sl-det-top">
       ${isFs
-        ? `<button type="button" class="fn-btn danger" id="dt-del" title="Move to Recycle Bin" aria-label="Delete">${ico('trash',15)}</button>`
+        ? ''
         : `<button type="button" class="pc-btn pc-btn--ghost pc-btn--sm sl-det-back" id="dt-back" title="${S.returnTo?.module==='dashboard'?'Back to Home':'Back to Workspace'}" style="display:inline-flex">${ico('chevL',15)}<span class="sl-det-back-lbl">${S.returnTo?.module==='dashboard'?'Home':'Workspace'}</span></button>`}
       ${src==='flows'?`<button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="dt-jump">${ico('flow',14)} Flow Step ↗</button>`:''}
       ${task.parentTaskId?`<button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="dt-parent" title="Jump to parent note">${ico('note',14)} Parent Note ↗</button>`:''}
@@ -10347,7 +10462,7 @@ async function renderDetailPane(host,optTaskId){
       ${task.coverImage&&isSafeRasterDataUrl(task.coverImage)?`<div class="note-cover-wrap" id="dt-cover-wrap"><img id="dt-cover-img" src="${esc(task.coverImage)}" alt="Cover" style="object-position:center ${Number(task.coverPos??50)}%"/><div class="note-cover-hint" id="dt-cover-hint" hidden>Drag vertically to reposition</div><div class="note-cover-actions"><button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="dt-cover-pos">Reposition</button><button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="dt-cover-chg">Change</button><button type="button" class="pc-btn pc-btn--destructive pc-btn--sm" id="dt-cover-rm">Remove</button></div></div>`:''}
       <div class="sl-det-inner">
         <div class="sl-det-title-row">
-          <div class="sl-chk ${done?'done':''}" id="dt-chk" role="checkbox" tabindex="0" aria-checked="${done?'true':'false'}" aria-label="Mark complete" style="margin-top:5px">${done?ico('check',12):''}</div>
+          <div class="sl-chk ${done?'done':''}" id="dt-chk" role="checkbox" tabindex="0" aria-checked="${done?'true':'false'}" aria-label="Mark complete">${done?ico('check',12):''}</div>
           <button type="button" class="note-emoji-btn ${task.emoji?'has':''}" id="dt-emoji-btn" title="${task.emoji?'Change emoji':'Add emoji'}">${task.emoji?esc(task.emoji):'+'}</button>
           <input class="sl-det-title" id="dt-title" value="${esc(task.title||'')}" ${isReadOnly?'readonly':''} style="${done?'text-decoration:line-through;color:var(--text3)':''}"/>
           ${isFs?'':`<button type="button" class="fn-btn danger" id="dt-del" title="Move to Recycle Bin" aria-label="Delete">${ico('trash',15)}</button>`}
@@ -11691,7 +11806,8 @@ async function renderDetailPane(host,optTaskId){
   const pinNote=async()=>{await toggleHubPin({type:'note',id:task.id,label:task.title||'Note'});renderDetailPane(host,taskId)};
   q('#dt-pin-note')&&(q('#dt-pin-note').onclick=pinNote);
   q('#dt-pin-note-top')&&(q('#dt-pin-note-top').onclick=pinNote);
-  q('#dt-del').onclick=()=>confirmAction('Move to Recycle Bin',`Move <b>${esc(task.title||'this item')}</b> to Recycle Bin?`,async()=>{await dbDel('tasks',task.id);S.activeId=null;await refreshWorkspaceData();if(isFs)document.querySelector('#dt-fs-title-slot')?.closest('.modal')?.querySelector('#mx')?.click();else renderWorkspace();toast('Moved to Recycle Bin')},'Move to Bin');
+  const delBtn=q('#dt-del');
+  if(delBtn)delBtn.onclick=()=>confirmAction('Move to Recycle Bin',`Move <b>${esc(task.title||'this item')}</b> to Recycle Bin?`,async()=>{await dbDel('tasks',task.id);S.activeId=null;await refreshWorkspaceData();if(isFs)document.querySelector('#dt-fs-title-slot')?.closest('.modal')?.querySelector('#mx')?.click();else renderWorkspace();toast('Moved to Recycle Bin')},'Move to Bin');
   /* dt-split-close removed */
   /* data-split-switch-proj removed */
   const mobActBtn=host.querySelector('#dt-mob-actions');
@@ -16222,7 +16338,7 @@ function syncChrome(){
         setExpanded(false);
       };
       const CREATE_MENU_DISPATCH={
-        task:(triggerEl)=>openQuickJump({seed:['create','task'],source:'create-menu',returnFocusEl:triggerEl}),
+        task:(triggerEl)=>openTaskQuickAdd({source:'create-menu',returnFocusEl:triggerEl}),
         note:async()=>{await flushAllHostEditors();S.module='workspace';await quickCreateNote({title:'',isNote:true})},
         flow:(triggerEl)=>openCreateFlowModal({returnFocusEl:triggerEl}),
         project:(triggerEl)=>openNewProjectCenterModal({returnFocusEl:triggerEl})
@@ -16975,7 +17091,10 @@ async function renderDashboard(){
                 <span class="pill pill-n queue-cnt-pill">${queueCount}</span>
                 <span class="rh-badge ${overdueN?'':'is-zero'}">${overdueN} overdue</span>
               </div>
-              <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn queue-refresh-btn" id="queue-refresh-btn" title="Refresh queue" aria-label="Refresh queue">${refreshSvg}</button>
+              <span style="display:inline-flex;align-items:center;gap:4px;margin-left:auto">
+                <button type="button" class="pc-btn pc-btn--primary pc-icon-btn" id="v95-queue-add-task" title="Add task" aria-label="Add task" style="width:28px;height:28px;min-width:28px">${ico('plus',14)}</button>
+                <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn queue-refresh-btn" id="queue-refresh-btn" title="Refresh queue" aria-label="Refresh queue">${refreshSvg}</button>
+              </span>
             </div>
             <div class="queue-hd-row2">
               <div class="pc-float-dock pc-q-dock"><div class="v95-q-tabs pc-capsule-row" role="tablist" aria-label="Queue filter">
@@ -17466,6 +17585,27 @@ window.saveUI=saveUI;
 window.applyTheme=applyTheme;
 window.applyAppearance=applyAppearance;
 window.openQuickJump=openQuickJump;
+window.closeQuickJump=closeQuickJump;
+window.clearSearchCommandDraft=clearSearchCommandDraft;
+window.parseCommandTaskDraft=parseCommandTaskDraft;
+})();
+</script>
+</body>
+</html>
+paceData=refreshWorkspaceData;
+window.isTaskDone=isTaskDone;
+window.backfillReminderFields=backfillReminderFields;
+window.nextRecurDate=nextRecurDate;
+window.openOrDownloadAttachment=openOrDownloadAttachment;
+window.resolveAttachmentBlob=resolveAttachmentBlob;
+window.S=S;
+window.render=render;
+window.renderFlows=renderFlows;
+window.saveUI=saveUI;
+window.applyTheme=applyTheme;
+window.applyAppearance=applyAppearance;
+window.openQuickJump=openQuickJump;
+window.openTaskQuickAdd=openTaskQuickAdd;
 window.closeQuickJump=closeQuickJump;
 window.clearSearchCommandDraft=clearSearchCommandDraft;
 window.parseCommandTaskDraft=parseCommandTaskDraft;
