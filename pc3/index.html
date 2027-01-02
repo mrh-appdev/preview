@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=7.6.20" />
-<script src="./vendor/tiptap-note-editor.js?v=7.6.20" defer></script>
-<script src="./vendor/cytoscape.min.js?v=7.6.20" defer></script>
-<script src="./src/ui-components.js?v=7.6.20" defer></script>
-<script src="./src/tasks-hub.js?v=7.6.20" defer></script>
-<script src="./src/project-map.js?v=7.6.20" defer></script>
-<script src="./src/table-export.js?v=7.6.20" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=7.6.20" />
-<link rel="stylesheet" href="./styles/components.css?v=7.6.20" />
+<link rel="manifest" href="./manifest.webmanifest?v=7.6.21" />
+<script src="./vendor/tiptap-note-editor.js?v=7.6.21" defer></script>
+<script src="./vendor/cytoscape.min.js?v=7.6.21" defer></script>
+<script src="./src/ui-components.js?v=7.6.21" defer></script>
+<script src="./src/tasks-hub.js?v=7.6.21" defer></script>
+<script src="./src/project-map.js?v=7.6.21" defer></script>
+<script src="./src/table-export.js?v=7.6.21" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=7.6.21" />
+<link rel="stylesheet" href="./styles/components.css?v=7.6.21" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2687,7 +2687,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:7,major:6,minor:20,build:'20270102.1215'};
+const APP_VER={significant:7,major:6,minor:21,build:'20270102.1245'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -8605,14 +8605,19 @@ function openPinSheet(opts={}){
 }
 
 function openProjectTreeSheet(opts={}){
-  if(S._diagsBlCache==null&&!S._diagsBlLoading&&typeof dbAll==='function'){
-    S._diagsBlLoading=true;
-    dbAll('diagrams').then(list=>{
-      S._diagsBlCache=list||[];
-      S._diagsBlLoading=false;
+  const needProjs=!(S.projects&&S.projects.length)&&typeof refreshProjects==='function';
+  const needTasks=!(S.allTasks&&S.allTasks.length)&&typeof refreshWorkspaceData==='function';
+  const needDiags=S._diagsBlCache==null&&!S._diagsBlLoading&&typeof dbAll==='function';
+  if(needDiags)S._diagsBlLoading=true;
+  if(needProjs||needTasks||needDiags){
+    Promise.all([
+      needProjs?refreshProjects().catch(()=>{}):Promise.resolve(),
+      needTasks?refreshWorkspaceData().catch(()=>{}):Promise.resolve(),
+      needDiags?dbAll('diagrams').then(list=>{S._diagsBlCache=list||[];S._diagsBlLoading=false}).catch(()=>{S._diagsBlCache=[];S._diagsBlLoading=false}):Promise.resolve()
+    ]).then(()=>{
       const listEl=document.getElementById('pc-proj-tree-sheet-list');
       if(listEl)paintSheet();
-    }).catch(()=>{S._diagsBlCache=[];S._diagsBlLoading=false});
+    });
   }
   const{m,close}=openModal('Project File Tree',`
     <div class="pc-proj-tree-sheet-bar">
@@ -8641,6 +8646,8 @@ function openProjectTreeSheet(opts={}){
     if(!listEl)return;
     listEl.innerHTML=renderProjectTreeHtml();
     listEl.querySelectorAll('[data-rail-ps]').forEach(b=>b.onclick=()=>{S.railProjStatus=b.dataset.railPs;paintSheet()});
+    listEl.querySelector('[data-tree-reset-filter]')?.addEventListener('click',()=>{S.railProjStatus='all';paintSheet()});
+    listEl.querySelector('[data-tree-new-proj]')?.addEventListener('click',()=>{close();if(typeof openNewProjectCenterModal==='function')openNewProjectCenterModal()});
     listEl.querySelectorAll('[data-tree-proj]').forEach(b=>b.onclick=()=>{
       const id=b.dataset.treeProj;
       S.railTreeOpen=S.railTreeOpen===id?null:id;
@@ -8695,6 +8702,8 @@ function openProjectTreeSheet(opts={}){
 function bindRailBody(root){
   if(typeof wireHubPinsNav==='function')wireHubPinsNav(root);
   root.querySelectorAll('[data-rail-ps]').forEach(b=>b.onclick=()=>{S.railProjStatus=b.dataset.railPs;render()});
+  root.querySelector('[data-tree-reset-filter]')?.addEventListener('click',()=>{S.railProjStatus='all';render()});
+  root.querySelector('[data-tree-new-proj]')?.addEventListener('click',()=>{if(typeof openNewProjectCenterModal==='function')openNewProjectCenterModal()});
   root.querySelectorAll('[data-tree-proj]').forEach(b=>b.onclick=()=>{
     const id=b.dataset.treeProj;
     S.railTreeOpen=S.railTreeOpen===id?null:id;
