@@ -12,25 +12,17 @@
   }
 
   function isLowEndDevice() {
-    var cores = typeof navigator.hardwareConcurrency === 'number' ? navigator.hardwareConcurrency : 8;
-    var mem = typeof navigator.deviceMemory === 'number' ? navigator.deviceMemory : null;
-    if (cores <= 2) return true;
-    if (mem !== null && mem <= 2) return true;
-    var isMobileUa = /(Android|iPhone|iPad|Mobile)/i.test(navigator.userAgent || '');
-    if (isMobileUa && mem !== null && mem <= 3 && cores <= 4) return true;
+    /* Removed: no low-end hardware path. Always false. */
     return false;
   }
 
   function applyDeviceCapabilities() {
-    if (isLowEndDevice()) {
-      document.documentElement.dataset.lowEnd = 'true';
-    } else {
-      delete document.documentElement.dataset.lowEnd;
-    }
+    /* Clear legacy attribute if present from older builds */
+    try { delete document.documentElement.dataset.lowEnd; } catch (_) {}
   }
 
   function prefersReducedMotion() {
-    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || isLowEndDevice();
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
 
   function withViewTransition(fn) {
@@ -201,7 +193,48 @@
 
   applyDeviceCapabilities();
 
-  global.PCUI = {
+
+  /* v7.0.7 — 4-set responsive UI (local preference only, never mutates IDB entities) */
+  var UI_SET_KEY = 'pc_ui_set_v1';
+  function computeUiSet(w, h) {
+    w = w || window.innerWidth || 0;
+    if (w <= 767) return 'compact';
+    if (w <= 959) return 'folio-sm';
+    if (w <= 1199) return 'folio-lg';
+    return 'desk';
+  }
+  function getUiSetOverride() {
+    try { return localStorage.getItem(UI_SET_KEY) || ''; } catch (_) { return ''; }
+  }
+  function setUiSetOverride(set) {
+    try {
+      if (!set) localStorage.removeItem(UI_SET_KEY);
+      else localStorage.setItem(UI_SET_KEY, set);
+    } catch (_) {}
+  }
+  function syncUiSet() {
+    var override = getUiSetOverride();
+    var set = override || computeUiSet();
+    var root = document.documentElement;
+    if (root.getAttribute('data-ui-set') !== set) {
+      root.setAttribute('data-ui-set', set);
+    }
+    root.setAttribute('data-ui-auto', override ? '0' : '1');
+    return set;
+  }
+  var _uiSetTimer = null;
+  function bindUiSetSync() {
+    if (bindUiSetSync._bound) return;
+    bindUiSetSync._bound = true;
+    var kick = function () {
+      clearTimeout(_uiSetTimer);
+      _uiSetTimer = setTimeout(function () { syncUiSet(); }, 120);
+    };
+    window.addEventListener('resize', kick, { passive: true });
+    window.addEventListener('orientationchange', kick, { passive: true });
+  }
+
+    global.PCUI = {
     escHtml: escHtml,
     isLowEndDevice: isLowEndDevice,
     applyDeviceCapabilities: applyDeviceCapabilities,
@@ -214,6 +247,11 @@
     errorState: errorState,
     inlineHint: inlineHint,
     progressState: progressState,
-    offlineQueue: offlineQueue
+    offlineQueue: offlineQueue,
+    computeUiSet: computeUiSet,
+    getUiSetOverride: getUiSetOverride,
+    setUiSetOverride: setUiSetOverride,
+    syncUiSet: syncUiSet,
+    bindUiSetSync: bindUiSetSync
   };
 })(window);
