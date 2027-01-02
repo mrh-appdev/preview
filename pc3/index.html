@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=7.6.16" />
-<script src="./vendor/tiptap-note-editor.js?v=7.6.16" defer></script>
-<script src="./vendor/cytoscape.min.js?v=7.6.16" defer></script>
-<script src="./src/ui-components.js?v=7.6.16" defer></script>
-<script src="./src/tasks-hub.js?v=7.6.16" defer></script>
-<script src="./src/project-map.js?v=7.6.16" defer></script>
-<script src="./src/table-export.js?v=7.6.16" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=7.6.16" />
-<link rel="stylesheet" href="./styles/components.css?v=7.6.16" />
+<link rel="manifest" href="./manifest.webmanifest?v=7.6.17" />
+<script src="./vendor/tiptap-note-editor.js?v=7.6.17" defer></script>
+<script src="./vendor/cytoscape.min.js?v=7.6.17" defer></script>
+<script src="./src/ui-components.js?v=7.6.17" defer></script>
+<script src="./src/tasks-hub.js?v=7.6.17" defer></script>
+<script src="./src/project-map.js?v=7.6.17" defer></script>
+<script src="./src/table-export.js?v=7.6.17" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=7.6.17" />
+<link rel="stylesheet" href="./styles/components.css?v=7.6.17" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -1152,7 +1152,8 @@ body.kb-open .sl-detail{bottom:0!important}
 /* Flows (Redesigned Floating Dock) */
 .fl-shell{display:flex;flex-direction:row;height:100%;min-height:0;position:relative}
 .fl-main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;position:relative}
-.fl-host{flex:1;min-height:0;position:relative;overflow:hidden;background:var(--paper);touch-action:none}
+.fl-host{--fl-canvas-bg:#F3F4F6;--fl-grid-dot:#CBD5E1;flex:1;min-height:0;position:relative;overflow:hidden;background:var(--fl-canvas-bg);touch-action:none}
+html[data-theme="dark"] .fl-host{--fl-canvas-bg:#1A1D21;--fl-grid-dot:rgba(255,255,255,.12)}
 .fl-outline{position:absolute;inset:0;z-index:18;overflow:auto;background:var(--bg);padding:64px 20px 32px;-webkit-overflow-scrolling:touch}
 .fl-outline:focus-visible{outline:2px solid var(--pc-brand);outline-offset:-2px}
 .fl-outline-card{max-width:1120px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--pc-radius-lg,14px);box-shadow:var(--md-elev-1);padding:20px}
@@ -2683,7 +2684,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:7,major:6,minor:16,build:'20270101.1812'};
+const APP_VER={significant:7,major:6,minor:17,build:'20270102.0235'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -4746,25 +4747,172 @@ async function handleImportFile(f,opts={}){
 /* Seed, Demo Data & Data Refresh */
 async function seedDemoData(profile={}){
   await dbClearAll();
-  const pid='proj_demo';await dbPut('projects',{id:pid,code:'2026-AC-H2',title:'AC H2 Project',status:'active',targetDate:dayOff(45),milestones:[{id:'m1',name:'Engagement',date:dayOff(-20),done:true},{id:'m2',name:'Planning',date:dayOff(-5),done:true},{id:'m3',name:'Fieldwork',date:dayOff(20),done:false},{id:'m4',name:'Reporting',date:dayOff(45),done:false}]});
-  const pid2='proj_demo2';await dbPut('projects',{id:pid2,code:'2026-IT-01',title:'IT General Controls',status:'active',targetDate:dayOff(60),milestones:[{id:'m5',name:'Engagement',date:dayOff(-10),done:true},{id:'m6',name:'Planning',date:dayOff(10),done:false},{id:'m7',name:'Fieldwork',date:dayOff(35),done:false},{id:'m8',name:'Reporting',date:dayOff(60),done:false}]});
-  const pid3='proj_demo3';await dbPut('projects',{id:pid3,code:'2026-OPS-03',title:'Vendor Risk Assessment',status:'not-started',targetDate:dayOff(90),milestones:[{id:'m9',name:'Engagement',date:dayOff(15),done:false},{id:'m10',name:'Planning',date:dayOff(35),done:false},{id:'m11',name:'Fieldwork',date:dayOff(65),done:false},{id:'m12',name:'Reporting',date:dayOff(90),done:false}]});
-  const did='flow_1';await dbPut('diagrams',{id:did,projectId:pid,title:'Order-to-Cash Walkthrough',viewport:{panX:40,panY:40,zoom:1}});
-  await dbPut('layers',{id:'layer_main',diagramId:did,projectId:pid,name:'Main process',visible:true,order:0});
-  await dbPut('nodes',{id:'n1',diagramId:did,projectId:pid,layerId:'layer_main',kind:'step',label:'Gather data',x:60,y:120,w:200,h:90,linked:[],order:1});
-  await dbPut('nodes',{id:'n2',diagramId:did,projectId:pid,layerId:'layer_main',kind:'step',label:'Review controls',x:340,y:120,w:200,h:90,indicators:[{type:'control',ref:'CTL-01'}],linked:['n3'],order:2,todos:[{id:'td_demo',text:'Request Q4 approval log',done:false,owner:'IT Ops; Security',due:now().slice(0,10),tags:['evidence'],taskId:'task_1'}]});
-  await dbPut('nodes',{id:'n3',diagramId:did,projectId:pid,layerId:'layer_main',kind:'step',label:'Conclude',x:620,y:120,w:200,h:90,linked:[],order:3});
-  await dbPut('edges',{id:'e1',diagramId:did,projectId:pid,layerId:'layer_main',fromId:'n1',toId:'n2',label:'Validated',routing:'curve'});
-  await dbPut('edges',{id:'e2',diagramId:did,projectId:pid,layerId:'layer_main',fromId:'n2',toId:'n3',label:'Signed off',routing:'curve'});
-  await dbPut('tasks',{id:'task_1',projectId:pid,title:'Request Q4 approval log',author:'Demo User',walkthroughNodeId:'n2',diagramId:did,walkthroughTodoId:'td_demo',richHtml:'<p>Need signed export from ERP admin for Q4 sample population.</p>',comments:[],fields:{owner:'IT Ops; Security',priority:'high',status:'02. In progress',dueDate:now().slice(0,10),tags:'evidence',category:'Flow Action',notes:'Need signed export from ERP admin for Q4 sample population.',modified:now().replace('T',' ').slice(0,16)}});
-  await dbPut('tasks',{id:'task_2',projectId:pid,title:'Walkthrough Kickoff Notes',author:'Demo User',isNote:true,versions:[{id:'ver_demo1',label:'Initial Scope v1',savedAt:now(),html:'<p>Initial walkthrough scope draft prior to EMEA confirmation.</p>'}],richHtml:'<p>Reviewed <mark class="note-cmt-ref" data-cid="cmt_demo1">initial process scope</mark> with stakeholders. Linked plan: <span class="note-link-ref" contenteditable="false" data-note-id="task_4" title="Open note">📝 Finalize Q2 test plan</span>&nbsp;</p><div class="note-task" data-tid="nt_1" contenteditable="false"><input type="checkbox"/><span class="nt-text" contenteditable="true">Confirm system owner list</span></div><table data-sticky-hd="1"><thead><tr><th>Control Area</th><th>Owner</th><th>Status</th></tr></thead><tbody><tr style="background-color:#E6F4EC"><td>User Access Review</td><td>IT Ops</td><td>Completed</td></tr><tr><td>Change Management</td><td>DevOps</td><td>In Progress</td></tr><tr><td style="background-color:#FDF6D8">Backup &amp; Recovery</td><td>Infra</td><td>Pending</td></tr></tbody></table><div class="note-db-block" contenteditable="false" data-db-block="1" data-db-id="ndb_demo1" data-db-json="{&quot;title&quot;:&quot;Control Testing Tracker&quot;,&quot;view&quot;:&quot;table&quot;,&quot;sortCol&quot;:&quot;&quot;,&quot;sortDir&quot;:1,&quot;cols&quot;:[{&quot;id&quot;:&quot;c_item&quot;,&quot;name&quot;:&quot;Control&quot;,&quot;type&quot;:&quot;text&quot;},{&quot;id&quot;:&quot;c_owner&quot;,&quot;name&quot;:&quot;Owner&quot;,&quot;type&quot;:&quot;person&quot;},{&quot;id&quot;:&quot;c_status&quot;,&quot;name&quot;:&quot;Status&quot;,&quot;type&quot;:&quot;select&quot;,&quot;options&quot;:[&quot;Todo&quot;,&quot;In Progress&quot;,&quot;Done&quot;]},{&quot;id&quot;:&quot;c_due&quot;,&quot;name&quot;:&quot;Due Date&quot;,&quot;type&quot;:&quot;date&quot;},{&quot;id&quot;:&quot;c_done&quot;,&quot;name&quot;:&quot;Done&quot;,&quot;type&quot;:&quot;checkbox&quot;}],&quot;rows&quot;:[{&quot;id&quot;:&quot;r1&quot;,&quot;c_item&quot;:&quot;UAR sample&quot;,&quot;c_owner&quot;:&quot;IT Ops&quot;,&quot;c_status&quot;:&quot;In Progress&quot;,&quot;c_due&quot;:&quot;&quot;,&quot;c_done&quot;:false},{&quot;id&quot;:&quot;r2&quot;,&quot;c_item&quot;:&quot;Change tickets&quot;,&quot;c_owner&quot;:&quot;DevOps&quot;,&quot;c_status&quot;:&quot;Todo&quot;,&quot;c_due&quot;:&quot;&quot;,&quot;c_done&quot;:false},{&quot;id&quot;:&quot;r3&quot;,&quot;c_item&quot;:&quot;Backup restore test&quot;,&quot;c_owner&quot;:&quot;Infra&quot;,&quot;c_status&quot;:&quot;Done&quot;,&quot;c_due&quot;:&quot;&quot;,&quot;c_done&quot;:true}]}"></div>',comments:[{id:'cmt_demo1',quote:'initial process scope',text:'Verify if EMEA entities are included in Q4 scope.',author:'Demo User',createdAt:now().slice(0,16),replies:[{id:'rep_1',text:'Confirmed with Finance controller — EMEA is in scope.',author:'Demo User',createdAt:now().slice(0,16)}]}],fields:{owner:'SM(IA)',priority:'med',status:'01. Todo',dueDate:dayOff(3),recurrence:'weekly',tags:'audit',category:'Note',notes:'Reviewed initial process scope with stakeholders. Linked plan: Finalize Q2 test plan.',modified:now().replace('T',' ').slice(0,16)}});
-  await dbPut('tasks',{id:'task_3',projectId:pid2,title:'Review privileged access list',author:'Demo User',richHtml:'<p>Verify quarterly admin access recertification.</p>',comments:[],fields:{owner:'IAM Team',priority:'high',status:'03. Review',dueDate:dayOff(-2),tags:'access,itgc',category:'Manual',notes:'Verify quarterly admin access recertification.',modified:now().replace('T',' ').slice(0,16)}});
-  await dbPut('tasks',{id:'task_4',projectId:pid2,title:'Finalize Q2 test plan',author:'Demo User',isNote:true,richHtml:'<p>Draft sampling methodology for change management.</p>',comments:[],fields:{owner:'Audit Lead',priority:'low',status:'01. Todo',dueDate:dayOff(14),recurrence:'monthly',tags:'planning',category:'Note',notes:'Draft sampling methodology for change management.',modified:now().replace('T',' ').slice(0,16)}});
-  await dbPut('tasks',{id:'task_5',projectId:pid,parentTaskId:'task_2',title:'Verify EMEA entity list',author:'Demo User',isNote:true,richHtml:'<p>Confirm which EMEA entities fall into the H2 sample. Linked from kickoff notes.</p>',comments:[],fields:{status:'01. Todo',dueDate:dayOff(2),tags:'scope',category:'Sub-task',notes:'',modified:now().replace('T',' ').slice(0,16)}});
-  // Standalone notes (no project) — visible under All Actions; new notes default to unassigned
-  await dbPut('tasks',{id:'task_standalone1',projectId:null,title:'Personal audit checklist',author:'Demo User',isNote:true,richHtml:'<p>General reminders not tied to a project.</p><div class="note-task" data-tid="nt_sa1" contenteditable="false"><input type="checkbox"/><span class="nt-text" contenteditable="true">Review last quarter findings</span></div>',comments:[],fields:{status:'01. Todo',dueDate:dayOff(7),tags:'personal',category:'Note',notes:'',modified:now().replace('T',' ').slice(0,16)}});
-  await dbPut('tasks',{id:'task_standalone2',projectId:null,title:'Meeting notes — team sync',author:'Demo User',isNote:true,richHtml:'<p>Quick notes from the weekly team sync. No project assigned.</p>',comments:[],fields:{status:'01. Todo',dueDate:'',tags:'meeting',category:'Note',notes:'',modified:now().replace('T',' ').slice(0,16)}});
-  await dbPut('kv',{id:'settings',name:profile.name||'Demo User',avatar:'a1',avatarEmoji:profile.avatarEmoji||'🧭',avatarBg:profile.avatarBg||'var(--brand)',pinHash:'',pinSalt:'',version:APP_VERSION,backupEveryDays:7,onboarded:true,demoMode:true,shortcuts:['task_2']});
+  const td=now().slice(0,10);
+  const ts=now().replace('T',' ').slice(0,16);
+  const pid='proj_demo';
+  const pid2='proj_demo2';
+  const pid3='proj_demo3';
+  const pid4='proj_demo4';
+  const pid5='proj_demo5';
+
+  // 1. Projects — all 4 statuses (Active, Not started, On-hold, Completed) + Milestones + Due Dates
+  await dbPut('projects',{id:pid,code:'2026-AC-H2',title:'AC H2 Project',status:'active',targetDate:dayOff(45),milestones:[
+    {id:'m1',name:'Engagement',date:dayOff(-20),done:true},
+    {id:'m2',name:'Planning',date:dayOff(-5),done:true},
+    {id:'m3',name:'Fieldwork',date:dayOff(20),done:false},
+    {id:'m4',name:'Reporting',date:dayOff(45),done:false}
+  ]});
+  await dbPut('projects',{id:pid2,code:'2026-IT-01',title:'IT General Controls',status:'active',targetDate:dayOff(60),milestones:[
+    {id:'m5',name:'Engagement',date:dayOff(-10),done:true},
+    {id:'m6',name:'Planning',date:dayOff(10),done:false},
+    {id:'m7',name:'Fieldwork',date:dayOff(35),done:false},
+    {id:'m8',name:'Reporting',date:dayOff(60),done:false}
+  ]});
+  await dbPut('projects',{id:pid3,code:'2026-OPS-03',title:'Vendor Risk Assessment',status:'not-started',targetDate:dayOff(90),milestones:[
+    {id:'m9',name:'Engagement',date:dayOff(15),done:false},
+    {id:'m10',name:'Planning',date:dayOff(35),done:false},
+    {id:'m11',name:'Fieldwork',date:dayOff(65),done:false},
+    {id:'m12',name:'Reporting',date:dayOff(90),done:false}
+  ]});
+  await dbPut('projects',{id:pid4,code:'2025-FIN-09',title:'Treasury Controls Review',status:'on-hold',targetDate:dayOff(120),milestones:[
+    {id:'m13',name:'Engagement',date:dayOff(-40),done:true},
+    {id:'m14',name:'Planning',date:dayOff(-25),done:true},
+    {id:'m15',name:'Fieldwork',date:dayOff(60),done:false},
+    {id:'m16',name:'Reporting',date:dayOff(120),done:false}
+  ]});
+  await dbPut('projects',{id:pid5,code:'2025-COM-04',title:'GDPR Readiness Audit',status:'completed',targetDate:dayOff(-15),milestones:[
+    {id:'m17',name:'Engagement',date:dayOff(-90),done:true},
+    {id:'m18',name:'Planning',date:dayOff(-70),done:true},
+    {id:'m19',name:'Fieldwork',date:dayOff(-40),done:true},
+    {id:'m20',name:'Reporting',date:dayOff(-15),done:true}
+  ]});
+
+  // 2. Flows — 3 diagrams across projects with layers, swimlanes, rich node kinds, indicators, comments & snapshots
+  const did='flow_1';
+  await dbPut('diagrams',{id:did,projectId:pid,title:'Order-to-Cash Walkthrough',viewport:{panX:30,panY:24,zoom:0.95}});
+  await dbPut('layers',{id:'layer_main',diagramId:did,projectId:pid,name:'Main Process',visible:true,order:0});
+  await dbPut('layers',{id:'layer_ctrl',diagramId:did,projectId:pid,name:'Controls & Notes',visible:true,order:1});
+
+  const f1Nodes=[
+    {id:'sl_sales',diagramId:did,projectId:pid,layerId:'layer_main',kind:'swimlane',label:'Sales & Order Entry',x:20,y:20,w:980,h:190,color:'rgba(74,75,157,0.04)'},
+    {id:'sl_fin',diagramId:did,projectId:pid,layerId:'layer_main',kind:'swimlane',label:'Finance & Billing',x:20,y:230,w:980,h:200,color:'rgba(42,123,86,0.04)'},
+    {id:'n_start',diagramId:did,projectId:pid,layerId:'layer_main',kind:'start',label:'Order Received',x:50,y:85,w:125,h:52,order:1},
+    {id:'n1',diagramId:did,projectId:pid,layerId:'layer_main',kind:'step',label:'Gather data',descriptionMd:'Collect signed customer PO & credit check packet.',x:220,y:66,w:200,h:92,linked:[],order:2},
+    {id:'n2',diagramId:did,projectId:pid,layerId:'layer_main',kind:'step',label:'Review controls',descriptionMd:'Verify 3-way match and credit approval limit before billing.',focus:true,linkedNoteId:'task_2',x:470,y:62,w:215,h:104,indicators:[{type:'control',ref:'CTL-01'},{type:'risk',ref:'RSK-02'}],linked:['n3'],order:3,todos:[{id:'td_demo',text:'Request Q4 approval log',done:false,owner:'IT Ops; Security',due:td,tags:['evidence','sox'],taskId:'task_1'}],comments:[
+      {id:'fcmt_demo1',text:'Check whether manual credit overrides require CFO co-signature above $50K.',author:'Demo User',createdAt:ts,archived:false,replies:[{id:'frep_1',text:'Confirmed: threshold is $50K per updated 2026 policy.',author:'Demo User',createdAt:ts}]},
+      {id:'fcmt_demo_arch',text:'Confirm ERP batch schedule for order cutoff.',author:'Demo User',createdAt:dayOff(-6)+' 11:20',archived:true,replies:[]}
+    ]},
+    {id:'n_dec',diagramId:did,projectId:pid,layerId:'layer_main',kind:'decision',label:'Credit OK?',x:740,y:70,w:135,h:84,order:4},
+    {id:'n_db',diagramId:did,projectId:pid,layerId:'layer_main',kind:'database',label:'ERP Order Ledger',x:240,y:285,w:160,h:82,order:5},
+    {id:'n3',diagramId:did,projectId:pid,layerId:'layer_main',kind:'step',label:'Conclude & Invoice',descriptionMd:'Post invoice and archive signed delivery receipt.',x:475,y:280,w:210,h:94,indicators:[{type:'weakness',ref:'WKN-01'}],linked:[],order:6},
+    {id:'n_end',diagramId:did,projectId:pid,layerId:'layer_main',kind:'end',label:'Cash Collected',x:755,y:300,w:135,h:52,order:7},
+    {id:'n_sticky',diagramId:did,projectId:pid,layerId:'layer_ctrl',kind:'sticky',label:'Walkthrough Note:\n• Sample 25 invoices\n• Verify 3-way match\n• Escalate overrides > $50K',x:40,y:270,w:175,h:120,color:'#FDF6D8'},
+    {id:'n_web',diagramId:did,projectId:pid,layerId:'layer_ctrl',kind:'website',label:'SOX Control Matrix',url:'https://example.com/sox-o2c-matrix',x:735,y:175,w:225,h:76}
+  ];
+  const f1Edges=[
+    {id:'e0',diagramId:did,projectId:pid,layerId:'layer_main',fromId:'n_start',toId:'n1',label:'',routing:'curve'},
+    {id:'e1',diagramId:did,projectId:pid,layerId:'layer_main',fromId:'n1',toId:'n2',label:'Validated',routing:'curve'},
+    {id:'e2',diagramId:did,projectId:pid,layerId:'layer_main',fromId:'n2',toId:'n_dec',label:'Checked',routing:'curve'},
+    {id:'e3',diagramId:did,projectId:pid,layerId:'layer_main',fromId:'n_dec',toId:'n3',label:'Approved',routing:'curve'},
+    {id:'e4',diagramId:did,projectId:pid,layerId:'layer_main',fromId:'n1',toId:'n_db',label:'Logged',routing:'curve'},
+    {id:'e5',diagramId:did,projectId:pid,layerId:'layer_main',fromId:'n_db',toId:'n3',label:'Matched',routing:'curve'},
+    {id:'e6',diagramId:did,projectId:pid,layerId:'layer_main',fromId:'n3',toId:'n_end',label:'Signed off',routing:'curve'}
+  ];
+  for(const n of f1Nodes)await dbPut('nodes',n);
+  for(const e of f1Edges)await dbPut('edges',e);
+  await dbPut('snapshots',{id:'snap_demo1',diagramId:did,projectId:pid,label:'Baseline Walkthrough v1',createdAt:dayOff(-3)+'T10:00:00.000Z',nodes:JSON.parse(JSON.stringify(f1Nodes)),edges:JSON.parse(JSON.stringify(f1Edges)),layers:[{id:'layer_main',diagramId:did,projectId:pid,name:'Main Process',visible:true,order:0},{id:'layer_ctrl',diagramId:did,projectId:pid,name:'Controls & Notes',visible:true,order:1}]});
+
+  // Flow 2 (ITGC project)
+  const did2='flow_2';
+  await dbPut('diagrams',{id:did2,projectId:pid2,title:'Access Provisioning & UAR',viewport:{panX:40,panY:40,zoom:1}});
+  await dbPut('layers',{id:'layer_it1',diagramId:did2,projectId:pid2,name:'Identity Lifecycle',visible:true,order:0});
+  await dbPut('nodes',{id:'it_n1',diagramId:did2,projectId:pid2,layerId:'layer_it1',kind:'start',label:'HR Ticket',x:40,y:120,w:120,h:50,order:1});
+  await dbPut('nodes',{id:'it_n2',diagramId:did2,projectId:pid2,layerId:'layer_it1',kind:'step',label:'Manager Approval',descriptionMd:'Role-based access approval via ServiceNow.',x:210,y:100,w:195,h:90,indicators:[{type:'control',ref:'CTL-IT-04'}],order:2});
+  await dbPut('nodes',{id:'it_n3',diagramId:did2,projectId:pid2,layerId:'layer_it1',kind:'database',label:'Active Directory',x:455,y:104,w:155,h:82,order:3});
+  await dbPut('nodes',{id:'it_n4',diagramId:did2,projectId:pid2,layerId:'layer_it1',kind:'step',label:'Quarterly UAR',descriptionMd:'Recertify privileged accounts each quarter.',linkedNoteId:'task_3',x:660,y:100,w:205,h:94,indicators:[{type:'control',ref:'CTL-IT-09'}],order:4,todos:[{id:'td_it1',text:'Export admin role membership list',done:false,owner:'Security',due:dayOff(5),tags:['itgc','evidence'],taskId:'task_flow_it'}],comments:[{id:'fcmt_it1',text:'Verify terminated contractors are disabled within 24 hours.',author:'Demo User',createdAt:ts,archived:false,replies:[]}]});
+  await dbPut('edges',{id:'it_e1',diagramId:did2,projectId:pid2,layerId:'layer_it1',fromId:'it_n1',toId:'it_n2',label:'Submitted',routing:'curve'});
+  await dbPut('edges',{id:'it_e2',diagramId:did2,projectId:pid2,layerId:'layer_it1',fromId:'it_n2',toId:'it_n3',label:'Provisioned',routing:'curve'});
+  await dbPut('edges',{id:'it_e3',diagramId:did2,projectId:pid2,layerId:'layer_it1',fromId:'it_n3',toId:'it_n4',label:'Reviewed',routing:'curve'});
+
+  // Flow 3 (Vendor Risk project)
+  const did3='flow_3';
+  await dbPut('diagrams',{id:did3,projectId:pid3,title:'Vendor Due Diligence',viewport:{panX:40,panY:40,zoom:1}});
+  await dbPut('layers',{id:'layer_ops1',diagramId:did3,projectId:pid3,name:'Screening',visible:true,order:0});
+  await dbPut('nodes',{id:'op_n1',diagramId:did3,projectId:pid3,layerId:'layer_ops1',kind:'start',label:'Intake',x:40,y:120,w:110,h:50,order:1});
+  await dbPut('nodes',{id:'op_n2',diagramId:did3,projectId:pid3,layerId:'layer_ops1',kind:'step',label:'Security Questionnaire',x:200,y:100,w:200,h:90,indicators:[{type:'risk',ref:'RSK-V01'}],order:2});
+  await dbPut('nodes',{id:'op_n3',diagramId:did3,projectId:pid3,layerId:'layer_ops1',kind:'decision',label:'High Risk?',x:460,y:104,w:130,h:82,order:3});
+  await dbPut('nodes',{id:'op_n4',diagramId:did3,projectId:pid3,layerId:'layer_ops1',kind:'end',label:'Approved Vendor',x:650,y:120,w:145,h:50,order:4});
+  await dbPut('edges',{id:'op_e1',diagramId:did3,projectId:pid3,layerId:'layer_ops1',fromId:'op_n1',toId:'op_n2',label:'',routing:'curve'});
+  await dbPut('edges',{id:'op_e2',diagramId:did3,projectId:pid3,layerId:'layer_ops1',fromId:'op_n2',toId:'op_n3',label:'Scored',routing:'curve'});
+  await dbPut('edges',{id:'op_e3',diagramId:did3,projectId:pid3,layerId:'layer_ops1',fromId:'op_n3',toId:'op_n4',label:'Cleared',routing:'curve'});
+
+  // 3. Tasks & Notes — full showcase of Focus, Overdue, Today timed, Tomorrow, Waiting/Delegated, Recurring, Done, Sub-tasks, Flow Actions, Rich Notes, Comments (Active+Archived), Version History, Tables, Database Blocks, Timelines & Standalone Notes
+  await dbPut('tasks',{id:'task_1',projectId:pid,title:'Request Q4 approval log',author:'Demo User',focus:true,walkthroughNodeId:'n2',diagramId:did,walkthroughTodoId:'td_demo',richHtml:'<p>Need signed export from ERP admin for Q4 sample population. Linked to <span class="note-flow-ref" contenteditable="false" data-diagram-id="flow_1" data-node-id="n2">◈ Review controls</span>.</p>',comments:[],fields:{owner:'IT Ops; Security',priority:'high',status:'02. In progress',dueDate:td,dueTime:'10:30',tags:'evidence, sox',category:'Flow Action',notes:'Need signed export from ERP admin for Q4 sample population.',modified:ts}});
+
+  await dbPut('tasks',{id:'task_2',projectId:pid,title:'Walkthrough Kickoff Notes',author:'Demo User',isNote:true,versions:[
+    {id:'ver_demo1',label:'Initial Scope v1',savedAt:dayOff(-5)+'T09:15:00.000Z',html:'<p>Initial walkthrough scope draft prior to EMEA confirmation.</p>'},
+    {id:'ver_demo2',label:'EMEA Confirmed v2',savedAt:dayOff(-1)+'T16:40:00.000Z',html:'<p>Confirmed EMEA entities in scope and added Control Testing Tracker.</p>'}
+  ],richHtml:'<h2>Walkthrough Summary</h2><p>Reviewed <mark class="note-cmt-ref" data-cid="cmt_demo1">initial process scope</mark> with stakeholders. Linked plan: <span class="note-link-ref" contenteditable="false" data-note-id="task_4" title="Open note">📝 Finalize Q2 test plan</span> · Flow step: <span class="note-flow-ref" contenteditable="false" data-diagram-id="flow_1" data-node-id="n2">◈ Review controls</span></p><div class="note-callout">Key reminder: All manual credit overrides above $50,000 require dual Finance + CFO sign-off.</div><div class="note-timeline" contenteditable="false"><div class="note-tl-step done"><span class="note-tl-dot">✓</span><span class="note-tl-lbl">Kickoff</span></div><div class="note-tl-step done"><span class="note-tl-dot">✓</span><span class="note-tl-lbl">Walkthrough</span></div><div class="note-tl-step"><span class="note-tl-dot">3</span><span class="note-tl-lbl">Sample Test</span></div><div class="note-tl-step"><span class="note-tl-dot">4</span><span class="note-tl-lbl">Sign-off</span></div></div><div class="note-task" data-tid="nt_1" contenteditable="false"><input type="checkbox"/><span class="nt-text" contenteditable="true">Confirm system owner list</span></div><div class="note-task done" data-tid="nt_2" contenteditable="false"><input type="checkbox" checked/><span class="nt-text" contenteditable="true">Verify EMEA entity scope with controller</span></div><table data-sticky-hd="1"><thead><tr><th>Control Area</th><th>Owner</th><th>Status</th></tr></thead><tbody><tr style="background-color:#E6F4EC"><td>User Access Review</td><td>IT Ops</td><td>Completed</td></tr><tr><td>Change Management</td><td>DevOps</td><td>In Progress</td></tr><tr><td style="background-color:#FDF6D8">Backup &amp; Recovery</td><td>Infra</td><td>Pending</td></tr></tbody></table><div class="note-db-block" contenteditable="false" data-db-block="1" data-db-id="ndb_demo1" data-db-json="{&quot;title&quot;:&quot;Control Testing Tracker&quot;,&quot;view&quot;:&quot;table&quot;,&quot;sortCol&quot;:&quot;&quot;,&quot;sortDir&quot;:1,&quot;cols&quot;:[{&quot;id&quot;:&quot;c_item&quot;,&quot;name&quot;:&quot;Control&quot;,&quot;type&quot;:&quot;text&quot;},{&quot;id&quot;:&quot;c_owner&quot;,&quot;name&quot;:&quot;Owner&quot;,&quot;type&quot;:&quot;person&quot;},{&quot;id&quot;:&quot;c_status&quot;,&quot;name&quot;:&quot;Status&quot;,&quot;type&quot;:&quot;select&quot;,&quot;options&quot;:[&quot;Todo&quot;,&quot;In Progress&quot;,&quot;Done&quot;]},{&quot;id&quot;:&quot;c_due&quot;,&quot;name&quot;:&quot;Due Date&quot;,&quot;type&quot;:&quot;date&quot;},{&quot;id&quot;:&quot;c_done&quot;,&quot;name&quot;:&quot;Done&quot;,&quot;type&quot;:&quot;checkbox&quot;}],&quot;rows&quot;:[{&quot;id&quot;:&quot;r1&quot;,&quot;c_item&quot;:&quot;UAR sample&quot;,&quot;c_owner&quot;:&quot;IT Ops&quot;,&quot;c_status&quot;:&quot;In Progress&quot;,&quot;c_due&quot;:&quot;&quot;,&quot;c_done&quot;:false},{&quot;id&quot;:&quot;r2&quot;,&quot;c_item&quot;:&quot;Change tickets&quot;,&quot;c_owner&quot;:&quot;DevOps&quot;,&quot;c_status&quot;:&quot;Todo&quot;,&quot;c_due&quot;:&quot;&quot;,&quot;c_done&quot;:false},{&quot;id&quot;:&quot;r3&quot;,&quot;c_item&quot;:&quot;Backup restore test&quot;,&quot;c_owner&quot;:&quot;Infra&quot;,&quot;c_status&quot;:&quot;Done&quot;,&quot;c_due&quot;:&quot;&quot;,&quot;c_done&quot;:true}]}"></div>',comments:[
+    {id:'cmt_demo1',quote:'initial process scope',text:'Verify if EMEA entities are included in Q4 scope.',author:'Demo User',createdAt:ts,archived:false,replies:[{id:'rep_1',text:'Confirmed with Finance controller — EMEA is in scope.',author:'Demo User',createdAt:ts}]},
+    {id:'cmt_demo_arch',quote:'Walkthrough Summary',text:'Share kickoff slides with external auditors.',author:'Demo User',createdAt:dayOff(-4)+' 14:10',archived:true,replies:[{id:'rep_2',text:'Sent via secure portal.',author:'Demo User',createdAt:dayOff(-3)+' 09:05'}]}
+  ],fields:{owner:'SM(IA)',priority:'med',status:'01. Todo',dueDate:dayOff(3),recurrence:'weekly',tags:'audit, sox',category:'Note',notes:'Reviewed initial process scope with stakeholders. Linked plan: Finalize Q2 test plan.',modified:ts}});
+
+  await dbPut('tasks',{id:'task_3',projectId:pid2,title:'Review privileged access list',author:'Demo User',focus:true,richHtml:'<p>Verify quarterly admin access recertification for ERP and cloud consoles.</p><ul><li>Cross-check against HR termination log</li><li>Confirm MFA enforcement on all break-glass accounts</li></ul>',comments:[],fields:{owner:'IAM Team',priority:'high',status:'03. Review',dueDate:dayOff(-2),tags:'access, itgc',category:'Manual',notes:'Verify quarterly admin access recertification.',modified:ts}});
+
+  await dbPut('tasks',{id:'task_4',projectId:pid2,title:'Finalize Q2 test plan',author:'Demo User',isNote:true,richHtml:'<h2>Sampling Methodology</h2><p>Draft sampling methodology for change management and logical access testing.</p><pre><code>Sample size: 25 changes (stratified by risk tier)</code></pre>',comments:[],fields:{owner:'Audit Lead',priority:'low',status:'01. Todo',dueDate:dayOff(14),recurrence:'monthly',tags:'planning, itgc',category:'Note',notes:'Draft sampling methodology for change management.',modified:ts}});
+
+  await dbPut('tasks',{id:'task_5',projectId:pid,parentTaskId:'task_2',title:'Verify EMEA entity list',author:'Demo User',isNote:true,richHtml:'<p>Confirm which EMEA entities fall into the H2 sample. Linked from kickoff notes.</p>',comments:[],fields:{owner:'SM(IA)',status:'01. Todo',dueDate:dayOff(2),tags:'scope',category:'Sub-task',notes:'',modified:ts}});
+
+  // Today afternoon timed + Focus task
+  await dbPut('tasks',{id:'task_today_pm',projectId:pid2,title:'Walkthrough call with IAM lead',author:'Demo User',focus:true,richHtml:'<p>Review service account rotation schedule and PAM vault logs.</p>',comments:[],fields:{owner:'Audit Lead',priority:'med',status:'01. Todo',dueDate:td,dueTime:'15:30',tags:'access, review',category:'Manual',notes:'Review service account rotation schedule.',modified:ts}});
+
+  // Waiting / Delegated tasks (upcoming + overdue follow-up)
+  await dbPut('tasks',{id:'task_wait1',projectId:pid,title:'Collect signed CFO credit override policy',author:'Demo User',waitingFor:'CFO Office',assignee:'CFO Office',followUpAt:dayOff(1),richHtml:'<p>Awaiting signed PDF of the updated 2026 credit approval authority matrix.</p>',comments:[],fields:{owner:'CFO Office',waitingFor:'CFO Office',priority:'high',status:'04. Waiting',dueDate:dayOff(1),dueTime:'14:00',tags:'evidence, followup',category:'Manual',notes:'Awaiting signed PDF from CFO Office.',modified:ts}});
+
+  await dbPut('tasks',{id:'task_wait2',projectId:pid2,title:'Obtain CI/CD branch protection export',author:'Demo User',waitingFor:'DevOps Lead',assignee:'DevOps Lead',followUpAt:dayOff(-1),richHtml:'<p>Requested JSON export of main branch protection rules across core repos.</p>',comments:[],fields:{owner:'DevOps Lead',waitingFor:'DevOps Lead',priority:'med',status:'04. Waiting',dueDate:dayOff(-1),tags:'itgc, followup',category:'Manual',notes:'Requested branch protection export from DevOps Lead.',modified:ts}});
+
+  // Tomorrow scheduled task in Not-Started project
+  await dbPut('tasks',{id:'task_tomorrow',projectId:pid3,title:'Send vendor security questionnaire pack',author:'Demo User',richHtml:'<p>Distribute annual SOC 2 / ISO 27001 evidence request to Tier-1 vendors.</p>',comments:[],fields:{owner:'Procurement',priority:'med',status:'01. Todo',dueDate:dayOff(1),dueTime:'09:30',tags:'vendor, risk',category:'Manual',notes:'Distribute annual SOC 2 evidence request.',modified:ts}});
+
+  // Second Flow Action linked to flow_2
+  await dbPut('tasks',{id:'task_flow_it',projectId:pid2,title:'Export admin role membership list',author:'Demo User',walkthroughNodeId:'it_n4',diagramId:did2,walkthroughTodoId:'td_it1',richHtml:'<p>Extract current Domain Admins and Cloud Super-Admin groups for Q1 UAR.</p>',comments:[],fields:{owner:'Security',priority:'med',status:'02. In progress',dueDate:dayOff(5),tags:'itgc, evidence',category:'Flow Action',notes:'Extract current admin groups for UAR.',modified:ts}});
+
+  // On-hold project note
+  await dbPut('tasks',{id:'task_hold1',projectId:pid4,title:'Bank signatory matrix validation',author:'Demo User',isNote:true,waitingFor:'Treasury VP',assignee:'Treasury VP',followUpAt:dayOff(30),richHtml:'<p>Paused pending Q2 ERP treasury module upgrade.</p>',comments:[],fields:{owner:'Finance',waitingFor:'Treasury VP',priority:'low',status:'04. Waiting',dueDate:dayOff(30),tags:'audit, followup',category:'Note',notes:'Paused pending treasury module upgrade.',modified:ts}});
+
+  // Completed items (Demonstrates Done filter & completed project)
+  await dbPut('tasks',{id:'task_done1',projectId:pid,title:'Confirm Q4 revenue cutoff population',author:'Demo User',done:true,completedAt:dayOff(-1)+'T17:00:00.000Z',richHtml:'<p>Reconciled subledger export to trial balance with zero variance.</p>',comments:[],fields:{owner:'IT Ops',priority:'high',status:'05. Done',dueDate:dayOff(-3),tags:'evidence, sox',category:'Manual',notes:'Reconciled subledger export to trial balance.',modified:ts}});
+
+  await dbPut('tasks',{id:'task_done2',projectId:pid5,title:'GDPR Data Processing Register Sign-off',author:'Demo User',isNote:true,done:true,completedAt:dayOff(-16)+'T15:00:00.000Z',richHtml:'<p>Final DPO sign-off received; all Article 30 records verified.</p>',comments:[],fields:{owner:'Compliance',priority:'med',status:'05. Done',dueDate:dayOff(-15),tags:'audit',category:'Note',notes:'Final DPO sign-off received.',modified:ts}});
+
+  // Standalone notes (no project) — scheduled & unscheduled
+  await dbPut('tasks',{id:'task_standalone1',projectId:null,title:'Personal audit checklist',author:'Demo User',isNote:true,richHtml:'<p>General reminders not tied to a project.</p><div class="note-task" data-tid="nt_sa1" contenteditable="false"><input type="checkbox"/><span class="nt-text" contenteditable="true">Review last quarter findings</span></div><div class="note-task" data-tid="nt_sa2" contenteditable="false"><input type="checkbox"/><span class="nt-text" contenteditable="true">Prepare weekly status digest</span></div>',comments:[],fields:{status:'01. Todo',dueDate:dayOff(7),tags:'personal',category:'Note',notes:'',modified:ts}});
+  await dbPut('tasks',{id:'task_standalone2',projectId:null,title:'Meeting notes — team sync',author:'Demo User',isNote:true,richHtml:'<p>Quick notes from the weekly team sync. No project assigned.</p>',comments:[],fields:{status:'01. Todo',dueDate:'',tags:'meeting',category:'Note',notes:'',modified:ts}});
+
+  // 4. Shared Tags
+  await dbPut('kv',{id:'tags',list:[
+    {id:'tg_1',name:'evidence',color:'#2A3F5F'},
+    {id:'tg_2',name:'sox',color:'#4A4B9D'},
+    {id:'tg_3',name:'itgc',color:'#2F6F73'},
+    {id:'tg_4',name:'access',color:'#D94F45'},
+    {id:'tg_5',name:'followup',color:'#7C6AA6'},
+    {id:'tg_6',name:'planning',color:'#4A7C9B'},
+    {id:'tg_7',name:'vendor',color:'#B8531E'},
+    {id:'tg_8',name:'risk',color:'#EE8249'},
+    {id:'tg_9',name:'audit',color:'#2A7B56'},
+    {id:'tg_10',name:'meeting',color:'#64748B'}
+  ]});
+
+  // 5. Settings — Hydrated Pins (Note + Flow + Project), Custom Note Template & Demo Mode
+  const demoTemplates=[
+    ...BUILTIN_NOTE_TEMPLATES.map(b=>({...b,updatedAt:now()})),
+    {id:'tpl_demo_ctrl',name:'Quarterly Control Test',icon:'checkSq',builtin:false,hidden:false,order:3,contentKind:'richHtml',content:'<h2>Control Objective</h2><p></p><h2>Sample Population</h2><p></p><h2>Test Result</h2><ul><li>Exceptions noted: None</li></ul>',updatedAt:now()}
+  ];
+  await dbPut('kv',{id:'settings',name:profile.name||'Demo User',avatar:'a1',avatarEmoji:profile.avatarEmoji||'🧭',avatarBg:profile.avatarBg||'var(--brand)',pinHash:'',pinSalt:'',version:APP_VERSION,backupEveryDays:7,onboarded:true,demoMode:true,shortcuts:['task_2'],hubPins:[
+    {type:'note',id:'task_2',label:'Walkthrough Kickoff Notes',projectId:pid},
+    {type:'flow',id:did,label:'Order-to-Cash Walkthrough',projectId:pid},
+    {type:'project',id:pid2,label:'2026-IT-01 — IT General Controls',projectId:pid2}
+  ],noteTemplates:demoTemplates});
   await dbPut('kv',{id:'ui',activeProjectId:pid,module:'workspace',wsView:'all',itemGroup:'due'});
 }
 async function ensureSeed(){
@@ -13084,7 +13232,7 @@ function renderFlows(){
     </aside>
     <div class="fl-main"><div class="fl-host ${flow.hideChrome?'fl-chrome-hidden':''}">
     <svg id="fl-svg" class="fl-svg ${flow.mode==='select'?'selmode':''}" style="${S.diagram?.bgColor?'background:'+esc(S.diagram.bgColor):''}"><defs>
-      <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#D4CEC2"/></pattern>
+      <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="var(--fl-grid-dot,#CBD5E1)"/></pattern>
       <marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0,10 4,0 8" fill="#8B8E94"/></marker>
       <marker id="arr-sel" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0,10 4,0 8" fill="var(--brand)"/></marker>
       <marker id="arr-start" markerWidth="10" markerHeight="8" refX="1" refY="4" orient="auto-start-reverse"><polygon points="0 0,10 4,0 8" fill="#8B8E94"/></marker>
@@ -13121,7 +13269,7 @@ function renderFlows(){
         <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="fl-g-shape" title="Shapes" aria-label="Shapes">${ico('shapes',16)}<span class="fl-dock-lbl">Shape</span></button>
       </span>
       <span class="sep"></span>
-      ${S.diagram?`<button type="button" class="pc-btn pc-btn--ghost pc-btn--sm pc-icon-btn" id="fl-bg-btn" title="Flow Background Color" aria-label="Flow Background Color">${ico('bgFill',16)}<span class="fl-dock-swatch" style="background:${esc(S.diagram.bgColor||'var(--bg)')}"></span></button>`:''}
+      ${S.diagram?`<button type="button" class="pc-btn pc-btn--ghost pc-btn--sm pc-icon-btn" id="fl-bg-btn" title="Flow Background Color" aria-label="Flow Background Color">${ico('bgFill',16)}<span class="fl-dock-swatch" style="background:${esc(S.diagram.bgColor||'var(--fl-canvas-bg,#F3F4F6)')}"></span></button>`:''}
       <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm pc-icon-btn" id="fl-undo" title="Undo" aria-label="Undo">${ico('undo',16)}</button>
       <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm pc-icon-btn" id="fl-redo" title="Redo" aria-label="Redo">${ico('redo',16)}</button>
       <button type="button" class="pc-btn pc-btn--destructive pc-btn--sm pc-icon-btn" id="fl-del" title="Delete" aria-label="Delete">${ico('trash',16)}</button>
@@ -13201,7 +13349,7 @@ function renderFlows(){
   root.querySelector('#fl-empty-tpl')?.addEventListener('click',()=>createAuditTemplateFlow());
   root.querySelector('#fl-empty-new')?.addEventListener('click',createNewFlow);
   root.querySelector('#fl-empty-imp')?.addEventListener('click',()=>{const inp=root.querySelector('#fl-imp-md-in')||document.getElementById('fl-imp-md-in');if(inp)inp.click();else toast('Import is unavailable');});
-  root.querySelector('#fl-bg-btn')?.addEventListener('click',e=>{e.stopPropagation();if(!S.diagram)return;if(S.diagram.locked!==false){toast('Flow is locked — unlock to edit');return}openColorPopover(e.currentTarget,S.diagram.bgColor||'#F7F5F0',async col=>{S.diagram.bgColor=col==='transparent'?'':col;await dbPut('diagrams',S.diagram);renderFlows();toast('Flow background updated')})});
+  root.querySelector('#fl-bg-btn')?.addEventListener('click',e=>{e.stopPropagation();if(!S.diagram)return;if(S.diagram.locked!==false){toast('Flow is locked — unlock to edit');return}openColorPopover(e.currentTarget,S.diagram.bgColor||'#F3F4F6',async col=>{S.diagram.bgColor=col==='transparent'?'':col;await dbPut('diagrams',S.diagram);renderFlows();toast('Flow background updated')})});
   root.querySelector('#fl-lock')?.addEventListener('click',async()=>{if(!S.diagram)return;S.diagram.locked=(S.diagram.locked===false);await dbPut('diagrams',S.diagram);renderFlows();toast(S.diagram.locked?'Flow locked':'Flow unlocked')});
   root.querySelector('#fl-m-pan')?.addEventListener('click',()=>{flow.mode='pan';renderFlows()});root.querySelector('#fl-m-sel')?.addEventListener('click',()=>{flow.mode='select';renderFlows()});
   /* ink button removed */
