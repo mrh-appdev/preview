@@ -2542,67 +2542,182 @@ function promptDeviceLabel(){
     }
   });
 }
-// v7 Draft Buffer (local recovery for TipTap / comments)
+// v7.6.23 Draft Buffer (workspace+record namespaced, race-guarded, non-blocking pill)
 const DRAFT_PREFIX='pc_draft_v7_';
+const DRAFT_GRACE_MS=5000;
+const DRAFT_MAX_AGE_MS=86400000*3;
 const _dismissedDrafts=new Set();
+const _committedDraftTs=new Map();
+let _draftRevSeq=0;
+function getDraftWorkspaceId(){
+  try{return S.settings?.demoMode?'demo':(typeof DBN==='string'&&DBN?DBN:'default')}catch(_){return 'default'}
+}
+function parseDraftKeyArgs(a,b){
+  if(b!==undefined)return{kind:String(a||'note'),recordId:String(b||'')};
+  const s=String(a||'');
+  const m=s.match(/^(?:([^:]+):)?(note|cmt|task)[_:](.+)$/);
+  if(m)return{workspaceId:m[1]||null,kind:m[2],recordId:m[3]};
+  return{kind:'note',recordId:s};
+}
+function draftKey(kindOrKey, recordId){
+  const p=parseDraftKeyArgs(kindOrKey, recordId);
+  const rid=String(p.recordId||'').trim();
+  if(!rid||rid==='anon'||rid==='note'||rid==='flow')return '';
+  const ws=p.workspaceId||getDraftWorkspaceId();
+  return `${ws}:${p.kind}:${rid}`;
+}
 function normalizeDraftHtml(v){
   if(v==null)return '';
-  if(typeof v==='object'){try{v=JSON.stringify(v)}catch(_){return ''}}
+  if(typeof v==='object'){
+    try{
+      if(v.type==='doc'&&Array.isArray(v.content)){
+        const txt=JSON.stringify(v.content).replace(/"type":"(paragraph|hardBreak|text)"/g,'').replace(/"text":"\s*"/g,'').replace(/[\[\]{},:"\s]/g,'');
+        if(!txt)return '';
+      }
+      v=JSON.stringify(v);
+    }catch(_){return ''}
+  }
   return String(v)
-    .replace(/<p>\s*(<br\s*\/?>)?\s*<\/p>/gi,'')
-    .replace(/&nbsp;/gi,' ')
+    .replace(/<(p|div|span|li|h[1-6])[^>]*>\s*(<br\s*\/?>|\u00a0|&nbsp;|\u200b)*\s*<\/\1>/gi,'')
+    .replace(/<br\s*\/?>/gi,'')
+    .replace(/&nbsp;|\u00a0|\u200b/gi,' ')
+    .replace(/<[^>]+>/g,m=>m.replace(/\s+/g,' '))
     .replace(/\s+/g,' ')
     .trim();
 }
-function saveDraft(key, content){
-  try{
-    if(!key)return;
-    const rec={content, ts:Date.now(), deviceId:getOrCreateDeviceId()};
-    localStorage.setItem(DRAFT_PREFIX+key, JSON.stringify(rec));
-  }catch(_){}
+function removeDraftRecoveryBar(){
+  try{document.getElementById('draft-recovery-bar')?.remove()}catch(_){}
 }
-function loadDraft(key){
+function saveDraft(kindOrKey, recordIdOrContent, maybeContent, opts={}){
   try{
+    const has3=maybeContent!==undefined;
+    const p=parseDraftKeyArgs(kindOrKey, has3?recordIdOrContent:undefined);
+    const content=has3?maybeContent:recordIdOrContent;
+    const key=draftKey(p.kind, p.recordId);
+    if(!key)return false;
+    if(!normalizeDraftHtml(content)){clearDraft(key);return false}
+    const ts=Number(opts.updatedAt)||Date.now();
+    const committedAt=_committedDraftTs.get(key)||0;
+    if(committedAt&&ts<=committedAt)return false;
+    const prev=loadDraft(key);
+    if(prev&&Number(prev.updatedAt||prev.ts||0)>ts)return false;
+    const rec={
+      workspaceId:getDraftWorkspaceId(),
+      kind:p.kind,
+      recordId:p.recordId,
+      content,
+      updatedAt:ts,
+      ts,
+      rev:++_draftRevSeq,
+      deviceId:getOrCreateDeviceId()
+    };
+    localStorage.setItem(DRAFT_PREFIX+key, JSON.stringify(rec));
+    return true;
+  }catch(_){return false}
+}
+function loadDraft(kindOrKey, recordId){
+  try{
+    const key=draftKey(kindOrKey, recordId);
+    if(!key)return null;
     const raw=localStorage.getItem(DRAFT_PREFIX+key);
-    return raw?JSON.parse(raw):null;
+    if(!raw)return null;
+    const rec=JSON.parse(raw);
+    if(!rec||typeof rec!=='object')return null;
+    const ts=Number(rec.updatedAt||rec.ts||0);
+    rec.updatedAt=ts;rec.ts=ts;
+    return rec;
   }catch(_){return null}
 }
-function clearDraft(key){
-  try{localStorage.removeItem(DRAFT_PREFIX+key);}catch(_){}
+function clearDraft(kindOrKey, recordId){
+  try{
+    const p=parseDraftKeyArgs(kindOrKey, recordId);
+    const key=draftKey(p.kind, p.recordId);
+    if(key){
+      _committedDraftTs.set(key, Date.now());
+      localStorage.removeItem(DRAFT_PREFIX+key);
+    }
+    if(p.recordId)localStorage.removeItem(DRAFT_PREFIX+p.kind+'_'+p.recordId);
+    if(typeof kindOrKey==='string'&&recordId===undefined)localStorage.removeItem(DRAFT_PREFIX+kindOrKey);
+  }catch(_){}
 }
-function showDraftRecoveryBar(key, onRestore, onDiscard){
-  if(_dismissedDrafts.has(key))return;
-  const existing=document.getElementById('draft-recovery-bar');
-  if(existing)existing.remove();
+function purgeLegacyAndOrphanDrafts(validIds){
+  try{
+    const ws=getDraftWorkspaceId();
+    const idSet=validIds instanceof Set?validIds:(Array.isArray(validIds)?new Set(validIds):null);
+    const nowMs=Date.now();
+    const toDel=[];
+    for(let i=0;i<localStorage.length;i++){
+      const fullKey=localStorage.key(i);
+      if(!fullKey||!fullKey.startsWith(DRAFT_PREFIX))continue;
+      const tail=fullKey.slice(DRAFT_PREFIX.length);
+      if(!tail.includes(':')){toDel.push(fullKey);continue}
+      let rec=null;
+      try{rec=JSON.parse(localStorage.getItem(fullKey)||'null')}catch(_){}
+      const ts=Number(rec?.updatedAt||rec?.ts||0);
+      const parts=tail.split(':');
+      const [kWs,kKind,kId]=parts;
+      if(!rec||!ts||(nowMs-ts)>DRAFT_MAX_AGE_MS||!normalizeDraftHtml(rec.content)||rec.recordId!==kId){
+        toDel.push(fullKey);continue;
+      }
+      if(kWs===ws&&kKind==='note'&&idSet&&!idSet.has(kId)){
+        toDel.push(fullKey);
+      }
+    }
+    toDel.forEach(k=>{try{localStorage.removeItem(k)}catch(_){}});
+  }catch(_){}
+}
+function showDraftRecoveryBar(key, onRestore, onDiscard, mountEl=null){
+  if(!key||_dismissedDrafts.has(key))return;
+  removeDraftRecoveryBar();
   const bar=document.createElement('div');
   bar.id='draft-recovery-bar';
-  bar.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:var(--pc-z-toast,400);background:var(--pc-surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:var(--pc-elev-chrome);display:flex;gap:8px;align-items:center;font-size:13px;';
-  bar.innerHTML='<span style="flex:1">偵測到未儲存的草稿，是否還原？</span><button type="button" class="pc-btn pc-btn--primary" id="draft-restore">還原</button><button type="button" class="pc-btn pc-btn--ghost" id="draft-discard">捨棄</button>';
-  document.body.appendChild(bar);
-  bar.querySelector('#draft-restore').onclick=()=>{_dismissedDrafts.add(key);onRestore&&onRestore(loadDraft(key));bar.remove();};
-  bar.querySelector('#draft-discard').onclick=()=>{_dismissedDrafts.add(key);clearDraft(key);onDiscard&&onDiscard();bar.remove();};
+  bar.className='draft-recovery-pill'+(mountEl?' is-inline':'');
+  bar.setAttribute('role','status');
+  bar.setAttribute('aria-live','polite');
+  bar.innerHTML='<span class="draft-recovery-lbl">已暫存草稿</span><button type="button" class="pc-btn pc-btn--primary pc-btn--sm" id="draft-restore">還原</button><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="draft-discard" aria-label="捨棄草稿">捨棄</button>';
+  if(mountEl&&mountEl.parentNode){
+    mountEl.parentNode.insertBefore(bar, mountEl);
+  }else{
+    document.body.appendChild(bar);
+  }
+  bar.querySelector('#draft-restore').onclick=()=>{
+    const d=loadDraft(key);
+    _dismissedDrafts.add(key);
+    bar.remove();
+    if(onRestore)onRestore(d);
+  };
+  bar.querySelector('#draft-discard').onclick=()=>{
+    _dismissedDrafts.add(key);
+    clearDraft(key);
+    bar.remove();
+    if(onDiscard)onDiscard();
+  };
 }
 
-// v7.0.4 Comment Draft Buffer — per-entity, debounced
+// v7.6.23 Comment Draft Buffer — workspace+entity namespaced, debounced
 function bindCommentDraft(inputEl, entityId){
   if(!inputEl||!entityId||inputEl._draftBound)return;
+  const key=draftKey('cmt', entityId);
+  if(!key)return;
   inputEl._draftBound=true;
-  const key='cmt_'+entityId;
   const draft=loadDraft(key);
-  if(draft&&draft.content&&!inputEl.value){
+  if(draft&&draft.recordId===String(entityId)&&normalizeDraftHtml(draft.content)&&!inputEl.value){
     showDraftRecoveryBar(key, (d)=>{
       if(d&&d.content){inputEl.value=d.content;inputEl.focus();}
-    }, ()=>{});
+      clearDraft(key);
+    }, ()=>{clearDraft(key)});
+  }else if(draft&&(!normalizeDraftHtml(draft.content)||draft.recordId!==String(entityId))){
+    clearDraft(key);
   }
   let tm=null;
   inputEl.addEventListener('input', ()=>{
     clearTimeout(tm);
     tm=setTimeout(()=>{
       const v=inputEl.value||'';
-      if(v.trim())saveDraft(key, v); else clearDraft(key);
+      if(v.trim())saveDraft('cmt', entityId, v); else clearDraft('cmt', entityId);
     }, 400);
   });
-  inputEl.addEventListener('change', ()=>{ if(!(inputEl.value||'').trim()) clearDraft(key); });
+  inputEl.addEventListener('change', ()=>{ if(!(inputEl.value||'').trim()) clearDraft('cmt', entityId); });
 }
 
 
@@ -10314,13 +10429,16 @@ async function flushHostEditor(host){
     if(!owner)return;
     const h=tip.getHTML();
     const j=tip.getJSON();
-    const empty=!h||h==='<p></p>'||h==='';
+    const empty=!normalizeDraftHtml(h);
     if(!empty){
       owner.richHtml=h;
       owner.richJson=j;
       owner.updatedAt=now();
       await dbPut('tasks',owner);
     }
+    clearDraft('note', ownerId);
+    _dismissedDrafts.delete(draftKey('note', ownerId));
+    removeDraftRecoveryBar();
   }catch(err){console.warn('flushHostEditor',err)}
 }
 
@@ -10616,11 +10734,13 @@ async function renderDetailPane(host,optTaskId){
       onUpdate:(json,html)=>{
         try{
           if(editorHydrating||_isLoadingEditor)return;
-          const key='note_'+(task.id||S.activeId||'anon');
+          const rid=task.id||S.activeId;
+          const key=draftKey('note', rid);
+          if(!key)return;
           const normCur=normalizeDraftHtml(html||'');
           const normSaved=normalizeDraftHtml(task.richHtml||'');
-          if(normCur&&normCur!==normSaved){_dismissedDrafts.delete(key);saveDraft(key,html||json);}
-          else clearDraft(key);
+          if(normCur&&normCur!==normSaved){_dismissedDrafts.delete(key);saveDraft('note', rid, html||json);}
+          else clearDraft('note', rid);
         }catch(_){}
       },
       onSlashHost:(cmd,{editor:tipEd})=>{
@@ -10740,22 +10860,27 @@ async function renderDetailPane(host,optTaskId){
     host._tipTapNote=tip;
 
     try{
-      const dkey='note_'+(task.id||S.activeId||'anon');
-      const draft=loadDraft(dkey);
+      removeDraftRecoveryBar();
+      purgeLegacyAndOrphanDrafts((S.allTasks||[]).map(t=>t.id));
+      const rid=task.id||S.activeId;
+      const dkey=draftKey('note', rid);
+      const draft=dkey?loadDraft(dkey):null;
       const normDraft=normalizeDraftHtml(draft?.content);
       const normSaved=normalizeDraftHtml(task.richHtml||'');
       const docTs=Date.parse(task.updatedAt||task.fields?.modified||'')||0;
-      if(draft && normDraft && normDraft!==normSaved && draft.ts && (Date.now()-draft.ts)<86400000*3 && (!docTs||draft.ts>docTs) && !_dismissedDrafts.has(dkey)){
+      const draftTs=Number(draft?.updatedAt||draft?.ts||0);
+      const isNewer=docTs?(draftTs>docTs+DRAFT_GRACE_MS):(draftTs>0);
+      if(draft && draft.recordId===String(rid) && normDraft && normDraft!==normSaved && draftTs && (Date.now()-draftTs)<DRAFT_MAX_AGE_MS && isNewer && !_dismissedDrafts.has(dkey)){
         showDraftRecoveryBar(dkey, (d)=>{
           let ok=false;
           try{
             if(d&&d.content&&typeof tip.load==='function'){ tip.load(d.content); ok=true; }
             else if(d&&d.content&&tip.editor?.commands?.setContent){ tip.editor.commands.setContent(d.content); ok=true; }
           }catch(_){}
-          if(ok){ clearDraft(dkey); try{sched()}catch(_){} }
-        }, ()=>clearDraft(dkey));
-      }else if(draft&&(!normDraft||normDraft===normSaved||(docTs&&draft.ts<=docTs))){
-        clearDraft(dkey);
+          if(ok){ clearDraft('note', rid); try{sched()}catch(_){} }
+        }, ()=>clearDraft('note', rid), ed);
+      }else if(draft){
+        clearDraft('note', rid);
       }
     }catch(_){}
     host._tipTapTaskId=taskId;
@@ -10876,8 +11001,9 @@ async function renderDetailPane(host,optTaskId){
       task.remindState=iso?(task.remindState==='done'?'done':'scheduled'):'none';
     }
     await dbPut('tasks',task);
-    clearDraft('note_'+taskId);
-    _dismissedDrafts.delete('note_'+taskId);
+    clearDraft('note', taskId);
+    _dismissedDrafts.delete(draftKey('note', taskId));
+    removeDraftRecoveryBar();
     scheduleReminderScan(true);
     if(Array.isArray(S.allTasks)){
       const ix=S.allTasks.findIndex(t=>t.id===taskId);
@@ -13130,6 +13256,8 @@ function addCommentFromSelection(task,ed,saveTask,anchorRect){
     }
     task.comments=task.comments||[];
     task.comments.push({id:cid,quote:quote||'(Note)',text:txt,author:S.settings.name||'User',createdAt:now().slice(0,16).replace('T',' '),replies:[]});
+    clearDraft('cmt', task.id||S.activeId);
+    removeDraftRecoveryBar();
     close();
     await saveTask(true);
     if(S.commentsOpen)await renderCommentsHub();
@@ -13216,6 +13344,8 @@ function addCommentToFlowNode(node,anchorEl){
     const cur=S.nodes.find(x=>x.id===node.id)||node;
     cur.comments=cur.comments||[];
     cur.comments.push({id:uid('fcmt'),text:txt,author:S.settings.name||'User',createdAt:now().slice(0,16).replace('T',' '),replies:[]});
+    clearDraft('cmt', node.id);
+    removeDraftRecoveryBar();
     close();
     await dbPut('nodes',cur);await refreshFlow();
     if(S.selected===cur.id)openNodeDrawer(cur);
@@ -17006,27 +17136,27 @@ async function renderDashboard(){
   const card=(row)=>{
     const {p,open,cur,msOver,bucket}=row;
     const cls=bucket==='overdue'?'is-overdue':(bucket==='delegated'?'is-delegated':'');
-    const msHtml=cur?`<div class="pc-proj-ms ${msOver?'is-over':''}">${esc(cur.name||'Milestone')}${cur.date?` · ${esc(cur.date.slice(0,10))}`:''}</div>`:'';
-    return `<button type="button" class="dash-proj-card pc-proj-card ${cls}" data-open-proj="${esc(p.id)}">
-      <div class="pc-proj-top"><span class="pc-proj-code">${esc(p.code||'')}</span><span class="pc-status-pill is-${bucket}">${esc(bucket)}</span></div>
-      <div class="pc-proj-title">${esc(p.title||'Untitled')}</div>
-      ${msHtml}
-      <div class="pc-proj-meta">${open} open</div>
+    const fullTitle=p.title||'Untitled';
+    const msText=cur?`${cur.name||'Milestone'}${cur.date?' · '+cur.date.slice(0,10):''}`:(p.targetDate?`Target · ${String(p.targetDate).slice(0,10)}`:'No milestone');
+    return `<button type="button" class="dash-proj-card pc-proj-card ${cls}" data-open-proj="${esc(p.id)}" title="${esc(fullTitle)}">
+      <div class="pc-proj-top"><span class="pc-proj-code">${esc(p.code||'PRJ')}</span><span class="pc-status-pill is-${bucket}">${esc(bucket)}</span><span class="pc-proj-open">${open} open</span></div>
+      <div class="pc-proj-title" title="${esc(fullTitle)}">${esc(fullTitle)}</div>
+      <div class="pc-proj-ms ${msOver?'is-over':''}" title="${esc(msText)}">${esc(msText)}</div>
     </button>`;
   };
-  const projHealthHtml = projHealth.length ? `
+  const nonEmptyBuckets=buckets.map(([k,label])=>({k,label,rows:projHealth.filter(r=>r.bucket===k)})).filter(b=>b.rows.length>0);
+  const canSplit=nonEmptyBuckets.length===2 && nonEmptyBuckets.every(b=>b.rows.length<=2);
+  const projHealthHtml = `
     <section class="v95-panel" id="dash-sec-projects" aria-label="Project Health" style="margin-bottom:14px">
       <div class="v95-panel-hd" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
         <strong>Project Health</strong>
         <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="dash-manage-projects">Manage</button>
       </div>
-      ${buckets.map(([k,label])=>{
-        const rows=projHealth.filter(r=>r.bucket===k);
-        if(!rows.length)return '';
-        return `<div class="pc-proj-sec"><div class="pc-proj-sec-h">${label}<span>${rows.length}</span></div><div class="pc-proj-grid">${rows.map(card).join('')}</div></div>`;
-      }).join('')}
+      ${nonEmptyBuckets.length
+        ? `<div class="pc-proj-buckets ${canSplit?'is-split':''}">${nonEmptyBuckets.map(({label,rows})=>`<div class="pc-proj-sec"><div class="pc-proj-sec-h"><span>${label}</span><span>${rows.length}</span></div><div class="pc-proj-grid">${rows.map(card).join('')}</div></div>`).join('')}</div>`
+        : `<div class="pc-proj-empty">No active projects yet. Use Manage to create or activate a project.</div>`}
     </section>
-  ` : '';
+  `;
 
   if(_dashGen!==renderDashboard._gen)return;
 
@@ -17612,6 +17742,7 @@ window.openTaskQuickAdd=openTaskQuickAdd;
 window.closeQuickJump=closeQuickJump;
 window.clearSearchCommandDraft=clearSearchCommandDraft;
 window.parseCommandTaskDraft=parseCommandTaskDraft;
+window.PCDrafts={draftKey,saveDraft,loadDraft,clearDraft,normalizeDraftHtml,purgeLegacyAndOrphanDrafts,DRAFT_PREFIX,DRAFT_GRACE_MS};
 })();
 </script>
 </body>
