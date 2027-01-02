@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=7.6.21" />
-<script src="./vendor/tiptap-note-editor.js?v=7.6.21" defer></script>
-<script src="./vendor/cytoscape.min.js?v=7.6.21" defer></script>
-<script src="./src/ui-components.js?v=7.6.21" defer></script>
-<script src="./src/tasks-hub.js?v=7.6.21" defer></script>
-<script src="./src/project-map.js?v=7.6.21" defer></script>
-<script src="./src/table-export.js?v=7.6.21" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=7.6.21" />
-<link rel="stylesheet" href="./styles/components.css?v=7.6.21" />
+<link rel="manifest" href="./manifest.webmanifest?v=7.6.22" />
+<script src="./vendor/tiptap-note-editor.js?v=7.6.22" defer></script>
+<script src="./vendor/cytoscape.min.js?v=7.6.22" defer></script>
+<script src="./src/ui-components.js?v=7.6.22" defer></script>
+<script src="./src/tasks-hub.js?v=7.6.22" defer></script>
+<script src="./src/project-map.js?v=7.6.22" defer></script>
+<script src="./src/table-export.js?v=7.6.22" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=7.6.22" />
+<link rel="stylesheet" href="./styles/components.css?v=7.6.22" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2687,7 +2687,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:7,major:6,minor:21,build:'20270102.1245'};
+const APP_VER={significant:7,major:6,minor:22,build:'20270102.1310'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -9090,6 +9090,14 @@ async function renderWorkspace(){
 
   const rowsHost=root.querySelector('#sl-rows-host');
   paintHubListRows(rowsHost);
+  const wsAddBtn=root.querySelector('#sl-ws-add-task');
+  if(wsAddBtn)wsAddBtn.onclick=()=>{
+    openTaskQuickAdd({
+      source:'tasks-hub',
+      returnFocusEl:wsAddBtn,
+      context:{source:'tasks-hub',dueDate:now().slice(0,10),filter:S.wsItemFilter||'all',focus:S.wsView==='focus'}
+    });
+  };
   const fPanel=root.querySelector('#sl-filters-panel'),fTog=root.querySelector('#sl-filters-toggle');
   if(fTog&&fPanel){
     fTog.addEventListener('click',()=>{
@@ -17066,6 +17074,7 @@ async function renderDashboard(){
               <strong class="v95-cal-lbl">${esc(calHeading)}</strong>
               <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="v95-cal-next" aria-label="Next">›</button>
             </div>
+            <button type="button" class="pc-btn pc-btn--primary pc-icon-btn" id="v95-cal-add-task" title="Add task" aria-label="Add task" style="width:28px;height:28px;min-width:28px">${ico('plus',14)}</button>
           </div>
           <div class="v95-cal-ctrls">
             <div class="pc-float-dock v95-cal-switch">
@@ -17153,6 +17162,10 @@ async function renderDashboard(){
     saveDashReturn();
     openReminderHub();
   });
+  const calAddBtn=root.querySelector('#v95-cal-add-task');
+  if(calAddBtn)calAddBtn.onclick=()=>openTaskQuickAdd({source:'reminder-widget',returnFocusEl:calAddBtn,context:{source:'reminder-widget',dueDate:sel||todayYmd,filter:qTab||'today',focus:qTab==='today'}});
+  const qAddBtn=root.querySelector('#v95-queue-add-task');
+  if(qAddBtn)qAddBtn.onclick=()=>openTaskQuickAdd({source:'tasks-hub',returnFocusEl:qAddBtn,context:{source:'tasks-hub',dueDate:sel||todayYmd,filter:qTab||'today',focus:qTab==='today'}});
   const qRefBtn=root.querySelector('#queue-refresh-btn');
   qRefBtn?.addEventListener('click',()=>hubApi.refreshQueue(qRefBtn));
 
@@ -17582,26 +17595,6 @@ window.markdownToHtml=markdownToHtml;
 window.taskDueISO=taskDueISO;
 window.Status=Status;
 window.refreshWorkspaceData=refreshWorkspaceData;
-window.isTaskDone=isTaskDone;
-window.backfillReminderFields=backfillReminderFields;
-window.nextRecurDate=nextRecurDate;
-window.openOrDownloadAttachment=openOrDownloadAttachment;
-window.resolveAttachmentBlob=resolveAttachmentBlob;
-window.S=S;
-window.render=render;
-window.renderFlows=renderFlows;
-window.saveUI=saveUI;
-window.applyTheme=applyTheme;
-window.applyAppearance=applyAppearance;
-window.openQuickJump=openQuickJump;
-window.closeQuickJump=closeQuickJump;
-window.clearSearchCommandDraft=clearSearchCommandDraft;
-window.parseCommandTaskDraft=parseCommandTaskDraft;
-})();
-</script>
-</body>
-</html>
-paceData=refreshWorkspaceData;
 window.isTaskDone=isTaskDone;
 window.backfillReminderFields=backfillReminderFields;
 window.nextRecurDate=nextRecurDate;
