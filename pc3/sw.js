@@ -1,21 +1,17 @@
 'use strict';
 
-const CACHE_NAME = 'pocketcards-pwa-v7.6.17';
+const CACHE_NAME = 'pocketcards-pwa-v6.4.48';
 /* Runtime precache only — no design source (icon-source) or oversized 1024px asset */
-/* Asset query params MUST match index.html (?v=7.6.17) to avoid mixed shell/editor loads */
 const APP_SHELL = [
   './',
   './index.html',
-  './manifest.webmanifest?v=7.6.17',
+  './manifest.webmanifest?v=6.4.48',
   './favicon.ico',
-  './styles/tokens.css?v=7.6.17',
-  './styles/components.css?v=7.6.17',
-  './src/ui-components.js?v=7.6.17',
-  './src/tasks-hub.js?v=7.6.17',
-  './src/project-map.js?v=7.6.17',
-  './src/table-export.js?v=7.6.17',
-  './vendor/tiptap-note-editor.js?v=7.6.17',
-  './vendor/cytoscape.min.js?v=7.6.17',
+  './styles/tokens.css?v=6.4.48',
+  './styles/components.css?v=6.4.48',
+  './src/ui-components.js?v=6.4.48',
+  './src/table-export.js?v=6.4.48',
+  './vendor/tiptap-note-editor.js?v=6.4.48',
   './icons/icon-32.png',
   './icons/icon-120.png',
   './icons/icon-152.png',
@@ -78,7 +74,7 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
         }
         return res;
-      }).catch(() => caches.match(req).then((c) => c || new Response('', { status: 503, statusText: 'Offline' })))
+      }).catch(() => caches.match(req))
     );
     return;
   }
@@ -93,7 +89,7 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
         }
         return res;
-      }).catch(() => new Response('', { status: 503, statusText: 'Offline' }));
+      });
     })
   );
 });

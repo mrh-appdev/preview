@@ -1,13 +1,13 @@
 {
-  "name": "PocketCards — Workspace & Flows",
+  "name": "PocketCards — Hubs & Flows",
   "short_name": "PocketCards",
   "description": "Offline-first local workspace for actions, rich notes, and process walkthrough flows.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#4A4B9D",
-  "theme_color": "#2A3F5F",
+  "background_color": "#0F5B54",
+  "theme_color": "#0F5B54",
   "categories": ["productivity", "business", "utilities"],
   "icons": [
     {
