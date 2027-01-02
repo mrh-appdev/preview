@@ -28,7 +28,13 @@
   function withViewTransition(fn) {
     if (typeof document.startViewTransition === 'function' && !prefersReducedMotion()) {
       try {
-        return document.startViewTransition(fn);
+        var vt = document.startViewTransition(fn);
+        if (vt) {
+          if (vt.ready && vt.ready.catch) vt.ready.catch(function () {});
+          if (vt.finished && vt.finished.catch) vt.finished.catch(function () {});
+          if (vt.updateCallbackDone && vt.updateCallbackDone.catch) vt.updateCallbackDone.catch(function () {});
+        }
+        return vt;
       } catch (_) {
         return fn();
       }
@@ -234,7 +240,158 @@
     window.addEventListener('orientationchange', kick, { passive: true });
   }
 
-    global.PCUI = {
+  /* v7.6.19 — Unified Helper Dialog Shell (backdrop, Escape/Tab trap, validation, focus-return) */
+  var SVG_CLOSE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+  function openHelperDialog(opts) {
+    var o = opts || {};
+    var prevFocus = document.activeElement;
+    var m = document.getElementById(o.hostId || 'modal');
+    if (!m) return { m: null, sheet: null, close: function () {} };
+    if (typeof m._pcClose === 'function') {
+      try { m._pcClose(true); } catch (_) {}
+    }
+    var closeIco = o.closeIconHtml || SVG_CLOSE;
+    var saveLbl = o.saveLabel != null ? o.saveLabel : 'Save';
+    var cancelLbl = o.cancelLabel != null ? o.cancelLabel : 'Cancel';
+    var hideSave = !!o.hideSave;
+    m.classList.toggle('center', !!o.center);
+    m.innerHTML =
+      '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pc-modal-title" tabindex="-1">' +
+        '<div class="sheet-h">' +
+          '<h3 id="pc-modal-title">' + escHtml(o.title || '') + '</h3>' +
+          '<button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="mx" aria-label="Close">' + closeIco + '</button>' +
+        '</div>' +
+        '<div class="sheet-b">' + (o.bodyHtml || '') + '</div>' +
+        '<div class="sheet-f">' +
+          '<button type="button" class="pc-btn pc-btn--secondary" id="mc">' + escHtml(cancelLbl) + '</button>' +
+          (hideSave ? '' : '<button type="button" class="pc-btn pc-btn--primary pc-btn--lg" id="ms">' + escHtml(saveLbl) + '</button>') +
+        '</div>' +
+      '</div>';
+    m.hidden = false;
+    var sheet = m.querySelector('.sheet');
+    var saved = false;
+    var closed = false;
+    var getFocusable = function () {
+      if (!sheet) return [];
+      return [].slice.call(
+        sheet.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')
+      ).filter(function (el) { return el.offsetParent !== null || el.getClientRects().length; });
+    };
+    var restoreFocus = function () {
+      var target = o.returnFocusEl && document.contains(o.returnFocusEl) ? o.returnFocusEl : prevFocus;
+      if (target && target !== document.body && typeof target.focus === 'function' && document.contains(target) && (target.offsetParent !== null || target.getClientRects().length)) {
+        try { target.focus(); } catch (_) {}
+      }
+    };
+    var onKey = function (e) {
+      if (m.hidden || closed) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        close(false);
+        return;
+      }
+      if (e.key === 'Tab') {
+        var f = getFocusable();
+        if (!f.length) { e.preventDefault(); if (sheet) sheet.focus(); return; }
+        var first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && (document.activeElement === first || document.activeElement === sheet)) {
+          e.preventDefault(); last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault(); first.focus();
+        }
+      }
+    };
+    var close = function (silent) {
+      if (closed) return;
+      closed = true;
+      m._pcClose = null;
+      document.removeEventListener('keydown', onKey, true);
+      m.hidden = true;
+      m.classList.remove('center');
+      m.innerHTML = '';
+      if (typeof o.onCleanup === 'function') { try { o.onCleanup(); } catch (_) {} }
+      if (!silent) {
+        restoreFocus();
+        if (!saved && typeof o.onCancel === 'function') { try { o.onCancel(); } catch (_) {} }
+      }
+    };
+    m._pcClose = close;
+    document.addEventListener('keydown', onKey, true);
+    var mx = m.querySelector('#mx');
+    var mc = m.querySelector('#mc');
+    if (mx) mx.onclick = function () { close(false); };
+    if (mc) mc.onclick = function () { close(false); };
+    m.onclick = function (e) { if (e.target === m) close(false); };
+    var submitHandler = o.onSubmit || o.onSave;
+    var ms = m.querySelector('#ms');
+    if (!hideSave && ms) {
+      ms.onclick = async function () {
+        if (typeof o.validate === 'function') {
+          var v = o.validate(m);
+          if (v === false || typeof v === 'string' || (v && typeof v === 'object' && v.ok === false)) {
+            var msg = typeof v === 'string' ? v : (v && v.message ? v.message : '');
+            var errSel = (v && v.errorSelector) || o.errorSelector;
+            if (errSel) {
+              var errEl = m.querySelector(errSel);
+              if (errEl) errEl.textContent = msg;
+            }
+            if (msg && typeof o.onValidationError === 'function') {
+              try { o.onValidationError(msg); } catch (_) {}
+            }
+            var focusSel = (v && v.focusSelector) || o.initialFocus;
+            if (focusSel) {
+              var fel = m.querySelector(focusSel);
+              if (fel && typeof fel.focus === 'function') fel.focus();
+            }
+            return;
+          }
+          if (o.errorSelector) {
+            var clrEl = m.querySelector(o.errorSelector);
+            if (clrEl) clrEl.textContent = '';
+          }
+        }
+        var markAndClose = function () { saved = true; close(false); };
+        if (typeof submitHandler === 'function') await submitHandler(m, markAndClose);
+        else markAndClose();
+      };
+    }
+    var shHead = sheet ? sheet.querySelector('.sheet-h') : null;
+    if (shHead && o.enableSwipeDismiss) {
+      var sx = 0, sy = 0, dy = 0, tracking = false;
+      var resetSwipe = function () { if (sheet) sheet.style.transform = ''; dy = 0; tracking = false; };
+      shHead.addEventListener('touchstart', function (ev) {
+        if (ev.touches.length !== 1 || (ev.target.closest && ev.target.closest('button,input,select,a'))) return;
+        var bodyEl = sheet.querySelector('.sheet-b');
+        if (bodyEl && bodyEl.scrollTop > 0) return;
+        sx = ev.touches[0].clientX; sy = ev.touches[0].clientY; dy = 0; tracking = true;
+      }, { passive: true });
+      shHead.addEventListener('touchmove', function (ev) {
+        if (!tracking || ev.touches.length !== 1) return;
+        var cdy = ev.touches[0].clientY - sy, cdx = Math.abs(ev.touches[0].clientX - sx);
+        if (cdy > 12 && cdy > cdx * 1.5) { dy = cdy; sheet.style.transform = 'translateY(' + Math.min(dy, 140) + 'px)'; }
+        else if (cdx > 16 && cdx > cdy) { resetSwipe(); }
+      }, { passive: true });
+      shHead.addEventListener('touchend', function () { var ok = tracking && dy >= 72; resetSwipe(); if (ok) close(false); }, { passive: true });
+      shHead.addEventListener('touchcancel', resetSwipe, { passive: true });
+    }
+    if (typeof o.onOpen === 'function') { try { o.onOpen(m, sheet); } catch (_) {} }
+    requestAnimationFrame(function () {
+      if (closed || m.hidden) return;
+      var initEl = o.initialFocus ? m.querySelector(o.initialFocus) : null;
+      if (initEl && typeof initEl.focus === 'function') {
+        initEl.focus();
+        if (o.selectInitial && typeof initEl.select === 'function') { try { initEl.select(); } catch (_) {} }
+        return;
+      }
+      var f = getFocusable().filter(function (el) { return el.id !== 'mx'; });
+      var target = f[0] || sheet;
+      if (target && typeof target.focus === 'function') target.focus();
+    });
+    return { m: m, sheet: sheet, close: function () { close(false); } };
+  }
+
+  global.PCUI = {
     escHtml: escHtml,
     isLowEndDevice: isLowEndDevice,
     applyDeviceCapabilities: applyDeviceCapabilities,
@@ -252,6 +409,7 @@
     getUiSetOverride: getUiSetOverride,
     setUiSetOverride: setUiSetOverride,
     syncUiSet: syncUiSet,
-    bindUiSetSync: bindUiSetSync
+    bindUiSetSync: bindUiSetSync,
+    openHelperDialog: openHelperDialog
   };
 })(window);
