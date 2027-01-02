@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=7.6.18" />
-<script src="./vendor/tiptap-note-editor.js?v=7.6.18" defer></script>
-<script src="./vendor/cytoscape.min.js?v=7.6.18" defer></script>
-<script src="./src/ui-components.js?v=7.6.18" defer></script>
-<script src="./src/tasks-hub.js?v=7.6.18" defer></script>
-<script src="./src/project-map.js?v=7.6.18" defer></script>
-<script src="./src/table-export.js?v=7.6.18" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=7.6.18" />
-<link rel="stylesheet" href="./styles/components.css?v=7.6.18" />
+<link rel="manifest" href="./manifest.webmanifest?v=7.6.19" />
+<script src="./vendor/tiptap-note-editor.js?v=7.6.19" defer></script>
+<script src="./vendor/cytoscape.min.js?v=7.6.19" defer></script>
+<script src="./src/ui-components.js?v=7.6.19" defer></script>
+<script src="./src/tasks-hub.js?v=7.6.19" defer></script>
+<script src="./src/project-map.js?v=7.6.19" defer></script>
+<script src="./src/table-export.js?v=7.6.19" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=7.6.19" />
+<link rel="stylesheet" href="./styles/components.css?v=7.6.19" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2688,7 +2688,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:7,major:6,minor:18,build:'20270102.0434'};
+const APP_VER={significant:7,major:6,minor:19,build:'20270102.0805'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -5224,60 +5224,31 @@ async function refreshFlow(targetDiagId){
   }
 }
 
-function openModal(title,body,{onSave,onCancel,saveLabel='Save',cancelLabel='Cancel',hideSave=false,center=false}={}){
-  const prevFocus=document.activeElement;
-  const m=document.getElementById('modal');
-  m.classList.toggle('center',!!center);
-  m.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pc-modal-title" tabindex="-1"><div class="sheet-h"><h3 id="pc-modal-title">${esc(title)}</h3><button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="mx" aria-label="Close">${ico('x',16)}</button></div><div class="sheet-b">${body}</div><div class="sheet-f"><button type="button" class="pc-btn pc-btn--secondary" id="mc">${esc(cancelLabel||'Cancel')}</button>${hideSave?'':`<button type="button" class="pc-btn pc-btn--primary pc-btn--lg" id="ms">${esc(saveLabel)}</button>`}</div></div>`;
-  m.hidden=false;
-  const sheet=m.querySelector('.sheet');
-  let saved=false;
-  const getFocusable=()=>[...sheet.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el=>el.offsetParent!==null||el.getClientRects().length);
-  const onKey=e=>{
-    if(m.hidden)return;
-    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();return}
-    if(e.key==='Tab'){
-      const f=getFocusable();
-      if(!f.length){e.preventDefault();sheet.focus();return}
-      const first=f[0],last=f[f.length-1];
-      if(e.shiftKey&&(document.activeElement===first||document.activeElement===sheet)){e.preventDefault();last.focus()}
-      else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
-    }
-  };
-  const close=()=>{
-    document.removeEventListener('keydown',onKey,true);
-    m.hidden=true;m.classList.remove('center');m.innerHTML='';
-    if(typeof clearMobileDrawerBackdrops==='function')clearMobileDrawerBackdrops();
-    if(prevFocus&&prevFocus!==document.body&&typeof prevFocus.focus==='function'&&document.contains(prevFocus)&&(prevFocus.offsetParent!==null||prevFocus.getClientRects().length))try{prevFocus.focus()}catch(_){}
-    if(!saved&&typeof onCancel==='function')try{onCancel()}catch(_){}
-  };
-  document.addEventListener('keydown',onKey,true);
-  m.querySelector('#mx').onclick=close;m.querySelector('#mc').onclick=close;m.onclick=e=>{if(e.target===m)close()};
-  if(!hideSave)m.querySelector('#ms').onclick=async()=>{if(onSave)await onSave(m,()=>{saved=true;close()});else{saved=true;close()}};
-  const shHead=sheet?.querySelector('.sheet-h');
-  if(shHead&&isMobile()){
-    let sx=0,sy=0,dy=0,tracking=false;
-    const reset=()=>{sheet.style.transform='';dy=0;tracking=false};
-    shHead.addEventListener('touchstart',ev=>{
-      if(ev.touches.length!==1||ev.target.closest('button,input,select,a'))return;
-      const bodyEl=sheet.querySelector('.sheet-b');
-      if(bodyEl&&bodyEl.scrollTop>0)return;
-      sx=ev.touches[0].clientX;sy=ev.touches[0].clientY;dy=0;tracking=true;
-    },{passive:true});
-    shHead.addEventListener('touchmove',ev=>{
-      if(!tracking||ev.touches.length!==1)return;
-      const cdy=ev.touches[0].clientY-sy,cdx=Math.abs(ev.touches[0].clientX-sx);
-      if(cdy>12&&cdy>cdx*1.5){dy=cdy;sheet.style.transform=`translateY(${Math.min(dy,140)}px)`}
-      else if(cdx>16&&cdx>cdy){reset()}
-    },{passive:true});
-    shHead.addEventListener('touchend',()=>{const ok=tracking&&dy>=72;reset();if(ok)close()},{passive:true});
-    shHead.addEventListener('touchcancel',reset,{passive:true});
+function openModal(title,body,{onSave,onCancel,saveLabel='Save',cancelLabel='Cancel',hideSave=false,center=false,returnFocusEl=null,initialFocus=null,selectInitial=false,validate=null,errorSelector=null,onValidationError=null}={}){
+  if(window.PCUI&&typeof window.PCUI.openHelperDialog==='function'){
+    const dlg=window.PCUI.openHelperDialog({
+      hostId:'modal',
+      title,
+      bodyHtml:body,
+      saveLabel,
+      cancelLabel,
+      hideSave,
+      center,
+      closeIconHtml:ico('x',16),
+      returnFocusEl,
+      initialFocus,
+      selectInitial,
+      validate,
+      errorSelector,
+      onValidationError:onValidationError||(msg=>{if(msg&&!errorSelector)toast(msg)}),
+      onCleanup:()=>{if(typeof clearMobileDrawerBackdrops==='function')clearMobileDrawerBackdrops()},
+      onSubmit:onSave,
+      onCancel,
+      enableSwipeDismiss:isMobile()
+    });
+    return{m:dlg.m,close:dlg.close};
   }
-  requestAnimationFrame(()=>{
-    const f=getFocusable().filter(el=>el.id!=='mx');
-    (f[0]||sheet).focus();
-  });
-  return{m,close};
+  return{m:document.getElementById('modal'),close:()=>{}};
 }
 function confirmAction(title,message,onConfirm,saveLabel='Delete'){
   const{m}=openModal(title,`<p style="font-size:13px;color:var(--text2);line-height:1.5">${message}</p>`,{
@@ -5291,24 +5262,38 @@ function confirmAction(title,message,onConfirm,saveLabel='Delete'){
 function openNewProjectCenterModal(opts={}){
   const stages=S.settings.defaultMilestoneStages?.length?S.settings.defaultMilestoneStages:['Engagement','Planning','Fieldwork','Reporting'];
   const defTitle=String(opts.defaultTitle||'').trim();
-  const{m}=openModal('New Project',`
-    <div class="field"><label>Project Code</label><input class="inp" id="cp-code" placeholder="e.g. 2026-FIN-01"/></div>
-    <div class="field"><label>Project Name</label><input class="inp" id="cp-title" value="${esc(defTitle)}" placeholder="Project name"/></div>
+  openModal('New Project',`
+    <div class="field"><label for="cp-code">Project Code</label><input class="inp" id="cp-code" placeholder="e.g. 2026-FIN-01"/></div>
+    <div class="field"><label for="cp-title">Project Name</label><input class="inp" id="cp-title" value="${esc(defTitle)}" placeholder="Project name"/><div id="cp-err" style="color:var(--red);font-size:12px;margin-top:4px;min-height:16px"></div></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-      <div class="field"><label>Target Date</label><input type="date" class="inp" id="cp-target" value="${dayOff(30)}"/></div>
-      <div class="field"><label>Status</label><select class="sel" id="cp-status"><option value="active">Active</option><option value="not-started">Not Started</option><option value="on-hold">On hold</option><option value="closed">Closed</option></select></div>
+      <div class="field"><label for="cp-target">Target Date</label><input type="date" class="inp" id="cp-target" value="${dayOff(30)}"/></div>
+      <div class="field"><label for="cp-status">Status</label><select class="sel" id="cp-status"><option value="active">Active</option><option value="not-started">Not Started</option><option value="on-hold">On hold</option><option value="closed">Closed</option></select></div>
     </div>
     <div class="field"><label>Milestone Stages</label><div style="display:flex;flex-wrap:wrap;gap:6px">${stages.map(s=>`<span class="pill pill-b">${esc(s)}</span>`).join('')}</div></div>
-  `,{center:true,saveLabel:'Create Project',onCancel:()=>{try{opts.returnFocusEl?.focus?.()}catch(_){}},onSave:async(modal,cl)=>{
-    const code=modal.querySelector('#cp-code').value.trim(),title=modal.querySelector('#cp-title').value.trim();
-    if(!code||!title){toast('Project code and name required');return}
-    const targetDate=modal.querySelector('#cp-target').value;
-    const status=modal.querySelector('#cp-status').value;
-    const p={id:uid('proj'),code,title,status,targetDate,milestones:defaultMilestones()};
-    await dbPut('projects',p);
-    await refreshProjects();S.project=p;S.wsProj=p.id;await saveUI();await refreshWorkspaceData();await refreshFlow();cl();render();toast('Project created');
-  }});
-  setTimeout(()=>{m?.querySelector(defTitle?'#cp-code':'#cp-code')?.focus?.()},30);
+  `,{
+    center:true,
+    saveLabel:'Create Project',
+    initialFocus:'#cp-code',
+    returnFocusEl:opts.returnFocusEl||null,
+    errorSelector:'#cp-err',
+    validate:(modal)=>{
+      const code=(modal.querySelector('#cp-code')?.value||'').trim();
+      const title=(modal.querySelector('#cp-title')?.value||'').trim();
+      if(!code||!title){
+        toast('Project code and name required');
+        return{ok:false,message:'Project code and name are required',focusSelector:!code?'#cp-code':'#cp-title'};
+      }
+      return true;
+    },
+    onSave:async(modal,cl)=>{
+      const code=modal.querySelector('#cp-code').value.trim(),title=modal.querySelector('#cp-title').value.trim();
+      const targetDate=modal.querySelector('#cp-target').value;
+      const status=modal.querySelector('#cp-status').value;
+      const p={id:uid('proj'),code,title,status,targetDate,milestones:defaultMilestones()};
+      await dbPut('projects',p);
+      await refreshProjects();S.project=p;S.wsProj=p.id;await saveUI();await refreshWorkspaceData();await refreshFlow();cl();render();toast('Project created');
+    }
+  });
 }
 function openCreateFlowModal(opts={}){
   const projs=S.projects||[];
@@ -5316,30 +5301,39 @@ function openCreateFlowModal(opts={}){
   const targetProj=(opts.projectId?projs.find(p=>p.id===opts.projectId):null)||(S.railTreeOpen?projs.find(p=>p.id===S.railTreeOpen):null)||S.project||projs[0];
   const existing=(S._diagsBlCache||S.diagrams||[]).filter(d=>d.projectId===targetProj.id);
   const defTitle=String(opts.defaultTitle||'').trim()||('Walkthrough '+(existing.length+1));
-  const{m}=openModal('New Flow',`
+  openModal('New Flow',`
     <div class="field"><label for="cf-title">Flow Name</label><input class="inp" id="cf-title" value="${esc(defTitle)}" placeholder="e.g. Order-to-Cash Walkthrough"/><div id="cf-err" style="color:var(--red);font-size:12px;margin-top:4px;min-height:16px"></div></div>
     <div class="field"><label for="cf-proj">Project</label><select class="sel" id="cf-proj">${projs.map(p=>`<option value="${esc(p.id)}" ${p.id===targetProj.id?'selected':''}>${esc(p.code)} — ${esc(p.title)}</option>`).join('')}</select></div>
-  `,{center:true,saveLabel:'Create Flow',onCancel:()=>{try{opts.returnFocusEl?.focus?.()}catch(_){}},onSave:async(modal,cl)=>{
-    const inp=modal.querySelector('#cf-title');
-    const errEl=modal.querySelector('#cf-err');
-    const title=(inp?.value||'').trim();
-    if(!title){if(errEl)errEl.textContent='Flow name is required';inp?.focus();return}
-    const pid=modal.querySelector('#cf-proj')?.value||targetProj.id;
-    const proj=projs.find(p=>p.id===pid)||targetProj;
-    const d={id:uid('flow'),projectId:proj.id,title,locked:true,viewport:{panX:40,panY:40,zoom:1}};
-    await dbPut('diagrams',d);
-    await dbPut('layers',{id:uid('layer'),diagramId:d.id,projectId:proj.id,name:'Main process',visible:true,order:0});
-    await dbPut('layers',{id:uid('layer'),diagramId:d.id,projectId:proj.id,name:'Ink / Sketch',visible:true,order:1,isInkLayer:true});
-    S.project=proj;S.wsProj=proj.id;S.module='flows';
-    S._diagsBlCache=await dbAll('diagrams');
-    await refreshFlow(d.id);
-    await refreshSnapshots();
-    await saveUI();
-    cl();
-    render();
-    toast('Flow created');
-  }});
-  setTimeout(()=>{const inp=m?.querySelector('#cf-title');if(inp){inp.focus();try{inp.select()}catch(_){}}},30);
+  `,{
+    center:true,
+    saveLabel:'Create Flow',
+    initialFocus:'#cf-title',
+    selectInitial:true,
+    returnFocusEl:opts.returnFocusEl||null,
+    errorSelector:'#cf-err',
+    validate:(modal)=>{
+      const title=(modal.querySelector('#cf-title')?.value||'').trim();
+      if(!title)return{ok:false,message:'Flow name is required',focusSelector:'#cf-title'};
+      return true;
+    },
+    onSave:async(modal,cl)=>{
+      const title=(modal.querySelector('#cf-title')?.value||'').trim();
+      const pid=modal.querySelector('#cf-proj')?.value||targetProj.id;
+      const proj=projs.find(p=>p.id===pid)||targetProj;
+      const d={id:uid('flow'),projectId:proj.id,title,locked:true,viewport:{panX:40,panY:40,zoom:1}};
+      await dbPut('diagrams',d);
+      await dbPut('layers',{id:uid('layer'),diagramId:d.id,projectId:proj.id,name:'Main process',visible:true,order:0});
+      await dbPut('layers',{id:uid('layer'),diagramId:d.id,projectId:proj.id,name:'Ink / Sketch',visible:true,order:1,isInkLayer:true});
+      S.project=proj;S.wsProj=proj.id;S.module='flows';
+      S._diagsBlCache=await dbAll('diagrams');
+      await refreshFlow(d.id);
+      await refreshSnapshots();
+      await saveUI();
+      cl();
+      render();
+      toast('Flow created');
+    }
+  });
 }
 function showLock(mode='enter',onVerified=null){
   const el=document.getElementById('lock-screen');el.hidden=false;
@@ -5891,8 +5885,9 @@ function loadPersistedSearchDraft(){
     const rawText=typeof d.rawText==='string'?d.rawText:'';
     const overrides=(d.overrides&&typeof d.overrides==='object'&&!Array.isArray(d.overrides))?d.overrides:{};
     const context=(d.context&&typeof d.context==='object')?d.context:null;
+    const lastParsed=(d.lastParsed&&typeof d.lastParsed==='object'&&!Array.isArray(d.lastParsed))?d.lastParsed:{};
     const dirty=!!(rawText.trim()||Object.keys(overrides).length||chips.length);
-    return{active:chips.length>0,chips,rawText,overrides,context,lastParsed:{},dirty,updatedAt:Number(d.updatedAt)||Date.now()};
+    return{active:chips.length>0,chips,rawText,overrides,context,lastParsed,dirty,updatedAt:Number(d.updatedAt)||Date.now()};
   }catch(_){return emptySearchCommandDraft()}
 }
 S.searchCommandDraft=loadPersistedSearchDraft();
@@ -5924,7 +5919,7 @@ function saveSearchCommandDraft(){
   try{
     if(d.dirty){
       sessionStorage.setItem(CMD_DRAFT_KEY,JSON.stringify({
-        active:d.active,chips:d.chips,rawText:d.rawText,overrides:d.overrides,context:d.context,dirty:d.dirty,updatedAt:d.updatedAt
+        active:d.active,chips:d.chips,rawText:d.rawText,overrides:d.overrides,context:d.context,lastParsed:d.lastParsed||{},dirty:d.dirty,updatedAt:d.updatedAt
       }));
     }else{
       sessionStorage.removeItem(CMD_DRAFT_KEY);
@@ -6240,9 +6235,16 @@ async function openQuickJump(opts={}){
             back.appendChild(pop);
             const r=liveBtn.getBoundingClientRect();
             const popW=pop.offsetWidth||160;
-            const left=Math.max(8,Math.min(window.innerWidth-popW-8,r.left));
+            const popH=pop.offsetHeight||156;
+            const railEl=document.querySelector('.pane.on .sl-side');
+            const railR=(window.innerWidth>=768&&railEl&&getComputedStyle(railEl).display!=='none')?railEl.getBoundingClientRect():null;
+            const minLeft=(railR&&railR.width>0&&railR.width<=120)?Math.max(8,Math.ceil(railR.right)+8):8;
+            const maxLeft=Math.max(minLeft,window.innerWidth-popW-8);
+            const left=Math.max(minLeft,Math.min(maxLeft,r.left));
+            let top=r.bottom+6;
+            if(top+popH>window.innerHeight-8)top=Math.max(8,r.top-popH-6);
             pop.style.left=left+'px';
-            pop.style.top=(r.bottom+6)+'px';
+            pop.style.top=top+'px';
             pop.querySelectorAll('[data-copt-verb]').forEach(o=>o.onclick=ev=>{
               ev.stopPropagation();
               if(o.dataset.coptVerb==='remove'){
@@ -16219,6 +16221,12 @@ function syncChrome(){
         plusMenu.hidden=true;
         setExpanded(false);
       };
+      const CREATE_MENU_DISPATCH={
+        task:(triggerEl)=>openQuickJump({seed:['create','task'],source:'create-menu',returnFocusEl:triggerEl}),
+        note:async()=>{await flushAllHostEditors();S.module='workspace';await quickCreateNote({title:'',isNote:true})},
+        flow:(triggerEl)=>openCreateFlowModal({returnFocusEl:triggerEl}),
+        project:(triggerEl)=>openNewProjectCenterModal({returnFocusEl:triggerEl})
+      };
       const openPlusMenu=(focusFirst)=>{
         plusMenu.innerHTML=`
           <button type="button" class="pc-menu-item" role="menuitem" data-pact="task">
@@ -16242,18 +16250,8 @@ function syncChrome(){
           btn.onclick=async ev=>{
             ev.stopPropagation();
             closePlusMenu();
-            const act=btn.dataset.pact;
-            if(act==='task'){
-              openQuickJump({seed:['create','task'],source:'create-menu',returnFocusEl:plusMain});
-            }else if(act==='note'){
-              await flushAllHostEditors();
-              S.module='workspace';
-              await quickCreateNote({title:'',isNote:true});
-            }else if(act==='flow'){
-              openCreateFlowModal({returnFocusEl:plusMain});
-            }else if(act==='project'){
-              openNewProjectCenterModal({returnFocusEl:plusMain});
-            }
+            const handler=CREATE_MENU_DISPATCH[btn.dataset.pact];
+            if(handler)await handler(plusMain);
           };
         });
         plusMenu.hidden=false;
