@@ -31,46 +31,6 @@ import Youtube from '@tiptap/extension-youtube';
 import { PluginKey } from '@tiptap/pm/state';
 import Suggestion from '@tiptap/suggestion';
 
-
-function migrateLegacyNoteTasksHtml(html) {
-  if (typeof html !== 'string' || !html || html.indexOf('note-task') < 0) return html;
-  try {
-    if (typeof DOMParser === 'undefined') return html;
-    const doc = new DOMParser().parseFromString(`<div id="pc-mig-root">${html}</div>`, 'text/html');
-    const root = doc.getElementById('pc-mig-root');
-    if (!root) return html;
-    const tasks = [...root.querySelectorAll('div.note-task')];
-    if (!tasks.length) return html;
-    tasks.forEach((div) => {
-      const checked = !!(div.querySelector('input[type="checkbox"]')?.checked || div.classList.contains('done'));
-      const textEl = div.querySelector('.nt-text') || div.querySelector('span') || div;
-      const text = (textEl.textContent || '').trim() || 'Untitled action';
-      const ul = doc.createElement('ul');
-      ul.setAttribute('data-type', 'taskList');
-      ul.className = 'note-task-list';
-      const li = doc.createElement('li');
-      li.setAttribute('data-type', 'taskItem');
-      li.setAttribute('data-checked', checked ? 'true' : 'false');
-      li.className = 'note-task';
-      const label = doc.createElement('label');
-      const inp = doc.createElement('input');
-      inp.type = 'checkbox';
-      if (checked) inp.checked = true;
-      label.appendChild(inp);
-      label.appendChild(doc.createElement('span'));
-      const content = doc.createElement('div');
-      content.textContent = text;
-      li.appendChild(label);
-      li.appendChild(content);
-      ul.appendChild(li);
-      div.replaceWith(ul);
-    });
-    return root.innerHTML;
-  } catch (_) {
-    return html;
-  }
-}
-
 function atomInline(name, tagClass, attrsSpec, renderLabel) {
   return Node.create({
     name,
@@ -176,8 +136,7 @@ const SLASH_ITEMS = [
   { title: 'Table', cmd: 'table', desc: '3×3 table', cat: 'Blocks' },
   { title: 'Divider', cmd: 'line', desc: 'Horizontal rule', cat: 'Blocks' },
   { title: 'Flow step', cmd: 'step', desc: 'Link flow step', cat: 'Links', host: true },
-  { title: 'Note link', cmd: 'note', desc: 'Link another note', cat: 'Links', host: true },
-  { title: 'Promote to Task', cmd: 'promote', desc: 'Promote checklist item to task', cat: 'Links', host: true }
+  { title: 'Note link', cmd: 'note', desc: 'Link another note', cat: 'Links', host: true }
 ];
 
 function applyLocalSlash(editor, cmd) {
@@ -473,7 +432,7 @@ function createNoteEditor(element, options = {}) {
         return 'json';
       }
       if (typeof payload === 'string' && payload.trim()) {
-        editor.commands.setContent(migrateLegacyNoteTasksHtml(payload), false);
+        editor.commands.setContent(payload, false);
         return 'html';
       }
       editor.commands.setContent({ type: 'doc', content: [{ type: 'paragraph' }] }, false);
