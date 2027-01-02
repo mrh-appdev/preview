@@ -5820,6 +5820,58 @@ html[data-theme="dark"] .upd-bar {
   color: var(--pc-ink-2);
 }
 
+/* Mobile note header hierarchy: clean Row B baseline & Row C single-row meta/actions */
+@media (max-width: 767px) {
+  .sl-det-title-row {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .sl-det-title-row .sl-chk,
+  .sl-det-title-row .note-emoji-btn {
+    flex: 0 0 auto;
+    margin-top: 0;
+  }
+  .sl-det-title-row .sl-det-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sl-chips.dt-meta-primary {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+  }
+  .sl-chips.dt-meta-primary .dt-meta-left {
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .sl-chips.dt-meta-primary .dt-meta-right.dt-meta-actions {
+    flex: 0 0 auto;
+    flex-shrink: 0;
+  }
+}
 
-
-
+/* Mobile Project file-tree bottom sheet */
+.pc-proj-tree-sheet-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.pc-proj-tree-sheet-list {
+  max-height: min(62dvh, 480px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-bottom: 8px;
+}
