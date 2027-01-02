@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=7.6.23" />
-<script src="./vendor/tiptap-note-editor.js?v=7.6.23" defer></script>
-<script src="./vendor/cytoscape.min.js?v=7.6.23" defer></script>
-<script src="./src/ui-components.js?v=7.6.23" defer></script>
-<script src="./src/tasks-hub.js?v=7.6.23" defer></script>
-<script src="./src/project-map.js?v=7.6.23" defer></script>
-<script src="./src/table-export.js?v=7.6.23" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=7.6.23" />
-<link rel="stylesheet" href="./styles/components.css?v=7.6.23" />
+<link rel="manifest" href="./manifest.webmanifest?v=7.6.24" />
+<script src="./vendor/tiptap-note-editor.js?v=7.6.24" defer></script>
+<script src="./vendor/cytoscape.min.js?v=7.6.24" defer></script>
+<script src="./src/ui-components.js?v=7.6.24" defer></script>
+<script src="./src/tasks-hub.js?v=7.6.24" defer></script>
+<script src="./src/project-map.js?v=7.6.24" defer></script>
+<script src="./src/table-export.js?v=7.6.24" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=7.6.24" />
+<link rel="stylesheet" href="./styles/components.css?v=7.6.24" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2803,7 +2803,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:7,major:6,minor:23,build:'20270102.1342'};
+const APP_VER={significant:7,major:6,minor:24,build:'20270102.1439'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -3545,10 +3545,29 @@ const RemHub={
 function scheduleReminderScan(force){RemHub.scan({force:!!force,reason:force?'force':'manual'})}
 window.RemHub=RemHub;
 
+function sortTasksDueAsc(a,b){
+  const cmp=window.PCTasksHub?.compareTasksByDueDateAsc||window.compareTasksByDueDateAsc;
+  if(typeof cmp==='function')return cmp(a,b);
+  const parseLocal=raw=>{
+    if(!raw)return Infinity;
+    const m=String(raw).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if(m){const dt=new Date(+m[1],+m[2]-1,+m[3]);return(dt.getFullYear()===+m[1]&&dt.getMonth()===+m[2]-1&&dt.getDate()===+m[3])?dt.getTime():Infinity}
+    const p=new Date(raw);return isNaN(p.getTime())?Infinity:new Date(p.getFullYear(),p.getMonth(),p.getDate()).getTime();
+  };
+  const ta=(a&&a.task)||a||{},tb=(b&&b.task)||b||{};
+  const ma=parseLocal(ta.fields?.dueDate||ta.followUpAt||a?.follow||a?.due||'');
+  const mb=parseLocal(tb.fields?.dueDate||tb.followUpAt||b?.follow||b?.due||'');
+  if(ma!==mb)return ma<mb?-1:1;
+  const tma=String(ta.fields?.dueTime||'99:99').slice(0,5),tmb=String(tb.fields?.dueTime||'99:99').slice(0,5);
+  if(tma!==tmb)return tma.localeCompare(tmb);
+  const ca=ta.createdAt?String(ta.createdAt):'9999-99-99T99:99:99Z',cb=tb.createdAt?String(tb.createdAt):'9999-99-99T99:99:99Z';
+  if(ca!==cb)return ca.localeCompare(cb);
+  return String(ta.id||'').localeCompare(String(tb.id||''));
+}
 function tasksDueWithin(days,taskList){
   const nowD=new Date();nowD.setHours(0,0,0,0);const end=new Date(nowD);end.setDate(end.getDate()+days);const items=[];
   for(const t of(taskList||[])){const due=t.fields?.dueDate||'';if(!due)continue;const d=new Date(due.slice(0,10)+'T00:00:00');const done=isTaskDone(t);const overdue=d<nowD&&!done;const soon=d>=nowD&&d<=end;if(overdue||soon)items.push({task:t,due:due.slice(0,10),overdue,done})}
-  return items.sort((a,b)=>a.due.localeCompare(b.due)||(a.task.title||'').localeCompare(b.task.title||''));
+  return items.sort(sortTasksDueAsc);
 }
 
 function isTaskStarted(t){
@@ -4026,14 +4045,14 @@ function openHubTriageDock(taskId,opts={}){
 }
 
 async function openReminderHub(){
-  const hubApi=ensureTasksHubInit()||{compareByDue:(a,b)=>0,renderTimelineHtml:()=>'',refreshQueue:()=>{}};
+  const hubApi=ensureTasksHubInit()||{compareTasksByDueDateAsc:sortTasksDueAsc,compareByDue:sortTasksDueAsc,renderTimelineHtml:()=>'',refreshQueue:()=>{}};
   const summary=await getHomeSummary(S.allTasks);
   const groups=summary.groups;
   const rhTab=getRemHubTab();
   const total=summary.total;
   const folds=getRemHubFolds();
   const isFolded=(key,def)=>Object.prototype.hasOwnProperty.call(folds,key)?!!folds[key]:def;
-  const sortList=arr=>[...arr].sort(hubApi.compareByDue);
+  const sortList=arr=>[...arr].sort(hubApi.compareTasksByDueDateAsc||hubApi.compareByDue||sortTasksDueAsc);
 
   const renderTimelineRows=(list,rowOpts={})=>hubApi.renderTimelineHtml(list,(entry,idx)=>hubRowHtml(entry,{...rowOpts,index:idx}));
 
@@ -8010,7 +8029,7 @@ function getFilteredHubItems(){
     if(S.itemSort==='updatedAt')return String(b.updatedAt||'').localeCompare(String(a.updatedAt||''));
     if(S.itemSort==='createdAt')return String(b.createdAt||'').localeCompare(String(a.createdAt||''));
     if(S.itemSort==='author')return String(a.author||'User').localeCompare(String(b.author||'User'));
-    return (taskEffectiveDueDate(a)||'9999').localeCompare(taskEffectiveDueDate(b)||'9999')||String(b.updatedAt||'').localeCompare(String(a.updatedAt||''));
+    return sortTasksDueAsc(a,b);
   });
 
   const HUB_SUB_COLLAPSE_KEY='pc_hub_sub_collapsed_v1';
@@ -8627,7 +8646,7 @@ function renderRailColumn(root){
           const groups=reminderGroups(list).map(([t,arr])=>[t==='Remaining'?'Unscheduled':t,arr]);
           return groups.map(([title,items])=>{
             if(!items.length)return '';
-            const sorted=[...items].sort((a,b)=>(due(a)||'9999').localeCompare(due(b)||'9999')||String(a.title||'').localeCompare(String(b.title||'')));
+            const sorted=[...items].sort(sortTasksDueAsc);
             const body=api&&api.renderTimelineHtml
               ? api.renderTimelineHtml(sorted.map(t=>({task:t})),(entry,idx)=>card(entry.task,idx),{includeNow:title==='Today',stacked:true})
               : sorted.slice(0,30).map(card).join('');
@@ -8635,7 +8654,7 @@ function renderRailColumn(root){
           }).join('')||`<div class="pc-tree-empty">${esc(emptyMsgs.all)}</div>`;
         }
         if(!list.length)return `<div class="pc-tree-empty">${esc(emptyMsgs[f]||'Nothing here')}</div>`;
-        const sorted=[...list].sort((a,b)=>(due(a)||'9999').localeCompare(due(b)||'9999')||String(a.title||'').localeCompare(String(b.title||'')));
+        const sorted=[...list].sort(sortTasksDueAsc);
         const showNow=(f==='today'&&selDay===td);
         const body=api&&api.renderTimelineHtml
           ? api.renderTimelineHtml(sorted.map(t=>({task:t})),(entry,idx)=>card(entry.task,idx),{includeNow:showNow,stacked:true})
@@ -9151,7 +9170,7 @@ async function renderWorkspace(){
             <option value="closed" ${(S.wsProj==='all'||S.wsProj==='projects')&&ps==='closed'?'selected':''}>Project: Done</option>
           </select>
           <select class="sel sl-f-sel" id="sl-sort" title="Sort">
-            <option value="dueDate" ${S.itemSort==='dueDate'?'selected':''}>Sort: Due</option>
+            <option value="dueDate" ${S.itemSort==='dueDate'?'selected':''}>Sort: Due (oldest first)</option>
             <option value="updatedAt" ${S.itemSort==='updatedAt'?'selected':''}>Sort: Modified</option>
             <option value="createdAt" ${S.itemSort==='createdAt'?'selected':''}>Sort: Created</option>
             <option value="author" ${S.itemSort==='author'?'selected':''}>Sort: User</option>
@@ -10570,7 +10589,9 @@ async function renderDetailPane(host,optTaskId){
   const owners=parseOwners(task.fields?.owner);
   const curStatusKey=Status.normalize(task.fields?.status||'01. Todo');
   const isFs=host.id==='dt-popout-host';
+  const isTaskNote=!task.isNote;
   host.setAttribute('data-editor-mode',isFs?'fullscreen':'inline');
+  host.setAttribute('data-task-note',isTaskNote?'true':'false');
   const isReadOnly=false; /* split-screen removed — detail is always editable */
   const taskProj=task.projectId?S.projects.find(p=>p.id===task.projectId):null;
 
@@ -10581,7 +10602,7 @@ async function renderDetailPane(host,optTaskId){
         : `<button type="button" class="pc-btn pc-btn--ghost pc-btn--sm sl-det-back" id="dt-back" title="${S.returnTo?.module==='dashboard'?'Back to Home':'Back to Workspace'}" style="display:inline-flex">${ico('chevL',15)}<span class="sl-det-back-lbl">${S.returnTo?.module==='dashboard'?'Home':'Workspace'}</span></button>`}
       ${src==='flows'?`<button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="dt-jump">${ico('flow',14)} Flow Step ↗</button>`:''}
       ${task.parentTaskId?`<button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="dt-parent" title="Jump to parent note">${ico('note',14)} Parent Note ↗</button>`:''}
-      ${host.id==='sl-detail'?`<button type="button" class="fn-btn" id="dt-popout" title="Edit in Full Screen" aria-label="Edit in Full Screen">${ico('extWin',15)}</button>`:''}
+      ${host.id==='sl-detail'?`<button type="button" class="fn-btn task-note-fullscreen-btn" id="dt-popout" data-action="fullscreen-note" title="Edit in Full Screen" aria-label="Edit in Full Screen"${isTaskNote?' hidden aria-hidden="true" tabindex="-1"':''}>${ico('extWin',15)}</button>`:''}
             <div class="fn-group" style="margin-left:auto">
         <button type="button" class="fn-btn" id="dt-dup" title="Duplicate">${ico('copy',14)} Duplicate</button>
         <button type="button" class="fn-btn" id="dt-cover-btn" title="Cover Image">${ico('image',14)} ${task.coverImage?'Cover':'+ Cover'}</button>
@@ -11913,6 +11934,7 @@ async function renderDetailPane(host,optTaskId){
     pop.querySelector('#dm-print').onclick=()=>{pop.hidden=true;window.print()};
   };
   host.querySelector('#dt-popout')?.addEventListener('click',()=>{
+    if(isTaskNote)return;
     const{m,close}=openModal(task.title||'Note Editor',`<div id="dt-popout-host" style="height:calc(100dvh - 64px);display:flex;flex-direction:column;overflow:hidden"></div>`,{hideSave:true,center:true});
     m.style.padding='0';
     const sh=m.querySelector('.sheet');if(sh){sh.style.width='100vw';sh.style.maxWidth='100vw';sh.style.height='100dvh';sh.style.maxHeight='100dvh';sh.style.borderRadius='0'}
@@ -16755,7 +16777,7 @@ function dashFocusItems(tasks){
     if(a.overdue!==b.overdue)return a.overdue?-1:1;
     if(a.dueToday!==b.dueToday)return a.dueToday?-1:1;
     if(a.high!==b.high)return a.high?-1:1;
-    return (a.due||'9999').localeCompare(b.due||'9999');
+    return sortTasksDueAsc(a,b);
   });
   return items;
 }
@@ -16929,7 +16951,8 @@ async function renderDashboard(){
     S.dashScrollTop=prevMain.scrollTop;
   }
   const hubApi=ensureTasksHubInit()||{
-    compareByDue:(a,b)=>{const da=(a.task?.fields?.dueDate||'').slice(0,10);const db=(b.task?.fields?.dueDate||'').slice(0,10);return da.localeCompare(db)},
+    compareTasksByDueDateAsc:sortTasksDueAsc,
+    compareByDue:sortTasksDueAsc,
     renderTimelineHtml:(list,rowFn)=>list.map((e,i)=>rowFn(e,i)).join(''),
     scheduleRender:()=>{},
     refreshQueue:()=>{},
