@@ -5951,3 +5951,9 @@ html[data-theme="dark"] .upd-bar {
   overflow-x: hidden;
   padding-bottom: 8px;
 }
+
+/* v7.6.24: Hide full-screen button inside Task Note across all viewports (standalone notes retain fullscreen) */
+[data-task-note="true"] [data-action="fullscreen-note"],
+.task-note-fullscreen-btn[hidden] {
+  display: none;
+}
